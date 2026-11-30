@@ -579,6 +579,7 @@ ServerConfigPlan PlanServerConfig(const Json& st) {
   };
   if (!st.IsObject()) return plan;
   add(&plan.settings, "hostname_format", st.Find("hostname_format"), "hostname_format");
+  add(&plan.settings, "hostname_idle", st.Find("hostname_idle"), "hostname_idle");
   add(&plan.settings, "knife_enabled_default", st.Find("scrim_knife"), "scrim_knife");
   add(&plan.settings, "scrim_when_idle", st.Find("scrim_when_idle"), "scrim_when_idle");
   add(&plan.settings, "chat_prefix", st.Find("chat_prefix"), "chat_prefix");
