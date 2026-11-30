@@ -10,6 +10,7 @@
       "chat_prefix": "<Green>[Auto Tournament]<Default>",
       "admin_chat_prefix": "<DarkRed>[Admin]<Default>",
       "hostname_format": "{TEAM1} vs {TEAM2} | map {MAPNUMBER}",
+      "hostname_idle": "cs.example.org",
       "demo": {
         "path": "ReadyUp/",
         "name_format": "{TIME}_{MATCH_ID}_{MAP}_{TEAM1}_vs_{TEAM2}"

@@ -161,6 +161,9 @@ void HostnameTick() {
     v.team2Series = series.second;
     want = settings::ExpandHostname(fmt, v);
   }
+  // No match name to show: hostname_idle (the platform sends its address, so the Tab scoreboard
+  // says where the server belongs; Sivert, 2026-11-27). Empty: the server's own hostname.
+  if (want.empty()) want = settings::ExpandHostname(settings::Str("hostname_idle"), settings::HostnameVars{});
   std::string cmd;
   {
     std::lock_guard<std::mutex> lk(g_hostMu);

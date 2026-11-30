@@ -43,6 +43,9 @@ const std::vector<SettingInfo>& Table() {
        "reset the warmup / team-name cvars when a series ends"},
       {"use_pause_command_for_tactical_pause", Kind::Bool, "0", 0, 1, nullptr, nullptr,
        ".pause / .p call a tactical timeout (0: a technical pause)"},
+      {"hostname_idle", Kind::Str, "", 0, 127, nullptr, nullptr,
+       "hostname while no match name is shown (no match, or no hostname_format): e.g. the platform's "
+       "address, so the scoreboard shows where to play (empty = the server's own hostname)"},
       {"hostname_format", Kind::Str, "", 0, 127, nullptr, nullptr,
        "hostname while a match is loaded: {TEAM1} {TEAM2} {MATCH_ID} {MAP} {MAPNUMBER} {TEAM1_SCORE} "
        "{TEAM2_SCORE} {TEAM1_SERIES} {TEAM2_SERIES} (empty = off)"},

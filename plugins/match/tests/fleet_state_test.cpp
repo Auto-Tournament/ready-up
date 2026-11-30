@@ -841,7 +841,7 @@ static void TestResume() {
 static void TestServerConfigPlan() {
   const Json full = J(R"({
     "chat_prefix": "<Green>[AT]<Default>", "admin_chat_prefix": "<Red>[Staff]<Default>",
-    "hostname_format": "{TEAM1} vs {TEAM2}",
+    "hostname_format": "{TEAM1} vs {TEAM2}", "hostname_idle": "cs.example.org",
     "demo": {"path": "demos/", "name_format": "{MATCH_ID}_{MAP}"},
     "series_end_kick_delay": {"no_demo": 5, "demo_no_upload": 10, "demo_upload": 60},
     "offline_pause_minutes": 4, "scrim_when_idle": false, "scrim_knife": true,
@@ -855,8 +855,9 @@ static void TestServerConfigPlan() {
     }
     return std::string("<absent>");
   };
-  CHECK(plan.settings.size() == 8);
+  CHECK(plan.settings.size() == 9);
   CHECK_STR(find(plan.settings, "hostname_format"), "{TEAM1} vs {TEAM2}");
+  CHECK_STR(find(plan.settings, "hostname_idle"), "cs.example.org");
   CHECK_STR(find(plan.settings, "knife_enabled_default"), "1");
   CHECK_STR(find(plan.settings, "scrim_when_idle"), "0");
   CHECK_STR(find(plan.settings, "chat_prefix"), "<Green>[AT]<Default>");

@@ -118,6 +118,7 @@ Json AssignToMatConfig(const std::string& matchId, const Json& config, std::vect
 //
 //   settings field                          -> Ready Up
 //   hostname_format                         server setting hostname_format
+//   hostname_idle                           server setting hostname_idle
 //   scrim_knife                             server setting knife_enabled_default
 //   scrim_when_idle                         server setting scrim_when_idle
 //   chat_prefix / admin_chat_prefix         server settings chat_prefix / admin_chat_prefix

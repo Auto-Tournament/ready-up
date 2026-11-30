@@ -791,7 +791,7 @@ only disables `match` or sends `practice.set {always}` to a server that has it.
 
 ```ts
 server.config { rev: number, settings: {
-  chat_prefix: string, admin_chat_prefix: string, hostname_format?: string,
+  chat_prefix: string, admin_chat_prefix: string, hostname_format?: string, hostname_idle?: string,
   demo: { path: string, name_format: string },                    // → ru_demo_path / ru_demo_name_format
   series_end_kick_delay: { no_demo: 90, demo_no_upload: 90, demo_upload: 90 },   // match_end.cpp defaults
   offline_pause_minutes: 3,
@@ -812,6 +812,7 @@ change wins until the next `server.config`. An absent field leaves its setting a
 | `chat_prefix` | server setting `chat_prefix` (`ru_chat_prefix`; `<Color>` tokens; pushed to the core with ru_api `set_core_setting`, `""` = readyup.cfg's) | match |
 | `admin_chat_prefix` | server setting `admin_chat_prefix` (`ru_admin_chat_prefix`; readyup.cfg `admin_prefix`) | match |
 | `hostname_format` | server setting `hostname_format` | match |
+| `hostname_idle` | server setting `hostname_idle`: the hostname when no match name is shown (the platform sends its own address, e.g. `cs.example.org`; empty = the server's own) | match |
 | `scrim_knife` | server setting `knife_enabled_default` | match |
 | `scrim_when_idle` | server setting `scrim_when_idle` (`ru_scrim_when_idle`, default 1): off = an idle server stays idle when players join | match |
 | `series_end_kick_delay.{no_demo,demo_no_upload,demo_upload}` | `ru_series_end_kick_delay_*` | match |

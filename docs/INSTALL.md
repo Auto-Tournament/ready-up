@@ -210,6 +210,7 @@ or `ru settings show` lists them all.
 | `knife_enabled_default 0\|1` | 1 | knife round for scrims and for match maps the config gives no side (never under the valve ruleset). `.roundknife` |
 | `reset_cvars_on_series_end 0\|1` | 1 | after a series (or `ru match end`): reset the warmup cvars (respawn, buy anywhere, ...) and put the match config's own `cvars{}` back to their values from before the match. 0 keeps them; team names are cleared either way |
 | `use_pause_command_for_tactical_pause 0\|1` | 0 | `.pause` / `.p` call a tactical timeout instead of a technical pause (`.tech` / `.tac` stay what they are) |
+| `hostname_idle "<name>"` | empty (off) | `hostname` when no match name is shown (no match loaded, or no `hostname_format`), e.g. the platform's address so the Tab scoreboard says where to play. Fleet servers get it from the platform |
 | `hostname_format "<fmt>"` | empty (off) | `hostname` while a match is loaded: `{TEAM1}` `{TEAM2}` `{MATCH_ID}` `{MAP}` `{MAPNUMBER}` `{TEAM1_SCORE}` `{TEAM2_SCORE}` `{TEAM1_SERIES}` `{TEAM2_SERIES}`. The server's own hostname (seen on the console, e.g. from `server.cfg`) comes back when the match unloads |
 | `kick_when_no_match_loaded 0\|1` | 0 | non-admins are kicked while no match is loaded (not in practice or another plugin's mode, not while a fleet match loads) |
 | `whitelist_enabled_default 0\|1` | 1 | only the roster, spectators and admins may stay while a match is loaded. `.whitelist` |

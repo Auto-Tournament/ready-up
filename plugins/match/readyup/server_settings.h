@@ -10,6 +10,7 @@
 //   reset_cvars_on_series_end 0|1         bool  1        the warmup / team-name cvars are reset when a series ends
 //   use_pause_command_for_tactical_pause  bool  0        `.pause` / `.p` call a tactical timeout (else technical)
 //   hostname_format "<fmt>"               str   ""       hostname while a match is loaded ({TEAM1} {TEAM2} ...)
+//   hostname_idle "<name>"                str   ""       hostname otherwise (the platform sends its address)
 //   kick_when_no_match_loaded 0|1         bool  0        non-admins are kicked while no match is loaded
 //   whitelist_enabled_default 0|1         bool  1        only roster / spectators / admins may join a match
 //   scrim_when_idle 0|1                   bool  1        players joining an idle server start a scrim warmup
