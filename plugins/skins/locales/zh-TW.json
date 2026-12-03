@@ -32,5 +32,6 @@
   "inv.close_hint": "關閉：.skins 或 ×",
   "inv.empty_title": "還沒有造型",
   "inv.off_title": "造型已關閉",
-  "inv.toggle_hint": "再次點擊陣營即可取下。"
+  "inv.toggle_hint": "再次點擊陣營即可取下。",
+  "inv.cooldown": "{s} 秒後可再次更換。"
 }

@@ -32,5 +32,6 @@
   "inv.close_hint": "Schließen: .skins oder ×",
   "inv.empty_title": "Noch keine Skins",
   "inv.off_title": "Skins sind aus",
-  "inv.toggle_hint": "Klick die Seite noch mal, um ihn abzulegen."
+  "inv.toggle_hint": "Klick die Seite noch mal, um ihn abzulegen.",
+  "inv.cooldown": "Erneut ändern in {s} s."
 }

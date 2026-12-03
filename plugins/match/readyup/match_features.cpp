@@ -44,6 +44,10 @@ double g_auto5v5NextAt = 0;
 double g_auto5v5CountAt = 0;  // the paused branch's side count, every 250 ms
 int g_auto5v5Ct = 0, g_auto5v5T = 0;
 double g_auto5v5FullSince = 0;  // when both sides were last seen full during an auto_5v5 pause (0: not)
+// A disconnect pause (MatchFeaturesOnPlayerLeft): the rostered players it waits for. Not empty =
+// the auto_5v5 pause running is Ready Up's own, under any ruleset and team size, and it ends when
+// these players are back on a side rather than when both sides have 5.
+std::set<uint64_t> g_waitFor;
 bool g_wasPaused = false;
 // Engine pauses Ready Up did not start (EnginePauseTick).
 ReadyUpMode g_epMode = ReadyUpMode::Idle;  // the mode at the last check
@@ -204,6 +208,18 @@ void CountSides(int* ct, int* t) {
 
 std::mutex g_leftMu;
 std::set<uint64_t> g_left;  // rostered players who left a live map, for the "back" line
+
+// Every player a disconnect pause waits for is connected and on T or CT.
+bool WaitedForAreBack() {
+  if (g_waitFor.empty()) return true;
+  size_t back = 0;
+  for (const auto& h : ListHumans()) {
+    if (!g_waitFor.count(h.steamid64)) continue;
+    const int team = h.slot >= 0 ? EngineTeamForSlot(h.slot).value_or(h.team) : h.team;
+    if (team == 2 || team == 3) ++back;
+  }
+  return back >= g_waitFor.size();
+}
 
 // CS2 counts only people, so a seat a bot fills keeps this pause on for good (bot fill, restore).
 // Lifts it for the rest of the map when bots sit on the short side `side` (2 T, 3 CT).
@@ -640,6 +656,7 @@ void MatchFeaturesTick() {
   } else if (!ps.paused) {
     g_wasPaused = false;
     g_auto5v5FullSince = 0;
+    g_waitFor.clear();
   }
   int secondsLeft = -1;
   // A pause holds freeze time, so a round being played means the game was unpaused without Ready
@@ -668,7 +685,9 @@ void MatchFeaturesTick() {
         CountSides(&g_auto5v5Ct, &g_auto5v5T);
       }
       const int ct = g_auto5v5Ct, t = g_auto5v5T;
-      if (Auto5v5ShortSide(ct, t) == 0) {
+      // A disconnect pause ends when its players are back; CS2's own when both sides have 5.
+      const bool full = g_waitFor.empty() ? Auto5v5ShortSide(ct, t) == 0 : WaitedForAreBack();
+      if (full) {
         if (g_auto5v5FullSince == 0) {
           g_auto5v5FullSince = now;
           text::ChatAll("pause.full_again");
@@ -680,10 +699,14 @@ void MatchFeaturesTick() {
         g_auto5v5FullSince = 0;
       }
       const double paused = g_effectiveAt > 0 ? now - g_effectiveAt : 0;
-      const std::string why = Auto5v5UnpauseReason(ct, t, g_auto5v5FullSince > 0 ? now - g_auto5v5FullSince : 0,
-                                                   paused, rules.disconnect_pause_max_seconds);
+      const double fullFor = g_auto5v5FullSince > 0 ? now - g_auto5v5FullSince : 0;
+      const std::string why = g_waitFor.empty()
+                                  ? Auto5v5UnpauseReason(ct, t, fullFor, paused, rules.disconnect_pause_max_seconds)
+                                  : Auto5v5UnpauseReason(full ? 5 : 0, full ? 5 : 0, fullFor, paused,
+                                                         rules.disconnect_pause_max_seconds);
       if (!why.empty() && EnqueueServerCommand("mp_unpause_match")) {
         g_auto5v5FullSince = 0;
+        g_waitFor.clear();
         Unpause(why == "full" ? "both teams are full again (auto_5v5)" : "the disconnect pause time is up");
         if (why == "timeout") text::ChatAll("pause.missing_wait_over");
       }
@@ -734,6 +757,11 @@ LiveHudInfo MatchFeaturesHud() {
 
 void MatchFeaturesAdminUnpausing() {
   if (PauseStateGet().type != "auto_5v5") return;
+  // Ready Up's own disconnect pause: nothing of CS2's to turn off, the next drop pauses again.
+  if (!g_waitFor.empty()) {
+    g_waitFor.clear();
+    return;
+  }
   // An unpause while a side is still short was undone by CS2 at once (2026-10-14: a bot-filled
   // test match stayed paused after the admin unpause).
   if (EnqueueServerCommand("sv_matchpause_auto_5v5 0")) {
@@ -752,8 +780,29 @@ void MatchFeaturesOnPlayerLeft(uint64_t steamid64, const std::string& name) {
     if (!g_left.insert(steamid64).second) return;
   }
   const std::string who = name.empty() ? "A player" : name;
-  const text::Msg m = PlayerLeftChatLine(who, TeamName(*ctx, it->second), AutoPause5v5Enabled(),
-                                         EffectiveRules().disconnect_pause_max_seconds);
+  // Ready Up pauses for every ruleset and team size (CS2's sv_matchpause_auto_5v5 counts to 5 and
+  // looks only at round starts, so a player who crashed in freeze time left their team a man down
+  // for the round; Sivert, 2026-12-03). In freeze time it holds at once, mid-round from the next
+  // freeze time. Bot fill and simulated matches put a bot in the seat instead.
+  const bool pauses = !ctx->bot_fill && !ctx->simulation && !SimulationActive();
+  const MatchRules rules = EffectiveRules();
+  if (pauses) {
+    const PauseSnapshot ps = PauseStateGet();
+    if (!ps.paused) {
+      if (EnqueueServerCommand("mp_pause_match")) {
+        g_waitFor = {steamid64};
+        PauseStateOnPaused("auto_5v5", "server", it->second);
+        WebhookEmitMatchPaused(MatchStateGet().map_number, WebhookPlayer{0, "server", it->second},
+                               /*is_tactical=*/false, /*is_admin=*/false, /*pause_time=*/rules.disconnect_pause_max_seconds);
+        Print("pause: %s (%llu) left a live map: paused (%s) until they are back, at most %ds\n", who.c_str(),
+              static_cast<unsigned long long>(steamid64), g_inFreeze.load() ? "now" : "from the next freeze time",
+              rules.disconnect_pause_max_seconds);
+      }
+    } else if (ps.type == "auto_5v5" && !g_waitFor.empty()) {
+      g_waitFor.insert(steamid64);  // a second player gone: wait for them too
+    }
+  }
+  const text::Msg m = PlayerLeftChatLine(who, TeamName(*ctx, it->second), pauses, rules.disconnect_pause_max_seconds);
   text::ChatAll(m.key, m.args);
 }
 

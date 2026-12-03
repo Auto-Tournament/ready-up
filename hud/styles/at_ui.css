@@ -12,10 +12,10 @@
 
 .ui-root { width: 100%; height: 100%; font-family: "Noto Sans"; }
 /* HUD scale, a class on both wraps (hud.so `ru hudkit scale`, default 85): each panel kept where it
-   sits, the card bottom right, the centre panel bottom centre. No class: 100 %. */
+   sits, the card bottom right, the centre panel bottom centre, the menu below the crosshair. No class: 100 %. */
 .ui-cardwrap { width: 100%; height: 100%; transform-origin: 100% 100%; }
 .ui-midwrap { width: 100%; height: 100%; transform-origin: 50% 100%; }
-.ui-leftwrap { width: 100%; height: 100%; transform-origin: 0% 50%; }
+.ui-leftwrap { width: 100%; height: 100%; transform-origin: 50% 68.5%; }
 .ui-cardwrap.scale-70, .ui-midwrap.scale-70, .ui-leftwrap.scale-70 { transform: scale3d( 0.7, 0.7, 1 ); }
 .ui-cardwrap.scale-75, .ui-midwrap.scale-75, .ui-leftwrap.scale-75 { transform: scale3d( 0.75, 0.75, 1 ); }
 .ui-cardwrap.scale-80, .ui-midwrap.scale-80, .ui-leftwrap.scale-80 { transform: scale3d( 0.8, 0.8, 1 ); }
@@ -39,7 +39,9 @@
 }
 .ui-mid
 {
-	horizontal-align: center; vertical-align: bottom; margin-bottom: 190px;
+	/* Bottom centre, 16 px higher than the 190 it had: "Match is live" covers CS2's own centre text
+	   under it (Sivert, 2026-12-03). The side pick and the W S menu are #ui_left, below the crosshair. */
+	horizontal-align: center; vertical-align: bottom; margin-bottom: 206px;
 	width: fit-children; min-width: 540px; transform: translate3d( 0px, 28px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
 }
 .ui-mid .ui-flow { min-width: 0px; }
@@ -1053,14 +1055,14 @@
 .ui-hold.c-live.hold .ui-holdfill { background-color: #3fc16873; }
 
 /* ---- Menu panel (#ui_left, v4 Hold E) ----------------------------------------------------------
-   A list on the left, vertically centred, a quarter of the screen wide. hud.so marks the chosen row
+   In the middle of the screen (side pick, menus). hud.so marks the chosen row
    `sel` (W S move it, wrapping) and puts `hold` on it while E is down: the accent slides across it
    in 0.6 s (= kHoldSeconds), then it is picked. The close row is always last. Mouse clicks work too. */
 .ui-left
 {
-	horizontal-align: left; vertical-align: center; margin-left: 38px;
+	horizontal-align: center; vertical-align: center;
 	width: 440px; border: 1px solid #ff6a3d40; border-radius: 12px; background-color: #140e0ce6;
-	transform: translate3d( -40px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
+	transform: translate3d( 0px, 28px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
 }
 #ui_left .ui-back { background-color: #140e0ce6; }
 #ui_left .ui-wash { visibility: collapse; }
@@ -1276,3 +1278,21 @@
 #ui_inv .ui-dbtn.t-t.picked .ui-btnlabel { color: #140e0c; }
 #ui_inv .ui-dclose { visibility: collapse; }
 .ui-dhint { horizontal-align: left; margin-top: 12px; font-size: 16px; color: #c4bcb9; }
+/* The drawer's cooldown bar (drawer.cd=N): full, then drained on the client over N seconds (a
+   transform transition, smooth at any frame rate); back to full at once when the cooldown ends
+   (Sivert, 2026-12-03: a cooldown you can see after changing a skin). */
+.ui-dcd { visibility: collapse; width: 100%; height: 4px; margin-top: 10px; border-radius: 2px; background-color: #ffffff14; }
+.ui-dcd.show { visibility: visible; }
+.ui-dcdfill { width: 100%; height: 100%; border-radius: 2px; background-color: #ff6a3d; transform-origin: 0% 50%;
+	transform: scale3d( 1, 1, 1 ); transition-property: transform; transition-duration: 0s; transition-timing-function: linear; }
+.ui-dcdfill.run { transform: scale3d( 0, 1, 1 ); }
+.ui-dcdfill.run.cd-1 { transition-duration: 1s; }
+.ui-dcdfill.run.cd-2 { transition-duration: 2s; }
+.ui-dcdfill.run.cd-3 { transition-duration: 3s; }
+.ui-dcdfill.run.cd-4 { transition-duration: 4s; }
+.ui-dcdfill.run.cd-5 { transition-duration: 5s; }
+.ui-dcdfill.run.cd-6 { transition-duration: 6s; }
+.ui-dcdfill.run.cd-7 { transition-duration: 7s; }
+.ui-dcdfill.run.cd-8 { transition-duration: 8s; }
+.ui-dcdfill.run.cd-9 { transition-duration: 9s; }
+.ui-dcdfill.run.cd-10 { transition-duration: 10s; }

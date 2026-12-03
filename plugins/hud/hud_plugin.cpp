@@ -802,8 +802,11 @@ void DrawScreen(int slot, ScreenSlot& ss) {
     const double delay = p == "ui_left" ? 0.15 : 0.06;
     g_later.emplace_back(g_now + delay, [slot, gen, panel] {
       auto it = g_screens.find(slot);
-      if (it != g_screens.end() && it->second.gen == gen && it->second.shown)
+      if (it != g_screens.end() && it->second.gen == gen && it->second.shown) {
         IfSetClass(IfOpen(kUiLayout), slot, panel.c_str(), "on", 1);
+        ru_logf(g_api, RU_LOG_DEBUG, "screen: slot %d %s on at %.2f%s", slot, panel.c_str(), g_now,
+                Paused() ? " (entity paused)" : "");
+      }
     });
   } else {
     IfSetClass(h, slot, p.c_str(), "on", show ? 1 : 0);
@@ -826,13 +829,25 @@ bool DemoDefer(int slot, const std::string& spec, ru_hud_click_fn onClick, void*
 int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) {
   if (slot < 0 || slot > 63) return 0;
   const std::string spec = SlotOff(slot) ? std::string() : std::string(specIn ? specIn : "");  // HUD off: hidden
-  if (DemoDefer(slot, spec, onClick, user)) return 1;
+  if (DemoDefer(slot, spec, onClick, user)) {
+    // Debug (the knife side pick showed only after freeze time, 2026-12-03): what waits, and why.
+    static std::map<int, std::string> logged;
+    if (logged[slot] != spec) {
+      logged[slot] = spec;
+      ru_logf(g_api, RU_LOG_DEBUG, "screen: slot %d id=%s held back (%s) at %.2f", slot, ParseScreen(spec).id.c_str(),
+              DemoActive(slot) ? "demo" : "menu open", g_now);
+    }
+    return 1;
+  }
   ScreenSlot& ss = g_screens[slot];
   ss.onClick = onClick;
   ss.user = user;
   if (spec == ss.spec) return 1;
   ss.spec = spec;
   Screen next = ParseScreen(spec);
+  if (next.id != ss.cur.id)
+    ru_logf(g_api, RU_LOG_DEBUG, "screen: slot %d id=%s where=%s (was %s) at %.2f%s", slot, next.id.c_str(),
+            next.where.c_str(), ss.cur.id.c_str(), g_now, Paused() ? " (entity paused)" : "");
   if (next.where == "left") LeftDefaults(slot, next);
   const int h = IfOpen(kUiLayout);
   const bool sameId = !next.empty() && !ss.cur.empty() && next.id == ss.cur.id && next.where == ss.cur.where;

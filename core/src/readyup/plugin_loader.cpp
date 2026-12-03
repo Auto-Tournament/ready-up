@@ -1446,6 +1446,23 @@ void PostEvent(LifecycleEvent ev) {
   g_events.push_back(std::move(ev));
 }
 
+// The chat command a typed token runs: the token itself, or `!name` as `.name` (players type either,
+// as on other servers; Sivert, 2026-12-03: "!skins" did nothing). A plugin that registered `!name`
+// keeps it. Empty: no plugin owns it.
+static std::string ResolveChatTokenLocked(const std::string& token) {
+  auto owned = [&](const std::string& t) {
+    for (const auto& r : g_regs)
+      if (r.kind == RegKind::Chat && r.name == t) return true;
+    return false;
+  };
+  if (owned(token)) return token;
+  if (token.size() > 1 && token[0] == '!') {
+    const std::string dot = "." + token.substr(1);
+    if (owned(dot)) return dot;
+  }
+  return {};
+}
+
 bool TryDispatchChat(uint64_t steamid64, const std::string& playerName, const std::string& text, int slot) {
   if (steamid64 == 0) return false;
   const auto parts = SplitWS(text);
@@ -1456,7 +1473,15 @@ bool TryDispatchChat(uint64_t steamid64, const std::string& playerName, const st
   c.playerName = playerName;
   c.text = text;
   std::lock_guard<std::mutex> lk(g_mu);
-  return QueueCommandLocked(RegKind::Chat, Lower(parts[0]), std::move(c));
+  const std::string typed = Lower(parts[0]);
+  const std::string token = ResolveChatTokenLocked(typed);
+  if (token.empty()) return false;
+  // `!name` reaches the plugin as `.name`, so a handler that reads argv[0] sees the name it registered.
+  if (token != typed) {
+    const size_t at = c.text.find(parts[0]);
+    if (at != std::string::npos) c.text.replace(at, parts[0].size(), token);
+  }
+  return QueueCommandLocked(RegKind::Chat, token, std::move(c));
 }
 
 bool FilterClientCommand(int slot, uint64_t steamid64, const std::vector<std::string>& argv) {
@@ -1486,8 +1511,10 @@ bool FilterClientCommand(int slot, uint64_t steamid64, const std::vector<std::st
   return false;
 }
 
-bool ChatCommandOwned(const std::string& token, uint32_t* flags) {
+bool ChatCommandOwned(const std::string& typed, uint32_t* flags) {
   std::lock_guard<std::mutex> lk(g_mu);
+  const std::string token = ResolveChatTokenLocked(typed);
+  if (token.empty()) return false;
   for (const auto& r : g_regs) {
     if (r.kind != RegKind::Chat || r.name != token) continue;
     const Instance* inst = FindLiveByIdLocked(r.owner);

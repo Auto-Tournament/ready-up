@@ -170,6 +170,7 @@
   "spec.hold_ready": "Eを長押しで準備完了、または入力",
   "spec.hold_unready": "Eを長押しで準備解除、または入力",
   "spec.knife_round": "ナイフラウンド",
+  "spec.knife_only": "ナイフのみ",
   "spec.winners_pick": "全員倒してサイドを選ぼう",
   "spec.you_won_knife": "ナイフラウンドに勝ちました",
   "spec.which_side": "どちらのサイドにしますか?",

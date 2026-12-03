@@ -43,7 +43,7 @@ extern "C" {
 #endif
 
 #define READYUP_PLUGIN_API_VERSION_MAJOR 1
-#define READYUP_PLUGIN_API_VERSION_MINOR 22
+#define READYUP_PLUGIN_API_VERSION_MINOR 23
 #define READYUP_PLUGIN_API_VERSION \
   ((uint32_t)((READYUP_PLUGIN_API_VERSION_MAJOR << 16) | READYUP_PLUGIN_API_VERSION_MINOR))
 
@@ -804,7 +804,19 @@ typedef struct ru_api {
    * (reason in the log). Game thread. */
   void* (*surface_vtable_function)(ru_plugin* self, const char* key, const void* object);
 
-  /* v1.22+: fields are appended here. Check RU_API_HAS() before use. */
+  /* ==== v1.23 ===========================================================
+   * Appended in 1.23. Check RU_API_HAS() before use.
+   */
+  /* Fires `input` (e.g. "Kill") on `entity` with no value, as the map's I/O would
+   * (CEntityInstance::AcceptInput, engine surface): the entity's own input handler runs. For a
+   * weapon a player holds, "Kill" is the safe removal: the owner is told before it goes, where
+   * entity_remove deletes it under the player (a client crashed: CopyExistingEntity: missing client
+   * entity, 2026-11-26 / 11-27). Refuses the world and player controllers (index 0..64), a name
+   * that is not [A-Za-z0-9_] and a pointer that does not round-trip through its handle. Game
+   * thread. 1 = fired, 0 = refused or unavailable. */
+  int (*entity_input)(ru_plugin* self, void* entity, const char* input);
+
+  /* v1.23+: fields are appended here. Check RU_API_HAS() before use. */
 } ru_api;
 
 /* ---- what a plugin exports --------------------------------------------- */

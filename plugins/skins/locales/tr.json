@@ -32,5 +32,6 @@
   "inv.close_hint": "Kapat: .skins veya ×",
   "inv.empty_title": "Henüz skin yok",
   "inv.off_title": "Skinler kapalı",
-  "inv.toggle_hint": "Çıkarmak için tarafa tekrar tıkla."
+  "inv.toggle_hint": "Çıkarmak için tarafa tekrar tıkla.",
+  "inv.cooldown": "{s} sn sonra tekrar değiştirebilirsin."
 }

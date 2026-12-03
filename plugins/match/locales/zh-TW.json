@@ -170,6 +170,7 @@
   "spec.hold_ready": "按住 E 準備，或輸入",
   "spec.hold_unready": "按住 E 取消準備，或輸入",
   "spec.knife_round": "刀局",
+  "spec.knife_only": "僅限刀",
   "spec.winners_pick": "全部擊殺即可選邊",
   "spec.you_won_knife": "你們贏下了刀局",
   "spec.which_side": "選哪個陣營？",

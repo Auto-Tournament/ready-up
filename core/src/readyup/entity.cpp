@@ -33,6 +33,7 @@ constexpr FnSpec kStateChanged{"CEntityInstance::NetworkStateChanged (CBaseEntit
 // UTIL_Remove is the anchor for the entity system: its body does `lea rax, [rip+g_pGameEntitySystem]`
 // (those bytes are part of its verified signature). RemoveEntity (ru_api entity_remove) calls it.
 constexpr FnSpec kUtilRemove{"UTIL_Remove (entity system anchor)", "UTIL_Remove"};
+constexpr FnSpec kAcceptInput{"CEntityInstance::AcceptInput", "CEntityInstance_AcceptInput"};
 constexpr const char* kStateChangedSlot = "CEntityInstance::NetworkStateChanged";
 
 // Engine constants of CEntitySystem's identity list (not layout guesses): 512 identities per
@@ -54,7 +55,7 @@ struct Resolved {
 
 std::once_flag g_once;
 Resolved g_attrSet, g_changeSubclass, g_setModel, g_getModel, g_findBodygroup, g_setBodygroup, g_setAbsOrigin, g_giveNamedItem, g_stateChanged,
-    g_utilRemove;
+    g_utilRemove, g_acceptInput;
 void** g_entitySystemGlobal = nullptr;  // &g_pGameEntitySystem inside libserver
 std::string g_entitySystemDetail;
 int g_vtStateChanged = -1;  // only set once the slot verified
@@ -91,6 +92,7 @@ void ResolveEntitySystem() {
 }
 
 void ResolveAll() {
+  g_acceptInput = ResolveFn(kAcceptInput);
   g_attrSet = ResolveFn(kAttrSet);
   g_changeSubclass = ResolveFn(kChangeSubclass);
   g_setModel = ResolveFn(kSetModel);
@@ -325,6 +327,25 @@ bool RemoveEntity(void* entity) {
   return true;
 }
 
+bool FireInput(void* entity, const char* input) {
+  ResolveEngine();
+  if (!g_acceptInput.addr || !entity || !input || !*input || !EntitySystemReady()) return false;
+  for (const char* c = input; *c; ++c) {  // an input name: letters, digits, underscore
+    const char ch = *c;
+    if (!((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '_')) return false;
+  }
+  const uint32_t h = EntityHandleOf(entity);
+  if (h == 0xFFFFFFFFu || EntityFromHandle(h) != entity) return false;
+  if (static_cast<int>(h & kIndexMask) <= 64) return false;  // world, player controllers
+  // CEntityInstance::AcceptInput(this, input, activator, caller, const variant_t* value, outputId),
+  // CS2 1.41.x: it copies *value at once, so `value` must point at a variant; all zero is one with
+  // no value (FIELD_VOID). The sixth argument is not read; 0 is passed. The size is generous.
+  alignas(16) unsigned char value[64] = {};
+  using Fn = int (*)(void*, const char*, void*, void*, const void*, int);
+  reinterpret_cast<Fn>(g_acceptInput.addr)(entity, input, nullptr, nullptr, value, 0);
+  return true;
+}
+
 bool SetModel(void* entity, const char* model) {
   ResolveEngine();
   if (!g_setModel.addr || !entity || !model || !*model) return false;
@@ -393,6 +414,7 @@ std::vector<ItemStatus> EngineStatus() {
   add(kSetBodygroup, g_setBodygroup);
   add(kSetAbsOrigin, g_setAbsOrigin);
   add(kGiveNamedItem, g_giveNamedItem);
+  add(kAcceptInput, g_acceptInput);
   add(kStateChanged, g_stateChanged);
   const bool slotListed = GetEngineSurface() && GetEngineSurface()->FindVtable(kStateChangedSlot) != nullptr;
   out.push_back({"CEntityInstance::NetworkStateChanged vtable slot", g_vtStateChanged >= 0,

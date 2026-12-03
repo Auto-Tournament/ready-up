@@ -50,6 +50,11 @@ void* GiveNamedItem(void* itemServices, const char* classname);
 // unresolved, the entity system is not verified, the pointer does not round-trip through its
 // handle, or it is the world / a player controller (index 0..64).
 bool RemoveEntity(void* entity);
+// CEntityInstance::AcceptInput(entity, input) with no value: the entity's own input handler runs, as
+// for the map's I/O ("Kill": the owner is told first, then the entity goes). False (nothing done) if
+// unresolved, the entity system is not verified, `input` is not a plain name, the pointer does not
+// round-trip through its handle, or it is the world / a player controller (index 0..64).
+bool FireInput(void* entity, const char* input);
 // Model lookup + FindBodygroupByName + CBaseModelEntity::SetBodygroup(group, value).
 enum class BodygroupResult {
   kOk,

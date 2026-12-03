@@ -42,6 +42,11 @@ void TestParse() {
   CHECK(s.mouse == hud::Mouse::On);
   CHECK(s.hasTeams && s.teamReady[0] == 3 && s.teamDots[1] == 4 && s.teamReady[1] == 4);  // clamped
   CHECK(hud::ParseScreen("").empty());
+  // drawer.cd: the cooldown bar's seconds, 1-10 (anything else: none).
+  CHECK(hud::ParseScreen("where=inv\ndrawer.title=x\ndrawer.cd=5\n").drawer.cd == 5);
+  CHECK(hud::ParseScreen("where=inv\ndrawer.title=x\ndrawer.cd=0\n").drawer.cd == 0);
+  CHECK(hud::ParseScreen("where=inv\ndrawer.title=x\ndrawer.cd=11\n").drawer.cd == 0);
+  CHECK(hud::ParseScreen("where=inv\ndrawer.title=x\n").drawer.cd == 0);
   CHECK(hud::ParseScreen("where=card\r\ntitle=x\r\n").where == "card");
 }
 
@@ -147,7 +152,7 @@ void TestButtonIds() {
   CHECK(hud::ParseButtonId("ui_left_close", &p, &i) && p == "ui_left" && i == -1);
   CHECK(hud::ParseScreen(std::string("id=pick") + char(10) + "closerow=0" + char(10)).noCloseRow);
   CHECK(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n").where == "left");
-  CHECK(hud::EnterOf(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), "ui_left") == "fx-slide-left");
+  CHECK(hud::EnterOf(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), "ui_left") == "fx-fade");
   CHECK(!hud::ParseButtonId("ui_mid_b24", &p, &i));
   CHECK(!hud::ParseButtonId("ui_mid_b", &p, &i));
   CHECK(!hud::ParseButtonId("at_btn_ct", &p, &i));

@@ -32,5 +32,6 @@
   "inv.close_hint": "Tutup: .skins atau ×",
   "inv.empty_title": "Belum ada skin",
   "inv.off_title": "Skin dimatikan",
-  "inv.toggle_hint": "Klik sisinya lagi untuk melepasnya."
+  "inv.toggle_hint": "Klik sisinya lagi untuk melepasnya.",
+  "inv.cooldown": "Bisa ganti lagi dalam {s} dtk."
 }

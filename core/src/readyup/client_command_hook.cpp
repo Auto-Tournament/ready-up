@@ -241,10 +241,10 @@ static void HandleLogLine(const char* lineCStr) {
         static_cast<unsigned long long>(steamid64),
         name.c_str());
 
-  // Route every dot-message; RouteChatCommand ignores the ones it doesn't know.
-  // Keeping a second allowlist here let practice commands (.bot, .cbot,
-  // .nobots, .tactics) silently fall through.
-  auto isCmd = [&](const std::string& s) -> bool { return s.size() > 1 && s[0] == '.'; };
+  // Route every dot- and bang-message (`!skins` = `.skins`); RouteChatCommand ignores the ones it
+  // doesn't know. Keeping a second allowlist here let practice commands (.bot, .cbot, .nobots,
+  // .tactics) silently fall through.
+  auto isCmd = [&](const std::string& s) -> bool { return s.size() > 1 && (s[0] == '.' || s[0] == '!'); };
 
   if (isCmd(msg) && steamid64 == 0 && header != "Console<0><Console><Console>") {
     // No SteamID parsed from a player's header: never route it as the console (steamid64 0 may

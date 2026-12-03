@@ -32,5 +32,6 @@
   "inv.close_hint": "Bezárás: .skins vagy ×",
   "inv.empty_title": "Még nincs skined",
   "inv.off_title": "A skinek ki vannak kapcsolva",
-  "inv.toggle_hint": "Kattints újra az oldalra a levételhez."
+  "inv.toggle_hint": "Kattints újra az oldalra a levételhez.",
+  "inv.cooldown": "{s} mp múlva válthatsz újra."
 }

@@ -223,7 +223,7 @@ std::string GridSpec(const Inventory& inv, const std::string& tab, int page, con
   return s;
 }
 
-std::string DetailSpec(const Item& it, bool pending, const Text& tr) {
+std::string DetailSpec(const Item& it, bool pending, const Text& tr, int cooldown, int cooldownBar) {
   // The item panel right of the grid (drawer.*), always there (Sivert, 2026-11-26): the weapon (kind)
   // with the close beside it, the picture, the name (title), wear / pattern / StatTrak (sub), where it
   // came from (line), EQUIP ON (label) over a toggle per side: lit = this item is on that side, a
@@ -240,17 +240,25 @@ std::string DetailSpec(const Item& it, bool pending, const Text& tr) {
   if (!it.source.empty()) s += "drawer.line=" + Clean(tr("inv.from", {})) + "|" + Clean(it.source) + "\n";
   const std::string id = std::to_string(it.id);
   s += "drawer.label=" + Clean(tr("inv.equip_on", {})) + "\n";
+  // In the cooldown after a change the toggles are off (dimmed, and clicks are ignored).
+  auto state = [&](bool on) { return std::string(cooldown > 0 ? "off" : on ? "picked" : ""); };
   if (it.side == 0) {
     // Both sides buy it: CT and T, each lit while this item is on it ("both" lights both).
-    s += "drawer.btn=CT|ct|" + std::string(it.on[0] || it.on[3] ? "picked" : "") + "|#side " + id + " 3\n";
-    s += "drawer.btn=T|t|" + std::string(it.on[0] || it.on[2] ? "picked" : "") + "|#side " + id + " 2\n";
+    s += "drawer.btn=CT|ct|" + state(it.on[0] || it.on[3]) + "|#side " + id + " 3\n";
+    s += "drawer.btn=T|t|" + state(it.on[0] || it.on[2]) + "|#side " + id + " 2\n";
   } else {
     // One side buys it: that side's toggle alone, and why there is only one.
     const bool any = it.on[0] || it.on[2] || it.on[3];
     const char* side = it.side == 3 ? "CT" : "T";
-    s += std::string("drawer.btn=") + side + "|" + (it.side == 3 ? "ct" : "t") + "|" + (any ? "picked" : "") +
+    s += std::string("drawer.btn=") + side + "|" + (it.side == 3 ? "ct" : "t") + "|" + state(any) +
          "|#side " + id + " " + std::to_string(it.side) + "\n";
     s += "drawer.line=" + Clean(tr("inv.one_side", {{"side", side}, {"weapon", it.weaponName}})) + "|\n";
+  }
+  if (cooldown > 0) {
+    // A bar under the toggles drains on the client (drawer.cd), the hint counts the seconds.
+    if (cooldownBar > 0) s += "drawer.cd=" + std::to_string(cooldownBar) + "\n";
+    s += "drawer.hint=" + Clean(tr("inv.cooldown", {{"s", std::to_string(cooldown)}})) + "\n";
+    return s;
   }
   s += "drawer.hint=" + Clean(pending ? tr("inv.saving", {}) : tr("inv.toggle_hint", {}) + " " + tr("inv.saved_hint", {})) + "\n";
   return s;

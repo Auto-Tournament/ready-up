@@ -32,5 +32,6 @@
   "inv.close_hint": "Zamknij: .skins lub ×",
   "inv.empty_title": "Nie masz jeszcze skinów",
   "inv.off_title": "Skiny są wyłączone",
-  "inv.toggle_hint": "Kliknij stronę ponownie, aby go zdjąć."
+  "inv.toggle_hint": "Kliknij stronę ponownie, aby go zdjąć.",
+  "inv.cooldown": "Ponowna zmiana za {s} s."
 }

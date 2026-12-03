@@ -32,5 +32,6 @@
   "inv.close_hint": "Đóng: .skins hoặc ×",
   "inv.empty_title": "Chưa có skin nào",
   "inv.off_title": "Skin đang tắt",
-  "inv.toggle_hint": "Bấm lại vào phe để gỡ ra."
+  "inv.toggle_hint": "Bấm lại vào phe để gỡ ra.",
+  "inv.cooldown": "Có thể đổi lại sau {s} giây."
 }

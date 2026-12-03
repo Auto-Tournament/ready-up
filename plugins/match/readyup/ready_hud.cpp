@@ -297,7 +297,8 @@ static bool ViewerTeamShort(const Board& b, uint64_t viewer) {
 static std::string KnifeSpec(const KnifeHudInfo& k, int viewerSide, uint64_t viewer, const std::string& lang) {
   if (k.phase == KnifePhase::Starting) {
     // Orange, not green: green read as "someone already won" (Sivert, 2026-11-24). Green = done / live.
-    return L("id", "knife") + L("kind", T(lang, "spec.knife_round")) + L("title", T(lang, "spec.winners_pick"));
+    // "Knife only" (Sivert, 2026-12-03): what the round allows, the buy menu is shut too.
+    return L("id", "knife") + L("kind", T(lang, "spec.knife_only")) + L("title", T(lang, "spec.winners_pick"));
   }
   const std::string secs = std::to_string(std::max(0, k.secondsLeft));
   if (viewerSide == k.winnerCs && k.captain && viewer != k.captain) {

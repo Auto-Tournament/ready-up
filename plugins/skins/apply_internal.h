@@ -45,6 +45,11 @@ int ItemAccountIdOffset();    // CEconItemView::m_iAccountID (may be -1)
 uint64_t WritePaint(void* ownerEconEntity, void* itemView, uint64_t steamid64, const WeaponSkinEntry& skin);
 // CEconItemView::m_iItemID now.
 uint64_t ItemIdOf(void* itemView);
+void SetItemId(void* itemView, uint64_t id);
+// The item's attribute count (networked = m_NetworkedDynamicAttributes, else m_AttributeList), -1 =
+// unknown; TrimAttributes shrinks a list back to `count` (gloves taken off: our paint goes).
+int AttributeCount(void* itemView, bool networked);
+bool TrimAttributes(void* itemView, bool networked, int count);
 
 void* EconItemViewOfWeapon(void* weapon);
 

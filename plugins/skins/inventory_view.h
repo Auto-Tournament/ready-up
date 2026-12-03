@@ -58,7 +58,10 @@ int64_t FirstItem(const Inventory& inv);
 std::string GridSpec(const Inventory& inv, const std::string& tab, int page, const Text& tr, int64_t picked = 0);
 // The item panel beside the grid (drawer.*, appended to GridSpec; always shown): the picture, its
 // facts and a toggle per side: CT and T, or the one side that buys it. Clicks: "#side <id> <team>".
-std::string DetailSpec(const Item& it, bool pending, const Text& tr);
+// cooldown: whole seconds left before the next change (0 = none): the toggles are off and the hint
+// counts down. cooldownBar: drawer.cd for the bar (the cooldown's seconds when the panel first drew
+// it, kept for its whole run so the client's drain is not restarted).
+std::string DetailSpec(const Item& it, bool pending, const Text& tr, int cooldown = 0, int cooldownBar = 0);
 // The item panel with nothing to show: no items, or skins off.
 std::string EmptyDetailSpec(const Inventory& inv, const Text& tr);
 

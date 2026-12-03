@@ -170,6 +170,7 @@
   "spec.hold_ready": "E를 길게 눌러 준비, 또는 입력",
   "spec.hold_unready": "E를 길게 눌러 준비 취소, 또는 입력",
   "spec.knife_round": "칼전",
+  "spec.knife_only": "칼만",
   "spec.winners_pick": "모두 처치하고 진영을 고르세요",
   "spec.you_won_knife": "칼전 승리",
   "spec.which_side": "어느 진영을 고를까요?",

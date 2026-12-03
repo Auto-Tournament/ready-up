@@ -170,6 +170,7 @@
   "spec.hold_ready": "กด E ค้างไว้เพื่อพร้อม หรือพิมพ์",
   "spec.hold_unready": "กด E ค้างไว้เพื่อยกเลิกความพร้อม หรือพิมพ์",
   "spec.knife_round": "รอบมีด",
+  "spec.knife_only": "มีดเท่านั้น",
   "spec.winners_pick": "ฆ่าให้หมดเพื่อเลือกฝั่ง",
   "spec.you_won_knife": "ทีมคุณชนะรอบมีด",
   "spec.which_side": "จะเลือกฝั่งไหน?",

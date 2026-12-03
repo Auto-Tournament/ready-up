@@ -34,6 +34,8 @@ struct View {
   bool waiting = true;    // no answer from the platform yet
   bool pending = false;   // an equip sent, its answer not back
   int64_t queueSkin = 0;  // the skin of the steps still to send (a side click's second step)
+  int cdShown = 0;        // the cooldown seconds last drawn (a redraw when it changes)
+  int cdBar = 0;          // drawer.cd of the cooldown being drawn (0 = none)
   std::vector<inv::EquipStep> queue;
   double sentAt = 0;
 };
@@ -41,6 +43,22 @@ struct View {
 std::map<int, View> g_views;                    // slot -> open inventory
 std::map<uint64_t, inv::Inventory> g_inventory;  // steamid64 -> the platform's last answer
 double g_now = 0;
+// After an equip, the next one waits this long (per player, so reopening .skins does not skip it):
+// every change swaps the player's weapons, and spam is what broke them (Sivert, 2026-12-03: "a
+// small cooldown, visible in the HUD, and you can't press it"; 5 s was overkill, 1 s).
+constexpr double kEquipCooldownSeconds = 1.0;
+std::map<uint64_t, double> g_equipCooldownUntil;
+
+// Whole seconds of cooldown left for this player (0 = none).
+int CooldownLeft(uint64_t sid) {
+  const auto it = g_equipCooldownUntil.find(sid);
+  if (it == g_equipCooldownUntil.end() || g_now >= it->second) return 0;
+  return static_cast<int>(it->second - g_now + 0.999);
+}
+// Prefetch: each player's inventory is asked for once they are in, so `.skins` draws at once
+// instead of after a round trip to the platform (Sivert, 2026-11-27: "takes like a solid second").
+std::map<uint64_t, double> g_prefetchAt;  // steamid64 -> when it was last asked for
+double g_nextPrefetchScan = 0;
 
 const ru_fleet_v1* Fleet() {
   auto* f = static_cast<const ru_fleet_v1*>(g_api->get_interface(g_api->self, RU_FLEET_IFACE_NAME, 1));
@@ -97,7 +115,11 @@ void Draw(int slot) {
         if (i.id == v.picked) item = &i;
     }
     spec = inv::GridSpec(inv->second, v.tab, v.page, tr, item ? item->id : 0);
-    spec += item ? inv::DetailSpec(*item, v.pending, tr) : inv::EmptyDetailSpec(inv->second, tr);
+    const int cd = CooldownLeft(v.steamid64);
+    if (cd > 0 && v.cdBar == 0) v.cdBar = cd;  // the bar drains from here over what is left
+    if (cd == 0) v.cdBar = 0;
+    v.cdShown = cd;
+    spec += item ? inv::DetailSpec(*item, v.pending, tr, cd, v.cdBar) : inv::EmptyDetailSpec(inv->second, tr);
   }
   h->menu(slot, kMenuOwner, spec.c_str(), &OnClick, nullptr);
 }
@@ -155,8 +177,9 @@ void OnClick(void*, int slot, const char* command) {
   } else if (c.rfind("#pick ", 0) == 0) {
     v.picked = std::atoll(arg(0).c_str());
   } else if (c.rfind("#side ", 0) == 0) {
-    // A side's toggle: on, or off again (Sivert, 2026-11-26). Ignored while a change is on its way.
-    if (v.pending) return;
+    // A side's toggle: on, or off again (Sivert, 2026-11-26). Ignored while a change is on its way,
+    // and in the cooldown after one.
+    if (v.pending || CooldownLeft(v.steamid64) > 0) return;
     auto inv = g_inventory.find(v.steamid64);
     if (inv == g_inventory.end()) return;
     const int64_t skin = std::atoll(arg(0).c_str());
@@ -168,6 +191,7 @@ void OnClick(void*, int slot, const char* command) {
     if (steps.empty() || !SendStep(v, skin, steps.front())) return;
     v.queue.assign(steps.begin() + 1, steps.end());
     v.queueSkin = skin;
+    g_equipCooldownUntil[v.steamid64] = g_now + kEquipCooldownSeconds;
   } else {
     return;
   }
@@ -226,6 +250,23 @@ void OpenInventory(int slot, uint64_t steamid64) {
 
 void InventoryTick(double now) {
   g_now = now;
+  // Once a second: a connected player with no inventory here yet is asked for (again after 30 s
+  // without an answer). Only on a platform link, only with the HUD on for them.
+  if (now >= g_nextPrefetchScan && Fleet() && Hud()) {
+    g_nextPrefetchScan = now + 1.0;
+    for (int slot = 0; slot < 64; ++slot) {
+      ru_player p{};
+      p.struct_size = sizeof(p);
+      if (!g_api->get_player(g_api->self, slot, &p) || !p.connected || p.is_bot || !p.steamid64) continue;
+      if (g_inventory.count(p.steamid64) || HudOff(p.steamid64)) continue;
+      auto at = g_prefetchAt.find(p.steamid64);
+      if (at != g_prefetchAt.end() && now - at->second < 30.0) continue;
+      g_prefetchAt[p.steamid64] = now;
+      Json q = Json::Object();
+      q["steamid64"] = std::to_string(p.steamid64);
+      Send("skins.inventory_request", q);
+    }
+  }
   for (auto it = g_views.begin(); it != g_views.end();) {
     const int slot = it->first;
     ru_player p{};
@@ -237,6 +278,8 @@ void InventoryTick(double now) {
     }
     ++it;
     View& v = g_views[slot];
+    // The cooldown's countdown (and the toggles back on when it ends): a redraw when its second changes.
+    if (!v.waiting && CooldownLeft(v.steamid64) != v.cdShown) Draw(slot);
     if ((v.waiting || v.pending) && now - v.sentAt > 6.0) {  // no answer: ask again
       v.pending = false;
       v.queue.clear();
@@ -250,6 +293,8 @@ void InventoryForgetAll() {
     if (const ru_hud_v1* h = Hud()) h->menu(RU_HUD_ALL, kMenuOwner, "", nullptr, nullptr);
   g_views.clear();
   g_inventory.clear();
+  g_prefetchAt.clear();
+  g_equipCooldownUntil.clear();
 }
 
 }  // namespace skins

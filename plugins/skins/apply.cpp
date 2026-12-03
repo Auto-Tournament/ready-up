@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -56,6 +57,7 @@ struct Offsets {
   int item_attrList = -1;    // CAttributeList (embedded)
   int item_netAttrs = -1;    // CAttributeList (embedded)
   int item_customName = -1;  // char[161]
+  int list_attrs = -1;       // CAttributeList::m_Attributes (CUtlVector: size first); optional
 };
 
 Offsets& Off() {
@@ -92,6 +94,7 @@ bool ResolveOffsets() {
   o.item_attrList = F("CEconItemView", "m_AttributeList");
   o.item_netAttrs = F("CEconItemView", "m_NetworkedDynamicAttributes");
   o.item_customName = F("CEconItemView", "m_szCustomName");
+  o.list_attrs = F("CAttributeList", "m_Attributes");
 
   const int required[] = {o.ctrl_steamId,  o.ctrl_playerPawn, o.ent_teamNum,  o.ent_lifeState, o.pawn_weaponServices,
                           o.ws_myWeapons,  o.econ_attrMgr,    o.econ_fbPaint, o.econ_fbSeed,   o.econ_fbWear,
@@ -149,6 +152,41 @@ int ItemAccountIdOffset() { return Off().item_accountId; }
 // Writes paint/seed/wear/StatTrak/nametag onto an econ item view + the owning entity's fallback
 // fields. Used for weapons (owner = the weapon entity) and gloves (owner = nullptr).
 uint64_t ItemIdOf(void* itemView) { return Rd<uint64_t>(itemView, Off().item_id); }
+
+// CAttributeList::m_Attributes is a CUtlVector: int32 size, pad, memory, int32 allocation count
+// (the layout the HUD plugin reads these networked vectors with, hud_vec.h). nullptr = not that.
+int32_t* AttrSize(void* itemView, bool networked) {
+  auto& o = Off();
+  const int list = networked ? o.item_netAttrs : o.item_attrList;
+  if (o.list_attrs < 0 || list < 0) return nullptr;
+  auto* v = static_cast<unsigned char*>(itemView) + list + o.list_attrs;
+  int32_t size = 0, alloc = 0;
+  std::memcpy(&size, v, sizeof(size));
+  std::memcpy(&alloc, v + 16, sizeof(alloc));
+  if (size < 0 || alloc < size || alloc > 1024) return nullptr;
+  return reinterpret_cast<int32_t*>(v);
+}
+
+int AttributeCount(void* itemView, bool networked) {
+  const int32_t* n = AttrSize(itemView, networked);
+  return n ? *n : -1;
+}
+
+bool TrimAttributes(void* itemView, bool networked, int count) {
+  int32_t* n = AttrSize(itemView, networked);
+  if (!n || count < 0) return false;
+  if (*n > count) *n = count;  // the attributes past it are ours: dropped, never freed or grown
+  return true;
+}
+
+// The item id fields (0 = no item): gloves taken off (TakeOffWornGloves) get the player's own
+// glove item's id back, or none.
+void SetItemId(void* itemView, uint64_t id) {
+  auto& o = Off();
+  Wr<uint64_t>(itemView, o.item_id, id);
+  Wr<uint32_t>(itemView, o.item_idLow, static_cast<uint32_t>(id & 0xFFFFFFFFu));
+  Wr<uint32_t>(itemView, o.item_idHigh, static_cast<uint32_t>(id >> 32));
+}
 
 uint64_t WritePaint(void* ownerEconEntity, void* itemView, uint64_t steamid64, const WeaponSkinEntry& skin) {
   auto& o = Off();
@@ -390,6 +428,7 @@ struct PlayerState {
   bool wasAlive = false;
   int cosmeticsPass = -1;      // next index into kCosmeticPassTicks, -1 = none pending
   long long spawnTick = 0;
+  bool glovesOffDue = false;   // this spawn's cosmetics ran: gloves taken off may come off once now
 };
 
 struct WeaponState {
@@ -406,7 +445,16 @@ struct WeaponState {
   // A knife swapped to another knife is painted again here: the client rebuilds the model from
   // the new VData after the first paint and drew it vanilla (a T-side karambit, 2026-10-15).
   long long repaintAt = 0;
+  // Repaints still to come after repaintAt (a swapped knife gets two: a quarter second and a second
+  // later; a knife given in hand mid-draw was rebuilt after the first and showed vanilla, 2026-11-27).
+  int repaintsLeft = 0;
+  bool botKnife = false;  // a bot's knife: given its random knife type (BotKnife), or left alone
 };
+
+// Bots carry a random knife, vanilla (no paint): a server full of bots looks less like a test
+// (Sivert, 2026-12-03). Swapped on the knife's first tick, as a player's is.
+constexpr int kBotKnifeDefs[] = {500, 503, 505, 506, 507, 508, 509, 512, 514, 515,
+                                 516, 517, 518, 519, 520, 521, 522, 523, 525, 526};
 
 // Cosmetics (agent model, gloves, default_gloves bodygroup) are applied on these ticks after the
 // spawn frame. The game can re-apply its own model/gloves shortly after spawning, and a freshly
@@ -424,12 +472,24 @@ bool g_spawnRequested[65] = {};
 long long g_reapplyAt[65] = {};
 // Repaint what the player holds (no re-give): their first loadout arrived after they spawned.
 std::atomic<bool> g_repaintNow[65] = {};
+// A changed loadout: repaint what the player holds (the knife swapped too), never a re-give. A
+// re-give on every equip crashed clients (CopyExistingEntity, 2026-11-26).
+std::atomic<bool> g_repaintHeldOnly[65] = {};
+// The last such repaint per slot (g_tick): in warmup at most one a second, so equips in a row are
+// one repaint, not one each (Sivert, 2026-11-27: allow changes, not spam).
+long long g_lastChangeRepaint[65] = {};
+// A knife of another type to give in place of the held one, from this tick (0 = none).
+long long g_knifeRegiveAt[65] = {};
+constexpr long long kChangeRepaintGapTicks = 64;
 // The last round restart (round_prestart / round_start: mp_restartgame, a match going live, a
 // new round), team change or disconnect. A re-give within kRestartQuietTicks of one is put off: weapons re-given while the
 // restart deletes and recreates them crashed a server (WriteEnterPVS: GetEntServerClass failed,
 // 2026-10-14, a loadout that arrived as the match went live).
 long long g_roundChangeTick = -1000000;
-constexpr long long kRestartQuietTicks = 96;
+// A quarter second: a round reset deletes and recreates its entities in its own frame (a restart
+// still pending is g_restartPendingNow). 1.5 s only made knife and glove changes late (Sivert,
+// 2026-12-03: "why not 0.25 s in").
+constexpr long long kRestartQuietTicks = 16;
 // This tick is inside the quiet window (set once per tick in the tick function).
 bool g_restartQuietNow = false;
 // CS2 has a round restart pending this tick (CCSGameRules::m_bGameRestart).
@@ -472,10 +532,17 @@ struct PendingRefresh {
 PendingRefresh g_refresh[64];
 bool g_giveBroken = false;  // a give failed: no more refreshes this session (repaint instead)
 
+// A weapon is taken with its Kill input (ru_api 1.23 entity_input), not entity_remove: deleted under
+// the player who held it, a client later crashed (CopyExistingEntity: missing client entity 71,
+// 2026-11-27, after a kill; 304 on 2026-11-26). Kill runs the game's own removal, as WeaponPaints'
+// "Kill" I/O event does. Without entity_input nothing is swapped: a new look comes with a new life.
 bool CanRefresh() {
-  return !g_giveBroken && g_api && RU_API_HAS(g_api, player_give_item) && g_api->player_give_item && RU_API_HAS(g_api, entity_remove) &&
-         g_api->entity_remove;
+  return !g_giveBroken && g_api && RU_API_HAS(g_api, player_give_item) && g_api->player_give_item &&
+         RU_API_HAS(g_api, entity_input) && g_api->entity_input;
 }
+// Ticks from the Kill to the give: the kill has gone through (WeaponPaints: kill at 0.1 s, give at
+// 0.23 s). Two ticks before, together with the delete, preceded the crashes.
+constexpr long long kRefreshGiveTicks = 15;
 
 bool SkipOnRefresh(const std::string& dn) {
   static const char* const kSkip[] = {"weapon_c4",       "weapon_hegrenade", "weapon_flashbang", "weapon_smokegrenade",
@@ -501,7 +568,12 @@ std::string GiveName(const std::string& dn, int defindex, int team) {
   }
 }
 
-bool RefreshHeldWeapons(int slot) {
+bool LookChanged(void* weapon, uint64_t steamid64, int team);  // below
+bool GlovesMayChangeNow();                                     // below
+int GameWarmup();                                              // below
+
+// changedOnly: only the weapons whose look the loadout changed are taken and given again.
+bool RefreshHeldWeapons(int slot, bool changedOnly = false) {
   if (slot < 0 || slot >= 64 || !CanRefresh()) return false;
   auto& o = Off();
   static const int kActive = SchemaOffset("CPlayer_WeaponServices", "m_hActiveWeapon");
@@ -522,7 +594,6 @@ bool RefreshHeldWeapons(int slot) {
 
   PendingRefresh pr;
   pr.steamid64 = steamid64;
-  std::vector<void*> remove;
   PendingGive inHand;
   bool haveInHand = false;
   for (int i = 0; i < count; ++i) {
@@ -532,6 +603,7 @@ bool RefreshHeldWeapons(int slot) {
     if (!dnp) continue;
     const std::string dn = dnp;
     if (SkipOnRefresh(dn)) continue;
+    if (changedOnly && !LookChanged(weapon, steamid64, team)) continue;
     const uint64_t xuid = (static_cast<uint64_t>(Rd<uint32_t>(weapon, o.econ_xuidHigh)) << 32) |
                           Rd<uint32_t>(weapon, o.econ_xuidLow);
     if (xuid != 0 && xuid != steamid64) continue;
@@ -539,7 +611,8 @@ bool RefreshHeldWeapons(int slot) {
     g.cls = GiveName(dn, Rd<uint16_t>(EconItemViewOfWeapon(weapon), o.item_defIndex), team);
     if (kClip >= 0) g.clip = Rd<int32_t>(weapon, kClip);
     if (kReserve >= 0) g.reserve = Rd<int32_t>(weapon, kReserve);
-    remove.push_back(weapon);
+    // Taken with its Kill input (CanRefresh); one it refuses stays as it is and is not given again.
+    if (g_api->entity_input(g_api->self, weapon, "Kill") != 1) continue;
     if (handles[i] == active) {
       inHand = g;
       haveInHand = true;
@@ -547,13 +620,59 @@ bool RefreshHeldWeapons(int slot) {
       pr.gives.push_back(g);
     }
   }
-  if (haveInHand) pr.gives.push_back(inHand);
+  if (haveInHand) pr.gives.push_back(inHand);  // the weapon in hand is given last: in hand again
   if (pr.gives.empty()) return false;
-  for (void* w : remove) g_api->entity_remove(g_api->self, w);
-  pr.at = g_tick + 2;
+  pr.at = g_tick + kRefreshGiveTicks;
   g_refresh[slot] = std::move(pr);
-  if (DebugOn()) Log(RU_LOG_DEBUG, "refresh: slot %d, %zu weapon(s)", slot, g_refresh[slot].gives.size());
+  if (DebugOn()) Log(RU_LOG_DEBUG, "refresh: slot %d, %zu weapon(s) killed at tick %lld", slot, g_refresh[slot].gives.size(), g_tick);
   return true;
+}
+
+// The loadout gives this held weapon another look than the one we last wrote on it: another knife
+// type, or another paint (wear, seed). Writing it on a weapon the client already has does not show:
+// the client keeps the old look, also when the entity is sent in full; a knife changed in type is
+// drawn vanilla (2026-10-15, again 2026-11-27). Only a new weapon shows it, as after a death.
+bool LookChanged(void* weapon, uint64_t steamid64, int team) {
+  auto& o = Off();
+  const uint32_t handle = g_api->entity_handle_of(g_api->self, weapon);
+  // A per-player paint (Midas) is that plugin's: it refreshes its own weapons.
+  if (g_paintOverride.count(steamid64)) return false;
+  // Not painted yet (just given, or first seen this tick): it gets the newest loadout on sight.
+  if (const auto w = g_weapons.find(handle); w == g_weapons.end() || !w->second.done) return false;
+  void* item = EconItemViewOfWeapon(weapon);
+  int defindex = Rd<uint16_t>(item, o.item_defIndex);
+  const auto st = handle != 0xFFFFFFFFu ? g_weaponStamps.find(handle) : g_weaponStamps.end();
+  if (IsKnifeDesigner(EntityDesignerName(weapon))) {
+    const auto want = FindKnifeClassname(steamid64, team);
+    const std::optional<int> wantDef = want ? KnifeClassnameToDefindex(*want) : std::nullopt;
+    // Unequipped: a knife we swapped in goes back to the side's own knife at once (a new one). A
+    // knife the game gave (stock, or the player's own Steam knife) is never touched.
+    if (!wantDef) return g_knifeSwaps.Swapped(handle, steamid64);
+    if (*wantDef != defindex) return true;
+    defindex = *wantDef;
+  }
+  const auto skin = FindWeaponSkin(steamid64, team, defindex);
+  // Unequipped: a weapon we painted goes back to how the game gives it (a new one, unpainted).
+  if (!skin || skin->paint_id <= 0) return st != g_weaponStamps.end();
+  if (st == g_weaponStamps.end()) return true;
+  return !StampMatches(st->second, st->second.itemId, defindex, skin->paint_id, skin->seed, skin->wear);
+}
+
+// Any weapon the player holds has a changed look (LookChanged).
+bool AnyHeldLookChanged(int slot, uint64_t steamid64, int team) {
+  auto& o = Off();
+  void* controller = EntityByIndex(slot + 1);
+  void* pawn = controller ? EntityFromHandle(Rd<uint32_t>(controller, o.ctrl_playerPawn)) : nullptr;
+  void* ws = pawn ? Rd<void*>(pawn, o.pawn_weaponServices) : nullptr;
+  if (!ws) return false;
+  const int count = Rd<int32_t>(ws, o.ws_myWeapons);
+  const uint32_t* handles = Rd<const uint32_t*>(ws, o.ws_myWeapons + 8);
+  if (!handles || count <= 0 || count > 64) return false;
+  for (int i = 0; i < count; ++i) {
+    void* weapon = EntityFromHandle(handles[i]);
+    if (weapon && LookChanged(weapon, steamid64, team)) return true;
+  }
+  return false;
 }
 
 // The player in this slot holds a knife now (a live entity in their weapon list). A refresh whose
@@ -599,6 +718,7 @@ void RunPendingRefresh() {
         g_giveBroken = true;
         continue;
       }
+      if (DebugOn()) Log(RU_LOG_DEBUG, "refresh: gave %s to slot %d at tick %lld", g.cls.c_str(), slot, g_tick);
       if (kClip >= 0 && g.clip >= 0) Wr<int32_t>(w, kClip, g.clip);
       if (kReserve >= 0 && g.reserve >= 0) Wr<int32_t>(w, kReserve, g.reserve);
     }
@@ -625,6 +745,28 @@ void ProcessPlayer(int slot, void* controller) {
             if (st.firstSeen == 0) st.firstSeen = g_tick;
             st.lastSeen = g_tick;
             if (!st.done) st.botOwned = true;
+            // A new knife: a random knife type. Not while a restart is pending (it hands out new
+            // knives, swapped on their first tick), and only on that first tick or the next: one the
+            // client has drawn already stays as it is (a swap on a drawn knife shows vanilla anyway).
+            if (!st.botKnife && !g_restartPendingNow && g_tick - st.firstSeen <= 1) {
+              void* knife = EntityFromHandle(hs[i]);
+              if (knife && IsKnifeDesigner(EntityDesignerName(knife))) {
+                st.botKnife = true;
+                void* item = EconItemViewOfWeapon(knife);
+                const int held = Rd<uint16_t>(item, o.item_defIndex);
+                if (held == kStockKnifeCt || held == kStockKnifeT) {
+                  const size_t kinds = sizeof(kBotKnifeDefs) / sizeof(kBotKnifeDefs[0]);
+                  const int def = kBotKnifeDefs[(std::hash<uint64_t>{}((static_cast<uint64_t>(hs[i]) << 20) ^
+                                                                       static_cast<uint64_t>(g_tick))) % kinds];
+                  if (ChangeSubclass(knife, std::to_string(def).c_str())) {
+                    Wr<uint16_t>(item, o.item_defIndex, static_cast<uint16_t>(def));
+                    Wr<int32_t>(item, o.item_quality, 3);
+                    MarkEntityFullyChanged(knife);
+                    if (DebugOn()) Log(RU_LOG_DEBUG, "bot knife: slot %d def=%d", slot, def);
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -640,6 +782,7 @@ void ProcessPlayer(int slot, void* controller) {
   void* pawn = EntityFromHandle(pawnHandle);
   if (!pawn) {
     ps.wasAlive = false;
+    ForgetWornGloves(steamid64);
     return;
   }
   const int team = Rd<uint8_t>(pawn, o.ent_teamNum);
@@ -664,6 +807,7 @@ void ProcessPlayer(int slot, void* controller) {
   }
   if (team != 2 && team != 3) {
     ps.wasAlive = false;
+    ForgetWornGloves(steamid64);
     return;
   }
   // The player's first loadout came after their spawn (a server without a match: it is asked
@@ -678,6 +822,27 @@ void ProcessPlayer(int slot, void* controller) {
     if (DebugOn()) Log(RU_LOG_DEBUG, "first loadout after spawn: %s slot %d", refreshed ? "re-giving" : "repainting", slot);
   }
 
+  if (alive && g_repaintHeldOnly[slot].exchange(false)) {
+    g_spawnRequested[slot] = true;  // gloves and agent again too
+    // The weapons whose look changed are taken and given again (a new weapon is painted on
+    // sight); the rest are left alone. Never during a round restart: it waits until it settled.
+    if (AnyHeldLookChanged(slot, steamid64, team)) g_knifeRegiveAt[slot] = g_tick;
+    if (DebugOn()) Log(RU_LOG_DEBUG, "changed loadout: repainting slot %d", slot);
+  }
+  if (alive && g_knifeRegiveAt[slot] != 0 && g_tick >= g_knifeRegiveAt[slot]) {
+    // A swap still on its way (removed, not given yet): a second one would replace its gives and
+    // a weapon went missing or unpainted when changes came fast (Sivert, 2026-11-27). After it.
+    if (restartQuiet || g_restartPendingNow || g_refresh[slot].at != 0) {
+      g_knifeRegiveAt[slot] = g_tick + 16;  // after the restart / the swap in flight
+    } else {
+      g_knifeRegiveAt[slot] = 0;
+      const bool given = AnyHeldLookChanged(slot, steamid64, team) && RefreshHeldWeapons(slot, /*changedOnly=*/true);
+      if (DebugOn()) Log(RU_LOG_DEBUG, "changed loadout: changed weapons %s for slot %d", given ? "re-given" : "none", slot);
+    }
+  } else if (!alive) {
+    g_knifeRegiveAt[slot] = 0;  // a new life brings a new knife anyway
+  }
+
   if (alive && (!ps.wasAlive || ps.pawnHandle != pawnHandle || g_spawnRequested[slot])) {
     // Fresh spawn (or a respawn on the same pawn): apply now and on the follow-up passes.
     ps.cosmeticsPass = 0;
@@ -686,7 +851,10 @@ void ProcessPlayer(int slot, void* controller) {
   }
   ps.wasAlive = alive;
   ps.pawnHandle = pawnHandle;
-  if (!alive) return;
+  if (!alive) {
+    ForgetWornGloves(steamid64);  // gloves taken off come off on the next life
+    return;
+  }
 
   // Gloves and the agent model rebuild things on the client (the glove counter, a full re-send of
   // the pawn). Done while CS2 restarts the round, the client crashed (CopyExistingEntity, a player
@@ -700,10 +868,25 @@ void ProcessPlayer(int slot, void* controller) {
     // Anything first seen on our first active tick may already have been networked.
     const bool late = g_tick > ps.spawnTick + 1 || ps.spawnTick == g_activeSince;
     if (ApplySpawnCosmetics(pawn, steamid64, team, late)) {
-      if (++ps.cosmeticsPass >= kCosmeticPassCount) ps.cosmeticsPass = -1;
+      if (++ps.cosmeticsPass >= kCosmeticPassCount) {
+        ps.cosmeticsPass = -1;
+        ps.glovesOffDue = true;
+      }
     } else if (g_tick - ps.spawnTick > kRetryTicks) {
       ps.cosmeticsPass = -1;  // loadout never loaded — give up for this spawn
+      ps.glovesOffDue = true;
     }
+  }
+
+  // Gloves taken off come off here, as a knife swap does: never in a round restart (the reset
+  // snapshot crashed a client, 2026-12-03), and never mid-round. Live, only once per spawn, after
+  // that spawn's cosmetics: a change made in freeze time waits for the next round, as the knife does
+  // (Sivert, 2026-12-03: "always next round"). In warmup at once.
+  const bool warm = GameWarmup() == 1 || WarmupLike();
+  if (!restartQuiet && !g_restartPendingNow && ps.cosmeticsPass < 0 && (warm || ps.glovesOffDue) &&
+      GlovesMayChangeNow()) {
+    ps.glovesOffDue = false;
+    (void)TakeOffWornGloves(pawn, steamid64, team);
   }
 
   if (refreshed) return;  // the new weapons arrive in two ticks
@@ -716,12 +899,17 @@ void ProcessPlayer(int slot, void* controller) {
 
   for (int i = 0; i < count; ++i) {
     const uint32_t h = handles[i];
-    if (repaintHeld && !g_weapons[h].external) g_weapons[h] = WeaponState{};
+    // A repaint of what the player holds: the client already has these weapons, so they count as
+    // seen before this tick (`late`), and the new paint is sent in full. As "first seen now" the
+    // server repainted but the client kept the old look (Sivert, 2026-11-27: the knife only changed
+    // after dying, i.e. on a new weapon).
+    const bool repaintThis = repaintHeld && !g_weapons[h].external;
+    if (repaintThis) g_weapons[h] = WeaponState{};
     WeaponState& st = g_weapons[h];
-    if (st.firstSeen == 0) st.firstSeen = g_tick;
+    if (st.firstSeen == 0) st.firstSeen = repaintThis ? g_tick - 1 : g_tick;
     st.lastSeen = g_tick;
     if (st.done && st.repaintAt != 0 && g_tick >= st.repaintAt) {
-      st.repaintAt = 0;
+      st.repaintAt = st.repaintsLeft-- > 0 ? g_tick + 48 : 0;
       if (void* again = EntityFromHandle(h)) {
         bool legacy = false;
         (void)ProcessWeapon(again, steamid64, team, /*late=*/true, &legacy, /*force=*/true);
@@ -756,7 +944,10 @@ void ProcessPlayer(int slot, void* controller) {
     if (ProcessWeapon(weapon, steamid64, team, late, &st.legacyPending) == WeaponResult::kDone ||
         g_tick - st.firstSeen > kRetryTicks) {
       st.done = true;
-      if (g_lastSwappedKnife) st.repaintAt = g_tick + 16;  // about a quarter second
+      if (g_lastSwappedKnife) {
+        st.repaintAt = g_tick + 16;  // about a quarter second
+        st.repaintsLeft = 1;         // and once more a second later
+      }
     }
   }
 }
@@ -777,6 +968,7 @@ void PruneWeapons() {
 namespace {
 void RunWarmupRegive();
 bool GameRestartPending();
+bool GlovesMayChangeNow();
 }  // namespace
 
 void GameFrameTick() {
@@ -803,6 +995,7 @@ void GameFrameTick() {
     g_weaponStamps.clear();
     for (auto& p : g_players) p = PlayerState{};
     for (auto& r : g_reapplyAt) r = 0;
+    ForgetAllWornGloves();
   }
 
   g_restartPendingNow = GameRestartPending();
@@ -896,11 +1089,23 @@ bool ExternalPaintReady() {
          ResolveOffsets();
 }
 
+bool TakeNextSpawnRepaint(uint64_t steamid64);  // below
+
 void RequestSpawnCosmetics(int slot) {
-  if (slot >= 0 && slot < 65) g_spawnRequested[slot] = true;
+  if (slot < 0 || slot >= 65) return;
+  g_spawnRequested[slot] = true;
+  // The loadout changed since their last spawn (an equip in .skins or on the site, mid-round): a
+  // player who lived through the round keeps the same knife and guns, which were painted when
+  // first seen, so they are repainted now (the knife swapped too). New weapons get it anyway.
+  if (slot < 64 && TakeNextSpawnRepaint(g_players[slot].steamid64)) g_repaintHeldOnly[slot] = true;
 }
 
-void NoteRoundChange() { g_roundChangeTick = g_tick; }
+void NoteRoundChange() {
+  g_roundChangeTick = g_tick;
+  // Tick stamps for crash hunts: what the plugin did around a round change (a client crashed on a
+  // round reset with no swap of ours in that frame, 2026-12-03).
+  if (DebugOn()) Log(RU_LOG_DEBUG, "round change at tick %lld", g_tick);
+}
 
 void RequestReapply(int slot) {
   if (slot >= 0 && slot < 65) g_reapplyAt[slot] = g_tick + 64;
@@ -916,6 +1121,22 @@ void QueueFirstLoadoutRepaint(uint64_t steamid64) {
   if (steamid64 == 0) return;
   std::lock_guard<std::mutex> lk(g_regiveMu);
   g_firstRepaint.insert(steamid64);
+}
+
+// Players whose loadout changed while they were alive: repainted at their next spawn (game thread
+// reads, the fleet thread writes).
+std::unordered_set<uint64_t> g_nextSpawnRepaint;  // guarded by g_regiveMu
+
+void QueueNextSpawnRepaint(uint64_t steamid64) {
+  if (steamid64 == 0) return;
+  std::lock_guard<std::mutex> lk(g_regiveMu);
+  g_nextSpawnRepaint.insert(steamid64);
+}
+
+bool TakeNextSpawnRepaint(uint64_t steamid64) {
+  if (steamid64 == 0) return false;
+  std::lock_guard<std::mutex> lk(g_regiveMu);
+  return g_nextSpawnRepaint.erase(steamid64) > 0;
 }
 
 void QueueWarmupRegive(uint64_t steamid64) {
@@ -963,6 +1184,16 @@ int GameWarmup() {
 
 // CS2 has a restart pending (mp_restartgame, a match going live: CCSGameRules::m_bGameRestart),
 // read through the game rules GameWarmup found.
+// Gloves taken off change now: in warmup (CS2's or Ready Up's) or in freeze time, never mid-round
+// (Sivert, 2026-12-03: they vanished mid-round; "like the knife, next round in freeze time").
+bool GlovesMayChangeNow() {
+  if (GameWarmup() == 1 || WarmupLike()) return true;
+  static int offFreeze = -2;
+  if (offFreeze == -2) offFreeze = g_api->schema_offset(g_api->self, "CCSGameRules", "m_bFreezePeriod");
+  if (offFreeze < 0 || !g_rulesPtr) return false;
+  return *(static_cast<unsigned char*>(g_rulesPtr) + offFreeze) != 0;
+}
+
 bool GameRestartPending() {
   if (GameWarmup() < 0 || g_offGameRestart < 0 || !g_rulesPtr) return false;
   return *(static_cast<unsigned char*>(g_rulesPtr) + g_offGameRestart) != 0;
@@ -979,6 +1210,22 @@ void RunWarmupRegive() {
   }
   for (int slot = 0; slot < 64 && !first.empty(); ++slot) {
     if (g_players[slot].steamid64 != 0 && first.count(g_players[slot].steamid64)) g_repaintNow[slot] = true;
+  }
+  // A changed loadout in warmup: no spawn may come for a while (warmup players stay alive), so the
+  // repaint runs now (Sivert, 2026-11-27: a knife chosen in .skins in warmup did nothing).
+  bool anyPending = false;
+  {
+    std::lock_guard<std::mutex> lk(g_regiveMu);
+    anyPending = !g_nextSpawnRepaint.empty();
+  }
+  if (anyPending && (GameWarmup() == 1 || WarmupLike())) {
+    for (int slot = 0; slot < 64; ++slot) {
+      if (g_tick - g_lastChangeRepaint[slot] < kChangeRepaintGapTicks) continue;  // the next second
+      if (TakeNextSpawnRepaint(g_players[slot].steamid64)) {
+        g_repaintHeldOnly[slot] = true;
+        g_lastChangeRepaint[slot] = g_tick;
+      }
+    }
   }
   if (due.empty()) return;
   // CS2's own warmup, or Ready Up's (a match warmup runs with CS2's warmup ended): swap now.

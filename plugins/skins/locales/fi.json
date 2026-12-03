@@ -32,5 +32,6 @@
   "inv.close_hint": "Sulje: .skins tai ×",
   "inv.empty_title": "Ei vielä skinejä",
   "inv.off_title": "Skinit ovat pois päältä",
-  "inv.toggle_hint": "Napsauta puolta uudelleen poistaaksesi sen."
+  "inv.toggle_hint": "Napsauta puolta uudelleen poistaaksesi sen.",
+  "inv.cooldown": "Voit vaihtaa uudelleen {s} s kuluttua."
 }

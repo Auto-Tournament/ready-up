@@ -109,6 +109,11 @@ std::string ApplyStatus();
 // Dev only: treat bot `slot` as `steamid64` (0 clears). Needs readyup.cfg debug=1.
 bool SetDebugAs(int slot, uint64_t steamid64);
 bool ApplySpawnCosmetics(void* pawn, uint64_t steamid64, int team, bool late);
+// The player died (or left): gloves they took off may come off now, on their next life (cosmetics.cpp).
+void ForgetWornGloves(uint64_t steamid64);
+void ForgetAllWornGloves();
+// Gloves the player took off come off now (the stock hands back). Call only outside a round restart.
+bool TakeOffWornGloves(void* pawn, uint64_t steamid64, int team);
 // player_spawn (game thread): gloves + agent again for that slot on its next alive tick, also
 // when the pawn stayed alive (mp_restartgame, round start).
 void RequestSpawnCosmetics(int slot);
@@ -133,6 +138,9 @@ void NoteRoundChange();
 void QueueWarmupRegive(uint64_t steamid64);
 // A player's first loadout arrived: repaint what they hold (they may have spawned before it).
 void QueueFirstLoadoutRepaint(uint64_t steamid64);
+// A changed loadout (not the first): what the player holds is repainted at their next spawn, so
+// the knife and guns a round's survivor carries over get it too (they were painted on first sight).
+void QueueNextSpawnRepaint(uint64_t steamid64);
 
 // ---- StatTrak (stattrak.cpp) -------------------------------------------------------------
 void OnPlayerDeath(const ru_game_event* ev);

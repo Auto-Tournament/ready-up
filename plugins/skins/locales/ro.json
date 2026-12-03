@@ -32,5 +32,6 @@
   "inv.close_hint": "Închide: .skins sau ×",
   "inv.empty_title": "Încă nu ai skinuri",
   "inv.off_title": "Skinurile sunt oprite",
-  "inv.toggle_hint": "Apasă din nou pe parte ca să-l scoți."
+  "inv.toggle_hint": "Apasă din nou pe parte ca să-l scoți.",
+  "inv.cooldown": "Poți schimba din nou în {s} s."
 }

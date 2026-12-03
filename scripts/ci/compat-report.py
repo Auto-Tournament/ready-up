@@ -338,6 +338,7 @@ API_SURFACE = {
     "entity_handle_of": _ENTSYS,
     "entity_classname": _ENTSYS,
     "entity_remove": _ENTSYS,
+    "entity_input": _ENTSYS + ["CEntityInstance_AcceptInput"],
     "entity_mark_changed": ["CBaseEntity_NetworkStateChanged", "CEntityInstance::NetworkStateChanged"],
     "econ_attr_set_by_name": ["CAttributeList_SetOrAddAttributeValueByName"],
     "entity_change_subclass": ["CBaseEntity_ChangeSubclass"],

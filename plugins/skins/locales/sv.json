@@ -32,5 +32,6 @@
   "inv.close_hint": "Stäng: .skins eller ×",
   "inv.empty_title": "Inga skins än",
   "inv.off_title": "Skins är avstängda",
-  "inv.toggle_hint": "Klicka på sidan igen för att ta av den."
+  "inv.toggle_hint": "Klicka på sidan igen för att ta av den.",
+  "inv.cooldown": "Du kan byta igen om {s} s."
 }
