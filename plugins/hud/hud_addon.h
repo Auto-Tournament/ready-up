@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 16;  // 16: the command row 5 px from the top and left (14: .pause, 13: the row)
+constexpr int kAddonVersion = 17;  // 17: the damage card stays with Tab (16: command row margins, 13: the row)
 }  // namespace hud

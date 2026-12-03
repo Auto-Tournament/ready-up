@@ -88,9 +88,11 @@
 .HUD_BUYMENU_VISIBLE .at-card.on { opacity: 0; }
 /* The damage card stays while buying: players check it then (Sivert, 2026-11-26). */
 .HUD_BUYMENU_VISIBLE .at-card.on.b-dmg { opacity: 1; }
-/* Tab (scoreboard) hides every card (see at_ui.css). CS2's win panel, team intro and end of match
-   hide nothing: our HUD shows regardless (Sivert, 2026-12-03). */
+/* Tab (scoreboard) hides every card but the damage card, read beside the scoreboard (see at_ui.css).
+   CS2's win panel, team intro and end of match hide nothing: our HUD shows regardless (Sivert,
+   2026-12-03). */
 .HUD_SCOREBOARD_VISIBLE .at-card { visibility: collapse; }
+.HUD_SCOREBOARD_VISIBLE .at-card.b-dmg { visibility: visible; }
 .HUD_SCOREBOARD_VISIBLE .at-mid { visibility: collapse; }
 /* A second layer of the card's background: one layer renders see-through in CS2 (as on #at_ecard). */
 .at-cardflow { flow-children: down; width: fit-children; height: fit-children; background-color: #140e0ce6; }
