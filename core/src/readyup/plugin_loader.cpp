@@ -41,6 +41,7 @@
 #include <shared_mutex>
 #include <string>
 #include <thread>
+#include <unordered_map>
 #include <cstdio>
 #include <vector>
 
@@ -664,10 +665,38 @@ std::string Trim(std::string s) {
   return s.substr(i);
 }
 
-// Looks `key` up in a `key = value` file. With `section`, only inside `[section]`.
-bool CfgLookup(const std::string& path, const std::string& section, const std::string& key, std::string* out) {
+// A `key = value` file, parsed: [section] (lower case, "" = top level) -> key (lower case) -> the
+// first value given. Kept by path and parsed again only when the file's mtime or size changes (one
+// stat per lookup): config_get read and parsed up to three files per call, on the game thread, and
+// plugins call it every few seconds (midas: 6+ keys every 5 s; Vikunja #486, slow frames).
+struct CfgFile {
+  bool exists = false;
+  int64_t mtimeNs = 0;
+  int64_t size = -1;
+  bool parsed = false;
+  std::unordered_map<std::string, std::unordered_map<std::string, std::string>> sections;
+};
+std::mutex g_cfgMu;  // config_get is game-thread only; the lock is cheap insurance
+std::unordered_map<std::string, CfgFile> g_cfgFiles;
+
+const CfgFile& CfgParsed(const std::string& path) {
+  CfgFile& c = g_cfgFiles[path];
+  struct stat st {};
+  const bool exists = ::stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode);
+  const int64_t mtime = exists ? static_cast<int64_t>(st.st_mtim.tv_sec) * 1000000000LL + st.st_mtim.tv_nsec : 0;
+  const int64_t size = exists ? static_cast<int64_t>(st.st_size) : -1;
+  if (c.parsed && exists == c.exists && mtime == c.mtimeNs && size == c.size) return c;
+  c = CfgFile{};
+  c.exists = exists;
+  c.mtimeNs = mtime;
+  c.size = size;
+  c.parsed = true;
+  if (!exists) return c;
   std::ifstream f(path);
-  if (!f.good()) return false;
+  if (!f.good()) {
+    c.exists = false;
+    return c;
+  }
   std::string line;
   std::string cur;  // current [section], "" = top level
   while (std::getline(f, line)) {
@@ -677,16 +706,26 @@ bool CfgLookup(const std::string& path, const std::string& section, const std::s
       cur = Lower(Trim(line.substr(1, line.size() - 2)));
       continue;
     }
-    if (cur != section) continue;
     const size_t eq = line.find('=');
     if (eq == std::string::npos) continue;
-    if (Lower(Trim(line.substr(0, eq))) != key) continue;
     std::string v = Trim(line.substr(eq + 1));
     if (v.size() >= 2 && (v.front() == '"' || v.front() == '\'') && v.back() == v.front()) v = v.substr(1, v.size() - 2);
-    *out = v;
-    return true;
+    c.sections[cur].emplace(Lower(Trim(line.substr(0, eq))), std::move(v));  // the first one wins
   }
-  return false;
+  return c;
+}
+
+// Looks `key` (lower case) up in a `key = value` file. With `section`, only inside `[section]`.
+bool CfgLookup(const std::string& path, const std::string& section, const std::string& key, std::string* out) {
+  std::lock_guard<std::mutex> lk(g_cfgMu);
+  const CfgFile& c = CfgParsed(path);
+  if (!c.exists) return false;
+  const auto s = c.sections.find(section);
+  if (s == c.sections.end()) return false;
+  const auto k = s->second.find(key);
+  if (k == s->second.end()) return false;
+  *out = k->second;
+  return true;
 }
 
 int ApiConfigGet(ru_plugin* self, const char* key, char* buf, uint32_t len) {
@@ -695,14 +734,16 @@ int ApiConfigGet(ru_plugin* self, const char* key, char* buf, uint32_t len) {
   const std::string name = self->name;
   std::string v;
   bool found = false;
-  const std::string csgo = GetCsgoDirFromModuleDir();
+  // The module's own directory never changes in a process; dladdr + realpath (an lstat per path
+  // part) ran twice on every call before.
+  static const std::string csgo = GetCsgoDirFromModuleDir();
   if (!csgo.empty()) {
     // Top-level keys, or the same keys under a [<plugin>] header (as in readyup.cfg).
     const std::string file = csgo + "/cfg/ReadyUp/" + name + ".cfg";
     found = CfgLookup(file, "", k, &v) || CfgLookup(file, Lower(name), k, &v);
   }
   if (!found) {
-    const std::string dir = GetThisModuleDir();
+    static const std::string dir = GetThisModuleDir();
     if (!dir.empty()) found = CfgLookup(dir + "/readyup.cfg", name, k, &v);
     // Core keys every plugin may read (above the first section): the ruleset (docs/ESPORTS-MODE.md).
     if (!found && !dir.empty() && k == "ruleset") found = CfgLookup(dir + "/readyup.cfg", "", k, &v);
