@@ -428,6 +428,7 @@ struct PlayerState {
   bool wasAlive = false;
   int cosmeticsPass = -1;      // next index into kCosmeticPassTicks, -1 = none pending
   long long spawnTick = 0;
+  bool glovesOffDue = false;   // this spawn's cosmetics ran: gloves taken off may come off once now
 };
 
 struct WeaponState {
@@ -866,17 +867,26 @@ void ProcessPlayer(int slot, void* controller) {
     // Anything first seen on our first active tick may already have been networked.
     const bool late = g_tick > ps.spawnTick + 1 || ps.spawnTick == g_activeSince;
     if (ApplySpawnCosmetics(pawn, steamid64, team, late)) {
-      if (++ps.cosmeticsPass >= kCosmeticPassCount) ps.cosmeticsPass = -1;
+      if (++ps.cosmeticsPass >= kCosmeticPassCount) {
+        ps.cosmeticsPass = -1;
+        ps.glovesOffDue = true;
+      }
     } else if (g_tick - ps.spawnTick > kRetryTicks) {
       ps.cosmeticsPass = -1;  // loadout never loaded — give up for this spawn
+      ps.glovesOffDue = true;
     }
   }
 
   // Gloves taken off come off here, as a knife swap does: never in a round restart (the reset
-  // snapshot crashed a client, 2026-12-03), and never mid-round: in warmup, or in freeze time a
-  // quarter second after the reset.
-  if (!restartQuiet && !g_restartPendingNow && ps.cosmeticsPass < 0 && GlovesMayChangeNow())
+  // snapshot crashed a client, 2026-12-03), and never mid-round. Live, only once per spawn, after
+  // that spawn's cosmetics: a change made in freeze time waits for the next round, as the knife does
+  // (Sivert, 2026-12-03: "always next round"). In warmup at once.
+  const bool warm = GameWarmup() == 1 || WarmupLike();
+  if (!restartQuiet && !g_restartPendingNow && ps.cosmeticsPass < 0 && (warm || ps.glovesOffDue) &&
+      GlovesMayChangeNow()) {
+    ps.glovesOffDue = false;
     (void)TakeOffWornGloves(pawn, steamid64, team);
+  }
 
   if (refreshed) return;  // the new weapons arrive in two ticks
   void* ws = Rd<void*>(pawn, o.pawn_weaponServices);
