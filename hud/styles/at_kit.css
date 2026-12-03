@@ -534,6 +534,8 @@
 
 .at-drow { opacity: 0; transform: translateX( -16px ); transition-property: opacity, transform; transition-duration: 0.15s; }
 .at-card.on .at-drow { opacity: 1; transform: translateX( 0px ); transition-duration: 0.3s; transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 ); }
+/* An opponent with no fight this round (match.so `quiet`): listed for their health left, dimmed. */
+.at-card.on .at-drow.quiet { opacity: 0.5; }
 #at_d0 { transition-delay: 0.15s; }
 #at_d1 { transition-delay: 0.19s; }
 #at_d2 { transition-delay: 0.23s; }

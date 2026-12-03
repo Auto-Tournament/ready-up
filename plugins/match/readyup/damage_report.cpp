@@ -46,13 +46,15 @@ struct Outgoing {
   struct Row {
     std::string name, given, taken, hp;  // given..hp in `lang` (LocalizeRows)
     int dmg = 0, took = 0, health = 0, hitsGiven = 0, hitsTaken = 0;
+    bool quiet = false;  // no hits either way: listed for their health, dimmed
   };
   std::vector<Row> rows;
 };
 
-// The round's damage as the table card (at_kit.xml #at_card, body b-dmg): one row per opponent you
-// hit or who hit you (the others were noise, 2026-11-03), given / taken ("60 in 2") and their
-// health left. The look the .dev menu showed as the
+// The round's damage as the table card (at_kit.xml #at_card, body b-dmg): one row per opponent,
+// given / taken ("60 in 2") and their health left. Every opponent, also the ones with no fight
+// (dimmed, `quiet`): what the last one had left is worth knowing (Sivert, 2026-12-04; from
+// 2026-11-03 only the fights were listed). The look the .dev menu showed as the
 // second variant (2026-10-27: the line card was "ugly").
 constexpr int kCardRows = 5;
 constexpr const char* kKitLayout = "panorama/layout/custom_game/at_kit.xml";
@@ -81,8 +83,8 @@ void FillCard(Outgoing& o, const DamageParticipant& self, const std::vector<Dama
     const auto to = ledger.Dealt(self.key, p.key);
     const auto from = ledger.Dealt(p.key, self.key);
     o.total += to.dmg;
-    if (to.hits == 0 && from.hits == 0) continue;
     Outgoing::Row r;
+    r.quiet = to.hits == 0 && from.hits == 0;
     r.name = p.name;
     r.dmg = to.dmg;
     r.took = from.dmg;
@@ -91,9 +93,11 @@ void FillCard(Outgoing& o, const DamageParticipant& self, const std::vector<Dama
     r.health = ledger.Health(p.key);
     o.rows.push_back(std::move(r));
   }
-  // Who you hit most first, then who hit you most.
+  // Who you hit most first, then who hit you most, then the rest by health left (alive first).
   std::stable_sort(o.rows.begin(), o.rows.end(), [](const Outgoing::Row& x, const Outgoing::Row& y) {
-    return x.dmg != y.dmg ? x.dmg > y.dmg : x.took > y.took;
+    if (x.dmg != y.dmg) return x.dmg > y.dmg;
+    if (x.took != y.took) return x.took > y.took;
+    return x.health > y.health;
   });
   // Your own damage to yourself (own grenades, fire, falling) as a row under your name, last
   // (Sivert, 2026-11-24); the header says what you took in all.
@@ -197,6 +201,7 @@ bool ShowCard(const Outgoing& o, int round, double until = 0) {
     cls(r, "big", row.dmg >= 100);
     cls(r, "took", row.took > 0);
     cls(r, "dead", row.health == 0);
+    cls(r, "quiet", row.quiet);  // no fight with them: dimmed (addon 18 on)
   }
   cls("at_card", "on", true);
   g_cardUntil[s] = until > 0 ? until : NowSeconds() + kCardSeconds;
