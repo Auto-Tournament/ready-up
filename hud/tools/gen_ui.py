@@ -187,10 +187,10 @@ def main():
                   + label("ui_dev_srv", "ui-devt"))
     # The command reminders, a row above the radar (Sivert, 2026-12-03: "so people remember that its
     # .menu"): only the typed commands, boxed, no labels (HUD copy rules). Static: no hud.so writes.
-    # match.so puts `match` on the row while a pause can be called: .p then, .skins otherwise.
+    # match.so puts `match` on the row while a pause can be called: .pause then, .skins otherwise.
     body += panel("ui_mhint", "ui-mhint", "".join(
         panel(cls=f"ui-kbd ui-mhintk k-{c[1:]}", children=label(cls="ui-kbdtext ui-mhintt", text=c))
-        for c in (".menu", ".skins", ".p", ".help", ".admin")))
+        for c in (".menu", ".skins", ".pause", ".help", ".admin")))
     # The watermark either side of the AT logo between health and ammo (Sivert, 2026-11-24, draft G):
     # "PLAYED ON" left of the circle above CS2's health line, "AUTO TOURNAMENT" right of it below.
     body += panel("ui_wm", "ui-wm", panel(cls="ui-wmhalf ui-wml", children=label(cls="ui-wmt", text="PLAYED ON"))

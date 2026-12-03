@@ -470,7 +470,7 @@ void HudOutdatedHoldTick() {
   const bool hold = mode == ReadyUpMode::MatchKnife || mode == ReadyUpMode::MatchLive ||
                     mode == ReadyUpMode::Postgame || mode == ReadyUpMode::External;
   // The command row above the radar (#ui_mhint): `match` while a pause can be called (knife, live)
-  // shows .p instead of .skins (Sivert, 2026-12-03). Without it (warmup, practice, other modes) .skins.
+  // shows .pause instead of .skins (Sivert, 2026-12-03). Without it (warmup, practice, other modes) .skins.
   const bool match = mode == ReadyUpMode::MatchKnife || mode == ReadyUpMode::MatchLive;
   static int s_sent = -1;       // what hud.so has: -1 nothing yet
   static int s_sentMatch = -1;

@@ -4090,8 +4090,8 @@
 <Panel class="ui-kbd ui-mhintk k-skins" hittest="false">
 <Label class="ui-kbdtext ui-mhintt" text=".skins" hittest="false" />
 </Panel>
-<Panel class="ui-kbd ui-mhintk k-p" hittest="false">
-<Label class="ui-kbdtext ui-mhintt" text=".p" hittest="false" />
+<Panel class="ui-kbd ui-mhintk k-pause" hittest="false">
+<Label class="ui-kbdtext ui-mhintt" text=".pause" hittest="false" />
 </Panel>
 <Panel class="ui-kbd ui-mhintk k-help" hittest="false">
 <Label class="ui-kbdtext ui-mhintt" text=".help" hittest="false" />
