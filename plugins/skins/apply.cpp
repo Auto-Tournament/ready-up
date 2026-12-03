@@ -151,12 +151,13 @@ int ItemAccountIdOffset() { return Off().item_accountId; }
 // fields. Used for weapons (owner = the weapon entity) and gloves (owner = nullptr).
 uint64_t ItemIdOf(void* itemView) { return Rd<uint64_t>(itemView, Off().item_id); }
 
-// The item id fields back to 0 (no item): gloves taken off (TakeOffWornGloves).
-void ClearItemId(void* itemView) {
+// The item id fields (0 = no item): gloves taken off (TakeOffWornGloves) get the player's own
+// glove item's id back, or none.
+void SetItemId(void* itemView, uint64_t id) {
   auto& o = Off();
-  Wr<uint64_t>(itemView, o.item_id, 0);
-  Wr<uint32_t>(itemView, o.item_idLow, 0);
-  Wr<uint32_t>(itemView, o.item_idHigh, 0);
+  Wr<uint64_t>(itemView, o.item_id, id);
+  Wr<uint32_t>(itemView, o.item_idLow, static_cast<uint32_t>(id & 0xFFFFFFFFu));
+  Wr<uint32_t>(itemView, o.item_idHigh, static_cast<uint32_t>(id >> 32));
 }
 
 uint64_t WritePaint(void* ownerEconEntity, void* itemView, uint64_t steamid64, const WeaponSkinEntry& skin) {
@@ -539,6 +540,7 @@ std::string GiveName(const std::string& dn, int defindex, int team) {
 }
 
 bool LookChanged(void* weapon, uint64_t steamid64, int team);  // below
+bool GlovesMayChangeNow();                                     // below
 
 // changedOnly: only the weapons whose look the loadout changed are taken and given again.
 bool RefreshHeldWeapons(int slot, bool changedOnly = false) {
@@ -843,8 +845,10 @@ void ProcessPlayer(int slot, void* controller) {
   }
 
   // Gloves taken off come off here, as a knife swap does: never in a round restart (the reset
-  // snapshot crashed a client, 2026-12-03), so in the next freeze time, a quarter second after the reset.
-  if (!restartQuiet && !g_restartPendingNow && ps.cosmeticsPass < 0) (void)TakeOffWornGloves(pawn, steamid64, team);
+  // snapshot crashed a client, 2026-12-03), and never mid-round: in warmup, or in freeze time a
+  // quarter second after the reset.
+  if (!restartQuiet && !g_restartPendingNow && ps.cosmeticsPass < 0 && GlovesMayChangeNow())
+    (void)TakeOffWornGloves(pawn, steamid64, team);
 
   if (refreshed) return;  // the new weapons arrive in two ticks
   void* ws = Rd<void*>(pawn, o.pawn_weaponServices);
@@ -925,6 +929,7 @@ void PruneWeapons() {
 namespace {
 void RunWarmupRegive();
 bool GameRestartPending();
+bool GlovesMayChangeNow();
 }  // namespace
 
 void GameFrameTick() {
@@ -1140,6 +1145,16 @@ int GameWarmup() {
 
 // CS2 has a restart pending (mp_restartgame, a match going live: CCSGameRules::m_bGameRestart),
 // read through the game rules GameWarmup found.
+// Gloves taken off change now: in warmup (CS2's or Ready Up's) or in freeze time, never mid-round
+// (Sivert, 2026-12-03: they vanished mid-round; "like the knife, next round in freeze time").
+bool GlovesMayChangeNow() {
+  if (GameWarmup() == 1 || WarmupLike()) return true;
+  static int offFreeze = -2;
+  if (offFreeze == -2) offFreeze = g_api->schema_offset(g_api->self, "CCSGameRules", "m_bFreezePeriod");
+  if (offFreeze < 0 || !g_rulesPtr) return false;
+  return *(static_cast<unsigned char*>(g_rulesPtr) + offFreeze) != 0;
+}
+
 bool GameRestartPending() {
   if (GameWarmup() < 0 || g_offGameRestart < 0 || !g_rulesPtr) return false;
   return *(static_cast<unsigned char*>(g_rulesPtr) + g_offGameRestart) != 0;

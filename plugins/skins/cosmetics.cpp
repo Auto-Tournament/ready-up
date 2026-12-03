@@ -32,6 +32,15 @@ struct WornGloves {
   WeaponSkinEntry skin;
 };
 std::unordered_map<uint64_t, WornGloves> g_wornGloves;
+// The player's own gloves (their Steam inventory item), as CS2 put them on the pawn before we wrote
+// ours: what taking ours off gives back (Sivert, 2026-12-03: stock hands, "not even my owned
+// gloves"). The client draws an inventory item from its id and account; only those fields are kept.
+struct OwnGloves {
+  uint16_t def = 0;
+  uint64_t id = 0;
+  uint32_t account = 0;
+};
+std::unordered_map<uint64_t, OwnGloves> g_ownGloves;
 
 void WarnOnce(uint64_t steamid64, const char* what) {
   if (!DebugOn() || steamid64 == 0) return;
@@ -172,6 +181,23 @@ bool ApplySpawnCosmetics(void* pawn, uint64_t steamid64, int team, bool late) {
         // Already on: only the default-gloves bodygroup (the model may have loaded since).
         (void)HideDefaultGloves(pawn, steamid64, false);
       } else {
+        // What CS2 put on (the player's own gloves, or none), unless it is ours from an earlier write.
+        {
+          const uint64_t curId = detail::ItemIdOf(item);
+          const auto st = g_gloveStamps.find(steamid64);
+          if (st == g_gloveStamps.end() || st->second.itemId != curId) {
+            bool init = false;
+            if (detail::ItemInitializedOffset() >= 0)
+              std::memcpy(&init, static_cast<unsigned char*>(item) + detail::ItemInitializedOffset(), sizeof(init));
+            uint16_t curDef = 0;
+            std::memcpy(&curDef, static_cast<unsigned char*>(item) + detail::ItemDefIndexOffset(), sizeof(curDef));
+            uint32_t acct = 0;
+            if (detail::ItemAccountIdOffset() >= 0)
+              std::memcpy(&acct, static_cast<unsigned char*>(item) + detail::ItemAccountIdOffset(), sizeof(acct));
+            if (init && curId != 0 && curDef != 0) g_ownGloves[steamid64] = OwnGloves{curDef, curId, acct};
+            else g_ownGloves.erase(steamid64);
+          }
+        }
         BounceModel(pawn, steamid64);
         const uint16_t def = static_cast<uint16_t>(*gloveDef);
         std::memcpy(static_cast<unsigned char*>(item) + detail::ItemDefIndexOffset(), &def, sizeof(def));
@@ -219,9 +245,13 @@ bool ApplySpawnCosmetics(void* pawn, uint64_t steamid64, int team, bool late) {
 
 void ForgetWornGloves(uint64_t steamid64) {
   if (!g_wornGloves.empty()) g_wornGloves.erase(steamid64);
+  if (!g_ownGloves.empty()) g_ownGloves.erase(steamid64);
 }
 
-void ForgetAllWornGloves() { g_wornGloves.clear(); }
+void ForgetAllWornGloves() {
+  g_wornGloves.clear();
+  g_ownGloves.clear();
+}
 
 bool TakeOffWornGloves(void* pawn, uint64_t steamid64, int team) {
   if (!pawn || g_wornGloves.empty()) return false;
@@ -231,24 +261,33 @@ bool TakeOffWornGloves(void* pawn, uint64_t steamid64, int team) {
   g_wornGloves.erase(w);
   g_gloveStamps.erase(steamid64);
   if (po.econGloves < 0 || !detail::EconOffsetsReady()) return false;
-  // CS2's own hands: no glove item (CEconItemView not initialized, defindex 0), the model's built-in
-  // gloves shown again, and the counter bumped so the client rebuilds them.
   void* item = static_cast<unsigned char*>(pawn) + po.econGloves;
-  const uint16_t none = 0;
-  std::memcpy(static_cast<unsigned char*>(item) + detail::ItemDefIndexOffset(), &none, sizeof(none));
-  detail::ClearItemId(item);
+  const auto own = g_ownGloves.find(steamid64);
+  const bool hasOwn = own != g_ownGloves.end();
+  // The player's own gloves back (their inventory item: the client draws it from id + account), or
+  // CS2's stock hands: no glove item, the model's built-in gloves shown again.
+  const uint16_t def = hasOwn ? own->second.def : 0;
+  std::memcpy(static_cast<unsigned char*>(item) + detail::ItemDefIndexOffset(), &def, sizeof(def));
+  detail::SetItemId(item, hasOwn ? own->second.id : 0);
+  if (detail::ItemAccountIdOffset() >= 0) {
+    const uint32_t acct = hasOwn ? own->second.account : 0;
+    std::memcpy(static_cast<unsigned char*>(item) + detail::ItemAccountIdOffset(), &acct, sizeof(acct));
+  }
   if (detail::ItemInitializedOffset() >= 0) {
-    const bool init = false;
+    const bool init = hasOwn;
     std::memcpy(static_cast<unsigned char*>(item) + detail::ItemInitializedOffset(), &init, sizeof(init));
   }
   if (po.econGlovesChanged >= 0) {
     auto* counter = static_cast<unsigned char*>(pawn) + po.econGlovesChanged;
     *counter = static_cast<unsigned char>(*counter + 1);
   }
-  (void)SetBodygroupByName(pawn, kHandsGroup, 0);
+  // Own gloves hide the built-in ones (as CS2 does for an inventory glove); stock hands show them.
+  if (!hasOwn) (void)SetBodygroupByName(pawn, kHandsGroup, 0);
   g_handsResetAt.erase(steamid64);
   (void)MarkEntityFullyChanged(pawn);
-  if (DebugOn()) Log(RU_LOG_DEBUG, "gloves taken off for %llu", static_cast<unsigned long long>(steamid64));
+  if (DebugOn())
+    Log(RU_LOG_DEBUG, "gloves taken off for %llu: %s", static_cast<unsigned long long>(steamid64),
+        hasOwn ? "own gloves back" : "stock hands");
   return true;
 }
 
