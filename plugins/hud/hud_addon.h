@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 11;  // 11: the .menu reminder top right
+constexpr int kAddonVersion = 12;  // 12: shown over CS2's win panel / team intro / end of match
 }  // namespace hud
