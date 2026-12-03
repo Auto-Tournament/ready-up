@@ -151,6 +151,14 @@ int ItemAccountIdOffset() { return Off().item_accountId; }
 // fields. Used for weapons (owner = the weapon entity) and gloves (owner = nullptr).
 uint64_t ItemIdOf(void* itemView) { return Rd<uint64_t>(itemView, Off().item_id); }
 
+// The item id fields back to 0 (no item): gloves taken off (TakeOffWornGloves).
+void ClearItemId(void* itemView) {
+  auto& o = Off();
+  Wr<uint64_t>(itemView, o.item_id, 0);
+  Wr<uint32_t>(itemView, o.item_idLow, 0);
+  Wr<uint32_t>(itemView, o.item_idHigh, 0);
+}
+
 uint64_t WritePaint(void* ownerEconEntity, void* itemView, uint64_t steamid64, const WeaponSkinEntry& skin) {
   auto& o = Off();
   const uint64_t itemId = NextItemId();
@@ -830,6 +838,10 @@ void ProcessPlayer(int slot, void* controller) {
       ps.cosmeticsPass = -1;  // loadout never loaded — give up for this spawn
     }
   }
+
+  // Gloves taken off come off here, as a knife swap does: never in a round restart (the reset
+  // snapshot crashed a client, 2026-12-03), so in the next freeze time, ~1.5 s after the reset.
+  if (!restartQuiet && !g_restartPendingNow && ps.cosmeticsPass < 0) (void)TakeOffWornGloves(pawn, steamid64, team);
 
   if (refreshed) return;  // the new weapons arrive in two ticks
   void* ws = Rd<void*>(pawn, o.pawn_weaponServices);

@@ -45,6 +45,7 @@ int ItemAccountIdOffset();    // CEconItemView::m_iAccountID (may be -1)
 uint64_t WritePaint(void* ownerEconEntity, void* itemView, uint64_t steamid64, const WeaponSkinEntry& skin);
 // CEconItemView::m_iItemID now.
 uint64_t ItemIdOf(void* itemView);
+void ClearItemId(void* itemView);
 
 void* EconItemViewOfWeapon(void* weapon);
 

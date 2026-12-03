@@ -112,6 +112,8 @@ bool ApplySpawnCosmetics(void* pawn, uint64_t steamid64, int team, bool late);
 // The player died (or left): gloves they took off may come off now, on their next life (cosmetics.cpp).
 void ForgetWornGloves(uint64_t steamid64);
 void ForgetAllWornGloves();
+// Gloves the player took off come off now (the stock hands back). Call only outside a round restart.
+bool TakeOffWornGloves(void* pawn, uint64_t steamid64, int team);
 // player_spawn (game thread): gloves + agent again for that slot on its next alive tick, also
 // when the pawn stayed alive (mp_restartgame, round start).
 void RequestSpawnCosmetics(int slot);

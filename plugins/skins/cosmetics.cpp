@@ -223,4 +223,33 @@ void ForgetWornGloves(uint64_t steamid64) {
 
 void ForgetAllWornGloves() { g_wornGloves.clear(); }
 
+bool TakeOffWornGloves(void* pawn, uint64_t steamid64, int team) {
+  if (!pawn || g_wornGloves.empty()) return false;
+  const auto w = g_wornGloves.find(steamid64);
+  if (w == g_wornGloves.end() || !IsLoaded(steamid64) || FindGloveDefindex(steamid64, team)) return false;
+  auto& po = POff();
+  g_wornGloves.erase(w);
+  g_gloveStamps.erase(steamid64);
+  if (po.econGloves < 0 || !detail::EconOffsetsReady()) return false;
+  // CS2's own hands: no glove item (CEconItemView not initialized, defindex 0), the model's built-in
+  // gloves shown again, and the counter bumped so the client rebuilds them.
+  void* item = static_cast<unsigned char*>(pawn) + po.econGloves;
+  const uint16_t none = 0;
+  std::memcpy(static_cast<unsigned char*>(item) + detail::ItemDefIndexOffset(), &none, sizeof(none));
+  detail::ClearItemId(item);
+  if (detail::ItemInitializedOffset() >= 0) {
+    const bool init = false;
+    std::memcpy(static_cast<unsigned char*>(item) + detail::ItemInitializedOffset(), &init, sizeof(init));
+  }
+  if (po.econGlovesChanged >= 0) {
+    auto* counter = static_cast<unsigned char*>(pawn) + po.econGlovesChanged;
+    *counter = static_cast<unsigned char>(*counter + 1);
+  }
+  (void)SetBodygroupByName(pawn, kHandsGroup, 0);
+  g_handsResetAt.erase(steamid64);
+  (void)MarkEntityFullyChanged(pawn);
+  if (DebugOn()) Log(RU_LOG_DEBUG, "gloves taken off for %llu", static_cast<unsigned long long>(steamid64));
+  return true;
+}
+
 }  // namespace skins
