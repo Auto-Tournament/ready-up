@@ -32,5 +32,6 @@
   "inv.close_hint": "ปิด: .skins หรือ ×",
   "inv.empty_title": "ยังไม่มีสกิน",
   "inv.off_title": "ปิดสกินอยู่",
-  "inv.toggle_hint": "คลิกฝั่งอีกครั้งเพื่อถอดออก"
+  "inv.toggle_hint": "คลิกฝั่งอีกครั้งเพื่อถอดออก",
+  "inv.cooldown": "เปลี่ยนได้อีกครั้งใน {s} วินาที"
 }

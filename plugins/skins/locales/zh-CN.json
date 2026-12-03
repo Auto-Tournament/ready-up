@@ -32,5 +32,6 @@
   "inv.close_hint": "关闭：.skins 或 ×",
   "inv.empty_title": "还没有皮肤",
   "inv.off_title": "皮肤已关闭",
-  "inv.toggle_hint": "再次点击阵营即可取下。"
+  "inv.toggle_hint": "再次点击阵营即可取下。",
+  "inv.cooldown": "{s} 秒后可再次更换。"
 }

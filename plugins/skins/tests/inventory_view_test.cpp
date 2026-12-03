@@ -93,6 +93,13 @@ int main() {
   CHECK(!Has(awp, "where=") && !Has(awp, "id=") && Has(awp, "drawer.label=[inv.equip_on]\n"));
   CHECK(Has(awp, "drawer.line=[inv.from]|t50 MVP\n"));
   CHECK(Has(awp, "drawer.hint=[inv.toggle_hint] [inv.saved_hint]\n"));
+  CHECK(!Has(awp, "drawer.cd="));
+  // In the cooldown after a change: the toggles are off, the hint counts down, the bar keeps the
+  // seconds it started with (drawer.cd), and none of it without a cooldown.
+  const std::string cooling = DetailSpec(inv.items[0], false, tr, 3, 5);
+  CHECK(Has(cooling, "drawer.btn=CT|ct|off|#side 412 3\n") && Has(cooling, "drawer.btn=T|t|off|#side 412 2\n"));
+  CHECK(Has(cooling, "drawer.cd=5\n") && Has(cooling, "drawer.hint=[inv.cooldown]\n"));
+  CHECK(!Has(cooling, "picked") && !Has(cooling, "[inv.toggle_hint]"));
   // Only T buys the AK-47: its one toggle (off), and why.
   const std::string ak = DetailSpec(inv.items[1], true, tr);
   CHECK(Has(ak, "drawer.btn=T|t||#side 77 2\n"));

@@ -32,5 +32,6 @@
   "inv.close_hint": "닫기: .skins 또는 ×",
   "inv.empty_title": "아직 스킨이 없습니다",
   "inv.off_title": "스킨이 꺼져 있습니다",
-  "inv.toggle_hint": "진영을 다시 클릭하면 해제됩니다."
+  "inv.toggle_hint": "진영을 다시 클릭하면 해제됩니다.",
+  "inv.cooldown": "{s}초 후에 다시 바꿀 수 있습니다."
 }

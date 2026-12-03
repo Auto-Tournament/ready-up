@@ -123,6 +123,10 @@ Screen ParseScreen(const std::string& spec) {
       else if (dk == "sub") d.sub = v;
       else if (dk == "label") d.label = v;
       else if (dk == "hint") d.hint = v;
+      else if (dk == "cd") {
+        const int n = std::atoi(v.c_str());
+        d.cd = n >= 1 && n <= 10 ? n : 0;
+      }
       else if (dk == "line") {
         const auto p = SplitBar(v);
         if (d.lines.size() < 3) d.lines.emplace_back(At(p, 0), At(p, 1));
@@ -307,6 +311,10 @@ std::vector<Write> RenderScreen(const Screen& s, const std::string& p) {
   text(p + "_dsub", d.sub);
   text(p + "_dlabel", d.label);
   text(p + "_dhint", d.hint);
+  // The cooldown bar: shown and draining while drawer.cd comes; full again once it stops.
+  cls(p + "_dcd", "show", d.on() && d.cd > 0);
+  cls(p + "_dcdfill", "run", d.on() && d.cd > 0);
+  for (int n = 1; n <= 10; ++n) cls(p + "_dcdfill", "cd-" + std::to_string(n), d.on() && d.cd == n);
   text(p + "_dclose_l", d.closeLabel);
   cls(p + "_dclose", "show", d.on() && !d.closeLabel.empty());
   for (size_t i = 0; i < 3; ++i) {

@@ -32,5 +32,6 @@
   "inv.close_hint": "Κλείσιμο: .skins ή ×",
   "inv.empty_title": "Δεν έχεις ακόμα skins",
   "inv.off_title": "Τα skins είναι κλειστά",
-  "inv.toggle_hint": "Πάτησε ξανά την πλευρά για να το βγάλεις."
+  "inv.toggle_hint": "Πάτησε ξανά την πλευρά για να το βγάλεις.",
+  "inv.cooldown": "Μπορείτε να αλλάξετε ξανά σε {s} δ."
 }

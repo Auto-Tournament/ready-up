@@ -4015,6 +4015,9 @@
 <Label id="ui_inv_dclose_l" class="ui-btnlabel" text="{s:text}" hittest="false" />
 </Button>
 </Panel>
+<Panel id="ui_inv_dcd" class="ui-dcd" hittest="false">
+<Panel id="ui_inv_dcdfill" class="ui-dcdfill" hittest="false" />
+</Panel>
 <Label id="ui_inv_dhint" class="ui-dhint" text="{s:text}" hittest="false" />
 </Panel>
 </Panel>

@@ -32,5 +32,6 @@
   "inv.close_hint": "Fechar: .skins ou ×",
   "inv.empty_title": "Ainda sem skins",
   "inv.off_title": "As skins estão desligadas",
-  "inv.toggle_hint": "Clica no lado outra vez para tirar."
+  "inv.toggle_hint": "Clica no lado outra vez para tirar.",
+  "inv.cooldown": "Podes trocar de novo daqui a {s} s."
 }

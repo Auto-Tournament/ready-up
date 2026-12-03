@@ -32,5 +32,6 @@
   "inv.close_hint": "Luk: .skins eller ×",
   "inv.empty_title": "Ingen skins endnu",
   "inv.off_title": "Skins er slået fra",
-  "inv.toggle_hint": "Klik på siden igen for at tage den af."
+  "inv.toggle_hint": "Klik på siden igen for at tage den af.",
+  "inv.cooldown": "Du kan skifte igen om {s} s."
 }

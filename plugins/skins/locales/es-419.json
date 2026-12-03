@@ -32,5 +32,6 @@
   "inv.close_hint": "Cerrar: .skins o ×",
   "inv.empty_title": "Todavía no tienes skins",
   "inv.off_title": "Las skins están desactivadas",
-  "inv.toggle_hint": "Haz clic otra vez en el bando para quitarla."
+  "inv.toggle_hint": "Haz clic otra vez en el bando para quitarla.",
+  "inv.cooldown": "Puedes cambiar de nuevo en {s} s."
 }

@@ -32,5 +32,6 @@
   "inv.close_hint": "Close: .skins or ×",
   "inv.empty_title": "No skins yet",
   "inv.off_title": "Skins are off",
-  "inv.toggle_hint": "Click a side again to take it off."
+  "inv.toggle_hint": "Click a side again to take it off.",
+  "inv.cooldown": "You can change again in {s}s."
 }

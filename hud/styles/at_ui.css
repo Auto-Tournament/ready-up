@@ -1276,3 +1276,21 @@
 #ui_inv .ui-dbtn.t-t.picked .ui-btnlabel { color: #140e0c; }
 #ui_inv .ui-dclose { visibility: collapse; }
 .ui-dhint { horizontal-align: left; margin-top: 12px; font-size: 16px; color: #c4bcb9; }
+/* The drawer's cooldown bar (drawer.cd=N): full, then drained on the client over N seconds (a
+   transform transition, smooth at any frame rate); back to full at once when the cooldown ends
+   (Sivert, 2026-12-03: a cooldown you can see after changing a skin). */
+.ui-dcd { visibility: collapse; width: 100%; height: 4px; margin-top: 10px; border-radius: 2px; background-color: #ffffff14; }
+.ui-dcd.show { visibility: visible; }
+.ui-dcdfill { width: 100%; height: 100%; border-radius: 2px; background-color: #ff6a3d; transform-origin: 0% 50%;
+	transform: scale3d( 1, 1, 1 ); transition-property: transform; transition-duration: 0s; transition-timing-function: linear; }
+.ui-dcdfill.run { transform: scale3d( 0, 1, 1 ); }
+.ui-dcdfill.run.cd-1 { transition-duration: 1s; }
+.ui-dcdfill.run.cd-2 { transition-duration: 2s; }
+.ui-dcdfill.run.cd-3 { transition-duration: 3s; }
+.ui-dcdfill.run.cd-4 { transition-duration: 4s; }
+.ui-dcdfill.run.cd-5 { transition-duration: 5s; }
+.ui-dcdfill.run.cd-6 { transition-duration: 6s; }
+.ui-dcdfill.run.cd-7 { transition-duration: 7s; }
+.ui-dcdfill.run.cd-8 { transition-duration: 8s; }
+.ui-dcdfill.run.cd-9 { transition-duration: 9s; }
+.ui-dcdfill.run.cd-10 { transition-duration: 10s; }

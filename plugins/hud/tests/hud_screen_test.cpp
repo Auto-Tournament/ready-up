@@ -42,6 +42,22 @@ void TestParse() {
   CHECK(s.mouse == hud::Mouse::On);
   CHECK(s.hasTeams && s.teamReady[0] == 3 && s.teamDots[1] == 4 && s.teamReady[1] == 4);  // clamped
   CHECK(hud::ParseScreen("").empty());
+  // drawer.cd: the cooldown bar's seconds, 1-10 (anything else: none).
+  CHECK(hud::ParseScreen("where=inv
+drawer.title=x
+drawer.cd=5
+").drawer.cd == 5);
+  CHECK(hud::ParseScreen("where=inv
+drawer.title=x
+drawer.cd=0
+").drawer.cd == 0);
+  CHECK(hud::ParseScreen("where=inv
+drawer.title=x
+drawer.cd=11
+").drawer.cd == 0);
+  CHECK(hud::ParseScreen("where=inv
+drawer.title=x
+").drawer.cd == 0);
   CHECK(hud::ParseScreen("where=card\r\ntitle=x\r\n").where == "card");
 }
 

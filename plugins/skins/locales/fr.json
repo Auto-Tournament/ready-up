@@ -32,5 +32,6 @@
   "inv.close_hint": "Fermer : .skins ou ×",
   "inv.empty_title": "Pas encore de skins",
   "inv.off_title": "Les skins sont désactivés",
-  "inv.toggle_hint": "Clique à nouveau sur le camp pour le retirer."
+  "inv.toggle_hint": "Clique à nouveau sur le camp pour le retirer.",
+  "inv.cooldown": "Tu pourras changer à nouveau dans {s} s."
 }

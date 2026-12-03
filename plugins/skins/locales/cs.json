@@ -32,5 +32,6 @@
   "inv.close_hint": "Zavřít: .skins nebo ×",
   "inv.empty_title": "Zatím žádné skiny",
   "inv.off_title": "Skiny jsou vypnuté",
-  "inv.toggle_hint": "Dalším kliknutím na stranu ho zase sundáš."
+  "inv.toggle_hint": "Dalším kliknutím na stranu ho zase sundáš.",
+  "inv.cooldown": "Znovu změnit můžeš za {s} s."
 }

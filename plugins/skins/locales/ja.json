@@ -32,5 +32,6 @@
   "inv.close_hint": "閉じる: .skins または ×",
   "inv.empty_title": "スキンはまだありません",
   "inv.off_title": "スキンはオフです",
-  "inv.toggle_hint": "もう一度サイドをクリックすると外せます。"
+  "inv.toggle_hint": "もう一度サイドをクリックすると外せます。",
+  "inv.cooldown": "{s}秒後に再び変更できます。"
 }

@@ -144,7 +144,8 @@ def block_inv():
     drawer = panel(cls="ui-drawer", hit=True, children=(
         dtop + panel(f"{p}_dimg", "ui-dimg") + label(f"{p}_dtitle", "ui-dtitle")
         + label(f"{p}_dsub", "ui-dsub") + panel(cls="ui-dlines", children=drows) + label(f"{p}_dlabel", "ui-dlabel")
-        + dbuttons + label(f"{p}_dhint", "ui-dhint")))
+        + dbuttons + panel(f"{p}_dcd", "ui-dcd", panel(f"{p}_dcdfill", "ui-dcdfill"))
+        + label(f"{p}_dhint", "ui-dhint")))
     return panel(p, "ui-panel ui-inv", panel(cls="ui-back") + panel(cls="ui-invrow", children=side + main + drawer), hit=True)
 
 
