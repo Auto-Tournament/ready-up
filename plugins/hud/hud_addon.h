@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 17;  // 17: the damage card stays with Tab (16: command row margins, 13: the row)
+constexpr int kAddonVersion = 18;  // 18: dimmed damage rows for opponents with no fight (17: damage card with Tab)
 }  // namespace hud
