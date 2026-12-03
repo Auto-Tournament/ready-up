@@ -1258,7 +1258,6 @@ void DevBuildTick() {
     p.struct_size = sizeof(p);
     if (!g_api->get_player(g_api->self, slot, &p) || !p.connected || p.is_bot) continue;
     IfSetClass(h, slot, "ui_dev", "on", 1);
-    IfSetClass(h, slot, "ui_mhint", "dev", 1);  // the build line takes the .menu reminder's place
     IfSetText(h, slot, "ui_dev_srv", "text", "server hud " HUD_VERSION " " HUD_GIT_SHA);
   }
 }

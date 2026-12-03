@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 13;  // 13: .menu under the fps line, hidden on dev servers
+constexpr int kAddonVersion = 13;  // 13: .menu .skins .tech .help in a row above the radar
 }  // namespace hud

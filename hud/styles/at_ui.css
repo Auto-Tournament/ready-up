@@ -919,12 +919,11 @@
 	visibility: collapse;
 }
 .ui-ver.check { visibility: visible; }
-/* The menu reminder (#ui_mhint): `.menu` boxed top right, under CS2's fps / ping line (34 px down),
-   where dev servers show the build line instead: hud.so puts `dev` on it there (Sivert, 2026-12-03).
-   Quiet: a little see-through, smaller than a card's command box. */
-.ui-mhint { horizontal-align: right; vertical-align: top; margin: 34px 12px 0px 0px; opacity: 0.85; }
-.ui-mhint.dev { visibility: collapse; }
-.ui-mhintk { padding: 1px 6px; background-color: #140e0cd9; }
+/* The command reminders (#ui_mhint): .menu .skins .tech .help boxed in a row above the radar, in the
+   24 px between the screen top and the radar's circle (x 25-275, y 25-275 at 1080p; Sivert,
+   2026-12-03). Quiet: a little see-through, smaller than a card's command box. */
+.ui-mhint { horizontal-align: left; vertical-align: top; margin: 3px 0px 0px 28px; flow-children: right; opacity: 0.85; }
+.ui-mhintk { height: 19px; padding: 0px 5px; margin: 0px 6px 0px 0px; background-color: #140e0cd9; }
 .ui-mhintt { font-size: 13px; }
 /* Dev servers: the build line, top right under CS2's ping (hud.so sets `on` with readyup.cfg dev=1). */
 .ui-dev { visibility: collapse; horizontal-align: right; vertical-align: top; margin: 34px 12px 0px 0px; flow-children: down; }
