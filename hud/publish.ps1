@@ -1,6 +1,7 @@
 # Builds the Auto Tournament HUD addon and publishes it to its Workshop item from the command line.
 #
-#   powershell -ExecutionPolicy Bypass -File hud\publish.ps1 -Cli <steam-workshop-cli.exe> -Note "what changed"
+#   powershell -ExecutionPolicy Bypass -File hud\publish.ps1 -Note "what changed"
+#   ... -Cli C:\x\steam-workshop-cli.exe   when the tool is not in %LOCALAPPDATA%\steam-workshop-cli
 #   ... -DryRun       build and pack, print the plan, upload nothing
 #   ... -NoBuild      publish what hud\build.ps1 compiled last time
 #
@@ -24,8 +25,9 @@ param(
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-if (-not $Cli -or -not (Test-Path $Cli)) {
-    throw "steam-workshop-cli not found. Pass -Cli <path to steam-workshop-cli.exe> or set STEAM_WORKSHOP_CLI."
+if (-not $Cli) { $Cli = Join-Path $env:LOCALAPPDATA "steam-workshop-cli\steam-workshop-cli.exe" }
+if (-not (Test-Path $Cli)) {
+    throw "steam-workshop-cli not found at $Cli. Build it (hud\README.md), copy bin\Release\net8.0 to %LOCALAPPDATA%\steam-workshop-cli, or pass -Cli."
 }
 
 if (-not $NoBuild) {
