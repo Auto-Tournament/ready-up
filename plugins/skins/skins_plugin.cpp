@@ -17,6 +17,7 @@
 #include "apply_internal.h"
 
 #include "readyup/match_iface.h"
+#include "readyup/precache_iface.h"
 #include "readyup/selftest_iface.h"
 #include "readyup/skins_iface.h"
 #include "readyup/i18n.h"
@@ -196,9 +197,59 @@ namespace {
 
 bool g_haveStore = false;
 
+// The knife and glove models the menu offers (bots get the same knives), handed to the addons
+// plugin's precache list so every map load brings them: a model a client first sees mid-round (a
+// knife swap, a spectated bot's knife) is loaded right then, a stall that can outlast CS2's snapshot
+// history and end in the full update that crashes clients (2026-12-03, "CopyExistingEntity"). Paths
+// from items_game.txt model_player (CS2 build 10955). Paints cannot be precached: clients build them.
+constexpr const char* kPrecacheModels[] = {
+    "weapons/models/knife/knife_bayonet/weapon_knife_bayonet.vmdl",
+    "weapons/models/knife/knife_css/weapon_knife_css.vmdl",
+    "weapons/models/knife/knife_flip/weapon_knife_flip.vmdl",
+    "weapons/models/knife/knife_gut/weapon_knife_gut.vmdl",
+    "weapons/models/knife/knife_karambit/weapon_knife_karambit.vmdl",
+    "weapons/models/knife/knife_m9/weapon_knife_m9.vmdl",
+    "weapons/models/knife/knife_tactical/weapon_knife_tactical.vmdl",
+    "weapons/models/knife/knife_falchion/weapon_knife_falchion.vmdl",
+    "weapons/models/knife/knife_bowie/weapon_knife_bowie.vmdl",
+    "weapons/models/knife/knife_butterfly/weapon_knife_butterfly.vmdl",
+    "weapons/models/knife/knife_push/weapon_knife_push.vmdl",
+    "weapons/models/knife/knife_cord/weapon_knife_cord.vmdl",
+    "weapons/models/knife/knife_canis/weapon_knife_canis.vmdl",
+    "weapons/models/knife/knife_ursus/weapon_knife_ursus.vmdl",
+    "weapons/models/knife/knife_navaja/weapon_knife_navaja.vmdl",
+    "weapons/models/knife/knife_outdoor/weapon_knife_outdoor.vmdl",
+    "weapons/models/knife/knife_stiletto/weapon_knife_stiletto.vmdl",
+    "weapons/models/knife/knife_talon/weapon_knife_talon.vmdl",
+    "weapons/models/knife/knife_skeleton/weapon_knife_skeleton.vmdl",
+    "weapons/models/knife/knife_kukri/weapon_knife_kukri.vmdl",
+    "agents/models/shared/arms/glove_brokenfang/glove_brokenfang.vmdl",
+    "agents/models/shared/arms/glove_bloodhound/glove_bloodhound.vmdl",
+    "agents/models/shared/arms/glove_sporty/glove_sporty.vmdl",
+    "agents/models/shared/arms/glove_slick/glove_slick.vmdl",
+    "agents/models/shared/arms/glove_handwrap/glove_handwrap.vmdl",
+    "agents/models/shared/arms/glove_motorcycle/glove_motorcycle.vmdl",
+    "agents/models/shared/arms/glove_specialist/glove_specialist.vmdl",
+    "agents/models/shared/arms/glove_hydra/glove_hydra.vmdl",
+};
+bool g_precacheSent = false;
+double g_precacheNextTry = 0;
+
+void PrecacheTick(double now) {
+  if (g_precacheSent || now < g_precacheNextTry || Inert() || !RU_API_HAS(g_api, get_interface)) return;
+  g_precacheNextTry = now + 1.0;  // the addons plugin may load after this one, or not at all
+  const auto* p = static_cast<const ru_precache_v1*>(g_api->get_interface(g_api->self, RU_PRECACHE_IFACE_NAME, 1));
+  if (!p || p->struct_size < sizeof(ru_precache_v1)) return;
+  size_t n = 0;
+  for (const char* m : kPrecacheModels) n += p->add(m) == 1;
+  g_precacheSent = true;
+  Log(RU_LOG_INFO, "precache: %zu knife / glove model(s) go with every map load (addons plugin)", n);
+}
+
 void OnTick(void*, const ru_tick_info* t) {
   try {
     RefreshInert(t->now);
+    PrecacheTick(t->now);
     FleetTick(t->now);
     InventoryTick(t->now);
     GameFrameTick();
@@ -390,6 +441,8 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
     detail::ResetOffsets();
     g_haveStore = LoadoutStart();
     if (!g_haveStore) Log(RU_LOG_WARN, "loadouts unavailable (%s); skins stay idle", LoadoutStatus().c_str());
+    g_precacheSent = false;
+    g_precacheNextTry = 0;
     api->on_tick(api->self, OnTick, nullptr);
     api->subscribe_game_event(api->self, "player_spawn", OnSpawnEvent, nullptr);
     api->subscribe_game_event(api->self, "item_equip", OnPrefetchEvent, nullptr);

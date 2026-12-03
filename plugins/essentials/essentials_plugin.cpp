@@ -33,6 +33,7 @@
 // the deathmatch plugin loads its mode's default map with them. The platform is meant to push the
 // file over the fleet link later.
 #include <dirent.h>
+#include "client_frames.h"
 #include "essentials_rules.h"
 
 #include "readyup/essentials_iface.h"
@@ -561,6 +562,7 @@ void SyncHelpCommand() {
 
 void OnTick(void*, const ru_tick_info* t) {
   PollDownload(t->now);
+  client_frames::Tick();
   if (t->now >= g_nextHelpSync) {
     g_nextHelpSync = t->now + 1.0;
     SyncHelpCommand();
@@ -624,6 +626,7 @@ void RunSelftest(ru_selftest_add_fn add, void* ctx) {
   if (FleetMode()) d += ", plus the platform's list (fleet mode)";
   d += "; " + std::to_string(g_defaultMaps.size()) + " default map(s)";
   add(ctx, "INFO", "essentials", d.c_str());
+  add(ctx, "INFO", "essentials", ("client frames: " + client_frames::Status()).c_str());
 }
 const ru_selftest_iface_v1 g_selftestIface = {sizeof(ru_selftest_iface_v1), &RunSelftest};
 
@@ -686,6 +689,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
   api->set_admin_provider(api->self, &Provider, nullptr);
   api->subscribe(api->self, RU_EVENT_MAP_START, &OnMapStart, nullptr);
   api->on_tick(api->self, &OnTick, nullptr);
+  client_frames::Start(api);
   api->provide_interface(api->self, RU_ESSENTIALS_IFACE_NAME, RU_ESSENTIALS_IFACE_VERSION,
                          const_cast<ru_essentials_v1*>(&g_iface));
   api->provide_interface(api->self, RU_SELFTEST_IFACE_PREFIX "essentials", RU_SELFTEST_IFACE_VERSION,
@@ -698,6 +702,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
 }
 
 READYUP_PLUGIN_EXPORT void readyup_plugin_unload(void) {
+  client_frames::Stop();
   ru_logf(g_api, RU_LOG_INFO, "unloaded");
   g_api = nullptr;
 }

@@ -22,6 +22,7 @@
 
 #include "readyup/map_names.h"
 #include "readyup/plugin_api.h"
+#include "readyup/precache_iface.h"
 #include "readyup/selftest_iface.h"
 
 #include <dlfcn.h>
@@ -187,6 +188,14 @@ using AddResourceFn = void (*)(void*, const char*);
 ManifestEventFn g_origManifest = nullptr;
 std::string g_precacheStatus = "not installed";
 std::vector<std::string> g_precache;  // `precache=` from [addons]
+std::vector<std::string> g_shared;    // from other plugins (readyup.precache.v1), in order, no repeats
+
+int IfacePrecacheAdd(const char* path) {
+  if (!path || !*path || std::strlen(path) > 255) return 0;
+  if (std::find(g_shared.begin(), g_shared.end(), path) == g_shared.end()) g_shared.emplace_back(path);
+  return 1;
+}
+const ru_precache_v1 g_precacheIface = {sizeof(ru_precache_v1), &IfacePrecacheAdd};
 
 bool IsAddResourceThunk(const void* fn) {
   static const uint8_t kThunk[] = {0x45, 0x31, 0xC0, 0x45, 0x31, 0xC9, 0x31, 0xC9, 0x31, 0xD2, 0xE9};
@@ -212,6 +221,9 @@ void DetourManifest(void* self, const void* msg) {
       }
     }
   }
+  const size_t own = list.size();
+  for (const std::string& p : g_shared)
+    if (std::find(list.begin(), list.end(), p) == list.end()) list.push_back(p);
   if (list.empty()) return;
   void* manifest = *static_cast<void* const*>(msg);
   if (!manifest) return;
@@ -223,8 +235,10 @@ void DetourManifest(void* self, const void* msg) {
   }
   auto add = reinterpret_cast<AddResourceFn>(vt[0]);
   for (const std::string& path : list) add(manifest, path.c_str());
-  g_precacheStatus = "ok (" + std::to_string(list.size()) + " resource(s) with the last map load)";
-  ru_logf(g_api, RU_LOG_INFO, "precache: added %zu resource(s) to the map's manifest", list.size());
+  g_precacheStatus = "ok (" + std::to_string(list.size()) + " resource(s) with the last map load, " +
+                     std::to_string(list.size() - own) + " from other plugins)";
+  ru_logf(g_api, RU_LOG_INFO, "precache: added %zu resource(s) to the map's manifest (%zu from other plugins)",
+          list.size(), list.size() - own);
 }
 
 void InstallPrecacheHook() {
@@ -528,11 +542,15 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
   g_loadedAt = -1;
   g_origManifest = nullptr;
   g_precache.clear();
+  g_shared.clear();
   InstallHook();
   InstallPrecacheHook();
   api->on_tick(api->self, &OnTick, nullptr);
   api->register_ru_subcommand(api->self, "addons", &OnRu, nullptr);
   if (RU_API_HAS(api, provide_interface)) {
+    if (g_origManifest)  // only with the hook: a list nobody adds to the manifest is no list
+      api->provide_interface(api->self, RU_PRECACHE_IFACE_NAME, RU_PRECACHE_IFACE_VERSION,
+                             const_cast<ru_precache_v1*>(&g_precacheIface));
     api->provide_interface(api->self, RU_SELFTEST_IFACE_PREFIX "addons", RU_SELFTEST_IFACE_VERSION,
                            const_cast<ru_selftest_iface_v1*>(&g_selftestIface));
   }

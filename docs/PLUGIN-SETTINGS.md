@@ -22,6 +22,8 @@ The platform sets some of them itself. A server that still has a `cfg/ReadyUp/<p
 // not in the map's resource manifest shows as ERROR ("requested but is not in the system").
 // Default (unset or "auto"): every model the addons contain. Add explicit paths after "auto,".
 // precache=auto
+// Other plugins add to this list too (readyup.precache.v1): the skins plugin adds the knife and
+// glove models its menu offers, so a knife swap never loads a model mid-round.
 ```
 
 ## community
@@ -38,6 +40,18 @@ The platform sets some of them itself. A server that still has a `cfg/ReadyUp/<p
 // count_in_matches=0
 // Kills a player needs before .rank gives them a rank.
 // min_kills_to_rank=10
+```
+
+## essentials
+
+`[essentials]` in readyup.cfg.
+
+```ini
+// readyup-essentials (plugins/essentials): admins, map commands, default maps per mode.
+// Ticks of snapshot history CS2 keeps per player (sv_maxclientframes, normally 128 = 2 s). A player
+// whose game stalls longer than that gets a full update, which often crashes CS2's client
+// ("CopyExistingEntity: missing client entity"). 64..2048; 0 = leave CS2's default.
+// client_frames=512
 ```
 
 ## deathmatch
