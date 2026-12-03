@@ -64,6 +64,15 @@ New-Item -ItemType Directory -Force -Path $content | Out-Null
 & python -I (Join-Path $here "tools\packvpk.py") $game $content $Item
 if ($LASTEXITCODE) { throw "hud\tools\packvpk.py failed." }
 
+# Workshop Tools uploads this next to the VPK, and the game needs it: it names the addon
+# (source_folder) the item mounts as. Without it clients had the files but no HUD (2026-12-03).
+# Same bytes as Workshop Tools writes: KeyValues, tabs, LF, no BOM.
+$now = [DateTimeOffset]::UtcNow
+$publishData = "`"publish_data`"`n{`n`t`"title`"`t`"`"`n`t`"source_folder`"`t`"$Addon`"`n" +
+               "`t`"publish_time`"`t`"$($now.ToUnixTimeSeconds())`"`n" +
+               "`t`"publish_time_readable`"`t`"$($now.LocalDateTime.ToString('MM/dd/yyyy hh:mm:ss tt', [Globalization.CultureInfo]::InvariantCulture))`"`n}`n"
+[IO.File]::WriteAllText((Join-Path $content "publish_data.txt"), $publishData, (New-Object Text.UTF8Encoding $false))
+
 $noteFile = Join-Path $work "changelog.txt"
 Set-Content -Path $noteFile -Value $Note -Encoding utf8 -NoNewline
 $manifest = [ordered]@{
