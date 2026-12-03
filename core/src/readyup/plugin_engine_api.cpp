@@ -414,6 +414,11 @@ int ApiEntityRemove(ru_plugin* self, void* ent) {
   return entity::RemoveEntity(ent) ? 1 : 0;
 }
 
+int ApiEntityInput(ru_plugin* self, void* ent, const char* input) {
+  if (!CheckGameThread(self, "entity_input") || !ent || !input) return 0;
+  return entity::FireInput(ent, input) ? 1 : 0;
+}
+
 int ApiWorkshopDownloadProgress(ru_plugin* self, uint64_t id, uint64_t* downloaded, uint64_t* total) {
   if (!self) return 0;
   return steam_ugc::DownloadProgress(id, downloaded, total) ? 1 : 0;
@@ -607,6 +612,7 @@ void detail::FillEngineApi(ru_api* a) {
   a->dev_mode = &ApiDevMode;                                      // v1.21
   a->engine_interface = &ApiEngineInterface;                      // v1.22
   a->surface_vtable_function = &ApiSurfaceVtableFunction;
+  a->entity_input = &ApiEntityInput;  // v1.23
 }
 
 }  // namespace readyup::plugins

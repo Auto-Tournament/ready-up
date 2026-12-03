@@ -70,7 +70,7 @@
       "library": "server",
       "linux": "55 48 89 E5 41 57 49 89 FF 41 56 48 8D BD ? ? ? ? 41 55 4C 8D AD",
       "required": false,
-      "description": "CEntityInstance::AcceptInput(this, input, activator, caller, value, outputId). Weapon paints only.",
+      "description": "CEntityInstance::AcceptInput(this, input, activator, caller, const variant_t* value, outputId): *value is copied at once (must be valid; all zero = no value), outputId is not read (CS2 1.41.x). ru_api entity_input (skins: Kill on a held weapon before giving a new one).",
       "anchors": [
         { "type": "caller_string", "string": "OnRescueZoneTouch", "window": 48 }
       ]
