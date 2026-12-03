@@ -68,6 +68,7 @@
     "CBasePlayerWeapon.m_pReserveAmmo",
     "CBodyComponentSkeletonInstance.m_skeletonInstance",
     "CCSGameRules.m_bGameRestart",
+    "CCSGameRules.m_bFreezePeriod",
     "CCSGameRules.m_bWarmupPeriod",
     "CCSGameRulesProxy.m_pGameRules",
     "CCSPlayerPawn.m_nEconGlovesChanged",
