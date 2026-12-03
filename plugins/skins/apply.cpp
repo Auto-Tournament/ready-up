@@ -814,10 +814,13 @@ void ProcessPlayer(int slot, void* controller) {
   // for on connect). Their weapons are given again, as for an equip on the site: a knife swapped
   // in place on a weapon the client already drew stayed vanilla on the client (CT M9 on a tryout
   // server, 2026-10-15; a side switch, i.e. new weapons, fixed it). Around a round restart, or
-  // without player_give_item, the held weapons are repainted instead.
+  // without player_give_item, the held weapons are repainted instead; in a round restart (joining
+  // a team starts one) they are also given again once it settled: the repaint alone left the
+  // knife vanilla on the client until the next round (Butterfly Boreal Forest, Sivert 2026-12-03).
   if (alive && g_repaintNow[slot].exchange(false)) {
     if (!restartQuiet && !refreshed) refreshed = RefreshHeldWeapons(slot);
     if (!refreshed) repaintHeld = true;
+    if (!refreshed && restartQuiet && CanRefresh()) g_reapplyAt[slot] = g_tick + 8;
     g_spawnRequested[slot] = true;
     if (DebugOn()) Log(RU_LOG_DEBUG, "first loadout after spawn: %s slot %d", refreshed ? "re-giving" : "repainting", slot);
   }
