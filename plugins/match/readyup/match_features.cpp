@@ -794,8 +794,7 @@ void MatchFeaturesOnPlayerLeft(uint64_t steamid64, const std::string& name) {
         PauseStateOnPaused("auto_5v5", "server", it->second);
         WebhookEmitMatchPaused(MatchStateGet().map_number, WebhookPlayer{0, "server", it->second},
                                /*is_tactical=*/false, /*is_admin=*/false, /*pause_time=*/rules.disconnect_pause_max_seconds);
-        Print("pause: %s (%llu) left a live map: paused (%s) until they are back, at most %ds
-", who.c_str(),
+        Print("pause: %s (%llu) left a live map: paused (%s) until they are back, at most %ds\n", who.c_str(),
               static_cast<unsigned long long>(steamid64), g_inFreeze.load() ? "now" : "from the next freeze time",
               rules.disconnect_pause_max_seconds);
       }
