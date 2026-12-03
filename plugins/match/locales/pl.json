@@ -177,6 +177,7 @@
   "spec.hold_ready": "Przytrzymaj E, aby być gotowym, lub wpisz",
   "spec.hold_unready": "Przytrzymaj E, aby cofnąć gotowość, lub wpisz",
   "spec.knife_round": "Runda nożowa",
+  "spec.knife_only": "Tylko nóż",
   "spec.winners_pick": "Zabij wszystkich, aby wybrać stronę",
   "spec.you_won_knife": "Wygraliście rundę nożową",
   "spec.which_side": "Którą stronę bierzecie?",

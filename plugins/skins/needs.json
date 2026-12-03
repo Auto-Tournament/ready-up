@@ -63,6 +63,7 @@
     "CPlayer_WeaponServices.m_hMyWeapons"
   ],
   "schema_optional": [
+    "CAttributeList.m_Attributes",
     "CBaseEntity.m_CBodyComponent",
     "CBasePlayerWeapon.m_iClip1",
     "CBasePlayerWeapon.m_pReserveAmmo",

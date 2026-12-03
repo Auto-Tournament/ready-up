@@ -13,6 +13,7 @@ struct Phase {
 };
 
 inline constexpr const char* kIdle[] = {
+    "sv_buy_status_override -1",
     "mp_autokick 0",
     "mp_autoteambalance 0",
     "mp_buy_anywhere 1",
@@ -72,6 +73,7 @@ inline constexpr const char* kIdle[] = {
 };
 
 inline constexpr const char* kWarmup[] = {
+    "sv_buy_status_override -1",
     "mp_autokick 0",
     "mp_autoteambalance 0",
     "mp_buy_anywhere 1",
@@ -130,6 +132,8 @@ inline constexpr const char* kWarmup[] = {
 };
 
 inline constexpr const char* kKnife[] = {
+    // Nobody can buy: the buy menu stays shut in the knife round (-1 everywhere else).
+    "sv_buy_status_override 3",
     "mp_ct_default_secondary \"\"",
     "mp_ct_default_grenades \"\"",
     "mp_t_default_grenades \"\"",
@@ -152,6 +156,7 @@ inline constexpr const char* kKnife[] = {
 };
 
 inline constexpr const char* kPrac[] = {
+    "sv_buy_status_override -1",
     "sv_cheats \"true\"",
     "mp_force_pick_time \"0\"",
     "sv_showimpacts \"1\"",
@@ -200,6 +205,7 @@ inline constexpr const char* kPrac[] = {
 };
 
 inline constexpr const char* kLive[] = {
+    "sv_buy_status_override -1",
     "mp_weapons_allow_typecount 5",  // warmup sets -1 (any number of buys); live is CS2's 5
     "ammo_grenade_limit_default 1",
     "ammo_grenade_limit_flashbang 2",
@@ -324,6 +330,7 @@ inline constexpr const char* kLive[] = {
 };
 
 inline constexpr const char* kLiveWingman[] = {
+    "sv_buy_status_override -1",
     "mp_weapons_allow_typecount 5",  // warmup sets -1 (any number of buys); live is CS2's 5
     "ammo_grenade_limit_default 1",
     "ammo_grenade_limit_flashbang 2",
@@ -448,6 +455,7 @@ inline constexpr const char* kLiveWingman[] = {
 };
 
 inline constexpr const char* kEsportsLive[] = {
+    "sv_buy_status_override -1",
     "exec gamemode_competitive",
     "exec gamemode_competitive_tmm",
     "tv_enable 1",

@@ -3,6 +3,7 @@
 #include "apply_internal.h"
 #include "knife_swap.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cstring>
@@ -39,6 +40,10 @@ struct OwnGloves {
   uint16_t def = 0;
   uint64_t id = 0;
   uint32_t account = 0;
+  // Their attribute counts before our paint went on (-1 = unknown): taking ours off trims back to
+  // these, or the client drew their gloves with our paint kit, black (2026-12-03).
+  int netAttrs = -1;
+  int attrs = -1;
 };
 std::unordered_map<uint64_t, OwnGloves> g_ownGloves;
 
@@ -194,7 +199,9 @@ bool ApplySpawnCosmetics(void* pawn, uint64_t steamid64, int team, bool late) {
             uint32_t acct = 0;
             if (detail::ItemAccountIdOffset() >= 0)
               std::memcpy(&acct, static_cast<unsigned char*>(item) + detail::ItemAccountIdOffset(), sizeof(acct));
-            if (init && curId != 0 && curDef != 0) g_ownGloves[steamid64] = OwnGloves{curDef, curId, acct};
+            if (init && curId != 0 && curDef != 0)
+              g_ownGloves[steamid64] = OwnGloves{curDef, curId, acct, detail::AttributeCount(item, true),
+                                                 detail::AttributeCount(item, false)};
             else g_ownGloves.erase(steamid64);
           }
         }
@@ -273,6 +280,13 @@ bool TakeOffWornGloves(void* pawn, uint64_t steamid64, int team) {
     const uint32_t acct = hasOwn ? own->second.account : 0;
     std::memcpy(static_cast<unsigned char*>(item) + detail::ItemAccountIdOffset(), &acct, sizeof(acct));
   }
+  // Our paint off the item (texture prefab / seed / wear, added after theirs): their own gloves draw
+  // from their inventory by id, ours would paint them with a kit made for another glove.
+  bool trimmed = false;
+  if (hasOwn) {
+    trimmed = detail::TrimAttributes(item, true, std::max(0, own->second.netAttrs)) &&
+              detail::TrimAttributes(item, false, std::max(0, own->second.attrs));
+  }
   if (detail::ItemInitializedOffset() >= 0) {
     const bool init = hasOwn;
     std::memcpy(static_cast<unsigned char*>(item) + detail::ItemInitializedOffset(), &init, sizeof(init));
@@ -287,7 +301,7 @@ bool TakeOffWornGloves(void* pawn, uint64_t steamid64, int team) {
   (void)MarkEntityFullyChanged(pawn);
   if (DebugOn())
     Log(RU_LOG_DEBUG, "gloves taken off for %llu: %s", static_cast<unsigned long long>(steamid64),
-        hasOwn ? "own gloves back" : "stock hands");
+        hasOwn ? (trimmed ? "own gloves back" : "own gloves back (paint not trimmed)") : "stock hands");
   return true;
 }
 

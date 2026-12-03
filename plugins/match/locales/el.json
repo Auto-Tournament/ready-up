@@ -174,6 +174,7 @@
   "spec.hold_ready": "Κράτα το E για έτοιμος, ή γράψε",
   "spec.hold_unready": "Κράτα το E για μη έτοιμος, ή γράψε",
   "spec.knife_round": "Γύρος με μαχαίρια",
+  "spec.knife_only": "Μόνο μαχαίρι",
   "spec.winners_pick": "Σκοτώστε τους όλους για να διαλέξετε πλευρά",
   "spec.you_won_knife": "Κερδίσατε τον γύρο με μαχαίρια",
   "spec.which_side": "Ποια πλευρά θέλετε;",

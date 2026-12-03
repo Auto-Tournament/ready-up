@@ -177,6 +177,7 @@
   "spec.hold_ready": "Утримуй E, щоб бути готовим, або введи",
   "spec.hold_unready": "Утримуй E, щоб скасувати готовність, або введи",
   "spec.knife_round": "Ножовий раунд",
+  "spec.knife_only": "Лише ніж",
   "spec.winners_pick": "Вбийте всіх, щоб обрати сторону",
   "spec.you_won_knife": "Ви виграли ножовий раунд",
   "spec.which_side": "Яку сторону берете?",

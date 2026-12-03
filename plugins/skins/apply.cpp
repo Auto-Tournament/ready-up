@@ -57,6 +57,7 @@ struct Offsets {
   int item_attrList = -1;    // CAttributeList (embedded)
   int item_netAttrs = -1;    // CAttributeList (embedded)
   int item_customName = -1;  // char[161]
+  int list_attrs = -1;       // CAttributeList::m_Attributes (CUtlVector: size first); optional
 };
 
 Offsets& Off() {
@@ -93,6 +94,7 @@ bool ResolveOffsets() {
   o.item_attrList = F("CEconItemView", "m_AttributeList");
   o.item_netAttrs = F("CEconItemView", "m_NetworkedDynamicAttributes");
   o.item_customName = F("CEconItemView", "m_szCustomName");
+  o.list_attrs = F("CAttributeList", "m_Attributes");
 
   const int required[] = {o.ctrl_steamId,  o.ctrl_playerPawn, o.ent_teamNum,  o.ent_lifeState, o.pawn_weaponServices,
                           o.ws_myWeapons,  o.econ_attrMgr,    o.econ_fbPaint, o.econ_fbSeed,   o.econ_fbWear,
@@ -150,6 +152,32 @@ int ItemAccountIdOffset() { return Off().item_accountId; }
 // Writes paint/seed/wear/StatTrak/nametag onto an econ item view + the owning entity's fallback
 // fields. Used for weapons (owner = the weapon entity) and gloves (owner = nullptr).
 uint64_t ItemIdOf(void* itemView) { return Rd<uint64_t>(itemView, Off().item_id); }
+
+// CAttributeList::m_Attributes is a CUtlVector: int32 size, pad, memory, int32 allocation count
+// (the layout the HUD plugin reads these networked vectors with, hud_vec.h). nullptr = not that.
+int32_t* AttrSize(void* itemView, bool networked) {
+  auto& o = Off();
+  const int list = networked ? o.item_netAttrs : o.item_attrList;
+  if (o.list_attrs < 0 || list < 0) return nullptr;
+  auto* v = static_cast<unsigned char*>(itemView) + list + o.list_attrs;
+  int32_t size = 0, alloc = 0;
+  std::memcpy(&size, v, sizeof(size));
+  std::memcpy(&alloc, v + 16, sizeof(alloc));
+  if (size < 0 || alloc < size || alloc > 1024) return nullptr;
+  return reinterpret_cast<int32_t*>(v);
+}
+
+int AttributeCount(void* itemView, bool networked) {
+  const int32_t* n = AttrSize(itemView, networked);
+  return n ? *n : -1;
+}
+
+bool TrimAttributes(void* itemView, bool networked, int count) {
+  int32_t* n = AttrSize(itemView, networked);
+  if (!n || count < 0) return false;
+  if (*n > count) *n = count;  // the attributes past it are ours: dropped, never freed or grown
+  return true;
+}
 
 // The item id fields (0 = no item): gloves taken off (TakeOffWornGloves) get the player's own
 // glove item's id back, or none.
