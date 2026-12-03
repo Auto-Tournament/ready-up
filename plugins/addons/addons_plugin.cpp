@@ -297,9 +297,21 @@ bool ExtractAddon(void* ugc, uint64_t id) {
       version += std::string(suffix) + ":" + std::to_string(st.st_size) + ":" + std::to_string(st.st_mtime) + " ";
     }
   }
+  // Already out for this version: known in memory, else the marker's first line says so. This runs
+  // every 2 s per addon on the game thread; it read the whole marker (the file list, hundreds of
+  // lines) every time (Vikunja #486, slow frames).
+  static std::map<uint64_t, std::string> s_extracted;  // id -> the version extracted
+  if (const auto done = s_extracted.find(id); done != s_extracted.end() && done->second == version) return true;
   const std::string marker = g_root + "/plugins/addons/extracted_" + std::to_string(id) + ".txt";
-  const std::string wantHead = "files " + version + "\n";
-  if (ReadAll(marker).compare(0, wantHead.size(), wantHead) == 0) return true;  // these files are out already
+  const std::string wantHead = "files " + version;
+  {
+    std::ifstream m(marker);
+    std::string head;
+    if (std::getline(m, head) && head == wantHead) {
+      s_extracted[id] = version;
+      return true;  // these files are out already
+    }
+  }
 
   std::string dirBytes = ReadAll(base + "_dir.vpk");
   if (dirBytes.empty()) dirBytes = ReadAll(base + ".vpk");  // single-file (older) addons
@@ -309,7 +321,7 @@ bool ExtractAddon(void* ugc, uint64_t id) {
     ru_logf(g_api, RU_LOG_WARN, "addon %llu: can't read its VPK (%s)", static_cast<unsigned long long>(id), err.c_str());
     return false;
   }
-  std::string list = wantHead;
+  std::string list = wantHead + "\n";
   int files = 0;
   for (const VpkEntry& e : dir.entries) {
     if (!ExtractablePath(e.path)) continue;
@@ -336,6 +348,7 @@ bool ExtractAddon(void* ugc, uint64_t id) {
     ++files;
   }
   std::ofstream(marker, std::ios::trunc) << list;
+  s_extracted[id] = version;
   ru_logf(g_api, RU_LOG_INFO, "addon %llu: %d content file(s) into csgo/readyup for the server (steam version %u)",
           static_cast<unsigned long long>(id), files, stamp);
   return true;

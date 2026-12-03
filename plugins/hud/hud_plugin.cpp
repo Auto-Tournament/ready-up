@@ -45,6 +45,7 @@
 #include <fstream>
 #include <functional>
 #include <map>
+#include <unordered_map>
 #include <mutex>
 #include <set>
 #include <string>
@@ -266,24 +267,64 @@ void* StateOf(void* e, int slot, std::string* why) {
   return st;
 }
 
+// Index caches in front of the linear scans of the entity's vectors. Every write looked its panel,
+// variable / class name up in the entity's string lists and then its (panel, name) entry in the
+// player's state list, all linearly: the inventory's first draw (~1500 writes over lists that long)
+// took a 32 ms frame (server 2, 2026-11-27). A cached index is only used after checking it against
+// the vector (in range, the same string / the same entry); otherwise the old scan runs and refills it,
+// so a recreated entity or a reused address costs one scan, never a wrong write.
+std::unordered_map<const void*, std::unordered_map<std::string, int>> g_stringIndex;  // by vector
+std::unordered_map<const void*, std::unordered_map<uint32_t, int>> g_entryIndex;      // by vector
+
+int CachedStringIndex(RawVec* v, const std::string& s, std::string* why) {
+  auto& c = g_stringIndex[v];
+  const auto it = c.find(s);
+  if (it != c.end() && it->second >= 0 && it->second < v->size) {
+    const char* at = *static_cast<char**>(VecAt(v, it->second, sizeof(char*)));
+    if (at && s == at) return it->second;
+  }
+  const int i = StringIndexOrAdd(v, s.c_str(), g_eng.a, why);
+  if (i >= 0) c[s] = i;
+  return i;
+}
+
+// The element of state list `v` (elements of `size` bytes) whose two uint16 at offA / offB are a and b,
+// or nullptr.
+uint8_t* FindEntry(RawVec* v, size_t size, int offA, int offB, int a, int b) {
+  auto match = [&](int i) {
+    auto* c = static_cast<uint8_t*>(VecAt(v, i, size));
+    return *reinterpret_cast<uint16_t*>(c + offA) == a && *reinterpret_cast<uint16_t*>(c + offB) == b ? c : nullptr;
+  };
+  auto& c = g_entryIndex[v];
+  const uint32_t key = (static_cast<uint32_t>(a) << 16) | static_cast<uint32_t>(b);
+  const auto it = c.find(key);
+  if (it != c.end() && it->second >= 0 && it->second < v->size) {
+    if (uint8_t* el = match(it->second)) return el;
+  }
+  for (int i = 0; i < v->size; ++i) {
+    if (uint8_t* el = match(i)) {
+      c[key] = i;
+      return el;
+    }
+  }
+  return nullptr;
+}
+
 bool WriteText(void* e, void* st, const Key& k, const std::string& value, std::string* why) {
   const Offsets& o = g_eng.o;
-  const int panel = StringIndexOrAdd(VecAtOff(e, o.panelIds), k.first.c_str(), g_eng.a, why);
-  const int var = StringIndexOrAdd(VecAtOff(e, o.varNames), k.second.c_str(), g_eng.a, why);
+  const int panel = CachedStringIndex(VecAtOff(e, o.panelIds), k.first, why);
+  const int var = CachedStringIndex(VecAtOff(e, o.varNames), k.second, why);
   if (panel < 0 || var < 0) return false;
   RawVec* v = VecAtOff(st, o.stTexts);
   if (!VecLooksValid(v, why)) return false;
-  uint8_t* el = nullptr;
-  for (int i = 0; i < v->size && !el; ++i) {
-    auto* c = static_cast<uint8_t*>(VecAt(v, i, kDialogVarSize));
-    if (*reinterpret_cast<uint16_t*>(c + o.dvPanel) == panel && *reinterpret_cast<uint16_t*>(c + o.dvVar) == var) el = c;
-  }
+  uint8_t* el = FindEntry(v, kDialogVarSize, o.dvPanel, o.dvVar, panel, var);
   if (!el) {
     el = static_cast<uint8_t*>(VecAppend(v, kDialogVarSize, g_eng.a, why));
     if (!el) return false;
     *reinterpret_cast<const void**>(el) = g_eng.dvVtable;
     *reinterpret_cast<uint16_t*>(el + o.dvPanel) = static_cast<uint16_t>(panel);
     *reinterpret_cast<uint16_t*>(el + o.dvVar) = static_cast<uint16_t>(var);
+    g_entryIndex[v][(static_cast<uint32_t>(panel) << 16) | static_cast<uint32_t>(var)] = v->size - 1;
   }
   if (!SetCUtlString(reinterpret_cast<char**>(el + o.dvValue), value.c_str(), g_eng.a)) {
     if (why) *why = "strdup failed";
@@ -295,21 +336,18 @@ bool WriteText(void* e, void* st, const Key& k, const std::string& value, std::s
 
 bool WriteClass(void* e, void* st, const Key& k, bool on, std::string* why) {
   const Offsets& o = g_eng.o;
-  const int panel = StringIndexOrAdd(VecAtOff(e, o.panelIds), k.first.c_str(), g_eng.a, why);
-  const int cls = StringIndexOrAdd(VecAtOff(e, o.classNames), k.second.c_str(), g_eng.a, why);
+  const int panel = CachedStringIndex(VecAtOff(e, o.panelIds), k.first, why);
+  const int cls = CachedStringIndex(VecAtOff(e, o.classNames), k.second, why);
   if (panel < 0 || cls < 0) return false;
   RawVec* v = VecAtOff(st, o.stClasses);
   if (!VecLooksValid(v, why)) return false;
-  uint8_t* el = nullptr;
-  for (int i = 0; i < v->size && !el; ++i) {
-    auto* c = static_cast<uint8_t*>(VecAt(v, i, kHasClassSize));
-    if (*reinterpret_cast<uint16_t*>(c + o.hcPanel) == panel && *reinterpret_cast<uint16_t*>(c + o.hcClass) == cls) el = c;
-  }
+  uint8_t* el = FindEntry(v, kHasClassSize, o.hcPanel, o.hcClass, panel, cls);
   if (!el) {
     el = static_cast<uint8_t*>(VecAppend(v, kHasClassSize, g_eng.a, why));
     if (!el) return false;
     *reinterpret_cast<uint16_t*>(el + o.hcPanel) = static_cast<uint16_t>(panel);
     *reinterpret_cast<uint16_t*>(el + o.hcClass) = static_cast<uint16_t>(cls);
+    g_entryIndex[v][(static_cast<uint32_t>(panel) << 16) | static_cast<uint32_t>(cls)] = v->size - 1;
   }
   *reinterpret_cast<int32_t*>(el + o.hcStatus) = on ? 1 : 0;
   return true;
