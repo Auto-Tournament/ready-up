@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 9;  // 9: tiles with pictures, tabs, the large picture (the in-game inventory)
+constexpr int kAddonVersion = 10;  // 10: side pick and menus in the middle, the live card higher
 }  // namespace hud

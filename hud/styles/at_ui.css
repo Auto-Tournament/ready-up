@@ -1124,6 +1124,7 @@
 .ui-ver.check.v-7 { visibility: collapse; }
 .ui-ver.check.v-8 { visibility: collapse; }
 .ui-ver.check.v-9 { visibility: collapse; }
+.ui-ver.check.v-10 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv (the grid) and ui_invd (an item) ===========================
