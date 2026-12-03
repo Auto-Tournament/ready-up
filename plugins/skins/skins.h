@@ -109,6 +109,9 @@ std::string ApplyStatus();
 // Dev only: treat bot `slot` as `steamid64` (0 clears). Needs readyup.cfg debug=1.
 bool SetDebugAs(int slot, uint64_t steamid64);
 bool ApplySpawnCosmetics(void* pawn, uint64_t steamid64, int team, bool late);
+// The player died (or left): gloves they took off may come off now, on their next life (cosmetics.cpp).
+void ForgetWornGloves(uint64_t steamid64);
+void ForgetAllWornGloves();
 // player_spawn (game thread): gloves + agent again for that slot on its next alive tick, also
 // when the pawn stayed alive (mp_restartgame, round start).
 void RequestSpawnCosmetics(int slot);

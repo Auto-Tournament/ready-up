@@ -739,6 +739,7 @@ void ProcessPlayer(int slot, void* controller) {
   void* pawn = EntityFromHandle(pawnHandle);
   if (!pawn) {
     ps.wasAlive = false;
+    ForgetWornGloves(steamid64);
     return;
   }
   const int team = Rd<uint8_t>(pawn, o.ent_teamNum);
@@ -763,6 +764,7 @@ void ProcessPlayer(int slot, void* controller) {
   }
   if (team != 2 && team != 3) {
     ps.wasAlive = false;
+    ForgetWornGloves(steamid64);
     return;
   }
   // The player's first loadout came after their spawn (a server without a match: it is asked
@@ -806,7 +808,10 @@ void ProcessPlayer(int slot, void* controller) {
   }
   ps.wasAlive = alive;
   ps.pawnHandle = pawnHandle;
-  if (!alive) return;
+  if (!alive) {
+    ForgetWornGloves(steamid64);  // gloves taken off come off on the next life
+    return;
+  }
 
   // Gloves and the agent model rebuild things on the client (the glove counter, a full re-send of
   // the pawn). Done while CS2 restarts the round, the client crashed (CopyExistingEntity, a player
@@ -931,6 +936,7 @@ void GameFrameTick() {
     g_weaponStamps.clear();
     for (auto& p : g_players) p = PlayerState{};
     for (auto& r : g_reapplyAt) r = 0;
+    ForgetAllWornGloves();
   }
 
   g_restartPendingNow = GameRestartPending();
