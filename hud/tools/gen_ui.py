@@ -189,7 +189,7 @@ def main():
     # .menu"): only the typed commands, boxed, no labels (HUD copy rules). Static: no hud.so writes.
     body += panel("ui_mhint", "ui-mhint", "".join(
         panel(cls="ui-kbd ui-mhintk", children=label(cls="ui-kbdtext ui-mhintt", text=c))
-        for c in (".menu", ".skins", ".tech", ".help")))
+        for c in (".menu", ".p", ".help", ".admin")))
     # The watermark either side of the AT logo between health and ammo (Sivert, 2026-11-24, draft G):
     # "PLAYED ON" left of the circle above CS2's health line, "AUTO TOURNAMENT" right of it below.
     body += panel("ui_wm", "ui-wm", panel(cls="ui-wmhalf ui-wml", children=label(cls="ui-wmt", text="PLAYED ON"))

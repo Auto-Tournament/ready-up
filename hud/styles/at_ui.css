@@ -919,7 +919,7 @@
 	visibility: collapse;
 }
 .ui-ver.check { visibility: visible; }
-/* The command reminders (#ui_mhint): .menu .skins .tech .help boxed in a row above the radar, in the
+/* The command reminders (#ui_mhint): .menu .p .help .admin boxed in a row above the radar, in the
    24 px between the screen top and the radar's circle (x 25-275, y 25-275 at 1080p; Sivert,
    2026-12-03). Quiet: a little see-through, smaller than a card's command box. */
 .ui-mhint { horizontal-align: left; vertical-align: top; margin: 3px 0px 0px 28px; flow-children: right; opacity: 0.85; }
