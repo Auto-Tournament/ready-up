@@ -919,9 +919,11 @@
 	visibility: collapse;
 }
 .ui-ver.check { visibility: visible; }
-/* The menu reminder (#ui_mhint): `.menu` boxed in the top right corner, above CS2's kill feed and the
-   dev build line (34 px down). Quiet: a little see-through, smaller than a card's command box. */
-.ui-mhint { horizontal-align: right; vertical-align: top; margin: 8px 12px 0px 0px; opacity: 0.85; }
+/* The menu reminder (#ui_mhint): `.menu` boxed top right, under CS2's fps / ping line (34 px down),
+   where dev servers show the build line instead: hud.so puts `dev` on it there (Sivert, 2026-12-03).
+   Quiet: a little see-through, smaller than a card's command box. */
+.ui-mhint { horizontal-align: right; vertical-align: top; margin: 34px 12px 0px 0px; opacity: 0.85; }
+.ui-mhint.dev { visibility: collapse; }
 .ui-mhintk { padding: 1px 6px; background-color: #140e0cd9; }
 .ui-mhintt { font-size: 13px; }
 /* Dev servers: the build line, top right under CS2's ping (hud.so sets `on` with readyup.cfg dev=1). */
@@ -1130,6 +1132,7 @@
 .ui-ver.check.v-10 { visibility: collapse; }
 .ui-ver.check.v-11 { visibility: collapse; }
 .ui-ver.check.v-12 { visibility: collapse; }
+.ui-ver.check.v-13 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv (the grid) and ui_invd (an item) ===========================

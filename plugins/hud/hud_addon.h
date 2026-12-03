@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 12;  // 12: shown over CS2's win panel / team intro / end of match
+constexpr int kAddonVersion = 13;  // 13: .menu under the fps line, hidden on dev servers
 }  // namespace hud
