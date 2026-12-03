@@ -40,7 +40,10 @@
 #include "readyup/selftest_iface.h"
 #include "readyup/skins_iface.h"
 
+#include <sys/stat.h>
+
 #include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include <cctype>
 #include <cstring>
@@ -215,6 +218,16 @@ std::set<uint32_t> g_modelled;  // weapon handles given a Midas model (model_<cl
 std::map<int, std::string> g_modelByDef;
 std::string g_modelsPath;
 void LoadModelList() {
+  // Read again only when the file changed (mtime, size): this runs every 5 s on the game thread
+  // (RefreshConfig), and reading it each time showed up in midas' slow frames (Vikunja #486).
+  static int64_t s_mtimeNs = -1, s_size = -2;
+  struct stat st {};
+  const bool exists = ::stat(g_modelsPath.c_str(), &st) == 0;
+  const int64_t mtime = exists ? static_cast<int64_t>(st.st_mtim.tv_sec) * 1000000000LL + st.st_mtim.tv_nsec : 0;
+  const int64_t size = exists ? static_cast<int64_t>(st.st_size) : -1;
+  if (mtime == s_mtimeNs && size == s_size) return;
+  s_mtimeNs = mtime;
+  s_size = size;
   std::map<int, std::string> m;
   std::ifstream f(g_modelsPath);
   std::string line;
