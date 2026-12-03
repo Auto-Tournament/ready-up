@@ -570,6 +570,7 @@ std::string GiveName(const std::string& dn, int defindex, int team) {
 
 bool LookChanged(void* weapon, uint64_t steamid64, int team);  // below
 bool GlovesMayChangeNow();                                     // below
+int GameWarmup();                                              // below
 
 // changedOnly: only the weapons whose look the loadout changed are taken and given again.
 bool RefreshHeldWeapons(int slot, bool changedOnly = false) {
