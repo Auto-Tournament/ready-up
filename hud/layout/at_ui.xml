@@ -4084,16 +4084,19 @@
 <Label id="ui_dev_srv" class="ui-devt" text="{s:text}" hittest="false" />
 </Panel>
 <Panel id="ui_mhint" class="ui-mhint" hittest="false">
-<Panel class="ui-kbd ui-mhintk" hittest="false">
+<Panel class="ui-kbd ui-mhintk k-menu" hittest="false">
 <Label class="ui-kbdtext ui-mhintt" text=".menu" hittest="false" />
 </Panel>
-<Panel class="ui-kbd ui-mhintk" hittest="false">
+<Panel class="ui-kbd ui-mhintk k-skins" hittest="false">
+<Label class="ui-kbdtext ui-mhintt" text=".skins" hittest="false" />
+</Panel>
+<Panel class="ui-kbd ui-mhintk k-p" hittest="false">
 <Label class="ui-kbdtext ui-mhintt" text=".p" hittest="false" />
 </Panel>
-<Panel class="ui-kbd ui-mhintk" hittest="false">
+<Panel class="ui-kbd ui-mhintk k-help" hittest="false">
 <Label class="ui-kbdtext ui-mhintt" text=".help" hittest="false" />
 </Panel>
-<Panel class="ui-kbd ui-mhintk" hittest="false">
+<Panel class="ui-kbd ui-mhintk k-admin" hittest="false">
 <Label class="ui-kbdtext ui-mhintt" text=".admin" hittest="false" />
 </Panel>
 </Panel>

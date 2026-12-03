@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 13;  // 13: .menu .p .help .admin in a row above the radar
+constexpr int kAddonVersion = 13;  // 13: .menu, .skins or .p, .help, .admin in a row above the radar
 }  // namespace hud
