@@ -469,14 +469,20 @@ void HudOutdatedHoldTick() {
   const ReadyUpMode mode = GetMode();
   const bool hold = mode == ReadyUpMode::MatchKnife || mode == ReadyUpMode::MatchLive ||
                     mode == ReadyUpMode::Postgame || mode == ReadyUpMode::External;
-  static int s_sent = -1;  // what hud.so has: -1 nothing yet
-  if (s_sent == (hold ? 1 : 0)) return;
+  // The command row above the radar (#ui_mhint): `match` while a pause can be called (knife, live)
+  // shows .pause instead of .skins (Sivert, 2026-12-03). Without it (warmup, practice, other modes) .skins.
+  const bool match = mode == ReadyUpMode::MatchKnife || mode == ReadyUpMode::MatchLive;
+  static int s_sent = -1;       // what hud.so has: -1 nothing yet
+  static int s_sentMatch = -1;
+  if (s_sent == (hold ? 1 : 0) && s_sentMatch == (match ? 1 : 0)) return;
   const ru_api* a = host::Api();
   const auto* h = a ? static_cast<const ru_hud_v1*>(a->get_interface(a->self, RU_HUD_IFACE_NAME, 1)) : nullptr;
   if (!h || !h->open || !h->set_class) return;
   const int k = h->open("panorama/layout/custom_game/at_ui.xml");
-  if (k <= 0 || !h->set_class(k, RU_HUD_ALL, "ui_ver", "hold", hold ? 1 : 0)) return;
-  s_sent = hold ? 1 : 0;
+  if (k <= 0) return;
+  if (s_sent != (hold ? 1 : 0) && h->set_class(k, RU_HUD_ALL, "ui_ver", "hold", hold ? 1 : 0)) s_sent = hold ? 1 : 0;
+  if (s_sentMatch != (match ? 1 : 0) && h->set_class(k, RU_HUD_ALL, "ui_mhint", "match", match ? 1 : 0))
+    s_sentMatch = match ? 1 : 0;
 }
 
 }  // namespace readyup

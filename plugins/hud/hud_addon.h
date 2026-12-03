@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 10;  // 10: side pick and menus in the middle, the live card higher
+constexpr int kAddonVersion = 17;  // 17: the damage card stays with Tab (16: command row margins, 13: the row)
 }  // namespace hud
