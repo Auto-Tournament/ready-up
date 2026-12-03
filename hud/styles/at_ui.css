@@ -920,9 +920,9 @@
 }
 .ui-ver.check { visibility: visible; }
 /* The command reminders (#ui_mhint): .menu .skins / .pause .help .admin boxed in a row above the radar, in the
-   24 px between the screen top and the radar's circle (x 25-275, y 25-275 at 1080p), 8 px in like
-   CS2's chat lines (Sivert, 2026-12-03). Quiet: a little see-through, smaller than a card's command box. */
-.ui-mhint { horizontal-align: left; vertical-align: top; margin: 3px 0px 0px 8px; flow-children: right; opacity: 0.85; }
+   24 px between the screen top and the radar's circle (x 25-275, y 25-275 at 1080p), 5 px from the top and
+   the left alike (Sivert, 2026-12-03). Quiet: a little see-through, smaller than a card's command box. */
+.ui-mhint { horizontal-align: left; vertical-align: top; margin: 5px 0px 0px 5px; flow-children: right; opacity: 0.85; }
 .ui-mhintk { height: 19px; padding: 0px 5px; margin: 0px 6px 0px 0px; background-color: #140e0cd9; }
 /* match.so's `match` (knife, live): .pause in place of .skins. Everything else (warmup, practice, surf,
    deathmatch, a server without match.so): .skins. */
@@ -1139,6 +1139,7 @@
 .ui-ver.check.v-13 { visibility: collapse; }
 .ui-ver.check.v-14 { visibility: collapse; }
 .ui-ver.check.v-15 { visibility: collapse; }
+.ui-ver.check.v-16 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv (the grid) and ui_invd (an item) ===========================

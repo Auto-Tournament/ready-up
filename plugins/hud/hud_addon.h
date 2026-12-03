@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 15;  // 15: the command row 8 px from the left (14: .pause, 13: the row)
+constexpr int kAddonVersion = 16;  // 16: the command row 5 px from the top and left (14: .pause, 13: the row)
 }  // namespace hud
