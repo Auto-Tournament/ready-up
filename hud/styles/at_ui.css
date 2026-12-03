@@ -1055,12 +1055,12 @@
 .ui-hold.c-live.hold .ui-holdfill { background-color: #3fc16873; }
 
 /* ---- Menu panel (#ui_left, v4 Hold E) ----------------------------------------------------------
-   A list on the left, vertically centred, a quarter of the screen wide. hud.so marks the chosen row
+   In the middle of the screen (side pick, menus). hud.so marks the chosen row
    `sel` (W S move it, wrapping) and puts `hold` on it while E is down: the accent slides across it
    in 0.6 s (= kHoldSeconds), then it is picked. The close row is always last. Mouse clicks work too. */
 .ui-left
 {
-	horizontal-align: center; vertical-align: center; margin-top: 400px;
+	horizontal-align: center; vertical-align: center;
 	width: 440px; border: 1px solid #ff6a3d40; border-radius: 12px; background-color: #140e0ce6;
 	transform: translate3d( 0px, 28px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
 }
