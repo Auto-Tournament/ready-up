@@ -456,7 +456,10 @@ constexpr long long kChangeRepaintGapTicks = 64;
 // restart deletes and recreates them crashed a server (WriteEnterPVS: GetEntServerClass failed,
 // 2026-10-14, a loadout that arrived as the match went live).
 long long g_roundChangeTick = -1000000;
-constexpr long long kRestartQuietTicks = 96;
+// A quarter second: a round reset deletes and recreates its entities in its own frame (a restart
+// still pending is g_restartPendingNow). 1.5 s only made knife and glove changes late (Sivert,
+// 2026-12-03: "why not 0.25 s in").
+constexpr long long kRestartQuietTicks = 16;
 // This tick is inside the quiet window (set once per tick in the tick function).
 bool g_restartQuietNow = false;
 // CS2 has a round restart pending this tick (CCSGameRules::m_bGameRestart).
@@ -840,7 +843,7 @@ void ProcessPlayer(int slot, void* controller) {
   }
 
   // Gloves taken off come off here, as a knife swap does: never in a round restart (the reset
-  // snapshot crashed a client, 2026-12-03), so in the next freeze time, ~1.5 s after the reset.
+  // snapshot crashed a client, 2026-12-03), so in the next freeze time, a quarter second after the reset.
   if (!restartQuiet && !g_restartPendingNow && ps.cosmeticsPass < 0) (void)TakeOffWornGloves(pawn, steamid64, team);
 
   if (refreshed) return;  // the new weapons arrive in two ticks
