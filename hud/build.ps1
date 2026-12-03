@@ -6,7 +6,7 @@
 # Copies hud\layout\*.xml and hud\styles\*.css into content\csgo_addons\at_hud\panorama\...,
 # compiles each one, and checks the .vxml_c / .vcss_c files landed in game\csgo_addons\at_hud.
 # It also deletes the tool caches in game\csgo_addons\at_hud, which otherwise get packed
-# into the Workshop upload. Publishing is a separate, manual step (see hud\README.md).
+# into the Workshop upload. hud\publish.ps1 publishes it (see hud\README.md).
 
 param(
     [string]$Cs2 = "",
@@ -148,4 +148,4 @@ foreach ($junk in @("_bakeresourcecache", "tools_thumbnail_cache.sqlite3", "tool
 }
 
 if ($failed) { throw "$failed file(s) failed to compile." }
-Write-Output "Done. Publish from Workshop Tools (see hud\README.md)."
+Write-Output "Done. Publish with hud\publish.ps1 (see hud\README.md)."

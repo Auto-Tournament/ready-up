@@ -177,11 +177,27 @@ the Workshop VPK (2026-11-10). Publish, then subscribe so your client fetches th
 
 ## Publish (Windows)
 
-The first upload creates the Workshop item. Later uploads update the same item.
+From the command line (2026-12-03 on), updating the existing item:
 
 1. Bump `kAddonVersion` in `plugins/hud/hud_addon.h`, run `python hud/tools/gen_ui.py`, and
-   merge that with the layout change. Servers on the new Ready Up then show players with the
-   old addon the "HUD out of date" pill.
+   merge that with the layout change, when players with the old addon should see the "HUD out
+   of date" pill. A style-only tweak can skip it.
+2. Once: build [steam-workshop-cli](https://github.com/ewolf-studio/steam-workshop-cli)
+   (`git clone --recursive`, then `dotnet build src/SteamWorkshopCli/SteamWorkshopCli.csproj -c Release`).
+3. With Steam running and logged in as the item's owner (CS2 itself may be closed):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File hud\publish.ps1 -Cli <path>\steam-workshop-cli.exe -Note "what changed"
+```
+
+It runs `hud/build.ps1`, packs the compiled addon with `hud/tools/packvpk.py` into the VPK Workshop
+Tools would upload (`<item id>_dir.vpk` + `_000.vpk`; repacking the Workshop Tools upload gives it
+byte for byte), and uploads it with the note as the change note. Title, description and preview stay
+as they are, visibility stays public and the tags stay `cs2` + `map`. `-DryRun` builds and packs
+without uploading; `-NoBuild` publishes the last build. `STEAM_WORKSHOP_CLI` can hold the `-Cli` path.
+
+The first upload (a new item) went through the GUI:
+
 1. Run `hud/build.ps1`.
 2. Start **Counter-Strike 2 Workshop Tools** from Steam (CS2 › Launch › Workshop Tools, or
    `cs2.exe -tools`). CS2 can't be running at the same time.
@@ -205,7 +221,6 @@ steamcmd +login anonymous +workshop_download_item 730 <id> +quit
 
 "Access Denied" means Steam hasn't finished yet. It's not a server bug.
 
-Later (P2): publish from a script with `steamcmd +workshop_build_item <vdf>` instead of the GUI.
 
 ## Workshop item
 
