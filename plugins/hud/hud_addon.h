@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 10;  // 10: side pick and menus in the middle, the live card higher
+constexpr int kAddonVersion = 11;  // 11: the .menu reminder top right
 }  // namespace hud

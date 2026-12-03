@@ -4083,6 +4083,11 @@
 <Label class="ui-devt" text="HUD __AT_HUD_BUILD__" hittest="false" />
 <Label id="ui_dev_srv" class="ui-devt" text="{s:text}" hittest="false" />
 </Panel>
+<Panel id="ui_mhint" class="ui-mhint" hittest="false">
+<Panel class="ui-kbd ui-mhintk" hittest="false">
+<Label class="ui-kbdtext ui-mhintt" text=".menu" hittest="false" />
+</Panel>
+</Panel>
 <Panel id="ui_wm" class="ui-wm" hittest="false">
 <Panel class="ui-wmhalf ui-wml" hittest="false">
 <Label class="ui-wmt" text="PLAYED ON" hittest="false" />

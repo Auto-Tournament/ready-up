@@ -185,6 +185,9 @@ def main():
     # __AT_HUD_BUILD__ is replaced by hud/build.ps1 with the commit and build time.
     body += panel("ui_dev", "ui-dev", label(cls="ui-devt", text="HUD __AT_HUD_BUILD__")
                   + label("ui_dev_srv", "ui-devt"))
+    # The menu reminder, top right (Sivert, 2026-12-03: "so people remember that its .menu"): only the
+    # typed command, boxed, no label (HUD copy rules). Static: no hud.so writes.
+    body += panel("ui_mhint", "ui-mhint", panel(cls="ui-kbd ui-mhintk", children=label(cls="ui-kbdtext ui-mhintt", text=".menu")))
     # The watermark either side of the AT logo between health and ammo (Sivert, 2026-11-24, draft G):
     # "PLAYED ON" left of the circle above CS2's health line, "AUTO TOURNAMENT" right of it below.
     body += panel("ui_wm", "ui-wm", panel(cls="ui-wmhalf ui-wml", children=label(cls="ui-wmt", text="PLAYED ON"))
