@@ -15,7 +15,7 @@
    sits, the card bottom right, the centre panel bottom centre, the menu below the crosshair. No class: 100 %. */
 .ui-cardwrap { width: 100%; height: 100%; transform-origin: 100% 100%; }
 .ui-midwrap { width: 100%; height: 100%; transform-origin: 50% 100%; }
-.ui-leftwrap { width: 100%; height: 100%; transform-origin: 50% 68.5%; }
+.ui-leftwrap { width: 100%; height: 100%; transform-origin: 50% 53.7%; }
 .ui-cardwrap.scale-70, .ui-midwrap.scale-70, .ui-leftwrap.scale-70 { transform: scale3d( 0.7, 0.7, 1 ); }
 .ui-cardwrap.scale-75, .ui-midwrap.scale-75, .ui-leftwrap.scale-75 { transform: scale3d( 0.75, 0.75, 1 ); }
 .ui-cardwrap.scale-80, .ui-midwrap.scale-80, .ui-leftwrap.scale-80 { transform: scale3d( 0.8, 0.8, 1 ); }
@@ -961,11 +961,13 @@
 .HUD_BUYMENU_VISIBLE #ui_hold { visibility: collapse; }
 /* Our panels step aside for CS2's own big screens (Sivert, 2026-11-26), on the player's machine at
    once: CS2 sets these classes on its HUD itself, no round trip. collapse, not opacity: no fade either
-   way. Tab (scoreboard): everything but the inventory and the end screen. Win panel, team intro, end of
-   match: the left list, the side card and the hold chip; the centre panel stays (big moments when play
-   is stopped). The kit's cards follow in at_kit.css. */
+   way. Tab (scoreboard): everything but the inventory and the end screen. Win panel: the side card
+   and the hold chip; the menu stays, under the crosshair and clear of the banner (it stays up all
+   freeze time, so the knife side pick only showed once the round started, Sivert 2026-12-03). Team
+   intro, end of match: the menu too. The centre panel stays (big moments when play is stopped). The
+   kit's cards follow in at_kit.css. */
 .HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .HUD_SCOREBOARD_VISIBLE #ui_midwrap, .HUD_SCOREBOARD_VISIBLE #ui_leftwrap, .HUD_SCOREBOARD_VISIBLE #ui_hold,
-.HUD_WINPANEL_VISIBLE #ui_cardwrap, .HUD_WINPANEL_VISIBLE #ui_leftwrap, .HUD_WINPANEL_VISIBLE #ui_hold,
+.HUD_WINPANEL_VISIBLE #ui_cardwrap, .HUD_WINPANEL_VISIBLE #ui_hold,
 .HUD_TEAMINTRO_VISIBLE #ui_cardwrap, .HUD_TEAMINTRO_VISIBLE #ui_leftwrap, .HUD_TEAMINTRO_VISIBLE #ui_hold,
 .HUD_ENDOFMATCH_VISIBLE #ui_cardwrap, .HUD_ENDOFMATCH_VISIBLE #ui_leftwrap, .HUD_ENDOFMATCH_VISIBLE #ui_hold { visibility: collapse; }
 .ui-badgeram { width: 48px; height: 48px; horizontal-align: center; vertical-align: center; background-image: url( "s2r://panorama/images/tournaments/teams/atram.vsvg" ); background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
@@ -1060,14 +1062,13 @@
 .ui-hold.c-live.hold .ui-holdfill { background-color: #3fc16873; }
 
 /* ---- Menu panel (#ui_left, v4 Hold E) ----------------------------------------------------------
-   Centred, below the crosshair: anchored 110 px above the bottom so it grows upwards and stays clear
-   of the health / ammo line (the screen centre was "way too far up", Sivert 2026-12-03; the admin
-   menu's top then lands just under the crosshair at 1080p). hud.so marks the chosen row
+   Centred, its top 40 px under the crosshair (y 580 of 1080), growing down: never over the crosshair
+   (Sivert 2026-12-03: the centre and a bottom anchor both covered it with a tall menu). hud.so marks the chosen row
    `sel` (W S move it, wrapping) and puts `hold` on it while E is down: the accent slides across it
    in 0.6 s (= kHoldSeconds), then it is picked. The close row is always last. Mouse clicks work too. */
 .ui-left
 {
-	horizontal-align: center; vertical-align: bottom; margin-bottom: 110px;
+	horizontal-align: center; vertical-align: top; margin-top: 580px;
 	width: 440px; border: 1px solid #ff6a3d40; border-radius: 12px; background-color: #140e0ce6;
 	transform: translate3d( 0px, 28px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
 }
@@ -1139,10 +1140,11 @@
    1:1 to the canvas draft "In-game inventory" (Sivert, 2026-11-26). The draft is a whole 1280 x 720
    game screen; everything here is that x1.4 (a 1080-high screen): the 1000 x 580 panel is 1400 x 812
    (it fits a 4:3 screen, 1440 wide), the 180px tab column 252, a 190 x 150 tile 258 x 210. No scale,
-   no entrance: it is there, or not. */
+   no entrance: it is there, or not. Since addon 11 only 500 high, from just under the scoreboard: it
+   ends near y 600, so your knife shows below it (Sivert, 2026-12-03). */
 .ui-root .ui-panel.ui-inv, .ui-root .ui-panel.ui-invd
 {
-	visibility: collapse; horizontal-align: center; vertical-align: center; width: 1400px; height: 812px;
+	visibility: collapse; horizontal-align: center; vertical-align: top; margin-top: 100px; width: 1400px; height: 500px;
 	border: 1px solid #322926; border-radius: 8px; background-color: #140e0ce6;
 }
 .ui-root .ui-panel.ui-inv.on, .ui-root .ui-panel.ui-invd.on { visibility: visible; }
@@ -1150,10 +1152,10 @@
 .ui-invrow { flow-children: right; width: 100%; height: 100%; }
 
 /* The tab column: INVENTORY over the tabs (draft: 180 wide, padding 20 0, a 1px line right). */
-.ui-invside { flow-children: down; width: 252px; height: 100%; padding: 28px 0px; border-right: 1px solid #322926; }
-.ui-inv .ui-kind { visibility: visible; margin: 0px 0px 20px 25px; font-family: "Noto Mono"; font-size: 18px; font-weight: bold; letter-spacing: 2.5px; color: #ff6a3d; text-transform: uppercase; }
+.ui-invside { flow-children: down; width: 252px; height: 100%; padding: 20px 0px; border-right: 1px solid #322926; }
+.ui-inv .ui-kind { visibility: visible; margin: 0px 0px 12px 25px; font-family: "Noto Mono"; font-size: 18px; font-weight: bold; letter-spacing: 2.5px; color: #ff6a3d; text-transform: uppercase; }
 .ui-inv .ui-tabs { visibility: visible; width: 100%; margin: 0px; }
-.ui-inv .ui-tab { height: 50px; margin: 0px 0px 3px 0px; border-radius: 0px; border-left: 4px solid #00000000; }
+.ui-inv .ui-tab { height: 44px; margin: 0px 0px 2px 0px; border-radius: 0px; border-left: 4px solid #00000000; }
 .ui-inv .ui-tab.on { background-color: #211815; border-left: 4px solid #ff6a3d; }
 .ui-inv .ui-tablabel { margin-left: 21px; font-size: 20px; color: #c4bcb9; }
 .ui-inv .ui-tab.on .ui-tablabel { color: #f4edeb; font-weight: normal; }
@@ -1162,23 +1164,24 @@
 /* The main column (draft: padding 20 22, gap 14): title + hint, the grid, the footer. */
 /* 1400 - 252 (tabs) - 480 (the item panel) = 668; padding 28 leaves a 612px grid (Sivert, 2026-11-26:
    the item panel is always there). */
-.ui-invmain { flow-children: down; width: 668px; height: 100%; padding: 28px 28px 22px 28px; }
+.ui-invmain { flow-children: down; width: 668px; height: 100%; padding: 20px 28px 14px 28px; }
 .ui-invtop { width: 100%; height: 36px; }
 .ui-inv .ui-title { visibility: visible; horizontal-align: left; vertical-align: bottom; margin: 0px; font-size: 25px; font-weight: bold; color: #f4edeb; text-align: left; }
 .ui-inv .ui-sub { visibility: visible; width: fit-children; horizontal-align: right; vertical-align: bottom; margin: 0px; font-size: 17px; color: #938a87; text-align: right; }
 /* One grid that scrolls with the wheel (no pages); it takes the mouse so the wheel reaches it. */
-.ui-inv .ui-buttons { visibility: visible; flow-children: right-wrap; width: 612px; height: fill-parent-flow( 1 ); margin-top: 20px; horizontal-align: left; overflow: squish scroll; }
-/* 3 x (186 + 2 border + 12) = 600 of 612: three a row, the scrollbar beside them. */
-.ui-inv .ui-btn { margin: 0px 12px 12px 0px; }
+.ui-inv .ui-buttons { visibility: visible; flow-children: right-wrap; width: 612px; height: fill-parent-flow( 1 ); margin-top: 14px; horizontal-align: left; overflow: squish scroll; }
+/* 4 x (138 + 2 border + 10) = 600 of 612: four a row, the scrollbar beside them (addon 11: smaller
+   tiles, about three rows in the 500px panel; Sivert, 2026-12-03). */
+.ui-inv .ui-btn { margin: 0px 10px 10px 0px; }
 .ui-inv .ui-btn.has-img
 {
-	width: 186px; height: 170px; border-radius: 6px; border: 1px solid #322926; background-color: #211815; transform: none;
+	width: 138px; height: 120px; border-radius: 6px; border: 1px solid #322926; background-color: #211815; transform: none;
 }
 .ui-inv .ui-btn.has-img:hover { transform: none; border: 1px solid #c4bcb9; }
 .ui-inv .ui-btn.has-img.picked { transform: none; border: 1px solid #ff6a3d; }
 /* An equipped item: its border in the accent (draft: #ff6a3d66). */
 .ui-inv .ui-btn.has-img.mk-eq { border: 1px solid #ff6a3d66; }
-.ui-inv .ui-btnimg { visibility: visible; width: 184px; height: 96px; margin: 0px; background-color: #211815; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
+.ui-inv .ui-btnimg { visibility: visible; width: 136px; height: 60px; margin: 0px; background-color: #211815; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
 /* The rarity's glow behind the picture (draft: radial, the rarity at 20%). */
 .ui-inv .mk-r-consumer .ui-btnimg { background-color: gradient( radial, 50% 55%, 0% 0%, 45% 45%, from( #b0c3d926 ), to( #21181500 ) ); }
 .ui-inv .mk-r-industrial .ui-btnimg { background-color: gradient( radial, 50% 55%, 0% 0%, 45% 45%, from( #5e98d926 ), to( #21181500 ) ); }
@@ -1187,19 +1190,19 @@
 .ui-inv .mk-r-classified .ui-btnimg { background-color: gradient( radial, 50% 55%, 0% 0%, 45% 45%, from( #d32ce626 ), to( #21181500 ) ); }
 .ui-inv .mk-r-covert .ui-btnimg { background-color: gradient( radial, 50% 55%, 0% 0%, 45% 45%, from( #eb4b4b26 ), to( #21181500 ) ); }
 .ui-inv .mk-r-gold .ui-btnimg { background-color: gradient( radial, 50% 55%, 0% 0%, 45% 45%, from( #e4ae3926 ), to( #21181500 ) ); }
-.ui-inv .ui-btnbar { visibility: visible; width: 100%; height: 3px; margin-top: 96px; }
-.ui-tiletext { visibility: collapse; flow-children: down; width: 100%; margin-top: 99px; padding: 8px 11px 0px 11px; }
+.ui-inv .ui-btnbar { visibility: visible; width: 100%; height: 3px; margin-top: 60px; }
+.ui-tiletext { visibility: collapse; flow-children: down; width: 100%; margin-top: 63px; padding: 5px 8px 0px 8px; }
 .ui-inv .has-img .ui-tiletext { visibility: visible; }
-.ui-inv .ui-btn.has-img .ui-btnsub { visibility: visible; horizontal-align: left; vertical-align: top; margin: 0px; font-family: "Noto Sans"; font-size: 13px; font-weight: normal; color: #938a87; }
-.ui-inv .ui-btn.has-img .ui-btnlabel { width: 100%; horizontal-align: left; vertical-align: top; margin: 2px 0px 0px 0px; text-align: left; font-size: 16px; font-weight: bold; color: #f4edeb; text-overflow: ellipsis; white-space: nowrap; }
-.ui-tilerow { flow-children: right; width: 100%; margin-top: 4px; }
-.ui-tilenote { horizontal-align: left; vertical-align: center; font-family: "Noto Mono"; font-size: 12px; color: #c4bcb9; }
+.ui-inv .ui-btn.has-img .ui-btnsub { visibility: visible; horizontal-align: left; vertical-align: top; margin: 0px; font-family: "Noto Sans"; font-size: 11px; font-weight: normal; color: #938a87; }
+.ui-inv .ui-btn.has-img .ui-btnlabel { width: 100%; horizontal-align: left; vertical-align: top; margin: 1px 0px 0px 0px; text-align: left; font-size: 13px; font-weight: bold; color: #f4edeb; text-overflow: ellipsis; white-space: nowrap; }
+.ui-tilerow { flow-children: right; width: 100%; margin-top: 3px; }
+.ui-tilenote { horizontal-align: left; vertical-align: center; font-family: "Noto Mono"; font-size: 11px; color: #c4bcb9; }
 .ui-inv .ui-btnmarks { visibility: visible; horizontal-align: right; vertical-align: center; margin: 0px; }
-.ui-inv .ui-mk { height: 18px; padding: 0px 6px; margin-left: 5px; border-radius: 4px; }
-.ui-inv .ui-mkt { font-size: 12px; }
+.ui-inv .ui-mk { height: 15px; padding: 0px 4px; margin-left: 3px; border-radius: 3px; }
+.ui-inv .ui-mkt { font-size: 10px; }
 
 /* The footer (draft): the count left, how to close right. */
-.ui-invfoot { width: 100%; height: 28px; margin-top: 8px; }
+.ui-invfoot { width: 100%; height: 28px; margin-top: 6px; }
 .ui-inv .ui-counter { visibility: visible; horizontal-align: left; vertical-align: center; margin: 0px; font-family: "Noto Sans"; font-size: 17px; font-weight: normal; color: #938a87; }
 .ui-inv .ui-hint { visibility: visible; horizontal-align: right; vertical-align: center; margin: 0px; font-size: 17px; color: #938a87; }
 /* The close: a 40px square at the right of the item panel's top bar, its x drawn (two bars). */
@@ -1220,7 +1223,7 @@
 .ui-ghostgrid { flow-children: right-wrap; width: 100%; }
 .ui-ghosttile { width: 245px; height: 210px; margin: 0px 14px 14px 0px; border-radius: 6px; border: 1px solid #322926; background-color: #211815; }
 .ui-invdside { flow-children: down; width: 560px; height: 100%; padding: 31px 34px; background-color: #211815; border-left: 1px solid #322926; }
-.ui-invd .ui-hero { visibility: visible; width: 100%; height: 238px; margin: 0px 0px 22px 0px; border-radius: 6px; border: 1px solid #322926; background-color: #1a1210; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
+.ui-invd .ui-hero { visibility: visible; width: 100%; height: 140px; margin: 0px 0px 12px 0px; border-radius: 6px; border: 1px solid #322926; background-color: #1a1210; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
 .ui-invd .ui-kind { visibility: visible; horizontal-align: left; margin: 0px; font-size: 17px; font-weight: bold; letter-spacing: 0px; text-transform: none; color: #ff6a3d; }
 .ui-invd .mk-r-covert .ui-kind { color: #eb4b4b; }
 .ui-invd .ui-title { visibility: visible; horizontal-align: left; margin: 6px 0px 0px 0px; text-align: left; font-size: 31px; font-weight: bold; color: #f4edeb; }
@@ -1254,23 +1257,23 @@
    over a toggle per side (lit = on that side; a click takes it off), a note. */
 .ui-drawer
 {
-	visibility: visible; flow-children: down; width: 480px; height: 100%; padding: 0px 28px 28px 28px;
+	visibility: visible; flow-children: down; width: 480px; height: 100%; padding: 0px 28px 16px 28px;
 	border-radius: 0px 8px 8px 0px; background-color: #211815; border-left: 1px solid #322926;
 }
-.ui-dtop { width: 100%; height: 72px; }
+.ui-dtop { width: 100%; height: 56px; }
 .ui-dkind { horizontal-align: left; vertical-align: center; font-size: 17px; font-weight: bold; color: #ff6a3d; }
-.ui-dimg { width: 100%; height: 210px; margin-bottom: 20px; border-radius: 6px; border: 1px solid #322926; background-color: #1a1210; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
-.ui-dtitle { horizontal-align: left; font-size: 28px; font-weight: bold; color: #f4edeb; }
+.ui-dimg { width: 100%; height: 120px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #322926; background-color: #1a1210; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
+.ui-dtitle { horizontal-align: left; font-size: 24px; font-weight: bold; color: #f4edeb; }
 .ui-dsub { horizontal-align: left; margin-top: 6px; font-family: "Noto Mono"; font-size: 16px; color: #c4bcb9; }
 .ui-dlines { flow-children: down; width: 100%; margin-top: 6px; }
 #ui_inv .ui-dlines .ui-row { flow-children: right; width: fit-children; horizontal-align: left; margin: 0px; }
 #ui_inv .ui-dlines .ui-row.gone { visibility: collapse; }
 #ui_inv .ui-dlines .ui-rowk { width: fit-children; margin: 0px 8px 0px 0px; font-size: 16px; color: #938a87; }
 #ui_inv .ui-dlines .ui-rowv { width: fit-children; margin: 0px; text-align: left; font-size: 16px; font-weight: normal; color: #938a87; }
-.ui-dlabel { horizontal-align: left; margin: 20px 0px 10px 0px; font-size: 16px; font-weight: bold; letter-spacing: 1.4px; color: #938a87; text-transform: uppercase; }
+.ui-dlabel { horizontal-align: left; margin: 12px 0px 8px 0px; font-size: 16px; font-weight: bold; letter-spacing: 1.4px; color: #938a87; text-transform: uppercase; }
 .ui-dbuttons { flow-children: right; width: 100%; }
 /* A side's toggle: dark with the side's colour while off, filled while on. 2 x 206 + 12 = 424. */
-#ui_inv .ui-dbtn { visibility: collapse; width: 206px; height: 56px; margin: 0px 12px 0px 0px; border-radius: 6px; transform: none; background-color: #140e0c; border: 2px solid #322926; }
+#ui_inv .ui-dbtn { visibility: collapse; width: 206px; height: 44px; margin: 0px 12px 0px 0px; border-radius: 6px; transform: none; background-color: #140e0c; border: 2px solid #322926; }
 #ui_inv #ui_inv_d1 { margin-right: 0px; }
 #ui_inv .ui-dbtn.show { visibility: visible; }
 #ui_inv .ui-dbtn:hover { transform: none; }
@@ -1286,7 +1289,7 @@
 #ui_inv .ui-dbtn.t-t.picked { background-color: #e6b33c; }
 #ui_inv .ui-dbtn.t-t.picked .ui-btnlabel { color: #140e0c; }
 #ui_inv .ui-dclose { visibility: collapse; }
-.ui-dhint { horizontal-align: left; margin-top: 12px; font-size: 16px; color: #c4bcb9; }
+.ui-dhint { horizontal-align: left; margin-top: 8px; font-size: 15px; color: #c4bcb9; }
 /* The drawer's cooldown bar (drawer.cd=N): full, then drained on the client over N seconds (a
    transform transition, smooth at any frame rate); back to full at once when the cooldown ends
    (Sivert, 2026-12-03: a cooldown you can see after changing a skin). */
