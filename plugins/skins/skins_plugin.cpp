@@ -405,6 +405,9 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
     api->register_console_command(api->self, "skins_status", OnStatus, nullptr);
     api->register_console_command(api->self, "skins_refresh", OnRefresh, nullptr);
     api->register_chat_command(api->self, ".skins", OnSkinsChat, nullptr);
+    // The same menu under the names players know from other servers (Sivert, 2026-12-03).
+    api->register_chat_command(api->self, ".skin", OnSkinsChat, nullptr);
+    api->register_chat_command(api->self, ".ws", OnSkinsChat, nullptr);
     // A bot dressed in a player's loadout, for testing: only on a dev server (dev=1).
     if (RU_API_HAS(api, dev_mode) && api->dev_mode && api->dev_mode(api->self))
       api->register_console_command(api->self, "skins_debug_as", OnDebugAs, nullptr);

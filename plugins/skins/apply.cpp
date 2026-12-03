@@ -7,6 +7,7 @@
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -409,7 +410,13 @@ struct WeaponState {
   // Repaints still to come after repaintAt (a swapped knife gets two: a quarter second and a second
   // later; a knife given in hand mid-draw was rebuilt after the first and showed vanilla, 2026-11-27).
   int repaintsLeft = 0;
+  bool botKnife = false;  // a bot's knife: given its random knife type (BotKnife), or left alone
 };
+
+// Bots carry a random knife, vanilla (no paint): a server full of bots looks less like a test
+// (Sivert, 2026-12-03). Swapped on the knife's first tick, as a player's is.
+constexpr int kBotKnifeDefs[] = {500, 503, 505, 506, 507, 508, 509, 512, 514, 515,
+                                 516, 517, 518, 519, 520, 521, 522, 523, 525, 526};
 
 // Cosmetics (agent model, gloves, default_gloves bodygroup) are applied on these ticks after the
 // spawn frame. The game can re-apply its own model/gloves shortly after spawning, and a freshly
@@ -574,7 +581,7 @@ bool RefreshHeldWeapons(int slot, bool changedOnly = false) {
   if (pr.gives.empty()) return false;
   pr.at = g_tick + kRefreshGiveTicks;
   g_refresh[slot] = std::move(pr);
-  if (DebugOn()) Log(RU_LOG_DEBUG, "refresh: slot %d, %zu weapon(s)", slot, g_refresh[slot].gives.size());
+  if (DebugOn()) Log(RU_LOG_DEBUG, "refresh: slot %d, %zu weapon(s) killed at tick %lld", slot, g_refresh[slot].gives.size(), g_tick);
   return true;
 }
 
@@ -668,6 +675,7 @@ void RunPendingRefresh() {
         g_giveBroken = true;
         continue;
       }
+      if (DebugOn()) Log(RU_LOG_DEBUG, "refresh: gave %s to slot %d at tick %lld", g.cls.c_str(), slot, g_tick);
       if (kClip >= 0 && g.clip >= 0) Wr<int32_t>(w, kClip, g.clip);
       if (kReserve >= 0 && g.reserve >= 0) Wr<int32_t>(w, kReserve, g.reserve);
     }
@@ -694,6 +702,28 @@ void ProcessPlayer(int slot, void* controller) {
             if (st.firstSeen == 0) st.firstSeen = g_tick;
             st.lastSeen = g_tick;
             if (!st.done) st.botOwned = true;
+            // A new knife: a random knife type. Not while a restart is pending (it hands out new
+            // knives, swapped on their first tick), and only on that first tick or the next: one the
+            // client has drawn already stays as it is (a swap on a drawn knife shows vanilla anyway).
+            if (!st.botKnife && !g_restartPendingNow && g_tick - st.firstSeen <= 1) {
+              void* knife = EntityFromHandle(hs[i]);
+              if (knife && IsKnifeDesigner(EntityDesignerName(knife))) {
+                st.botKnife = true;
+                void* item = EconItemViewOfWeapon(knife);
+                const int held = Rd<uint16_t>(item, o.item_defIndex);
+                if (held == kStockKnifeCt || held == kStockKnifeT) {
+                  const size_t kinds = sizeof(kBotKnifeDefs) / sizeof(kBotKnifeDefs[0]);
+                  const int def = kBotKnifeDefs[(std::hash<uint64_t>{}((static_cast<uint64_t>(hs[i]) << 20) ^
+                                                                       static_cast<uint64_t>(g_tick))) % kinds];
+                  if (ChangeSubclass(knife, std::to_string(def).c_str())) {
+                    Wr<uint16_t>(item, o.item_defIndex, static_cast<uint16_t>(def));
+                    Wr<int32_t>(item, o.item_quality, 3);
+                    MarkEntityFullyChanged(knife);
+                    if (DebugOn()) Log(RU_LOG_DEBUG, "bot knife: slot %d def=%d", slot, def);
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1005,7 +1035,12 @@ void RequestSpawnCosmetics(int slot) {
   if (slot < 64 && TakeNextSpawnRepaint(g_players[slot].steamid64)) g_repaintHeldOnly[slot] = true;
 }
 
-void NoteRoundChange() { g_roundChangeTick = g_tick; }
+void NoteRoundChange() {
+  g_roundChangeTick = g_tick;
+  // Tick stamps for crash hunts: what the plugin did around a round change (a client crashed on a
+  // round reset with no swap of ours in that frame, 2026-12-03).
+  if (DebugOn()) Log(RU_LOG_DEBUG, "round change at tick %lld", g_tick);
+}
 
 void RequestReapply(int slot) {
   if (slot >= 0 && slot < 65) g_reapplyAt[slot] = g_tick + 64;

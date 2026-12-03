@@ -45,8 +45,8 @@ std::map<uint64_t, inv::Inventory> g_inventory;  // steamid64 -> the platform's 
 double g_now = 0;
 // After an equip, the next one waits this long (per player, so reopening .skins does not skip it):
 // every change swaps the player's weapons, and spam is what broke them (Sivert, 2026-12-03: "a
-// small cooldown, visible in the HUD, and you can't press it").
-constexpr double kEquipCooldownSeconds = 5.0;
+// small cooldown, visible in the HUD, and you can't press it"; 5 s was overkill, 1 s).
+constexpr double kEquipCooldownSeconds = 1.0;
 std::map<uint64_t, double> g_equipCooldownUntil;
 
 // Whole seconds of cooldown left for this player (0 = none).
