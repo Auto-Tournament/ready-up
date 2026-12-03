@@ -197,7 +197,7 @@ namespace {
 
 bool g_haveStore = false;
 
-// The knife and glove models the menu offers (bots get the same knives), handed to the addons
+// The knife and glove models the menu offers (and the glove bounce's model) (bots get the same knives), handed to the addons
 // plugin's precache list so every map load brings them: a model a client first sees mid-round (a
 // knife swap, a spectated bot's knife) is loaded right then, a stall that can outlast CS2's snapshot
 // history and end in the full update that crashes clients (2026-12-03, "CopyExistingEntity"). Paths
@@ -231,6 +231,10 @@ constexpr const char* kPrecacheModels[] = {
     "agents/models/shared/arms/glove_motorcycle/glove_motorcycle.vmdl",
     "agents/models/shared/arms/glove_specialist/glove_specialist.vmdl",
     "agents/models/shared/arms/glove_hydra/glove_hydra.vmdl",
+    // The model BounceModel (cosmetics.cpp) sets for one frame to make clients rebuild the gloves:
+    // not in every map's manifest ("requested but is not in the system" at each freeze time on
+    // de_dust2, 2026-12-03), so clients loaded it mid-game.
+    "characters/models/tm_jumpsuit/tm_jumpsuit_varianta.vmdl",
 };
 bool g_precacheSent = false;
 double g_precacheNextTry = 0;
