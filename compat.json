@@ -5,19 +5,19 @@
   "patch": "1.42.0.1"
  },
  "readyup": {
-  "version": "0.1.0-beta.70-dev.5081f62",
-  "commit": "5081f62ec832884198910fea7e08fe47f30bb577"
+  "version": "0.1.0-beta.70-dev.6da79bf",
+  "commit": "6da79bf300e1b3d382f2c012340ae66dac0dc344"
  },
  "run": {
-  "id": "47903327322",
-  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/47903327322",
-  "trigger": "code_change",
+  "id": "47908324403",
+  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/47908324403",
+  "trigger": "manual",
   "stage": "live",
-  "state": "warn",
-  "started_at": "2026-12-07T20:04:00Z",
-  "finished_at": "2026-12-07T20:26:30Z"
+  "state": "pass",
+  "started_at": "2026-12-07T20:26:43Z",
+  "finished_at": "2026-12-07T20:49:43Z"
  },
- "overall": "warn",
+ "overall": "pass",
  "components": [
   {
    "id": "core",
@@ -397,12 +397,10 @@
     },
     {
      "kind": "livetest",
-     "status": "pending",
-     "passed": 2,
-     "total": 2,
-     "failures": [
-      "forfeit: failed (exit 1); advisory (not required yet), see the run"
-     ]
+     "status": "pass",
+     "passed": 3,
+     "total": 3,
+     "failures": []
     }
    ]
   },
@@ -931,15 +929,13 @@
     },
     {
      "kind": "livetest",
-     "status": "pending",
-     "passed": 0,
-     "total": 0,
-     "failures": [
-      "fleet: failed (exit 1); advisory (not required yet), see the run"
-     ]
+     "status": "pass",
+     "passed": 1,
+     "total": 1,
+     "failures": []
     }
    ]
   }
  ],
- "checked_at": "2026-12-07T20:26:30Z"
+ "checked_at": "2026-12-07T20:49:43Z"
 }
