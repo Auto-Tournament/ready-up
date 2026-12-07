@@ -919,7 +919,10 @@ static bool GoLiveCheckLocked(State& st, const WebhookMatchContext& ctx, std::st
   // left the map in warmup: CS2 starts a warmup when the first players join an empty server, so
   // the bots that joined after the go-live put it back in warmup while Ready Up counted it live
   // (2026-10-13: map 2 of a bots-only Bo3 stuck in warmup for 20 minutes).
-  if (ctx.bot_fill) {
+  // A match with nobody on its roster counts every team as ready, so it went to the knife round
+  // on an empty map the moment the map started, and the players who joined after it restarted
+  // the game under it: the knife round never ended (live test, 2026-11-27 on). It waits the same way.
+  if (ctx.bot_fill || roster[0] + roster[1] == 0) {
     int ct = 0, t = 0;
     for (const auto& h : ListHumans()) {
       if (h.team == 3) ++ct;
@@ -930,7 +933,7 @@ static bool GoLiveCheckLocked(State& st, const WebhookMatchContext& ctx, std::st
       else if (b.team == 2) ++t;
     }
     if (ct == 0 || t == 0) {
-      *why = "bot fill: waiting for players or bots on both sides (CT " + std::to_string(ct) + ", T " +
+      *why = std::string(ctx.bot_fill ? "bot fill" : "no roster") + ": waiting for players or bots on both sides (CT " + std::to_string(ct) + ", T " +
              std::to_string(t) + ")";
       return false;
     }

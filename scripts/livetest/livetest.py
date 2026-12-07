@@ -381,6 +381,7 @@ class Facts:
     load_error: Optional[str] = None
     knife_start: int = 0
     knife_run: int = 0
+    map_start: int = 0  # seq of the last "[ReadyUp] map start:" line
     knife_win: Optional[tuple] = None
     knife_pick: Optional[tuple] = None
     live_seq: int = 0
@@ -417,6 +418,8 @@ class Facts:
     def feed(self, line: str) -> None:
         self.seq += 1
         s = self.seq
+        if "[ReadyUp] map start:" in line:
+            self.map_start = s
         if (m := STATE_RE.search(line)):
             fields = dict(KV_RE.findall(m.group(1)))
             self.states.append((s, fields, m.group(2)))
@@ -762,8 +765,12 @@ class Runner:
             if a.simulation:
                 log("simulation: Ready Up adds the bots itself")
                 return
-            # The match load kicks bots and sets bot_quota 0; bring 2 per side back.
-            time.sleep(0.3)
+            # The match load kicks bots and sets bot_quota 0, and so does every map start of a real
+            # match (a reload of the same map too, since #432): add the bots after the map started.
+            t_end = time.time() + 30
+            while f.map_start <= since("load") and time.time() < t_end:
+                self.pump(0.5)
+            time.sleep(1.0)  # the map start's queued bot_quota 0 runs first
             self.srv.send("bot_join_after_player 0")  # bots join without a human on the server (empty CI server)
             self.srv.send(f"bot_quota {a.bots_per_side * 2}")
 
