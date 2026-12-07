@@ -486,7 +486,10 @@ class Test:
             self.step("D16 hand-over: notice, scrim ended, load after 5 s", bool(ho and notice and loaded) and took >= 4.5,
                       f"{ho} | loaded {took:.1f} s after the assign")
             self.srv.send("ru_dev_bots_scrim cfg")
-        time.sleep(3)  # the load kicks bots (bot_kick / bot_quota 0); add them after it
+        # The load kicks bots (bot_kick / bot_quota 0) and so does the match map's start (a reload of
+        # the same map too); add them after it.
+        self.wait_line("[ReadyUp] map start:", mark, 30)
+        time.sleep(1.0)
         self.srv.send(f"bot_quota {2 * a.bots_per_side}")
 
         # fencing while it warms up
@@ -721,7 +724,8 @@ class Test:
                   st and f"phase={st['phase']} series={st['series']['score']} epoch={st['epoch']}")
         line = self.wait_line(f"resumes on map 2 at round {rnd}", mark, 20)
         self.step("Ready Up resumes map 2 at the backup's round", bool(line), line or "no `resumes on map 2` line")
-        time.sleep(3)  # the load kicks bots; add them after it
+        self.wait_line("[ReadyUp] map start:", mark, 30)  # the load and the map start kick bots
+        time.sleep(1.0)
         self.srv.send(f"bot_quota {2 * a.bots_per_side}")
 
         rv = self.wait_frame("event.rounds_voided", since, lambda f: f["payload"]["data"]["reason"] == "resume",
