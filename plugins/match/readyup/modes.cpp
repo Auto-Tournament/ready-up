@@ -283,14 +283,28 @@ static void EnqueueAfterCfg(std::vector<std::string> cmds) {
   });
 }
 
+static bool IsSafeConvarValue(const std::string& s);
+
 // A phase's built-in commands (phase_cvars.h). A line whose cvar the match config sets is left out:
-// ApplyMatchCvarsLocked sends the platform's value instead.
-static bool ApplyPhase(const phase_cvars::Phase& phase) {
+// ApplyMatchCvarsLocked sends the platform's value instead. That runs at go-live, so a phase before
+// it (the knife round) asks for the platform's value here (matchValueForOwned): left out, the
+// warmup's value stayed, and a match that set mp_roundtime got a 60-minute knife round that
+// bots never ended (live test, 2026-12-07).
+static bool ApplyPhase(const phase_cvars::Phase& phase, bool matchValueForOwned = false) {
   const auto ctx = WebhookGetMatchContext();
   bool any = false;
   for (size_t i = 0; i < phase.count; ++i) {
     const std::string line = phase.lines[i];
-    if (ctx && ctx->cvars.count(line.substr(0, line.find(' ')))) continue;
+    const std::string name = line.substr(0, line.find(' '));
+    if (ctx) {
+      const auto owned = ctx->cvars.find(name);
+      if (owned != ctx->cvars.end()) {
+        if (matchValueForOwned && IsSafeConvarValue(owned->second)) {
+          if (EnqueueServerCommand((name + " " + owned->second).c_str())) any = true;
+        }
+        continue;
+      }
+    }
     if (EnqueueServerCommand(line.c_str())) any = true;
   }
   Debug("modes: applied %s (%zu lines)\n", phase.name, phase.count);
@@ -306,7 +320,7 @@ static bool AnyHumanOnCtOrT() {
 
 static void ApplyKnifeRulesLocked(State& st) {
   bool any = false;
-  if (ApplyPhase(phase_cvars::kKnifePhase)) any = true;
+  if (ApplyPhase(phase_cvars::kKnifePhase, /*matchValueForOwned=*/true)) any = true;
   // Dev flags (dev_bots_ready / dev_bots_scrim) or a simulated match with nobody human on CT/T:
   // bots do not knife each other, so the round would run knife.cfg's full 1:55 to a time-out.
   // Cut it to 30s. live.cfg (and match cvars) set the real round time before going live.
