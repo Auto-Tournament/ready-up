@@ -9,13 +9,13 @@
   "commit": "6da79bf300e1b3d382f2c012340ae66dac0dc344"
  },
  "run": {
-  "id": "47908324403",
-  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/47908324403",
-  "trigger": "manual",
+  "id": "48086872881",
+  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/48086872881",
+  "trigger": "nightly",
   "stage": "live",
   "state": "pass",
-  "started_at": "2026-12-07T20:26:43Z",
-  "finished_at": "2026-12-07T20:49:43Z"
+  "started_at": "2026-12-08T14:53:58Z",
+  "finished_at": "2026-12-08T15:18:36Z"
  },
  "overall": "pass",
  "components": [
@@ -937,5 +937,5 @@
    ]
   }
  ],
- "checked_at": "2026-12-07T20:49:43Z"
+ "checked_at": "2026-12-08T15:18:36Z"
 }
