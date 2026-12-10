@@ -27,6 +27,9 @@ struct MatchRules {
   // -1 = not set (take the next source).
   int tech_pauses_per_team = -1;   // technical pauses per team per map; 0 = unlimited
   int tech_pause_max_seconds = -1; // auto-unpause after this long; 0 = no limit
+  // FACEIT-style: seconds of technical pause each team has per map, over all its pauses; a pause
+  // ends when the team's time is used up. 0 = off (only the count and per-pause limit above).
+  int tech_pause_budget_seconds = -1;
   // auto_5v5 (a side short: sv_matchpause_auto_5v5): unpaused once both sides are full again,
   // or after this long; 0 = no limit (both teams .unpause, or an admin).
   int disconnect_pause_max_seconds = -1;
@@ -76,6 +79,12 @@ text::Msg PlayerLeftChatLine(const std::string& name, const std::string& team, b
 int TechPausesLeft(int used, int limit);
 // Seconds until the automatic unpause (`elapsed` since the pause took effect), -1 = no limit.
 int TechPauseSecondsLeft(int elapsedSeconds, int maxSeconds);
+// A team's technical pause time left this map: `budget` minus `usedSeconds` (-1 = no budget).
+int TechPauseBudgetLeft(int usedSeconds, int budget);
+// Seconds until a running technical pause ends: the per-pause limit (`elapsed` since it took
+// effect) and the team's time left this map (`usedSeconds`: this map, this pause included),
+// whichever comes first. -1 = neither applies.
+int TechPauseEndsIn(int elapsedSeconds, int maxSeconds, int usedSeconds, int budget);
 
 // team: 1 / 2 (0 = unknown). pauserTeam: the team that paused (0 = admin / console / unknown).
 // Both required: both teams confirmed. Otherwise the pausing team alone is enough (any team when

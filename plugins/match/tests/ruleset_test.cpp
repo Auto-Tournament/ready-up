@@ -60,7 +60,10 @@ static void TestRulesetNames() {
     const RuleMap p = PresetRules(rs);
     for (const auto& info : RuleTable()) {
       const std::string k = info.key;
-      if (rs == Ruleset::Default && (k == "tech_pauses_per_team" || k == "tech_pause_seconds")) continue;
+      if (rs == Ruleset::Default &&
+          (k == "tech_pauses_per_team" || k == "tech_pause_seconds" || k == "tech_pause_budget_seconds")) {
+        continue;
+      }
       CHECK(p.count(k) == 1);
     }
   }

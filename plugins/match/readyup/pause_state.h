@@ -44,6 +44,13 @@ void PauseStateResetUsage();
 // [team1 tactical, team1 technical, team2 tactical, team2 technical] (plugin reload).
 void PauseStateUsageSave(int out[4]);
 void PauseStateUsageRestore(const int in[4]);
+// Seconds of technical pause each team has used on the current map (tech_pause_budget_seconds).
+// Reset with PauseStateResetUsage.
+void PauseStateAddTechSeconds(WebhookTeam team, int seconds);
+int PauseStateTechSeconds(WebhookTeam team);
+// [team1, team2] (plugin reload).
+void PauseStateTechSecondsSave(int out[2]);
+void PauseStateTechSecondsRestore(const int in[2]);
 
 // Plugin reload (reload_state.cpp). startTicks: the pause start as steady_clock ticks.
 void PauseStateSave(PauseSnapshot* snap, long long* startTicks);

@@ -97,6 +97,7 @@ Json ContextToJson(const WebhookMatchContext& c) {
   Json rules = Json::Object();
   rules["tech_pauses_per_team"] = c.rules.tech_pauses_per_team;
   rules["tech_pause_max_seconds"] = c.rules.tech_pause_max_seconds;
+  rules["tech_pause_budget_seconds"] = c.rules.tech_pause_budget_seconds;
   rules["both_teams_unpause"] = c.rules.both_teams_unpause;
   rules["allow_force_ready"] = c.rules.allow_force_ready;
   rules["team_ready"] = c.rules.team_ready;
@@ -174,6 +175,7 @@ WebhookMatchContext ContextFromJson(const Json& j) {
   if (const Json* r = j.Find("rules")) {
     c.rules.tech_pauses_per_team = Int(r, "tech_pauses_per_team", -1);
     c.rules.tech_pause_max_seconds = Int(r, "tech_pause_max_seconds", -1);
+    c.rules.tech_pause_budget_seconds = Int(r, "tech_pause_budget_seconds", -1);
     c.rules.both_teams_unpause = Int(r, "both_teams_unpause", -1);
     c.rules.allow_force_ready = Int(r, "allow_force_ready", -1);
     c.rules.team_ready = Int(r, "team_ready", -1);
@@ -252,6 +254,11 @@ Json Build(const std::vector<std::string>& pendingEvents, size_t firstEvent) {
   Json usedJ = Json::Array();
   for (int u : used) usedJ.Push(u);
   pause["used"] = std::move(usedJ);
+  int techSeconds[2] = {0, 0};
+  PauseStateTechSecondsSave(techSeconds);
+  Json techJ = Json::Array();
+  for (int s : techSeconds) techJ.Push(s);
+  pause["tech_seconds"] = std::move(techJ);
   j["pause"] = std::move(pause);
 
   const auto ms = MatchStateGet();
@@ -401,6 +408,14 @@ bool ReloadStateRestore() {
       if (i < 4) used[i++] = static_cast<int>(v.AsInt());
     }
     PauseStateUsageRestore(used);
+  }
+  if (const Json* ts = pause ? pause->Find("tech_seconds") : nullptr) {
+    int techSeconds[2] = {0, 0};
+    size_t i = 0;
+    for (const auto& v : ts->Items()) {
+      if (i < 2) techSeconds[i++] = static_cast<int>(v.AsInt());
+    }
+    PauseStateTechSecondsRestore(techSeconds);
   }
 
   const Json* mst = j.Find("match_state");

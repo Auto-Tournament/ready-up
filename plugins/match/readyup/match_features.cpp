@@ -61,6 +61,10 @@ double g_effectiveAt = 0;  // technical: when the pause took effect (0 = waiting
 int g_rsSeqAtPause = 0;
 int g_feSeqAtPause = 0;
 bool g_warnedAutoUnpause = false;
+// tech_pause_budget_seconds: the running technical pause's time is put on its team's clock
+// (PauseStateAddTechSeconds) a second at a time, so every way a pause ends (.unpause, an admin,
+// the platform, a restore) counts it. Counted up to here (0 = no technical pause running).
+double g_techCountedTo = 0;
 ForfeitTimer g_ff;
 uint64_t g_ffMatch = 0;
 int g_ffAnnounced = -1;
@@ -381,6 +385,16 @@ void MatchFeaturesTechPause(WebhookTeam team, uint64_t steamid64, const std::str
                                                            {"max", std::to_string(rules.tech_pauses_per_team)}}));
     return Reply(steamid64, "pause.tech_none_left", {{"team", tn}, {"count", std::to_string(rules.tech_pauses_per_team)}});
   }
+  const int budgetLeft = TechPauseBudgetLeft(PauseStateTechSeconds(team), rules.tech_pause_budget_seconds);
+  if (budgetLeft == 0) {
+    Print("pause: technical refused for %s (all %ds of tech pause time used)\n", TeamKey(team),
+          rules.tech_pause_budget_seconds);
+    const std::string budget = std::to_string(rules.tech_pause_budget_seconds) + "s";
+    TeamNotice(*ctx, team, NoticeSpec("id=notice\nwhere=card\ncolor=ban\n", "notice.tech_pause", "notice.no_tech_pauses",
+                                      "notice.team_used", {{"team", tn}, {"used", budget}, {"max", budget}}));
+    return Reply(steamid64, "pause.tech_no_time_left",
+                 {{"team", tn}, {"seconds", std::to_string(rules.tech_pause_budget_seconds)}});
+  }
   if (!EnqueueServerCommand("mp_pause_match")) return Reply(steamid64, "reply.pause_unavailable");
   PauseStateOnPaused("technical", steamid64 ? std::to_string(steamid64) : std::string("Console"), team);
   PauseStateCountUse(team, "technical");
@@ -391,6 +405,7 @@ void MatchFeaturesTechPause(WebhookTeam team, uint64_t steamid64, const std::str
         rules.tech_pauses_per_team, rules.tech_pause_max_seconds);
   text::ChatAll(std::string(g_inFreeze.load() ? "pause.tech_by" : "pause.tech_by_freeze") + (left >= 0 ? "_left" : ""),
                 {{"team", tn}, {"count", std::to_string(left)}});
+  if (budgetLeft > 0) text::ChatAll("pause.tech_time_left", {{"team", tn}, {"seconds", std::to_string(budgetLeft)}});
 }
 
 void MatchFeaturesTacticalTimeout(WebhookTeam team, uint64_t steamid64, const std::string& name) {
@@ -665,6 +680,16 @@ void MatchFeaturesTick() {
   // time (mp_pause_match sent in the tick the freeze ended).
   const bool playedOn =
       ps.paused && g_freezeEndSeq.load() != g_feSeqAtPause && !g_inFreeze.load() && EngineMatchPaused() == 0;
+  if (ps.paused && ps.type == "technical" && g_effectiveAt > 0 && ps.team != WebhookTeam::Unknown && LiveMap()) {
+    if (g_techCountedTo == 0) g_techCountedTo = g_effectiveAt;
+    const int whole = static_cast<int>(now - g_techCountedTo);
+    if (whole > 0) {
+      PauseStateAddTechSeconds(ps.team, whole);
+      g_techCountedTo += whole;
+    }
+  } else {
+    g_techCountedTo = 0;
+  }
   if (!playedOn) g_playedOnSince = 0;
   if (ps.paused) {
     if (g_effectiveAt == 0 && g_roundStartSeq.load() != g_rsSeqAtPause) g_effectiveAt = now;
@@ -710,8 +735,10 @@ void MatchFeaturesTick() {
         Unpause(why == "full" ? "both teams are full again (auto_5v5)" : "the disconnect pause time is up");
         if (why == "timeout") text::ChatAll("pause.missing_wait_over");
       }
-    } else if (ps.type == "technical" && rules.tech_pause_max_seconds > 0 && g_effectiveAt > 0 && LiveMap()) {
-      secondsLeft = TechPauseSecondsLeft(static_cast<int>(now - g_effectiveAt), rules.tech_pause_max_seconds);
+    } else if (ps.type == "technical" && (rules.tech_pause_max_seconds > 0 || rules.tech_pause_budget_seconds > 0) &&
+               g_effectiveAt > 0 && LiveMap()) {
+      secondsLeft = TechPauseEndsIn(static_cast<int>(now - g_effectiveAt), rules.tech_pause_max_seconds,
+                                    PauseStateTechSeconds(ps.team), rules.tech_pause_budget_seconds);
       if (secondsLeft <= 10 && secondsLeft > 0 && !g_warnedAutoUnpause) {
         g_warnedAutoUnpause = true;
         text::ChatAll("pause.tech_ends_in", {{"seconds", std::to_string(secondsLeft)}});

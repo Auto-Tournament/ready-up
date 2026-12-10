@@ -219,6 +219,8 @@ const std::vector<RuleInfo>& RuleTable() {
       {"tac_timeout_seconds", K::Int, "mp_team_timeout_time", 1, 300, "tactical timeout length (s)"},
       {"tech_pauses_per_team", K::Int, nullptr, 0, 20, "technical pauses per team per map (.tech), 0 = unlimited"},
       {"tech_pause_seconds", K::Int, nullptr, 0, 3600, "technical pause auto-unpause (s), 0 = never"},
+      {"tech_pause_budget_seconds", K::Int, nullptr, 0, 3600,
+       "technical pause time per team per map over all its pauses (s), 0 = off"},
       {"allow_knife", K::Bool, nullptr, 0, 1, "map_sides \"knife\" allowed"},
       {"overtime.enabled", K::Bool, "mp_overtime_enable", 0, 1, "overtime on a tie"},
       {"overtime.maxrounds", K::Int, "mp_overtime_maxrounds", 2, 30, "rounds per overtime (both halves)"},
@@ -257,6 +259,7 @@ RuleMap PresetRules(Ruleset r) {
     m["tac_timeout_seconds"] = I(31);
     m["tech_pauses_per_team"] = I(1);   // mp_technical_timeout_per_team
     m["tech_pause_seconds"] = I(120);   // mp_technical_timeout_duration_s
+    m["tech_pause_budget_seconds"] = I(0);
     m["allow_knife"] = B(false);
     m["overtime.enabled"] = B(true);
     m["overtime.maxrounds"] = I(6);
@@ -404,6 +407,7 @@ EffectiveRuleSet ResolveEffective(const RulesInput& in) {
     // The usual pause-rule chain is the preset.
     e.preset["tech_pauses_per_team"] = RuleValue::MakeInt(chain.tech_pauses_per_team);
     e.preset["tech_pause_seconds"] = RuleValue::MakeInt(chain.tech_pause_max_seconds);
+    e.preset["tech_pause_budget_seconds"] = RuleValue::MakeInt(chain.tech_pause_budget_seconds);
   }
   e.values = e.preset;
   for (const auto& r : RuleTable()) e.source[r.key] = "preset";
@@ -411,6 +415,7 @@ EffectiveRuleSet ResolveEffective(const RulesInput& in) {
     auto src = [](int m, int c) { return m >= 0 ? "match" : c >= 0 ? "cfg" : "preset"; };
     e.source["tech_pauses_per_team"] = src(in.match.tech_pauses_per_team, in.cfg.tech_pauses_per_team);
     e.source["tech_pause_seconds"] = src(in.match.tech_pause_max_seconds, in.cfg.tech_pause_max_seconds);
+    e.source["tech_pause_budget_seconds"] = src(in.match.tech_pause_budget_seconds, in.cfg.tech_pause_budget_seconds);
   } else {
     // Valve: readyup.cfg (the scrim values) does not apply; a match config key is a deviation.
     if (in.match.tech_pauses_per_team >= 0) {
@@ -420,6 +425,10 @@ EffectiveRuleSet ResolveEffective(const RulesInput& in) {
     if (in.match.tech_pause_max_seconds >= 0) {
       e.values["tech_pause_seconds"] = RuleValue::MakeInt(in.match.tech_pause_max_seconds);
       e.source["tech_pause_seconds"] = "match";
+    }
+    if (in.match.tech_pause_budget_seconds >= 0) {
+      e.values["tech_pause_budget_seconds"] = RuleValue::MakeInt(in.match.tech_pause_budget_seconds);
+      e.source["tech_pause_budget_seconds"] = "match";
     }
   }
   // Match config cvars run after the cfg, so they are what the engine ends up with.
@@ -440,6 +449,8 @@ EffectiveRuleSet ResolveEffective(const RulesInput& in) {
   e.match_rules = chain;
   e.match_rules.tech_pauses_per_team = static_cast<int>(e.Int("tech_pauses_per_team", chain.tech_pauses_per_team));
   e.match_rules.tech_pause_max_seconds = static_cast<int>(e.Int("tech_pause_seconds", chain.tech_pause_max_seconds));
+  e.match_rules.tech_pause_budget_seconds =
+      static_cast<int>(e.Int("tech_pause_budget_seconds", chain.tech_pause_budget_seconds));
   return e;
 }
 
