@@ -90,6 +90,27 @@ static void TestPauses() {
   CHECK(TechPauseSecondsLeft(-5, 300) == 300);
   CHECK(TechPauseSecondsLeft(50, 0) == -1);  // no limit
 
+  // Tech pause time per team per map (FACEIT-style budget).
+  CHECK(BuiltinDefaultRules().tech_pause_budget_seconds == 0);  // off unless set
+  {
+    MatchRules m, c;
+    c.tech_pause_budget_seconds = 120;
+    CHECK(ResolveRules(m, c).tech_pause_budget_seconds == 120);
+    m.tech_pause_budget_seconds = 0;
+    CHECK(ResolveRules(m, c).tech_pause_budget_seconds == 0);  // the match turns it off
+  }
+  CHECK(TechPauseBudgetLeft(0, 120) == 120);
+  CHECK(TechPauseBudgetLeft(90, 120) == 30);
+  CHECK(TechPauseBudgetLeft(200, 120) == 0);
+  CHECK(TechPauseBudgetLeft(30, 0) == -1);  // no budget
+  // The per-pause limit or the team's time left, whichever ends first.
+  CHECK(TechPauseEndsIn(10, 300, 100, 120) == 20);   // budget first
+  CHECK(TechPauseEndsIn(290, 300, 10, 1000) == 10);  // per-pause limit first
+  CHECK(TechPauseEndsIn(10, 0, 100, 120) == 20);     // no per-pause limit
+  CHECK(TechPauseEndsIn(10, 300, 100, 0) == 290);    // no budget
+  CHECK(TechPauseEndsIn(10, 0, 100, 0) == -1);       // neither
+  CHECK(TechPauseEndsIn(10, 300, 500, 120) == 0);    // budget used up
+
   // Unpause: both teams, or the pausing team alone.
   CHECK(!UnpauseSatisfied(true, false, true, 1));
   CHECK(UnpauseSatisfied(true, true, true, 1));

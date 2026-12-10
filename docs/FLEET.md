@@ -129,7 +129,7 @@ Choices made where this document leaves room:
 - Scrims and `ru match load` matches are never reported; a local match makes `match.assign`
   answer `busy`. A finished match that was not unassigned yet does not block the next assign.
 - Rules enforced from `rules`: `max_rounds`, `overtime`, `tiebreak`, `knife.side_pick_seconds`,
-  `clinch_series`, `pause.technical_per_team` / `technical_seconds` / `unpause`,
+  `clinch_series`, `pause.technical_per_team` / `technical_seconds` / `technical_budget_seconds` / `unpause`,
   `pause.tactical_per_team` / `tactical_seconds` (as `mp_team_timeout_max` / `_time`),
   `ready.allow_force_ready` / `team_ready` / `min_per_team` and `forfeit.team_absent_seconds` (through the MAT
   config the match flow already loads; `plugins/match/readyup/match_rules.h`). Coaches
@@ -705,6 +705,7 @@ rules {
   knife: { side_pick_seconds: 60 },
   pause: { tactical_per_team: 4, tactical_seconds: 30, technical_per_team: 10,
            technical_seconds?: 300 /* auto-unpause; 0 = none */,
+           technical_budget_seconds?: 0 /* seconds per team per map over all its pauses; 0 = off */,
            unpause: "both_teams" | "caller_team", pause_after_restore: true },
   whitelist: true, playout: false, clinch_series: true,
   forfeit: { team_absent_seconds: 240, gg_vote: { enabled: false, threshold: 0.8, min_score_diff: 8 } },

@@ -11,6 +11,7 @@ MatchRules BuiltinDefaultRules() {
   MatchRules r;
   r.tech_pauses_per_team = 3;
   r.tech_pause_max_seconds = 300;
+  r.tech_pause_budget_seconds = 0;
   r.disconnect_pause_max_seconds = 300;
   r.both_teams_unpause = 1;
   r.allow_force_ready = 1;
@@ -35,6 +36,8 @@ MatchRules ResolveRules(const MatchRules& match, const MatchRules& base) {
   r.tech_pauses_per_team = pick(match.tech_pauses_per_team, base.tech_pauses_per_team, d.tech_pauses_per_team);
   r.tech_pause_max_seconds =
       pick(match.tech_pause_max_seconds, base.tech_pause_max_seconds, d.tech_pause_max_seconds);
+  r.tech_pause_budget_seconds =
+      pick(match.tech_pause_budget_seconds, base.tech_pause_budget_seconds, d.tech_pause_budget_seconds);
   r.disconnect_pause_max_seconds = pick(match.disconnect_pause_max_seconds, base.disconnect_pause_max_seconds,
                                         d.disconnect_pause_max_seconds);
   r.both_teams_unpause = pick(match.both_teams_unpause, base.both_teams_unpause, d.both_teams_unpause) ? 1 : 0;
@@ -106,6 +109,19 @@ int TechPausesLeft(int used, int limit) {
 int TechPauseSecondsLeft(int elapsedSeconds, int maxSeconds) {
   if (maxSeconds <= 0) return -1;
   return std::max(0, maxSeconds - std::max(0, elapsedSeconds));
+}
+
+int TechPauseBudgetLeft(int usedSeconds, int budget) {
+  if (budget <= 0) return -1;
+  return std::max(0, budget - std::max(0, usedSeconds));
+}
+
+int TechPauseEndsIn(int elapsedSeconds, int maxSeconds, int usedSeconds, int budget) {
+  const int perPause = TechPauseSecondsLeft(elapsedSeconds, maxSeconds);
+  const int budgetLeft = TechPauseBudgetLeft(usedSeconds, budget);
+  if (perPause < 0) return budgetLeft;
+  if (budgetLeft < 0) return perPause;
+  return std::min(perPause, budgetLeft);
 }
 
 bool UnpauseSatisfied(bool team1Confirmed, bool team2Confirmed, bool bothRequired, int pauserTeam) {

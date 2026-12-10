@@ -182,7 +182,7 @@ static const char* kAssign = R"({
               "tiebreak": {"damage": true, "sudden_death_on_tie": false},
               "ready": {"min_per_team": 4, "allow_force_ready": false, "autoready": false},
               "pause": {"tactical_per_team": 2, "tactical_seconds": 45, "technical_per_team": 5,
-                        "technical_seconds": 120, "unpause": "caller_team"},
+                        "technical_seconds": 120, "technical_budget_seconds": 90, "unpause": "caller_team"},
               "forfeit": {"team_absent_seconds": 0},
               "knife": {"side_pick_seconds": 45}, "clinch_series": false, "whitelist": true},
     "cvars": {"mp_freezetime": 12, "sv_cheats": 1, "ru_hack": "1", "tv_delay": "90", "sv_password": "x",
@@ -233,6 +233,7 @@ static void TestAssign() {
   CHECK(ctx->team2_flag.empty());
   CHECK(ctx->rules.tech_pauses_per_team == 5);
   CHECK(ctx->rules.tech_pause_max_seconds == 120);
+  CHECK(ctx->rules.tech_pause_budget_seconds == 90);
   CHECK(ctx->rules.both_teams_unpause == 0);
   CHECK(ctx->rules.allow_force_ready == 0);
   CHECK(ctx->rules.min_players_to_ready == 4);
