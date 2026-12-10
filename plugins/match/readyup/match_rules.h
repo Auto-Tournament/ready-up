@@ -29,6 +29,7 @@ struct MatchRules {
   int tech_pause_max_seconds = -1; // auto-unpause after this long; 0 = no limit
   // FACEIT-style: seconds of technical pause each team has per map, over all its pauses; a pause
   // ends when the team's time is used up. 0 = off (only the count and per-pause limit above).
+  // Default 120 with no count limit, FACEIT's setup.
   int tech_pause_budget_seconds = -1;
   // auto_5v5 (a side short: sv_matchpause_auto_5v5): unpaused once both sides are full again,
   // or after this long; 0 = no limit (both teams .unpause, or an admin).

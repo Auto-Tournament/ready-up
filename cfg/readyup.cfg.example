@@ -59,11 +59,11 @@ admin_prefix=<DarkRed>[Admin]<Default>
 # perf_gap_warn_ms=250
 
 # Match rules (readyup-match). Scrims use these; a match config's own values win for matches.
-# max_tech_pauses_per_team=3     technical pauses (.tech/.pause) per team per map, 0 = unlimited
+# max_tech_pauses_per_team=0     technical pauses (.tech/.pause) per team per map, 0 = unlimited
 # tech_pause_max_seconds=300     auto-unpause after this long, 0 = never
-# tech_pause_budget_seconds=0    FACEIT-style: seconds of technical pause per team per map over all
-#                                its pauses; a pause ends when they are used up. 0 = off. For
-#                                FACEIT's default: max_tech_pauses_per_team=0 + this at 120.
+# tech_pause_budget_seconds=120  FACEIT-style: seconds of technical pause per team per map over all
+#                                its pauses; a pause ends when they are used up. 0 = off (then
+#                                only the count and the per-pause limit apply).
 # disconnect_pause_max_seconds=300  a pause for a short side (sv_matchpause_auto_5v5) goes on by itself
 #                                when both sides are full again, or after this long; 0 = never
 # both_teams_unpause_required=1  0 = the pausing team alone can unpause
