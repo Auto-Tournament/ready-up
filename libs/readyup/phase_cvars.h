@@ -236,7 +236,9 @@ inline constexpr const char* kLive[] = {
     "ff_damage_reduction_bullets 0.33",
     "ff_damage_reduction_grenade 0.85",
     "ff_damage_reduction_grenade_self 1",
-    "ff_damage_reduction_other 0.4",
+    // No team damage from a knife or a Zeus (FACEIT-style): "other" is everything but bullets and
+    // grenades. Bullet and grenade team damage stay at Valve's competitive values.
+    "ff_damage_reduction_other 0",
     "mp_afterroundmoney 0",
     "mp_autokick 0",
     "mp_autoteambalance 0",
@@ -363,7 +365,9 @@ inline constexpr const char* kLiveWingman[] = {
     "ff_damage_reduction_bullets 0.33",
     "ff_damage_reduction_grenade 0.85",
     "ff_damage_reduction_grenade_self 1",
-    "ff_damage_reduction_other 0.4",
+    // No team damage from a knife or a Zeus (FACEIT-style): "other" is everything but bullets and
+    // grenades. Bullet and grenade team damage stay at Valve's competitive values.
+    "ff_damage_reduction_other 0",
     "mp_afterroundmoney 0",
     "mp_autokick 0",
     "mp_autoteambalance 0",
