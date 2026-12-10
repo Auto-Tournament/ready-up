@@ -299,7 +299,9 @@ inline constexpr const char* kLive[] = {
     "spec_freeze_time_lock 2",
     "spec_replay_enable 0",
     "sv_allow_votes 1",
-    "sv_auto_full_alltalk_during_warmup_half_end 0",
+    // Both teams hear each other at half time and after the last round, for fun. The CS2 engine
+    // only opens it in those breaks: rounds stay team-only. A match cvar can turn it off.
+    "sv_auto_full_alltalk_during_warmup_half_end 1",
     "sv_damage_print_enable 0",
     "sv_deadtalk 1",
     "sv_hibernate_postgame_delay 300",
@@ -424,7 +426,9 @@ inline constexpr const char* kLiveWingman[] = {
     "spec_freeze_time_lock 2",
     "spec_replay_enable 0",
     "sv_allow_votes 1",
-    "sv_auto_full_alltalk_during_warmup_half_end 0",
+    // Both teams hear each other at half time and after the last round, for fun. The CS2 engine
+    // only opens it in those breaks: rounds stay team-only. A match cvar can turn it off.
+    "sv_auto_full_alltalk_during_warmup_half_end 1",
     "sv_damage_print_enable 0",
     "sv_deadtalk 1",
     "sv_hibernate_postgame_delay 300",
