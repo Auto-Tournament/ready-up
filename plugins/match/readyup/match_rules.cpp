@@ -9,9 +9,10 @@ namespace readyup {
 
 MatchRules BuiltinDefaultRules() {
   MatchRules r;
-  r.tech_pauses_per_team = 3;
+  // FACEIT-style: as many technical pauses as a team likes, 120 s of them per team per map.
+  r.tech_pauses_per_team = 0;
   r.tech_pause_max_seconds = 300;
-  r.tech_pause_budget_seconds = 0;
+  r.tech_pause_budget_seconds = 120;
   r.disconnect_pause_max_seconds = 300;
   r.both_teams_unpause = 1;
   r.allow_force_ready = 1;

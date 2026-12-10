@@ -44,12 +44,13 @@ static int g_checks = 0;
 
 static void TestResolve() {
   const MatchRules d = BuiltinDefaultRules();
-  CHECK(d.tech_pauses_per_team == 3 && d.tech_pause_max_seconds == 300 && d.both_teams_unpause == 1);
+  CHECK(d.tech_pauses_per_team == 0 && d.tech_pause_max_seconds == 300 && d.both_teams_unpause == 1);
+  CHECK(d.tech_pause_budget_seconds == 120);
   CHECK(d.allow_force_ready == 1 && d.min_players_to_ready == 0 && d.forfeit_after_seconds == 240);
 
   // Nothing set anywhere: defaults.
   MatchRules r = ResolveRules(MatchRules{}, MatchRules{});
-  CHECK(r.tech_pauses_per_team == 3 && r.forfeit_after_seconds == 240);
+  CHECK(r.tech_pauses_per_team == 0 && r.forfeit_after_seconds == 240);
 
   // readyup.cfg (base) over defaults, the match over both; 0 is a value, not "unset".
   MatchRules cfg;
@@ -91,7 +92,6 @@ static void TestPauses() {
   CHECK(TechPauseSecondsLeft(50, 0) == -1);  // no limit
 
   // Tech pause time per team per map (FACEIT-style budget).
-  CHECK(BuiltinDefaultRules().tech_pause_budget_seconds == 0);  // off unless set
   {
     MatchRules m, c;
     c.tech_pause_budget_seconds = 120;

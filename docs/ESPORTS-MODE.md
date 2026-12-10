@@ -308,9 +308,9 @@ the `.stop` round-restore vote.
 | `freezetime` | int 0..120 | 18 | 20 | `mp_freezetime` |
 | `tac_timeouts` | int 0..10 | 3 | 3 | `mp_team_timeout_max` (`.tac`, CS2 timeouts) |
 | `tac_timeout_seconds` | int 1..300 | 30 | 31 | `mp_team_timeout_time` |
-| `tech_pauses_per_team` | int 0..20 (0 = unlimited) | readyup.cfg, else 3 | 1 | Ready Up's counted `.tech` |
+| `tech_pauses_per_team` | int 0..20 (0 = unlimited) | readyup.cfg, else 0 | 1 | Ready Up's counted `.tech` |
 | `tech_pause_seconds` | int 0..3600 (0 = never) | readyup.cfg, else 300 | 120 | auto-unpause |
-| `tech_pause_budget_seconds` | int 0..3600 (0 = off) | readyup.cfg, else 0 | 0 | technical pause time per team per map, over all its pauses (FACEIT-style); a pause ends when it is used up |
+| `tech_pause_budget_seconds` | int 0..3600 (0 = off) | readyup.cfg, else 120 | 0 | technical pause time per team per map, over all its pauses (FACEIT-style); a pause ends when it is used up |
 | `allow_knife` | bool | true | false | `map_sides: "knife"` refused at load when false |
 | `overtime.enabled` / `.maxrounds` / `.startmoney` / `.limit` | bool / 2..30 / 0..65535 / 0..100 | true / 6 / 10000 / (server) | true / 6 / 10000 / 0 | `mp_overtime_*` |
 | `zeus` | int -1..10 | 1 | 5 | `mp_weapons_allow_zeus` |
