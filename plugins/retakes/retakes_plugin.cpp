@@ -94,6 +94,9 @@ const char* const kCvars[] = {
     "mp_round_restart_delay 2",    "mp_death_drop_gun 1",        "sv_skirmish_id 0",
     "mp_t_default_primary \"\"",                 "mp_ct_default_primary \"\"",  // .guns gives them
     "mp_t_default_secondary weapon_deagle",       "mp_ct_default_secondary weapon_deagle",
+    // bot_quota_mode competitive (gamemode_competitive.cfg) left bots standing in spawn
+    // (2026-12-11). fill still makes room for a player who joins.
+    "bot_quota_mode fill",
 };
 
 struct State {
