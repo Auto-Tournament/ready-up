@@ -23,6 +23,7 @@ int g_failures = 0;
 using readyup::i18n::Catalog;
 using readyup::i18n::Locale;
 using readyup::i18n::PluralCategory;
+using readyup::i18n::Tenths;
 
 const Locale kLocales[] = {
     {"en", R"({"hi": "Hello {name}", "only_en": "English only",
@@ -123,6 +124,15 @@ void TestEmbedded() {
   CHECK_EQ(c.Tr("de", "rounds", {{"count", "1"}}), "1 round");
 }
 
+// One decimal in each language's own way.
+void TestTenths() {
+  CHECK_EQ(Tenths(49, "en"), "4.9");
+  CHECK_EQ(Tenths(49, "de"), "4,9");
+  CHECK_EQ(Tenths(50, "ja"), "5.0");
+  CHECK_EQ(Tenths(1, "fr"), "0,1");
+  CHECK_EQ(Tenths(-3, "en"), "0.0");
+}
+
 }  // namespace
 
 int main() {
@@ -131,6 +141,7 @@ int main() {
   TestPluralRules();
   TestLint();
   TestEmbedded();
+  TestTenths();
   if (g_failures) {
     std::fprintf(stderr, "i18n: %d failure(s)\n", g_failures);
     return 1;

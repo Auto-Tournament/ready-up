@@ -165,8 +165,8 @@ bool ShowCard(const Outgoing& o, int round, double until = 0) {
   txt("at_ds1_s", "");
   txt("at_ds2_k", text::ForLang(o.lang, "dmg.stat_flashed"));
   txt("at_ds2_v", std::to_string(o.flashed));
-  char secs[16];
-  std::snprintf(secs, sizeof(secs), "%.1f", o.blind);
+  // One decimal, the viewer's way ("3.4" in English, "3,4" in German).
+  const std::string secs = i18n::Tenths(static_cast<int>(o.blind * 10.0 + 0.5), o.lang);
   txt("at_ds2_s", o.flashed > 0 ? text::ForLang(o.lang, "dmg.stat_seconds", {{"seconds", secs}}) : std::string());
   cls("at_ds0", "zero", o.total == 0);
   cls("at_ds1", "zero", o.took == 0);

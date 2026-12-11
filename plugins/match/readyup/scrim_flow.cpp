@@ -447,6 +447,14 @@ int ScrimCountdownSecondsLeft() {
   return static_cast<int>(std::max<long long>(0, (leftMs + 999) / 1000));
 }
 
+long long ScrimCountdownMsLeft() {
+  auto& f = F();
+  std::lock_guard<std::recursive_mutex> lk(f.mu);
+  if (!f.countdownActive) return -1;
+  return std::max<long long>(
+      0, std::chrono::duration_cast<std::chrono::milliseconds>(f.countdownDeadline - Clock::now()).count());
+}
+
 std::string ScrimLastMap() {
   auto& f = F();
   std::lock_guard<std::recursive_mutex> lk(f.mu);
