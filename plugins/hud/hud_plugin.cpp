@@ -2085,6 +2085,7 @@ struct HoldSlot {
   uint64_t prev = 0;     // last tick's buttons: W S move the menu row on the press, not while held
   bool frozen = false;   // we stopped the pawn moving while the menu panel is up (FreezeFor)
   std::string tone;      // the chip's c-* colour class ("" = orange)
+  bool low = false;      // the chip's `low` class (hold=low)
 };
 std::map<int, HoldSlot> g_hold;
 // The key the hold chip and buttons show. {g:csgo_key:k} in at_ui gives the value back as it is
@@ -2151,6 +2152,7 @@ struct HoldTarget {
   std::string action;  // "#cmd <chat>", a button id for ScreenClick, or "" for `.menu`
   std::string button;  // the button that shows the hold ("" = the chip)
   std::string tone;  // the card's colour on the chip: live (Ready, green, and it moves down), warn, ban
+  bool low = false;  // hold=low: the chip sits down above the AT logo
 };
 
 bool HoldAction(int slot, HoldTarget* t) {
@@ -2178,6 +2180,7 @@ bool HoldAction(int slot, HoldTarget* t) {
       t->action = "#cmd " + b.cmd;
       const std::string& c = it->second.cur.color;
       if (c == "live" || c == "warn" || c == "ban") t->tone = c;
+      t->low = it->second.cur.holdLow;
       return true;
     }
   }
@@ -2217,6 +2220,11 @@ void HoldShow(int slot, HoldSlot& hs, const HoldTarget& t, bool has, bool hold) 
   if (tone != hs.tone) {
     for (const char* c : {"live", "warn", "ban"}) IfSetClass(h, slot, "ui_hold", (std::string("c-") + c).c_str(), tone == c ? 1 : 0);
     hs.tone = tone;
+  }
+  const bool low = has && t.low;
+  if (low != hs.low) {
+    IfSetClass(h, slot, "ui_hold", "low", low ? 1 : 0);
+    hs.low = low;
   }
   const std::string button = has ? t.button : "";
   if (button != hs.button) {

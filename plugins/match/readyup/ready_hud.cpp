@@ -267,7 +267,7 @@ static std::string ReadySpec(const Board& b, uint64_t viewer, const std::string&
     // unreadies. Not ready: "Ready up 3 / 10".
     const std::string chipBtn = ok ? "btn=" + title + "|ghost||.ur\n" : "btn=" + T(lang, "menu.ready") + "|green|pulse|.r\n";
     return L("id", "readychip") + L("where", "chip") + L("color", ok ? "live" : "acc") + L("kind", kind) +
-           L("title", title) + chipBtn + L("counter", count) + L("hold", "1");
+           L("title", title) + chipBtn + L("counter", count) + L("hold", "low");
   }
   // Ready: the card shrinks to a one-line pill (dots, count, a small Unready), welcome or not. It
   // waited for the welcome to end, which starts over at every respawn, so in warmup it stayed big

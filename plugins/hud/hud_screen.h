@@ -131,6 +131,7 @@ struct Screen {
   bool chips = false;
   bool hold = false;  // `hold=1`: holding Use presses the first button (hud.so HoldAction)
   bool noHold = false;  // `hold=0`: no hold chip at all, not even Close (retakes' banners and pill)
+  bool holdLow = false;  // `hold=low`: as hold=1, with the chip down above the AT logo (Ready up, 2026-12-11)
   bool noCloseRow = false;  // `closerow=0`: a where=left list without its close row (a choice that must be made)
 
   bool empty() const { return title.empty() && kind.empty(); }

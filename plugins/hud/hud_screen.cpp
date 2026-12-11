@@ -77,7 +77,8 @@ Screen ParseScreen(const std::string& spec) {
     else if (k == "counter") s.counter = v;
     else if (k == "hint") s.hint = v;
     else if (k == "hold") {
-      s.hold = v == "1";
+      s.hold = v == "1" || v == "low";
+      s.holdLow = v == "low";
       s.noHold = v == "0";
     }
     else if (k == "teams") {

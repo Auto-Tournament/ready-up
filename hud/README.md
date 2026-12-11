@@ -75,7 +75,7 @@ each leaves the way it came.
 The look (v5, addon 19): hud.so puts `sharp` on every card, moment and menu, and the hold chip has it
 in the layout: black, AT orange, no corners, the label on a solid block in the screen's colour, CT
 blue / T gold for the sides. The inventory keeps its own look; at_kit (leaderboard, damage card)
-has the same palette baked in. `hold=0` asks for no hold chip at all; a `hold=1` card's colour
+has the same palette baked in. `hold=0` asks for no hold chip at all, `hold=low` puts it down above the AT logo (addon 20); a `hold=1` card's colour
 (`live`, `warn`, `ban`) colours the chip. Example: `enter=drop;exit=rise;cls=at-top edge glass-3;cls.title=text-2xl tc-live`.
 
 ### "HUD out of date"
