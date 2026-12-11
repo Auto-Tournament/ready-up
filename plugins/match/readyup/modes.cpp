@@ -95,6 +95,8 @@ struct State {
   // Idle as a waiting room (scrim_auto on): rounds cannot end, so the first player taking a bot's
   // place does not hand the other side a round before scrim warmup starts. -1 = not sent yet.
   int idleIgnoreWinSent = -1;
+  // The bot_quota MaybeFillScrimBotsLocked last sent (-1 = none since the map loaded).
+  int scrimBotQuotaSent = -1;
   bool warmupRespawn = true;
   bool warmupIgnoreWin = true;
   int warmupRoundTimeMinutes = 60;
@@ -309,6 +311,27 @@ static bool ApplyPhase(const phase_cvars::Phase& phase, bool matchValueForOwned 
   }
   Debug("modes: applied %s (%zu lines)\n", phase.name, phase.count);
   return any;
+}
+
+// readyup.cfg scrim_bots_per_team (for testing alone, Sivert 2026-12-11: "me with 4 bots vs 5"):
+// a scrim, warmup to the last round, has that many on each side, bots making up the rest. In
+// bot_quota_mode normal the quota is the bot count, so it follows the players on CT/T: one joins,
+// a bot goes. Only the quota: the engine adds and removes the bots, GOTV stays.
+static void MaybeFillScrimBotsLocked(State& st) {
+  const int perTeam = Cfg().scrim_bots_per_team;
+  bool scrim = st.mode == ReadyUpMode::ScrimWarmup;
+  if (!scrim && (st.mode == ReadyUpMode::MatchKnife || st.mode == ReadyUpMode::MatchLive)) {
+    const auto ctx = WebhookGetMatchContext();
+    scrim = ctx && ctx->slug == "scrim";
+  }
+  if (perTeam <= 0 || !scrim) return;
+  int humans = 0;
+  for (const auto& h : ListHumans()) {
+    if (h.team == 2 || h.team == 3) ++humans;
+  }
+  const int want = std::max(0, 2 * perTeam - humans);
+  if (want == st.scrimBotQuotaSent) return;
+  if (EnqueueServerCommand(("bot_quota " + std::to_string(want)).c_str())) st.scrimBotQuotaSent = want;
 }
 
 static bool AnyHumanOnCtOrT() {
@@ -1124,8 +1147,10 @@ static void ApplyScrimWarmupRulesLocked(State& st) {
       "mp_autoteambalance 0",
       "mp_limitteams 0",
       // gamemode_competitive.cfg's bot_quota_mode competitive left warmup bots standing in spawn
-      // (2026-12-11). fill still makes room for a player who joins.
-      "bot_quota_mode fill",
+      // (2026-12-11). Not fill: it counts the GOTV client as a bot and kicked SourceTV when the
+      // first player joined, in the round restart that crashed their game. scrim_bots_per_team
+      // sets the count (MaybeFillScrimBotsLocked).
+      "bot_quota_mode normal",
       // Ending CS2 warmup restarts the round, which plays the team intro and
       // covers Ready Up HTML; skip it.
       "mp_team_intro_time 0",
@@ -2826,6 +2851,7 @@ void Tick() {
       // Force re-application of cfg-driven baselines on the new map.
       st.idleCfgExecuted = false;
       st.idleIgnoreWinSent = -1;
+      st.scrimBotQuotaSent = -1;  // the gamemode cfg set its own quota
       st.warmupRulesApplied = false;
       st.practiceRulesApplied = false;
       st.practiceResetPending = false;
@@ -2883,6 +2909,7 @@ void Tick() {
   } else {
     ResetPracticeRulesLocked(st);
   }
+  MaybeFillScrimBotsLocked(st);
   MaybeEnterKnifeModeLocked(st);
   MaybeAutoPickKnifeSideLocked(st);
   MaybeForceRosterTeamsLocked(st);
