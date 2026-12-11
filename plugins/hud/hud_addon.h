@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 18;  // 18: dimmed damage rows for opponents with no fight (17: damage card with Tab)
+constexpr int kAddonVersion = 19;  // 19: the sharp look for retakes (cls=sharp), team classes on the dots (18: dimmed damage rows; 17: damage card with Tab)
 }  // namespace hud

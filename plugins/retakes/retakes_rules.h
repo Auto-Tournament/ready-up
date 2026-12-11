@@ -134,4 +134,28 @@ std::string FormatLoadouts(const std::map<uint64_t, Loadout>& all);
 // CPlantedC4's m_flDefuseCountDown and m_flC4Blow (game time).
 bool InstaDefuse(bool beingDefused, int tAlive, bool threat, float defuseDoneAt, float blowAt);
 
+// ---- the HUD ----------------------------------------------------------------------------------
+
+// Why a round ended, from round_end's `reason` (CS2's RoundEndReason: 1 bomb exploded, 7 defused,
+// 8 every T dead, 9 every CT dead); kOther for anything else.
+enum class EndWhy { kOther, kBomb, kDefused, kTsDead, kCtsDead };
+EndWhy WhyOf(int reason);
+
+// After a round the Ts won, `tWinsAfter` in a row: how far the scramble is. 0 = the next round
+// gets new teams, 1 = one more T win does it, -1 = not close (or scrambleAfter 0 = never).
+int ScrambleIn(int tWinsAfter, int scrambleAfter);
+
+// Whole seconds until the bomb goes off (the pill), rounded up; 0 once it is due.
+int BombSeconds(float blowAt, float now);
+
+// One player's map so far (map end card): rounds won on CT, kills.
+struct MapStat {
+  uint64_t id = 0;
+  std::string name;
+  int won = 0;
+  int kills = 0;
+};
+// The best `n`: most retakes won, then most kills, then name.
+std::vector<MapStat> BestRetakers(std::vector<MapStat> all, size_t n);
+
 }  // namespace retakes

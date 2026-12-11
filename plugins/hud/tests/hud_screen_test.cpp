@@ -135,7 +135,12 @@ void TestUtilities() {
   CHECK(!has("ui_mid", "Bad!"));
   CHECK(has("ui_mid_title", "text-2xl"));
   CHECK(has("ui_mid_title", "tc-live"));
-  CHECK(u.size() == 5);  // the unknown part is dropped
+  CHECK(has("ui_mid", "sharp"));  // the v5 look, on every card, moment and menu
+  CHECK(u.size() == 6);  // the unknown part is dropped
+  CHECK(!has("ui_inv", "sharp"));
+  bool invSharp = false;
+  for (const auto& kv : hud::Utilities(hud::ParseScreen("title=x\n"), "ui_inv")) invSharp = invSharp || kv.second == "sharp";
+  CHECK(!invSharp);  // the inventory keeps its own look
   // Exits follow the entrance by default.
   CHECK(hud::ExitOf(hud::ParseScreen("title=x\n"), "ui_mid") == "out-close");
   CHECK(hud::ExitOf(hud::ParseScreen("title=x\n"), "ui_card") == "out-slide");
@@ -152,6 +157,10 @@ void TestButtonIds() {
   CHECK(hud::ParseButtonId("ui_left_close", &p, &i) && p == "ui_left" && i == -1);
   CHECK(hud::ParseScreen(std::string("id=pick") + char(10) + "closerow=0" + char(10)).noCloseRow);
   CHECK(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n").where == "left");
+  // hold=1 hands the first button to the chip; hold=0 asks for no chip at all.
+  CHECK(hud::ParseScreen("id=h\nhold=1\n").hold && !hud::ParseScreen("id=h\nhold=1\n").noHold);
+  CHECK(hud::ParseScreen("id=h\nhold=0\n").noHold && !hud::ParseScreen("id=h\nhold=0\n").hold);
+  CHECK(!hud::ParseScreen("id=h\n").noHold);
   CHECK(hud::EnterOf(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), "ui_left") == "fx-fade");
   CHECK(!hud::ParseButtonId("ui_mid_b24", &p, &i));
   CHECK(!hud::ParseButtonId("ui_mid_b", &p, &i));

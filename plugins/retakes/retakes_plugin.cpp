@@ -13,8 +13,11 @@
 //                   first shot, swaps the rifle at once.
 // Bots play like everyone else (the core lists them without a slot; their log id is the slot).
 // The cvars go in again every round_prestart: a map reload runs CS2's gamemode cfg over them.
-// HUD (hud.so, readyup.hud.v1; chat without it): the `.guns` menu, a centre panel in freeze time
-// (Retake / Hold <site>, the players on each side), the queue card (at_kit #at_card) while waiting.
+// HUD (hud.so, readyup.hud.v1; chat without it), in the sharp look (cls=sharp): one view per
+// player, redrawn from the tick when it changes (ViewSpec): the round panel in freeze time (Retake /
+// Defend <site>, the players on each side), the site pill with the bomb's seconds while it plays,
+// the round result until the next round, the queue card while waiting, the best retakers at map
+// end; the Loadout hold chip while a rifle swap is allowed; the `.guns` list over all of it.
 // While it runs, the match plugin is in external mode "retakes" (readyup.match.v1), so no scrim
 // warmup or idle cfg gets in the way. A match load ends it.
 //
@@ -112,6 +115,24 @@ struct State {
   std::set<int> fired;    // slots that fired this round
   uint32_t c4 = 0xFFFFFFFFu;  // the planted bomb's handle this round (instant defuse)
   double threatScanAt = 0;    // instant defuse: when the grenades were last looked for
+  // The HUD.
+  enum Phase { kIdle, kFreeze, kLive, kEnded } phase = kIdle;
+  float gameTime = 0;         // the last tick's game time
+  double viewAt = 0;          // views were last redrawn
+  int endWinner = 0;          // this round's result: kT / kCT
+  retakes::EndWhy endWhy = retakes::EndWhy::kOther;
+  int endStreak = 0;          // T wins in a row, this one included
+  int scrambleIn = -1;        // retakes::ScrambleIn after a T win
+  bool instant = false;       // the defuse went instant
+  std::string defuser;        // who defused, and the bomb's seconds left then
+  float spare = 0;
+  int newTeams = 0;           // > 0: this round's teams are a scramble after that many T wins
+  std::set<uint64_t> fresh;   // in from the queue this round
+  std::map<uint64_t, int> place;  // spectators in line: id -> place
+  int waiting = 0, playing = 0;
+  std::map<uint64_t, retakes::MapStat> stats;  // this map: rounds won on CT, kills
+  int rounds = 0, ctWins = 0;
+  bool mapOver = false;       // cs_win_panel_match: the best retakers until the next map / match
 } g;
 
 constexpr double kSwapSeconds = 10;  // .guns swaps the rifle this long after the round's loadout
@@ -119,8 +140,8 @@ double Now() { return std::chrono::duration<double>(std::chrono::steady_clock::n
 
 std::map<uint64_t, retakes::Loadout> g_guns;  // <data_dir>/guns.txt
 std::string g_gunsFile;
-std::set<int> g_gunsOpen;    // slots with the .guns menu up
-std::set<int> g_queueCards;  // slots with the queue card up
+std::set<int> g_gunsOpen;             // slots with the .guns menu up
+std::map<int, std::string> g_shown;   // slot -> the view last sent (ViewSpec)
 
 void Log(int level, const char* fmt, const char* a = "", const char* b = "") {
   char buf[512];
@@ -318,13 +339,13 @@ void InstaDefuseTick(void*, const ru_tick_info* tick) {
   if (!retakes::InstaDefuse(true, tAlive, GrenadeThreat(), doneAt, blowAt)) return;
   Put<float>(c4, done, 0.f);  // CS2 finishes the defuse on the bomb's next think
   g_api->entity_mark_changed(g_api->self, c4);
+  g.instant = true;
   ru_logf(g_api, RU_LOG_INFO, "retakes: instant defuse (%.1f s to spare)", static_cast<double>(blowAt - doneAt));
 }
 
 // ---- HUD and .guns ------------------------------------------------------------------------------
 
 constexpr const char* kMenuOwner = "retakes";
-constexpr const char* kKitLayout = "panorama/layout/custom_game/at_kit.xml";
 
 const ru_hud_v1* Hud() {
   const auto* h = static_cast<const ru_hud_v1*>(g_api->get_interface(g_api->self, RU_HUD_IFACE_NAME, 1));
@@ -439,13 +460,16 @@ bool ShowGuns(int slot, uint64_t id) {
     std::replace(icon.begin(), icon.end(), '_', '-');
     spec += "cls.b" + std::to_string(b++) + "=wpn wpn-" + icon + "\n";
   }
-  spec += "cols=3\nbw=l\nhint=" + Tr(slot, "guns.hint") + "\nclose=" + Tr(slot, "guns.close") + "|#close\nmouse=on\n";
+  spec += "cols=3\nbw=l\nhint=" + Tr(slot, "guns.hint") + "\nclose=" + Tr(slot, "guns.close") +
+          "|#close\nmouse=on\ncls=sharp\n";
   h->menu(slot, kMenuOwner, spec.c_str(), &OnMenuClick, nullptr);
   g_gunsOpen.insert(slot);
+  g_shown.erase(slot);  // the view comes back when the list closes
   return true;
 }
 void CloseMenu(int slot) {
   g_gunsOpen.erase(slot);
+  g_shown.erase(slot);
   if (const ru_hud_v1* h = MenuHud()) h->menu(slot, kMenuOwner, "", nullptr, nullptr);
 }
 
@@ -480,60 +504,146 @@ void OnGuns(void*, const ru_command_ctx* c) {
   if (!ShowGuns(c->slot, c->steamid64)) ChatSlotKey(c->slot, "guns.usage");
 }
 
+// ---- the views ---------------------------------------------------------------------------------
+// One spec per player, built from the state; the tick sends it when it changes. Same id = the
+// panel is rewritten in place (the pill's seconds), a new id = it enters again.
+
+std::string Clean(std::string v) {
+  for (char& ch : v)
+    if (ch == '|' || ch == '\n' || ch == '\r') ch = ' ';
+  return v;
+}
+std::string Site() { return g.site == 0 ? "A" : "B"; }
+
+// While a rifle swap is still allowed (no shot yet): the hold chip says Loadout and opens .guns.
+std::string Chip(int slot) {
+  const bool swap = CanEquip() && g.equippedAt > 0 && Now() - g.equippedAt <= kSwapSeconds && !g.fired.count(slot);
+  return swap ? "hold=1\nbtn=" + Tr(slot, "hud.loadout") + "|ghost||.guns\n" : "hold=0\n";
+}
+
 // Freeze time, centre: where to go, in the side's colour, and the players on each side.
-void ShowRound(int slot, bool ct, int cts, int ts) {
-  const ru_hud_v1* h = MenuHud();
-  if (!h || g_gunsOpen.count(slot)) return;
-  const std::string site = g.site == 0 ? "A" : "B";
-  const std::string spec = "id=retakes-round-" + std::to_string(g.round) + "\ncolor=" + (ct ? "acc" : "warn") +
-                           "\nkind=" + Tr(slot, "round.kind", {{"round", std::to_string(g.round)}}) + "\ntitle=" +
-                           Tr(slot, ct ? "round.retake_title" : "round.hold_title", {{"site", site}}) +
-                           "\nteams=CT|" + std::to_string(std::min(cts, 5)) + "|5|T|" + std::to_string(std::min(ts, 5)) +
-                           "|5\nenter=flip\n";
-  h->menu(slot, kMenuOwner, spec.c_str(), &OnMenuClick, nullptr);
+std::string RoundSpec(int slot, uint64_t id, bool ct, int cts, int ts) {
+  std::string sub;
+  if (g.newTeams > 0) sub = Tr(slot, "round.new_teams", {{"n", std::to_string(g.newTeams)}});
+  else if (g.fresh.count(id)) sub = Tr(slot, "round.youre_in");
+  return "id=retakes-round-" + std::to_string(g.round) + "\nwhere=mid\ncls=sharp\ncls.teams=sides\ncolor=" +
+         (ct ? "ct" : "t") + "\nkind=" + Tr(slot, "round.kind", {{"round", std::to_string(g.round)}}) +
+         "\ntitle=" + Tr(slot, ct ? "round.retake_title" : "round.hold_title", {{"site", Site()}}) +
+         (sub.empty() ? "" : "\nsub=" + sub) + "\nteams=CT|" + std::to_string(std::min(cts, 5)) + "|5|T|" +
+         std::to_string(std::min(ts, 5)) + "|5\nenter=flip\n" + Chip(slot);
 }
 
-// After freeze time: a small pill at the bottom, the site for the rest of the round.
-void ShowPill(int slot, bool ct) {
-  const ru_hud_v1* h = MenuHud();
-  if (!h || g_gunsOpen.count(slot)) return;
-  const std::string site = g.site == 0 ? "A" : "B";
-  const std::string spec = "id=retakes-pill-" + std::to_string(g.round) + "\nwhere=card\nsize=mini\ncls=at-low\ncolor=" +
-                           (ct ? "acc" : "warn") + "\nkind=" +
-                           Tr(slot, ct ? "round.retake_title" : "round.hold_title", {{"site", site}}) + "\n";
-  h->menu(slot, kMenuOwner, spec.c_str(), &OnMenuClick, nullptr);
+// The bomb's whole seconds left, -1 when there is no ticking bomb.
+int BombLeft() {
+  if (g.c4 == 0xFFFFFFFFu) return -1;
+  void* c4 = g_api->entity_from_handle(g_api->self, g.c4);
+  static const int blow = g_api->schema_offset(g_api->self, "CPlantedC4", "m_flC4Blow"),
+                   exploded = g_api->schema_offset(g_api->self, "CPlantedC4", "m_bHasExploded"),
+                   defused = g_api->schema_offset(g_api->self, "CPlantedC4", "m_bBombDefused");
+  if (!c4 || blow <= 0 || exploded <= 0 || defused <= 0 || std::isnan(g.gameTime)) return -1;
+  if (Get<bool>(c4, exploded) || Get<bool>(c4, defused)) return -1;
+  return retakes::BombSeconds(Get<float>(c4, blow), g.gameTime);
 }
 
-// The queue card (at_kit #at_card, rules body): stays up while the player waits.
-void ShowQueue(int slot, int place, int waiting, int playing) {
-  const ru_hud_v1* h = Hud();
-  const int k = h ? h->open(kKitLayout) : 0;
-  if (k <= 0) return;
-  auto txt = [&](const std::string& id, const std::string& v) { h->set_text(k, slot, id.c_str(), "text", v.c_str()); };
-  auto cls = [&](const std::string& id, const char* c, bool on) { h->set_class(k, slot, id.c_str(), c, on ? 1 : 0); };
-  txt("at_kind_a", Tr(slot, "queue.kind"));
-  txt("at_text_a", Tr(slot, "queue.title"));
-  for (const char* id : {"at_kind_a", "at_text_a"}) cls(id, "cur", true), cls(id, "old", false);
-  for (const char* id : {"at_kind_b", "at_text_b"}) cls(id, "cur", false), cls(id, "old", true);
-  for (const char* c : {"c-live", "c-warn", "c-ban", "c-muted", "c-acc"}) cls("at_card", c, false);
-  for (const char* b : {"b-line", "b-dmg", "b-bar", "chat", "nudge"}) cls("at_card", b, false);
-  cls("at_card", "c-info", true);
-  cls("at_card", "b-rules", true);
-  const std::pair<const char*, std::string> rows[] = {
-      {"queue.playing", std::to_string(playing) + " / " + std::to_string(g_set.maxPlayers)},
-      {"queue.waiting_count", std::to_string(waiting)},
-      {"queue.place", std::to_string(place)}};
-  for (int i = 0; i < 3; ++i) {
-    txt("at_r" + std::to_string(i) + "_k", Tr(slot, rows[i].first));
-    txt("at_r" + std::to_string(i) + "_v", rows[i].second);
+// While the round plays: a small pill on the right, the site and the bomb's seconds; red under 10.
+std::string PillSpec(int slot, bool ct, int secs) {
+  const std::string what = Tr(slot, ct ? "round.retake_title" : "round.hold_title", {{"site", Site()}});
+  const bool late = secs >= 0 && secs < 10;
+  return "id=retakes-pill-" + std::to_string(g.round) + "\nwhere=card\nsize=mini\ncls=sharp\ncolor=" +
+         (late ? "ban" : ct ? "ct" : "t") + "\nkind=" + what +
+         (secs >= 0 ? "  (" + std::to_string(secs) + ")" : "") + "\n" + Chip(slot);
+}
+
+// Round over: who won and why, in the winner's colour, until the next round starts.
+std::string EndSpec(int slot) {
+  const bool ct = g.endWinner == retakes::kCT;
+  std::string kind = Tr(slot, ct ? "end.ct_win" : "end.t_win");
+  if (ct && g.instant) kind = Tr(slot, "end.instant");
+  if (!ct && g.endStreak >= 2) kind = Tr(slot, "end.t_streak", {{"n", std::to_string(g.endStreak)}});
+  std::string sub;
+  if (!ct && g.scrambleIn == 0) sub = Tr(slot, "end.scramble_next");
+  else if (!ct && g.scrambleIn == 1) sub = Tr(slot, "end.scramble_one");
+  else if (g.endWhy == retakes::EndWhy::kDefused && !g.defuser.empty()) {
+    char secs[16];
+    std::snprintf(secs, sizeof secs, "%.1f", static_cast<double>(g.spare));
+    sub = g.spare > 0 ? Tr(slot, "end.defused", {{"name", g.defuser}, {"secs", secs}})
+                      : Tr(slot, "end.defused_name", {{"name", g.defuser}});
+  } else if (g.endWhy == retakes::EndWhy::kBomb) sub = Tr(slot, "end.bomb");
+  else if (g.endWhy == retakes::EndWhy::kCtsDead) sub = Tr(slot, "end.cts_dead");
+  else if (g.endWhy == retakes::EndWhy::kTsDead) sub = Tr(slot, "end.ts_dead");
+  return "id=retakes-end-" + std::to_string(g.round) + "\nwhere=mid\ncls=sharp\ncolor=" + (ct ? "ct" : "t") +
+         "\nkind=" + kind + "\ntitle=" + Tr(slot, ct ? "end.retake_won" : "end.site_held") +
+         (sub.empty() ? "" : "\nsub=" + sub) + "\nhold=0\n";
+}
+
+// Waiting for a place: on the right while the player is in line.
+std::string QueueSpec(int slot, int place) {
+  return "id=retakes-queue\nwhere=card\ncls=sharp\nkind=" + Tr(slot, "queue.kind") + "\ntitle=" +
+         Tr(slot, "queue.title") + "\nline=" + Tr(slot, "queue.playing") + "|" + std::to_string(g.playing) + " / " +
+         std::to_string(g_set.maxPlayers) + "\nline=" + Tr(slot, "queue.waiting_count") + "|" +
+         std::to_string(g.waiting) + "\nline=" + Tr(slot, "queue.place") + "|" + std::to_string(place) + "\nhold=0\n";
+}
+
+// Map end: the best three, then the CTs' win rate.
+std::string BestSpec(int slot) {
+  std::vector<retakes::MapStat> all;
+  for (const auto& kv : g.stats) all.push_back(kv.second);
+  std::string spec = "id=retakes-best\nwhere=card\ncls=sharp\nkind=" + g.map + " · " +
+                     Tr(slot, "best.kind", {{"rounds", std::to_string(g.rounds)}}) + "\ntitle=" +
+                     Tr(slot, "best.title") + "\n";
+  int n = 0;
+  for (const auto& m : retakes::BestRetakers(all, 3))
+    spec += "line=" + std::to_string(++n) + "  " + Clean(m.name) + "|" +
+            Tr(slot, "best.line", {{"won", std::to_string(m.won)}, {"kills", std::to_string(m.kills)}}) + "\n";
+  if (g.rounds > 0)
+    spec += "line=" + Tr(slot, "best.ct_rate") + "|" + std::to_string(g.ctWins * 100 / g.rounds) + " %\n";
+  return spec + "hold=0\n";
+}
+
+bool Running();
+
+std::string ViewSpec(const ru_player& p, int cts, int ts) {
+  if (!Running()) return "";
+  if (g.mapOver) return BestSpec(p.slot);
+  const bool ct = p.team == RU_TEAM_CT;
+  if (!ct && p.team != RU_TEAM_T) {
+    const auto it = g.place.find(IdOf(p));
+    return it == g.place.end() ? "" : QueueSpec(p.slot, it->second);
   }
-  cls("at_card", "on", true);
-  g_queueCards.insert(slot);
+  switch (g.phase) {
+    case State::kFreeze: return RoundSpec(p.slot, IdOf(p), ct, cts, ts);
+    case State::kLive: return PillSpec(p.slot, ct, BombLeft());
+    case State::kEnded: return g.endWinner ? EndSpec(p.slot) : "";
+    default: return "";
+  }
 }
-void HideQueue(int slot) {
-  if (!g_queueCards.erase(slot)) return;
-  const ru_hud_v1* h = Hud();
-  if (const int k = h ? h->open(kKitLayout) : 0; k > 0) h->set_class(k, slot, "at_card", "on", 0);
+
+// Everyone's view, sent when it changed. The `.guns` list sits over it until it closes.
+void DrawViews() {
+  const ru_hud_v1* h = MenuHud();
+  if (!h) return;
+  const auto players = Players();
+  int cts = 0, ts = 0;
+  for (const auto& p : players) cts += p.team == RU_TEAM_CT, ts += p.team == RU_TEAM_T;
+  for (const auto& p : players) {
+    if (p.is_bot || g_gunsOpen.count(p.slot)) continue;
+    const std::string spec = ViewSpec(p, cts, ts);
+    auto it = g_shown.find(p.slot);
+    if (it != g_shown.end() ? it->second == spec : spec.empty()) continue;
+    h->menu(p.slot, kMenuOwner, spec.c_str(), &OnMenuClick, nullptr);
+    g_shown[p.slot] = spec;
+  }
+}
+
+// Every frame: the instant defuse; five times a second: the views (the pill's seconds).
+void Tick(void* user, const ru_tick_info* tick) {
+  // ru_tick_info.game_time came with core API 1.20; NaN before (and until the core knows it).
+  const bool hasTime = tick->struct_size >= offsetof(ru_tick_info, game_time) + sizeof(tick->game_time);
+  g.gameTime = hasTime ? static_cast<float>(tick->game_time) : NAN;
+  InstaDefuseTick(user, tick);
+  if (tick->now - g.viewAt < 0.2) return;
+  g.viewAt = tick->now;
+  if (Running() || !g_shown.empty()) DrawViews();
 }
 
 // ---- the mode ----------------------------------------------------------------------------------
@@ -557,6 +667,7 @@ void Start() {
 
 void OnMapStart(void*, const ru_event*) {
   g = State{};
+  g_shown.clear();
   const char* cm = g_api->current_map(g_api->self);
   g.map = cm ? cm : "";
   if (!g_set.enabled) return;
@@ -574,6 +685,16 @@ void OnRoundPrestart(void*, const char*, const ru_game_event*) {
   g.c4 = 0xFFFFFFFFu;
   if (!Running()) return;
   ApplyCvars();
+  if (g.mapOver) {  // a new match on the same map: a new count
+    g.mapOver = false;
+    g.stats.clear();
+    g.rounds = g.ctWins = 0;
+  }
+  g.phase = State::kIdle;
+  g.endWinner = 0;
+  g.instant = false;
+  g.defuser.clear();
+  const int streakBefore = g.streak.tWins;
   // Every player on a team plays; spectators who want in wait in order.
   std::vector<retakes::Player> list;
   const auto players = Players();
@@ -589,26 +710,36 @@ void OnRoundPrestart(void*, const char*, const ru_game_event*) {
     }
     list.push_back(r);
   }
+  const std::set<uint64_t> wasQueued = [&] {
+    std::set<uint64_t> q;
+    for (const auto& kv : g.queued) q.insert(kv.first);
+    return q;
+  }();
   const retakes::Teams next = retakes::NextTeams(list, g.lastWinner, g_set.maxPlayers, g_set.scrambleAfter,
                                                  &g.streak, kShuffle);
+  g.newTeams = next.scrambled ? streakBefore + 1 : 0;
+  g.fresh.clear();
+  g.place.clear();
   auto teamOf = [&](uint64_t id) {
     if (std::find(next.t.begin(), next.t.end(), id) != next.t.end()) return RU_TEAM_T;
     if (std::find(next.ct.begin(), next.ct.end(), id) != next.ct.end()) return RU_TEAM_CT;
     return RU_TEAM_SPECTATOR;
   };
   const int playing = static_cast<int>(next.t.size() + next.ct.size());
+  g.waiting = static_cast<int>(next.queued.size());
+  g.playing = playing;
   for (const auto& p : players) {
     const int want = teamOf(IdOf(p));
-    if (want != RU_TEAM_SPECTATOR) g.queued.erase(IdOf(p));
+    if (want != RU_TEAM_SPECTATOR) {
+      g.queued.erase(IdOf(p));
+      if (wasQueued.count(IdOf(p))) g.fresh.insert(IdOf(p));
+    }
     if (p.team != want) g_api->player_change_team(g_api->self, p.slot, want);
     const auto pos = std::find(next.queued.begin(), next.queued.end(), IdOf(p));
-    if (want != RU_TEAM_SPECTATOR || pos == next.queued.end()) {
-      HideQueue(p.slot);
-      continue;
-    }
+    if (want != RU_TEAM_SPECTATOR || pos == next.queued.end()) continue;
     const int place = static_cast<int>(pos - next.queued.begin()) + 1;
-    if (Hud()) ShowQueue(p.slot, place, static_cast<int>(next.queued.size()), playing);
-    else ChatSlotKey(p.slot, "queue.waiting", {{"place", std::to_string(place)}});
+    g.place[IdOf(p)] = place;
+    if (!MenuHud()) ChatSlotKey(p.slot, "queue.waiting", {{"place", std::to_string(place)}});
   }
   if (next.scrambled) ChatAllKey("teams.scrambled");
   g.score.clear();
@@ -641,13 +772,11 @@ void OnRoundStart(void*, const char*, const ru_game_event*) {
   ++g.round;
   const std::string letter = g.site == 0 ? "A" : "B";
   const bool hud = MenuHud() != nullptr;
-  const int cts = static_cast<int>(ct.size()), ts = static_cast<int>(t.size());
+  g.phase = State::kFreeze;
+  if (hud) return DrawViews();
   for (const auto& p : Players()) {
-    if (p.team != RU_TEAM_T && p.team != RU_TEAM_CT) continue;
-    const bool ct = p.team == RU_TEAM_CT;
-    if (p.is_bot) continue;
-    if (hud) ShowRound(p.slot, ct, cts, ts);
-    else ChatSlotKey(p.slot, ct ? "round.retake" : "round.hold", {{"site", letter}});
+    if (p.is_bot || (p.team != RU_TEAM_T && p.team != RU_TEAM_CT)) continue;
+    ChatSlotKey(p.slot, p.team == RU_TEAM_CT ? "round.retake" : "round.hold", {{"site", letter}});
   }
 }
 
@@ -677,10 +806,9 @@ void OnFreezeEnd(void*, const char*, const ru_game_event*) {
   if (!Running() || !g.plantPending) return;
   g.plantPending = false;
   if (!Plant(g.plantPos, g.site)) Log(RU_LOG_WARN, "retakes: the bomb could not be planted (CS2 build?)");
-  // The round panel becomes a small pill at the bottom for the rest of the round.
-  if (MenuHud())
-    for (const auto& p : Players())
-      if (!p.is_bot && (p.team == RU_TEAM_T || p.team == RU_TEAM_CT)) ShowPill(p.slot, p.team == RU_TEAM_CT);
+  // The round panel becomes the site pill for the rest of the round.
+  g.phase = State::kLive;
+  DrawViews();
 }
 
 void OnFire(void*, const char*, const ru_game_event* ev) {
@@ -695,17 +823,37 @@ void OnWarmup(void*, const char*, const ru_game_event*) {
 void OnDisconnect(void*, const ru_event* ev) {
   if (!ev || ev->slot < 0) return;
   g_gunsOpen.erase(ev->slot);
-  HideQueue(ev->slot);
+  g_shown.erase(ev->slot);
   if (const ru_hud_v1* h = MenuHud()) h->menu(ev->slot, kMenuOwner, "", nullptr, nullptr);
 }
 
 void OnRoundEnd(void*, const char*, const ru_game_event* ev) {
   if (!Running()) return;
-  if (const ru_hud_v1* h = MenuHud())
-    for (const auto& p : Players())
-      if (!g_gunsOpen.count(p.slot)) h->menu(p.slot, kMenuOwner, "", nullptr, nullptr);
   const int w = g_api->ev_get_int(g_api->self, ev, "winner", 0);
   g.lastWinner = w == RU_TEAM_T ? retakes::kT : w == RU_TEAM_CT ? retakes::kCT : 0;
+  // The result until the next round, and the map's count (CTs who won a retake).
+  g.phase = State::kEnded;
+  g.endWinner = g.lastWinner;
+  g.endWhy = retakes::WhyOf(g_api->ev_get_int(g_api->self, ev, "reason", 0));
+  g.endStreak = g.lastWinner == retakes::kT ? g.streak.tWins + 1 : 0;
+  g.scrambleIn = g.lastWinner == retakes::kT ? retakes::ScrambleIn(g.endStreak, g_set.scrambleAfter) : -1;
+  if (g.lastWinner) ++g.rounds;
+  if (g.lastWinner == retakes::kCT) {
+    ++g.ctWins;
+    for (const auto& p : Players())
+      if (p.team == RU_TEAM_CT) {
+        auto& m = g.stats[IdOf(p)];
+        m.id = IdOf(p), m.name = p.name, ++m.won;
+      }
+  }
+  DrawViews();
+}
+
+// The match is over (mp_maxrounds): the best retakers until the next map or match.
+void OnMatchEnd(void*, const char*, const ru_game_event*) {
+  if (!Running()) return;
+  g.mapOver = true;
+  DrawViews();
 }
 
 void Credit(const ru_game_event* ev, const char* key, int points) {
@@ -718,9 +866,24 @@ void OnDeath(void*, const char*, const ru_game_event* ev) {
   if (!Running()) return;
   Credit(ev, "attacker", 50);
   Credit(ev, "assister", 25);
+  const int killer = g_api->ev_get_player_slot(g_api->self, ev, "attacker");
+  if (killer < 0 || killer == g_api->ev_get_player_slot(g_api->self, ev, "userid")) return;
+  for (const auto& p : Players())
+    if (p.slot == killer) {
+      auto& m = g.stats[IdOf(p)];
+      m.id = IdOf(p), m.name = p.name, ++m.kills;
+    }
 }
 void OnDefused(void*, const char*, const ru_game_event* ev) {
-  if (Running()) Credit(ev, "userid", 50);
+  if (!Running()) return;
+  Credit(ev, "userid", 50);
+  // For the round result: who, and how long the bomb had left.
+  const int slot = g_api->ev_get_player_slot(g_api->self, ev, "userid");
+  for (const auto& p : Players())
+    if (p.slot == slot) g.defuser = p.name;
+  const int blow = g_api->schema_offset(g_api->self, "CPlantedC4", "m_flC4Blow");
+  void* c4 = g.c4 != 0xFFFFFFFFu ? g_api->entity_from_handle(g_api->self, g.c4) : nullptr;
+  g.spare = c4 && blow > 0 && !std::isnan(g.gameTime) ? std::max(0.f, Get<float>(c4, blow) - g.gameTime) : 0.f;
 }
 
 void Reply(const ru_command_ctx* c, const std::string& msg) {
@@ -798,12 +961,13 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
   sub(api->subscribe_game_event(api->self, "round_poststart", &OnPostStart, nullptr) != 0, "round_poststart");
   sub(api->subscribe_game_event(api->self, "round_freeze_end", &OnFreezeEnd, nullptr) != 0, "round_freeze_end");
   sub(api->subscribe_game_event(api->self, "round_end", &OnRoundEnd, nullptr) != 0, "round_end");
+  sub(api->subscribe_game_event(api->self, "cs_win_panel_match", &OnMatchEnd, nullptr) != 0, "cs_win_panel_match");
   sub(api->subscribe_game_event(api->self, "player_death", &OnDeath, nullptr) != 0, "player_death");
   sub(api->subscribe_game_event(api->self, "bomb_defused", &OnDefused, nullptr) != 0, "bomb_defused");
   sub(api->subscribe_game_event(api->self, "weapon_fire", &OnFire, nullptr) != 0, "weapon_fire");
   sub(api->subscribe_game_event(api->self, "round_announce_warmup", &OnWarmup, nullptr) != 0, "round_announce_warmup");
   api->subscribe(api->self, RU_EVENT_MAP_START, &OnMapStart, nullptr);
-  api->on_tick(api->self, &InstaDefuseTick, nullptr);
+  api->on_tick(api->self, &Tick, nullptr);
   api->subscribe(api->self, RU_EVENT_PLAYER_DISCONNECT, &OnDisconnect, nullptr);
   if (!api->register_chat_command(api->self, ".guns", &OnGuns, nullptr))
     ru_logf(api, RU_LOG_WARN, "could not register `.guns` (another plugin owns it)");
@@ -815,7 +979,6 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
 
 READYUP_PLUGIN_EXPORT void readyup_plugin_unload(void) {
   if (const ru_hud_v1* h = MenuHud()) h->menu(RU_HUD_ALL, kMenuOwner, "", nullptr, nullptr);
-  for (int slot : std::set<int>(g_queueCards)) HideQueue(slot);
   if (g.on)
     if (const ru_match_v1* m = Match(); m && m->set_external_mode) m->set_external_mode("");
   g_api = nullptr;

@@ -26,11 +26,15 @@ A pick within 10 seconds of the round's loadout, before the player's first shot,
 
 ## HUD
 
-With hud.so and the HUD addon (chat lines without them):
+With hud.so and the HUD addon (chat lines without them), in the sharp look: black, AT orange, no corners, CT blue and T gold for the sides (addon 19; an older addon shows the same screens in the v4 look). One screen at a time per player:
 
-- **Freeze time**, centre: "Retake Site B!" for CTs, "Defend Site B!" for Ts, in CS2's own words, and the players on each side. When freeze time ends it becomes a small pill at the bottom of the screen for the rest of the round.
-- **Waiting**, the card above the chat: players on the server out of `max_players`, how many wait, and your place in line. It stays up until you get in.
-- **`.guns`**: the rifles of both sides and the AWP, the current picks marked. The buttons show CS2's own weapon icons from the HUD addon with the `wpn-*` classes (`hud/styles/at_ui.css`); an older addon shows the names only.
+- **Freeze time**, centre: "Retake A" for CTs, "Defend A" for Ts, the round number and the players on each side. After a scramble it says "New teams: Ts won 5 in a row"; a player just in from the queue sees "You're in".
+- **The round**, a pill on the right: the site and the bomb's seconds, "Retake A (31)". Red under 10 seconds.
+- **Loadout chip**: while a rifle swap is still allowed (10 seconds, no shot yet), the hold chip says Loadout; holding E opens `.guns`.
+- **Round end**, centre, until the next round: "Retake won" or "Site held" and why: who defused and the bomb's seconds left, the bomb went off, or everyone dead. An instant defuse says so. A T streak shows its length, and one win before a scramble it warns: "One more and teams scramble".
+- **Waiting**, on the right: players on the server out of `max_players`, how many wait, and your place in line. It stays up until you get in.
+- **Map end** (`mp_maxrounds`, `cs_win_panel_match`), on the right: the best three retakers of the map (rounds won on CT, then kills) and the CTs' win rate.
+- **`.guns`**: the list on the left (W S + hold E, or the mouse): the rifles of both sides and the AWP, the current picks marked.
 
 While it runs the match plugin is in external mode `retakes` (no scrim warmup or idle cfg). A match load ends it.
 

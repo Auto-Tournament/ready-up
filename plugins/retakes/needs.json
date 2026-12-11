@@ -61,6 +61,7 @@
  "schema_optional": [],
  "events": [
   "bomb_defused",
+  "cs_win_panel_match",
   "player_death",
   "round_announce_warmup",
   "round_end",

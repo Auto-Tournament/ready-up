@@ -53,7 +53,7 @@ def button(id_, cls, children):
 def block(p):
     brand = panel(f"{p}_brand", "ui-brand", children=panel(cls="ui-logo") + label(cls="ui-brandname", text="AUTO TOURNAMENT"))
     teams = panel(f"{p}_teams", "ui-teams", children="".join(
-        panel(cls="ui-team", children=label(f"{p}_t{t}", "ui-teamname") + "".join(panel(f"{p}_d{t}{n}", "ui-dot") for n in range(5)))
+        panel(cls=f"ui-team ui-team-{t.lower()}", children=label(f"{p}_t{t}", "ui-teamname") + "".join(panel(f"{p}_d{t}{n}", "ui-dot") for n in range(5)))
         for t in "AB"))
     confirm = panel(f"{p}_confirm", "ui-confirm", children="".join(
         panel(f"{p}_c{n}", "ui-chipbox", label(f"{p}_c{n}_team", "ui-chipteam") + label(f"{p}_c{n}_state", "ui-chipstate"))
@@ -204,7 +204,8 @@ def main():
     # which runs the fill; at the end it presses the open card's button or opens .menu.
     keycap = panel(cls="ui-kc", children=(
         panel(cls="ui-kcbr ui-kcl") + panel(cls="ui-kcbr ui-kcr") + label("ui_hold_k", "ui-kct", "{g:csgo_key:k}")))
-    body += panel("ui_hold", "ui-hold", (
+    # `sharp`: the v5 look (addon 19), always; an older addon has no rules for it.
+    body += panel("ui_hold", "ui-hold sharp", (
         panel(cls="ui-holdbg") + panel(cls="ui-holdfill")
         + panel(cls="ui-holdbody", children=keycap + label("ui_hold_t", "ui-holdt"))))
     xml = f"""<!--

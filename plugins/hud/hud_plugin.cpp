@@ -2084,7 +2084,7 @@ struct HoldSlot {
   bool holdClass = false;
   uint64_t prev = 0;     // last tick's buttons: W S move the menu row on the press, not while held
   bool frozen = false;   // we stopped the pawn moving while the menu panel is up (FreezeFor)
-  bool live = false;     // `c-live` on the chip
+  std::string tone;      // the chip's c-* colour class ("" = orange)
 };
 std::map<int, HoldSlot> g_hold;
 // The key the hold chip and buttons show. {g:csgo_key:k} in at_ui gives the value back as it is
@@ -2150,7 +2150,7 @@ struct HoldTarget {
   std::string label;   // the chip's text ("" when the button shows it)
   std::string action;  // "#cmd <chat>", a button id for ScreenClick, or "" for `.menu`
   std::string button;  // the button that shows the hold ("" = the chip)
-  bool live = false;   // the chip in green (a where=chip screen with color=live: Ready)
+  std::string tone;  // the card's colour on the chip: live (Ready, green, and it moves down), warn, ban
 };
 
 bool HoldAction(int slot, HoldTarget* t) {
@@ -2163,6 +2163,9 @@ bool HoldAction(int slot, HoldTarget* t) {
   }
   auto it = g_screens.find(slot);
   const bool card = it != g_screens.end() && it->second.shown && !it->second.dismissed && !DemoActive(slot);
+  // hold=0: the screen wants no chip at all (retakes' round banner and site pill: a Close chip
+  // under them all round long was noise).
+  if (card && it->second.cur.noHold) return false;
   // The chip above the logo (v4): a where=chip screen (Ready up: no card at all) or a card that asks
   // for it with hold=1 (pause, votes: the card says what happened, its buttons are hidden). The chip
   // names the first button (and a chip screen's count); holding E presses it.
@@ -2173,7 +2176,8 @@ bool HoldAction(int slot, HoldTarget* t) {
     if (b.state != "off" && !b.cmd.empty() && !b.label.empty()) {
       t->label = b.label + (it->second.cur.counter.empty() ? "" : "  " + it->second.cur.counter);
       t->action = "#cmd " + b.cmd;
-      t->live = it->second.cur.color == "live";
+      const std::string& c = it->second.cur.color;
+      if (c == "live" || c == "warn" || c == "ban") t->tone = c;
       return true;
     }
   }
@@ -2209,10 +2213,10 @@ void HoldShow(int slot, HoldSlot& hs, const HoldTarget& t, bool has, bool hold) 
     IfSetClass(h, slot, "ui_hold", "on", chip.empty() ? 0 : 1);
     hs.label = chip;
   }
-  const bool live = has && t.live;
-  if (live != hs.live) {
-    IfSetClass(h, slot, "ui_hold", "c-live", live ? 1 : 0);
-    hs.live = live;
+  const std::string tone = has ? t.tone : "";
+  if (tone != hs.tone) {
+    for (const char* c : {"live", "warn", "ban"}) IfSetClass(h, slot, "ui_hold", (std::string("c-") + c).c_str(), tone == c ? 1 : 0);
+    hs.tone = tone;
   }
   const std::string button = has ? t.button : "";
   if (button != hs.button) {

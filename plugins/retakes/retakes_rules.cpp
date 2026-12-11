@@ -389,4 +389,38 @@ bool InstaDefuse(bool beingDefused, int tAlive, bool threat, float defuseDoneAt,
   return beingDefused && tAlive == 0 && !threat && defuseDoneAt > 0 && defuseDoneAt < blowAt;
 }
 
+// ---- the HUD ----------------------------------------------------------------------------------
+
+EndWhy WhyOf(int reason) {
+  switch (reason) {
+    case 1: return EndWhy::kBomb;
+    case 7: return EndWhy::kDefused;
+    case 8: return EndWhy::kTsDead;
+    case 9: return EndWhy::kCtsDead;
+    default: return EndWhy::kOther;
+  }
+}
+
+int ScrambleIn(int tWinsAfter, int scrambleAfter) {
+  if (scrambleAfter <= 0 || tWinsAfter <= 0) return -1;
+  const int left = scrambleAfter - tWinsAfter;
+  return left == 0 || left == 1 ? left : -1;
+}
+
+int BombSeconds(float blowAt, float now) {
+  const float left = blowAt - now;
+  if (!(left > 0)) return 0;
+  return static_cast<int>(std::ceil(left - 1e-4f));
+}
+
+std::vector<MapStat> BestRetakers(std::vector<MapStat> all, size_t n) {
+  std::sort(all.begin(), all.end(), [](const MapStat& a, const MapStat& b) {
+    if (a.won != b.won) return a.won > b.won;
+    if (a.kills != b.kills) return a.kills > b.kills;
+    return a.name < b.name;
+  });
+  if (all.size() > n) all.resize(n);
+  return all;
+}
+
 }  // namespace retakes
