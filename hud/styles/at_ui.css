@@ -54,17 +54,17 @@
 	background-image: url( "s2r://panorama/images/custom_game/at_logo.vtex" );
 	background-size: contain; background-position: 50% 50%; background-repeat: no-repeat;
 }
-.ui-brandname { font-family: "Noto Mono"; vertical-align: center; font-size: 10px; font-weight: bold; letter-spacing: 2px; color: #938a87; }
+.ui-brandname { font-family: "Noto Mono"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 2px; color: #938a87; }
 
 /* Optional parts: has-kind, has-sub, has-teams, has-confirm, has-cmds, has-buttons, has-close,
    has-hint, has-timer, has-counter on the panel. */
-.ui-kind { visibility: collapse; horizontal-align: center; margin-bottom: 6px; font-family: "Noto Mono"; font-size: 12px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: #ff6a3d; transition-property: color; transition-duration: 0.3s; }
+.ui-kind { visibility: collapse; horizontal-align: center; margin-bottom: 6px; font-family: "Noto Mono"; font-size: 13px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: #ff6a3d; transition-property: color; transition-duration: 0.3s; }
 .ui-title { horizontal-align: center; text-align: center; font-size: 30px; font-weight: bold; color: #f4edeb; }
 .ui-card .ui-title { font-size: 26px; }
 .ui-sub { visibility: collapse; horizontal-align: center; text-align: center; margin-top: 6px; font-size: 16px; color: #c4bcb9; }
 .ui-hint { visibility: collapse; horizontal-align: center; margin-top: 12px; font-size: 13px; color: #938a87; }
 .ui-timer { visibility: collapse; horizontal-align: right; margin: 14px 18px 0px 0px; font-size: 22px; font-weight: bold; color: #ff6a3d; }
-.ui-counter { visibility: collapse; horizontal-align: right; vertical-align: bottom; margin: 0px 16px 12px 0px; font-family: "Noto Mono"; font-size: 11px; font-weight: bold; color: #938a87; }
+.ui-counter { visibility: collapse; horizontal-align: right; vertical-align: bottom; margin: 0px 16px 12px 0px; font-family: "Noto Mono"; font-size: 13px; font-weight: bold; color: #938a87; }
 .has-kind .ui-kind { visibility: visible; }
 .has-sub .ui-sub { visibility: visible; }
 /* Two team names around "vs", each in its side's colour (tc-ct / tc-t, set by the server). */
@@ -116,7 +116,7 @@
 .has-confirm .ui-confirm { visibility: visible; }
 .ui-chipbox { flow-children: right; height: 32px; margin: 0px 5px; padding: 0px 12px; border-radius: 16px; background-color: #211815; }
 .ui-chipteam { vertical-align: center; margin-right: 10px; font-size: 14px; color: #f4edeb; }
-.ui-chipstate { vertical-align: center; font-family: "Noto Mono"; font-size: 11px; font-weight: bold; letter-spacing: 1px; color: #938a87; transition-property: color; transition-duration: 0.3s; }
+.ui-chipstate { vertical-align: center; font-family: "Noto Mono"; font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #938a87; transition-property: color; transition-duration: 0.3s; }
 .ui-chipbox.ready .ui-chipstate { color: #3fc168; }
 
 /* Typed commands (mid-round, when buttons can't be clicked) */
@@ -196,7 +196,7 @@
 .ui-tab.on { background-color: #211815; border-left: 3px solid #ff6a3d; }
 .ui-tablabel { horizontal-align: left; vertical-align: center; margin-left: 12px; font-size: 15px; color: #c4bcb9; }
 .ui-tab.on .ui-tablabel { color: #f4edeb; font-weight: bold; }
-.ui-tabcount { horizontal-align: right; vertical-align: center; margin-right: 10px; font-family: "Noto Mono"; font-size: 12px; color: #938a87; }
+.ui-tabcount { horizontal-align: right; vertical-align: center; margin-right: 10px; font-family: "Noto Mono"; font-size: 13px; color: #938a87; }
 
 .ui-btn.has-img { width: 180px; height: 158px; border-radius: 6px; border: 1px solid #322926; background-color: #211815; }
 .ui-btn.has-img:hover { transform: scale3d( 1.03, 1.03, 1 ); border: 1px solid #c4bcb9; }
@@ -213,13 +213,13 @@
 .mk-r-covert .ui-btnbar { background-color: #eb4b4b; }
 .mk-r-gold .ui-btnbar { background-color: #e4ae39; }
 .ui-btn.has-img .ui-btnlabel { width: 160px; horizontal-align: left; vertical-align: bottom; text-align: left; margin: 0px 0px 28px 10px; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-.ui-btn.has-img .ui-btnsub { visibility: visible; horizontal-align: left; vertical-align: bottom; margin: 0px 0px 10px 10px; font-size: 11px; color: #c4bcb9; }
+.ui-btn.has-img .ui-btnsub { visibility: visible; horizontal-align: left; vertical-align: bottom; margin: 0px 0px 10px 10px; font-size: 13px; color: #c4bcb9; }
 .ui-btnmarks { visibility: collapse; flow-children: right; horizontal-align: right; vertical-align: bottom; margin: 0px 8px 9px 0px; }
 .has-img .ui-btnmarks { visibility: visible; }
 .ui-mk { visibility: collapse; height: 16px; padding: 0px 5px; margin-left: 4px; border-radius: 3px; }
 .mk-ct .ui-mk-ct { visibility: visible; background-color: #2b44d6; }
 .mk-t .ui-mk-t { visibility: visible; background-color: #e6b33c; }
-.ui-mkt { vertical-align: center; font-family: "Noto Mono"; font-size: 10px; font-weight: bold; color: #ffffff; }
+.ui-mkt { vertical-align: center; font-family: "Noto Mono"; font-size: 13px; font-weight: bold; color: #ffffff; }
 .ui-mk-t .ui-mkt { color: #140e0c; }
 /* bw=tile: rows of tiles, N x (180 + 12). */
 .bw-tile.cols-1 .ui-buttons { width: 192px; }
@@ -236,7 +236,7 @@
 /* xs: dense pages (the .dev menu): small, many to a row. */
 .bw-xs .ui-btn { width: 150px; height: 34px; margin: 4px; border-radius: 17px; }
 .bw-xs .ui-btnlabel { font-size: 13px; }
-.bw-xs .ui-btnsub { margin-right: 10px; font-size: 11px; }
+.bw-xs .ui-btnsub { margin-right: 10px; font-size: 13px; }
 .bw-xs.cols-1 .ui-buttons { width: 158px; }
 .bw-xs.cols-2 .ui-buttons { width: 316px; }
 .bw-xs.cols-3 .ui-buttons { width: 474px; }
@@ -299,7 +299,7 @@
 .ui-card.mini .ui-kind { vertical-align: center; margin: 0px 12px 0px 0px; }
 .ui-card.mini .ui-teams { vertical-align: center; margin-top: 0px; }
 .ui-card.mini .ui-team { margin: 0px 10px 0px 0px; }
-.ui-card.mini .ui-teamname { margin-right: 5px; font-size: 12px; }
+.ui-card.mini .ui-teamname { margin-right: 5px; font-size: 13px; }
 .ui-card.mini .ui-dot { width: 7px; height: 7px; margin-right: 4px; border-radius: 4px; }
 .ui-card.mini .ui-buttons { vertical-align: center; width: fit-children; margin-top: 0px; margin-left: 4px; }
 .ui-card.mini .ui-btn { width: 110px; height: 36px; margin: 0px; border-radius: 18px; }
@@ -516,7 +516,7 @@
 .ui-mid.mini .ui-kind { vertical-align: center; margin: 0px 12px 0px 0px; }
 .ui-mid.mini .ui-teams { vertical-align: center; margin-top: 0px; }
 .ui-mid.mini .ui-team { margin: 0px 10px 0px 0px; }
-.ui-mid.mini .ui-teamname { margin-right: 5px; font-size: 12px; }
+.ui-mid.mini .ui-teamname { margin-right: 5px; font-size: 13px; }
 .ui-mid.mini .ui-dot { width: 7px; height: 7px; margin-right: 4px; border-radius: 4px; }
 .ui-mid.mini .ui-buttons { vertical-align: center; width: fit-children; margin-top: 0px; margin-left: 4px; }
 .ui-mid.mini .ui-btn { width: 110px; height: 36px; margin: 0px; border-radius: 18px; }
@@ -559,7 +559,7 @@
 .ui-root .ui-panel.pad-l .ui-flow { padding: 24px 44px 32px 44px; }
 
 /* ---- text (on parts: cls.title=text-xl tc-live) -------------------------------------------- */
-.ui-root .ui-panel .text-xs { font-size: 12px; }
+.ui-root .ui-panel .text-xs { font-size: 13px; }
 .ui-root .ui-panel .text-s { font-size: 14px; }
 .ui-root .ui-panel .text-m { font-size: 16px; }
 .ui-root .ui-panel .text-l { font-size: 22px; }
@@ -865,7 +865,7 @@
 /* wpn + wpn-<weapon> on a button (cls.b0..b7, retakes .guns): CS2's own weapon icon above the label. */
 .ui-root .ui-btn.wpn { height: 76px; background-size: auto 40%; background-position: 50% 28%; background-repeat: no-repeat; }
 .ui-root .ui-btn.wpn .ui-btnlabel { vertical-align: bottom; margin-bottom: 8px; font-size: 15px; }
-.ui-root .ui-btn.wpn .ui-btnsub { vertical-align: top; margin-top: 6px; font-size: 11px; }
+.ui-root .ui-btn.wpn .ui-btnsub { vertical-align: top; margin-top: 6px; font-size: 13px; }
 .ui-root .ui-btn.wpn-ak47 { background-image: url( "s2r://panorama/images/icons/equipment/ak47.vsvg" ); }
 .ui-root .ui-btn.wpn-sg556 { background-image: url( "s2r://panorama/images/icons/equipment/sg556.vsvg" ); }
 .ui-root .ui-btn.wpn-m4a1 { background-image: url( "s2r://panorama/images/icons/equipment/m4a1.vsvg" ); }
@@ -933,7 +933,7 @@
 /* Dev servers: the build line, top right under CS2's ping (hud.so sets `on` with readyup.cfg dev=1). */
 .ui-dev { visibility: collapse; horizontal-align: right; vertical-align: top; margin: 34px 12px 0px 0px; flow-children: down; }
 .ui-dev.on { visibility: visible; }
-.ui-devt { horizontal-align: right; font-family: "Noto Mono"; font-size: 12px; color: #f4edebcc; text-shadow: 0px 1px 2px 1.0 #000000cc; }
+.ui-devt { horizontal-align: right; font-family: "Noto Mono"; font-size: 13px; color: #f4edebcc; text-shadow: 0px 1px 2px 1.0 #000000cc; }
 /* Watermark either side of the AT logo (draft G, 2026-11-24): the circle is ~104 px wide at 1080p and
    centred, so each half ends / starts 52 px from the middle. "PLAYED ON" above CS2's health line,
    "AUTO TOURNAMENT" below it. */
@@ -948,7 +948,7 @@
 .ui-wmhalf { width: 50%; height: 100%; }
 .ui-wml { horizontal-align: left; }
 .ui-wmr { horizontal-align: right; }
-.ui-wmt { vertical-align: bottom; font-family: "Noto Mono"; font-size: 12px; font-weight: bold; letter-spacing: 2.4px; color: #f4edebd9; text-shadow: 0px 1px 2px 1.0 #000000aa; white-space: nowrap; }
+.ui-wmt { vertical-align: bottom; font-family: "Noto Mono"; font-size: 13px; font-weight: bold; letter-spacing: 2.4px; color: #f4edebd9; text-shadow: 0px 1px 2px 1.0 #000000aa; white-space: nowrap; }
 .ui-wml .ui-wmt { horizontal-align: right; margin-right: 52px; margin-bottom: 61px; }
 .ui-wmr .ui-wmt { horizontal-align: left; margin-left: 52px; margin-bottom: 31px; }
 /* The badge (#ui_badge): CS2's ring is ~61px across, ~3px thick, its centre ~52.75px above the
@@ -1134,7 +1134,7 @@
 .ui-root .ui-panel.sharp { background-color: #000000e6; border: 1px solid #ffffff1f; border-radius: 0px; }
 .ui-root .ui-panel.sharp .ui-back { background-color: #000000e6; }
 .ui-root .ui-panel.sharp .ui-flow { padding: 16px 22px 18px 22px; }
-.ui-root .ui-panel.sharp .ui-kind { margin-bottom: 8px; padding: 3px 8px; font-size: 11px; letter-spacing: 1.5px; color: #000000; background-color: #ff6a3d; }
+.ui-root .ui-panel.sharp .ui-kind { margin-bottom: 8px; padding: 3px 8px; font-size: 13px; letter-spacing: 1.5px; color: #000000; background-color: #ff6a3d; }
 .ui-root .ui-panel.sharp.c-live .ui-kind { background-color: #3fc168; }
 .ui-root .ui-panel.sharp.c-warn .ui-kind { background-color: #f0b43c; }
 .ui-root .ui-panel.sharp.c-ban .ui-kind { background-color: #f2645f; }
@@ -1153,7 +1153,7 @@
 .ui-root .ui-panel.sharp.c-t .ui-line { background-color: #f0b43c; }
 .ui-root .ui-panel.sharp .ui-dot { border-radius: 0px; background-color: #262626; }
 .ui-root .ui-panel.sharp .ui-dot.on { background-color: #ffffff; }
-.ui-root .ui-panel.sharp .ui-teamname { font-family: "Noto Mono"; font-size: 12px; font-weight: bold; color: #a3a3a3; }
+.ui-root .ui-panel.sharp .ui-teamname { font-family: "Noto Mono"; font-size: 13px; font-weight: bold; color: #a3a3a3; }
 /* cls.teams=sides: the first team is CT, the second T, in their colours. */
 .ui-root .ui-panel.sharp .ui-team-a .ui-teamname { color: #5b9bff; }
 .ui-root .ui-panel.sharp .ui-team-b .ui-teamname { color: #f0b43c; }
@@ -1173,7 +1173,7 @@
 /* The menu list. */
 #ui_left.sharp { border: 1px solid #ffffff1f; border-radius: 0px; background-color: #000000e6; border-top: 3px solid #ff6a3d; }
 #ui_left.sharp .ui-back { background-color: #000000e6; }
-#ui_left.sharp .ui-kind { padding: 0px; background-color: #00000000; color: #ff6a3d; font-size: 11px; letter-spacing: 2px; }
+#ui_left.sharp .ui-kind { padding: 0px; background-color: #00000000; color: #ff6a3d; font-size: 13px; letter-spacing: 2px; }
 #ui_left.sharp .ui-title { color: #ffffff; font-size: 24px; }
 #ui_left.sharp .ui-sub { color: #a3a3a3; }
 #ui_left.sharp .ui-hint { color: #a3a3a3; font-size: 14px; }
@@ -1216,6 +1216,7 @@
 .ui-root .ui-panel.sharp .ui-pixels { visibility: collapse; }
 .ui-root .ui-panel.sharp .ui-logo { border-radius: 0px; }
 
+/* Smallest text anywhere in the HUD: 13 px (Sivert, 2026-12-11: 11 px labels were hard to read). */
 /* ---- 1:1 with the canvas (addon 21, Sivert 2026-12-11: "build all of the cards 1:1 to our designs,
    don't just recolor"). Numbers from the sharp page's templates (card / list / chip), checked side by
    side with hud/tools/preview.py. -------------------------------------------------------------------- */
@@ -1244,7 +1245,7 @@
 #ui_left.sharp .ui-rowmark { margin-left: 16px; }
 #ui_left.sharp .ui-btnlabel { margin-left: 36px; }
 #ui_left.sharp .ui-closelabel { margin-left: 36px; }
-#ui_left.sharp .ui-btnsub { font-family: "Noto Mono"; font-size: 12px; font-weight: bold; color: #a3a3a3; }
+#ui_left.sharp .ui-btnsub { font-family: "Noto Mono"; font-size: 13px; font-weight: bold; color: #a3a3a3; }
 #ui_left.sharp .ui-btn.sel .ui-btnsub { color: #000000; }
 #ui_left.sharp .ui-hint { margin: 12px 16px 0px 16px; }
 /* The chip: the key 6 in, label and count apart (ui_hold_c, addon 21), the count grey or the tone's. */
@@ -1366,13 +1367,13 @@
 .ui-inv .ui-btnbar { visibility: visible; width: 100%; height: 3px; margin-top: 60px; }
 .ui-tiletext { visibility: collapse; flow-children: down; width: 100%; margin-top: 63px; padding: 5px 8px 0px 8px; }
 .ui-inv .has-img .ui-tiletext { visibility: visible; }
-.ui-inv .ui-btn.has-img .ui-btnsub { visibility: visible; horizontal-align: left; vertical-align: top; margin: 0px; font-family: "Noto Sans"; font-size: 11px; font-weight: normal; color: #938a87; }
+.ui-inv .ui-btn.has-img .ui-btnsub { visibility: visible; horizontal-align: left; vertical-align: top; margin: 0px; font-family: "Noto Sans"; font-size: 13px; font-weight: normal; color: #938a87; }
 .ui-inv .ui-btn.has-img .ui-btnlabel { width: 100%; horizontal-align: left; vertical-align: top; margin: 1px 0px 0px 0px; text-align: left; font-size: 13px; font-weight: bold; color: #f4edeb; text-overflow: ellipsis; white-space: nowrap; }
 .ui-tilerow { flow-children: right; width: 100%; margin-top: 3px; }
-.ui-tilenote { horizontal-align: left; vertical-align: center; font-family: "Noto Mono"; font-size: 11px; color: #c4bcb9; }
+.ui-tilenote { horizontal-align: left; vertical-align: center; font-family: "Noto Mono"; font-size: 13px; color: #c4bcb9; }
 .ui-inv .ui-btnmarks { visibility: visible; horizontal-align: right; vertical-align: center; margin: 0px; }
 .ui-inv .ui-mk { height: 15px; padding: 0px 4px; margin-left: 3px; border-radius: 3px; }
-.ui-inv .ui-mkt { font-size: 10px; }
+.ui-inv .ui-mkt { font-size: 13px; }
 
 /* The footer (draft): the count left, how to close right. */
 .ui-invfoot { width: 100%; height: 28px; margin-top: 6px; }
