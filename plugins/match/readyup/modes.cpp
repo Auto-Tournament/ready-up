@@ -1123,6 +1123,9 @@ static void ApplyScrimWarmupRulesLocked(State& st) {
   const char* cmds[] = {
       "mp_autoteambalance 0",
       "mp_limitteams 0",
+      // gamemode_competitive.cfg's bot_quota_mode competitive left warmup bots standing in spawn
+      // (2026-12-11). fill still makes room for a player who joins.
+      "bot_quota_mode fill",
       // Ending CS2 warmup restarts the round, which plays the team intro and
       // covers Ready Up HTML; skip it.
       "mp_team_intro_time 0",
