@@ -24,7 +24,7 @@
 	background-image: url( "s2r://panorama/images/custom_game/at_logo.vtex" );
 	background-size: contain; background-position: 50% 50%; background-repeat: no-repeat;
 }
-.at-brandname { font-family: "Noto Mono"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 2px; color: #8a8a8a; }
+.at-brandname { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 2px; color: #8a8a8a; }
 .at-divider { width: 100%; height: 1px; margin-bottom: 12px; background-color: #262626; }
 .at-chat { visibility: collapse; margin-top: 8px; font-size: 13px; color: #8a8a8a; }
 
@@ -128,7 +128,7 @@
 	opacity: 1; transform: translateY( 0px ); transition-duration: 0.36s; transition-delay: 0.09s;
 	transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
 }
-.at-kind { font-family: "Noto Mono"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; color: #ff6a3d; }
+.at-kind { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; color: #ff6a3d; }
 .c-live .at-kind { color: #3fc168; }
 .c-warn .at-kind { color: #f0b43c; }
 .c-info .at-kind { color: #4f9df2; }
@@ -145,7 +145,7 @@
 
 .at-rules { flow-children: down; margin-left: 20px; }
 .at-rule { flow-children: right; margin-bottom: 5px; }
-.at-rulek { font-family: "Noto Mono"; width: 86px; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #8a8a8a; }
+.at-rulek { font-family: "Noto Sans"; width: 86px; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #8a8a8a; }
 .at-rulev { vertical-align: center; font-size: 15px; color: #ffffff; }
 
 .at-line-body { margin-left: 20px; }
@@ -163,10 +163,10 @@
 .b-dmg.dstrip .at-dstrip { visibility: visible; }
 .b-dmg.dstrip .at-textbox { visibility: collapse; }
 .at-dstat { flow-children: down; width: fill-parent-flow( 1.0 ); padding: 4px 9px 2px 9px; }
-.at-dsk { font-family: "Noto Mono"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; text-transform: uppercase; color: #8a8a8a; }
+.at-dsk { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; text-transform: uppercase; color: #8a8a8a; }
 .at-dsrow { flow-children: right; height: fit-children; }
 .at-dsv { font-size: 18px; font-weight: bold; color: #ffffff; }
-.at-dss { font-family: "Noto Mono"; font-size: 13px; color: #8a8a8a; vertical-align: bottom; margin-left: 5px; margin-bottom: 3px; }
+.at-dss { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #8a8a8a; vertical-align: bottom; margin-left: 5px; margin-bottom: 3px; }
 #at_ds1 .at-dsv { color: #f2645f; }
 #at_ds2 .at-dsv { color: #f4e7b0; }
 .at-dstat.zero .at-dsv { color: #8a8a8a; }
@@ -176,11 +176,11 @@
 /* Grey unless you hit them: white names are the players you damaged (2026-11-03). */
 .at-dname { width: fill-parent-flow( 1.0 ); vertical-align: center; font-size: 13px; color: #8a8a8a; }
 /* Given / taken are short sentences ("100 in 3 hits"), left-aligned under their header (2026-11-07). */
-.at-dnum { font-family: "Noto Mono"; width: 118px; margin-left: 6px; vertical-align: center; text-align: left; font-size: 13px; color: #8a8a8a; }
-.at-dhp { font-family: "Noto Mono"; width: 40px; margin-left: 6px; vertical-align: center; text-align: right; font-size: 13px; font-weight: bold; color: #c4c4c4; }
+.at-dnum { font-family: "Noto Sans"; width: 118px; margin-left: 6px; vertical-align: center; text-align: left; font-size: 13px; font-weight: bold; color: #8a8a8a; }
+.at-dhp { font-family: "Noto Sans"; width: 40px; margin-left: 6px; vertical-align: center; text-align: right; font-size: 13px; font-weight: bold; color: #c4c4c4; }
 .at-dhead .at-dnum { font-size: 13px; font-weight: bold; letter-spacing: 1.2px; }
 .at-dhead .at-dhp { font-size: 13px; letter-spacing: 1.2px; color: #8a8a8a; }
-.at-dhead .at-dname { font-family: "Noto Mono"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #8a8a8a; }
+.at-dhead .at-dname { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #8a8a8a; }
 .hit .at-given { color: #ffffff; }
 .big .at-given { color: #ff6a3d; }
 .took .at-taken { color: #f2645f; }
@@ -196,8 +196,8 @@
 .b-dmg .at-content { padding: 16px 22px 18px 22px; }
 .b-dmg .at-dot { visibility: collapse; }
 .b-dmg .at-head { flow-children: down; height: fit-children; }
-.b-dmg .at-kindbox { height: 19px; margin-right: 0px; margin-bottom: 8px; }
-.b-dmg .at-kind { vertical-align: top; padding: 3px 8px 2px 8px; background-color: #a3a3a3; color: #000000; letter-spacing: 1.5px; }
+.b-dmg .at-kindbox { height: 23px; margin-right: 0px; margin-bottom: 8px; }
+.b-dmg .at-kind { vertical-align: top; padding: 3px 9px 2px 9px; background-color: #a3a3a3; color: #000000; font-family: "Noto Sans"; font-size: 15px; font-weight: bold; letter-spacing: 0.8px; }
 .b-dmg.dstrip .at-dstrip { visibility: collapse; }
 .b-dmg.dstrip .at-textbox { visibility: visible; }
 .b-dmg .at-textbox { width: 100%; height: 28px; }
@@ -216,7 +216,7 @@
 .at-segs { flow-children: right; width: fill-parent-flow( 1.0 ); vertical-align: center; }
 .at-seg { width: 21px; height: 6px; margin-right: 3px; border-radius: 0px; background-color: #262626; transition-property: background-color; transition-duration: 0.22s; }
 .at-seg.fill { background-color: #ff6a3d; }
-.at-pct { font-family: "Noto Mono"; width: 40px; vertical-align: center; text-align: right; font-size: 13px; font-weight: bold; color: #ff6a3d; }
+.at-pct { font-family: "Noto Sans"; width: 40px; vertical-align: center; text-align: right; font-size: 13px; font-weight: bold; color: #ff6a3d; }
 
 /* The pulse ring while this player still has to act (card class "nudge"). */
 @keyframes 'at-pulse'
@@ -255,7 +255,7 @@
 
 /* Optional parts, shown by classes on #at_mid: has-kind, has-sub, has-confirm, has-parts,
    has-cmds, chat, has-timer, has-counter. */
-.at-mkind { font-family: "Noto Mono"; visibility: collapse; horizontal-align: center; margin-bottom: 6px; font-size: 13px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: #3fc168; }
+.at-mkind { font-family: "Noto Sans"; visibility: collapse; horizontal-align: center; margin-bottom: 6px; font-size: 13px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: #3fc168; }
 .at-mid.has-kind .at-mkind { visibility: visible; }
 .c-warn .at-mkind { color: #f0b43c; }
 .c-info .at-mkind { color: #4f9df2; }
@@ -270,7 +270,7 @@
 .at-mid.has-confirm .at-confirm { visibility: visible; }
 .at-confirmrow { flow-children: right; height: 32px; margin-right: 10px; padding: 0px 12px; border-radius: 0px; background-color: #1a1a1a; }
 .at-confirmteam { vertical-align: center; margin-right: 10px; font-size: 14px; color: #ffffff; }
-.at-confirmstate { font-family: "Noto Mono"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #8a8a8a; transition-property: color; transition-duration: 0.3s; }
+.at-confirmstate { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #8a8a8a; transition-property: color; transition-duration: 0.3s; }
 .at-confirmrow.ok .at-confirmstate { color: #3fc168; }
 
 .at-midcontent .at-sentence { visibility: collapse; horizontal-align: center; margin-top: 10px; }
@@ -291,7 +291,7 @@
 .at-mid.has-timer .at-mtimer { visibility: visible; }
 .c-warn .at-mtimer { color: #f0b43c; }
 .c-ban .at-mtimer { color: #f2645f; }
-.at-mcounter { font-family: "Noto Mono"; visibility: collapse; horizontal-align: right; vertical-align: bottom; margin: 0px 16px 12px 0px; font-size: 13px; font-weight: bold; color: #8a8a8a; }
+.at-mcounter { font-family: "Noto Sans"; visibility: collapse; horizontal-align: right; vertical-align: bottom; margin: 0px 16px 12px 0px; font-size: 13px; font-weight: bold; color: #8a8a8a; }
 .at-mid.has-counter .at-mcounter { visibility: visible; }
 
 /* The orange wipe from the highlight reels, once (class "go"): everyone is ready. */
@@ -342,7 +342,7 @@
 .at-ehero { flow-children: down; width: 100%; height: fit-children; }
 .at-ehead-text { horizontal-align: center; font-size: 34px; font-weight: bold; color: #ffffff; }
 .at-howbox { horizontal-align: center; margin-bottom: 4px; padding: 5px 12px; border-radius: 0px; background-color: #ffffff14; }
-.at-how { font-family: "Noto Mono"; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; color: #ffffff; }
+.at-how { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; color: #ffffff; }
 
 .at-escore { flow-children: right; horizontal-align: center; margin: 2px 0px 6px 0px; }
 .at-eteambox { flow-children: down; vertical-align: center; width: 320px; }
@@ -368,7 +368,7 @@
 .at-rt.half { margin-left: 22px; }
 .at-rtswitch { visibility: collapse; width: 2px; height: 48px; vertical-align: center; margin-left: -12px; border-radius: 0px; background-color: #8a8a8a; }
 .at-rt.half .at-rtswitch { visibility: visible; }
-.at-rtp { width: 18px; height: 18px; border-radius: 0px; text-align: center; font-family: "Noto Mono"; font-size: 9px; font-weight: bold; padding-top: 3px; color: #000000; background-color: #1a1a1a; }
+.at-rtp { width: 18px; height: 18px; border-radius: 0px; text-align: center; font-family: "Noto Sans"; font-size: 9px; font-weight: bold; padding-top: 3px; color: #000000; background-color: #1a1a1a; }
 .at-end .at-rt .fill-none { background-color: #1a1a1a; color: #00000000; }
 .at-rtmid { visibility: collapse; }
 .at-rt .at-rtp { vertical-align: top; }
@@ -378,7 +378,7 @@
 /* Awards: two rows of four, hairline above, no boxes. */
 .at-eawards { flow-children: right-wrap; width: 100%; margin-top: 14px; border-top: 1px solid #262626; }
 .at-aw { flow-children: down; width: 25%; padding: 12px 14px 10px 14px; }
-.at-awl { font-family: "Noto Mono"; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; color: #8a8a8a; }
+.at-awl { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; color: #8a8a8a; }
 .at-awrow { flow-children: right; width: 100%; margin-top: 3px; }
 .at-awn { width: fill-parent-flow( 1.0 ); font-size: 16px; font-weight: bold; color: #ffffff; }
 .at-awv { font-family: "Noto Mono"; font-size: 16px; font-weight: bold; color: #ff6a3d; }
@@ -394,10 +394,10 @@
 .at-enbox { flow-children: right; width: 170px; vertical-align: center; }
 .at-en { vertical-align: center; font-size: 14px; color: #ffffff; }
 .at-ehead .at-en { font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #c4c4c4; width: 170px; }
-.at-etag { visibility: collapse; vertical-align: center; margin-left: 8px; padding: 2px 6px; border-radius: 0px; font-family: "Noto Mono"; font-size: 13px; font-weight: bold; }
+.at-etag { visibility: collapse; vertical-align: center; margin-left: 8px; padding: 2px 6px; border-radius: 0px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; }
 .at-ec { font-family: "Noto Mono"; width: 40px; margin-left: 6px; vertical-align: center; text-align: right; font-size: 14px; color: #c4c4c4; }
 .at-ehc { width: 40px; height: 16px; margin-left: 6px; overflow: noclip noclip; z-index: 5; }
-.at-ehct { width: 100%; text-align: right; font-family: "Noto Mono"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #8a8a8a; }
+.at-ehct { width: 100%; text-align: right; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #8a8a8a; }
 .at-ehc:hover .at-ehct { color: #ffffff; }
 .at-tip
 {
@@ -415,7 +415,7 @@
 
 /* What is next: the last line of the card, where people look for it. */
 .at-efoot { flow-children: right; width: 100%; margin-top: 6px; padding: 12px 32px 15px 32px; background-color: #0d0d0d; border-top: 1px solid #262626; }
-.at-ewhere { font-family: "Noto Mono"; width: fill-parent-flow( 1.0 ); vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; color: #8a8a8a; }
+.at-ewhere { font-family: "Noto Sans"; width: fill-parent-flow( 1.0 ); vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; color: #8a8a8a; }
 .at-enext { vertical-align: center; font-size: 17px; font-weight: bold; color: #ffffff; }
 /* Close: a round X over the card's top right, in last; hover needs the cursor match.so holds
    while the leaderboard is up. Only with can-close (a server that handles the click). */
@@ -821,7 +821,7 @@
 .at-end .at-howbox.tint-acc { background-color: #ff6a3d; border: 0px solid #00000000; }
 .at-end .at-howbox.tint-ban { background-color: #f2645f; border: 0px solid #00000000; }
 .at-end .at-howbox.tint-none { background-color: #a3a3a3; border: 0px solid #00000000; }
-.at-end .at-howbox .at-how { font-size: 13px; letter-spacing: 1.5px; color: #000000; }
+.at-end .at-howbox .at-how { font-family: "Noto Sans"; font-size: 15px; letter-spacing: 0.8px; color: #000000; }
 /* Team names over the tables in caps. */
 .at-ehead .at-en { text-transform: uppercase; }
 /* Round squares: the icon black on the winner's side colour, in its own panel (.at-rtico). */
@@ -839,10 +839,21 @@
 .at-dmoney.gone { visibility: collapse; }
 .at-dmoney.up { border-left: 3px solid #3fc168; }
 .at-dmoney.down { border-left: 3px solid #f2645f; }
-.at-dmk { vertical-align: center; margin-right: 14px; font-family: "Noto Mono"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; text-transform: uppercase; color: #8a8a8a; }
-.at-dme { vertical-align: center; margin-right: 14px; font-family: "Noto Mono"; font-size: 13px; color: #3fc168; }
-.at-dms { vertical-align: center; font-family: "Noto Mono"; font-size: 13px; color: #f2645f; }
+.at-dmk { vertical-align: center; margin-right: 14px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; text-transform: uppercase; color: #8a8a8a; }
+.at-dme { vertical-align: center; margin-right: 14px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #3fc168; }
+.at-dms { vertical-align: center; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #f2645f; }
 .at-dmgap { width: fill-parent-flow( 1.0 ); height: 1px; }
 .at-dmn { vertical-align: center; font-size: 18px; font-weight: bold; color: #a3a3a3; }
 .at-dmoney.up .at-dmn { color: #3fc168; }
 .at-dmoney.down .at-dmn { color: #f2645f; }
+
+/* Smaller damage card (Sivert, 2026-12-11: "quite large now"): 360 of content instead of 400, less
+   padding, shorter rows; the money row matches them. */
+.at-dmg { width: 360px; }
+.b-dmg .at-head { width: 360px; }
+.b-dmg .at-content { padding: 14px 18px 16px 18px; }
+.b-dmg .at-dnum { width: 104px; }
+.b-dmg .at-drow { height: 26px; }
+.b-dmg .at-drow.at-dhead { height: 18px; }
+.b-dmg .at-dmoney { height: 32px; }
+.b-dmg .at-dmn { font-size: 17px; }
