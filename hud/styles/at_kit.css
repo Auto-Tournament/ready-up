@@ -352,7 +352,7 @@
 /* T 8 · CT 5 under the names: the side-coloured round squares say it now. */
 .at-esides { visibility: collapse; }
 .at-right { text-align: right; }
-.at-enum { vertical-align: center; font-size: 52px; font-weight: bold; color: #ffffff; }
+.at-enum { vertical-align: center; font-family: "Noto Mono"; font-size: 52px; font-weight: bold; color: #ffffff; }
 .at-ecolon { vertical-align: center; margin: 0px 14px; font-size: 26px; font-weight: bold; color: #3d3d3d; }
 
 /* Round strip: the team names, then an 18 px square per round, Team A's wins on top and Team B's
@@ -813,3 +813,21 @@
 .at-end .ico-bot { background-image: url( "s2r://panorama/images/icons/ui/bot.vsvg" ); background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
 /* Icons in the round strip's 26 px ticks: 16 px. */
 .at-end .at-rt .at-rtp { background-size: 16px 16px; }
+
+/* ---- Leaderboard 1:1 with the canvas board (addon 21). ------------------------------------------ */
+/* The result (16 : 9, Surrender, ...): a solid block in the headline's colour, black mono caps. */
+.at-howbox { padding: 3px 8px; }
+.at-end .at-howbox.tint-acc { background-color: #ff6a3d; border: 0px solid #00000000; }
+.at-end .at-howbox.tint-ban { background-color: #f2645f; border: 0px solid #00000000; }
+.at-end .at-howbox.tint-none { background-color: #a3a3a3; border: 0px solid #00000000; }
+.at-end .at-howbox .at-how { font-size: 11px; letter-spacing: 1.5px; color: #000000; }
+/* Team names over the tables in caps. */
+.at-ehead .at-en { text-transform: uppercase; }
+/* Round squares: the icon black on the winner's side colour, in its own panel (.at-rtico). */
+.at-end .at-rt .at-rtp { background-image: none; }
+.at-rtico { width: 12px; height: 12px; horizontal-align: center; vertical-align: center; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; wash-color: #000000; }
+.at-end .ico-elim .at-rtico { background-image: url( "s2r://panorama/images/icons/ui/kill.vsvg" ); }
+.at-end .ico-bomb .at-rtico { background-image: url( "s2r://panorama/images/icons/ui/bomb.vsvg" ); }
+.at-end .ico-defuse .at-rtico { background-image: url( "s2r://panorama/images/icons/equipment/defuser.vsvg" ); }
+.at-end .ico-time .at-rtico { background-image: url( "s2r://panorama/images/icons/ui/timer.vsvg" ); }
+.at-end .ico-hostage .at-rtico { background-image: url( "s2r://panorama/images/icons/ui/rescue.vsvg" ); }

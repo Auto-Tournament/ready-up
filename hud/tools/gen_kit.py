@@ -115,8 +115,10 @@ def end():
     strip_names = panel(cls="at-erlbox", children=(
         label("at_e_rla", "at-erl empty") + label("at_e_rlb", "at-erl empty")))
     rounds = panel("at_erounds", "at-erounds", "".join(
-        panel(f"at_rt{n}", "at-rt", panel(cls="at-rtswitch") + label(f"at_rt{n}_u", "at-rtp")
-              + panel(cls="at-rtmid") + label(f"at_rt{n}_d", "at-rtp at-rtd"))
+        # Each part a panel holding its icon (addon 21): Panorama can only tint a whole panel, so the
+        # black icon on the side-coloured square (as the canvas draws it) needs its own child.
+        panel(f"at_rt{n}", "at-rt", panel(cls="at-rtswitch") + panel(f"at_rt{n}_u", "at-rtp", panel(cls="at-rtico"))
+              + panel(cls="at-rtmid") + panel(f"at_rt{n}_d", "at-rtp at-rtd", panel(cls="at-rtico")))
         for n in range(END_ROUNDS)))
     strip = panel(cls="at-estrip", children=strip_names + rounds)
     # Awards: two rows of four. Slots past the ones an older server fills start `empty`.

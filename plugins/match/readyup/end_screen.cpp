@@ -395,7 +395,7 @@ bool EndScreenShow(const EndScreenInfo& info, int target) {
     if (!has) continue;
     w.Text(ALL, a + "_n", d.awards[static_cast<size_t>(i)].name);
     w.Text(ALL, a + "_v", d.awards[static_cast<size_t>(i)].value);
-    w.Only(ALL, a + "_v", kTextTones, "tc-ink");
+    w.Only(ALL, a + "_v", kTextTones, "tc-acc");  // orange mono, as the canvas board
   }
   w.Class(ALL, "at_eawards", "hide", d.awards.empty());
   for (const char* c : {"scale-70", "scale-75", "scale-80", "scale-85", "scale-90", "scale-95", "scale-100", "scale-105",
