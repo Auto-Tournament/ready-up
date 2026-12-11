@@ -18,6 +18,7 @@
   "inv.empty": "Nog geen items. Win ze in wedstrijden en toernooien.",
   "inv.empty_tab": "Hier is niets.",
   "inv.pattern": "patroon {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Van",
   "inv.one_side": "Alleen {side} koopt de {weapon}.",

@@ -18,6 +18,7 @@
   "inv.empty": "Aucun objet pour l’instant. Gagne-les en match et en tournoi.",
   "inv.empty_tab": "Rien ici.",
   "inv.pattern": "motif {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Origine",
   "inv.one_side": "Seuls les {side} achètent le {weapon}.",

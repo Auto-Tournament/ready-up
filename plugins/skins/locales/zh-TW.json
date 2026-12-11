@@ -18,6 +18,7 @@
   "inv.empty": "還沒有物品。在比賽和錦標賽中贏取吧。",
   "inv.empty_tab": "這裡什麼都沒有。",
   "inv.pattern": "圖樣 {n}",
+  "inv.sep": "，",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "來源",
   "inv.one_side": "只有 {side} 會購買 {weapon}。",

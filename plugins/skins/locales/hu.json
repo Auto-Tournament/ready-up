@@ -18,6 +18,7 @@
   "inv.empty": "Még nincs tárgyad. Nyerd meg meccseken és tornákon.",
   "inv.empty_tab": "Itt nincs semmi.",
   "inv.pattern": "minta {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Forrás",
   "inv.one_side": "A(z) {weapon} csak a {side} veheti meg.",

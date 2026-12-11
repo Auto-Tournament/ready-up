@@ -26,11 +26,11 @@
   "hud.loadout": "装備",
   "end.ct_win": "CT の勝利",
   "end.t_win": "T の勝利",
-  "end.t_streak": "T の勝利, {n} 連勝",
+  "end.t_streak": "T の勝利、{n} 連勝",
   "end.instant": "即時解除",
   "end.retake_won": "奪還成功",
   "end.site_held": "防衛成功",
-  "end.defused": "{name} が解除, 残り {secs} 秒",
+  "end.defused": "{name} が解除、残り {secs} 秒",
   "end.defused_name": "{name} が解除",
   "end.bomb": "爆弾が爆発した",
   "end.cts_dead": "CT が全滅",
@@ -39,6 +39,6 @@
   "end.scramble_one": "あと 1 勝でチーム再編成",
   "best.title": "ベスト奪還者",
   "best.kind": "{rounds} ラウンド",
-  "best.line": "{won} 勝, {kills} キル",
+  "best.line": "{won} 勝、{kills} キル",
   "best.ct_rate": "CT 勝率"
 }

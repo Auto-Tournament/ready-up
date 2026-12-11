@@ -18,6 +18,7 @@
   "inv.empty": "Henüz eşyan yok. Maçlarda ve turnuvalarda kazan.",
   "inv.empty_tab": "Burada bir şey yok.",
   "inv.pattern": "desen {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Kaynak",
   "inv.one_side": "{weapon} yalnızca {side} tarafından alınır.",

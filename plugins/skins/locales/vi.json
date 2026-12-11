@@ -18,6 +18,7 @@
   "inv.empty": "Chưa có vật phẩm. Hãy giành chúng trong trận đấu và giải đấu.",
   "inv.empty_tab": "Không có gì ở đây.",
   "inv.pattern": "mẫu {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Từ",
   "inv.one_side": "Chỉ {side} mua {weapon}.",

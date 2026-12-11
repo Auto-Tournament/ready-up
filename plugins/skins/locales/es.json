@@ -18,6 +18,7 @@
   "inv.empty": "Aún no tienes objetos. Gánalos en partidas y torneos.",
   "inv.empty_tab": "Aquí no hay nada.",
   "inv.pattern": "patrón {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "De",
   "inv.one_side": "Solo {side} compra el {weapon}.",

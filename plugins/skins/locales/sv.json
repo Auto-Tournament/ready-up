@@ -18,6 +18,7 @@
   "inv.empty": "Inga föremål än. Vinn dem i matcher och turneringar.",
   "inv.empty_tab": "Inget här.",
   "inv.pattern": "mönster {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Från",
   "inv.one_side": "Bara {side} köper {weapon}.",
