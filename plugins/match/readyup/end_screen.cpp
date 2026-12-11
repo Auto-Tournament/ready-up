@@ -170,8 +170,11 @@ const Column kColumns[] = {
     {"D", "cw-s", [](const EndScreenRow& r) { return std::to_string(r.d); }, Soft},
     {"A", "cw-s",
      [](const EndScreenRow& r) { return std::to_string(r.a); }, Soft},
-    {"+/-", "cw-m",
-     [](const EndScreenRow& r) { const int d = r.k - r.d; return (d > 0 ? "+" : "") + std::to_string(d); },
+    {"+/\xE2\x88\x92", "cw-m",
+     [](const EndScreenRow& r) {  // a real minus sign (U+2212), not a hyphen
+       const int d = r.k - r.d;
+       return (d > 0 ? "+" : d < 0 ? "\xE2\x88\x92" : "") + std::to_string(d < 0 ? -d : d);
+     },
      [](const EndScreenRow& r) { return r.k > r.d ? "tc-pos" : r.k < r.d ? "tc-ban" : "tc-muted"; }},
     {"ADR", "cw-m",
      [](const EndScreenRow& r) { return std::to_string(r.adr); },

@@ -139,7 +139,7 @@ std::string MenuSpec(const Menu& m, int csTeam, const std::string& lang) {
       s += Line("title", T("menu.scrim"));
       if (!ms.current_map.empty()) s += Line("line", T("menu.map") + "|" + HudSpecText(MapLabel(ms.current_map)));
     }
-    if (!Warmup()) s += Line("line", T("menu.score") + "|" + std::to_string(ms.team1_score) + " - " + std::to_string(ms.team2_score));
+    if (!Warmup()) s += Line("line", T("menu.score") + "|" + std::to_string(ms.team1_score) + " \xE2\x80\x93 " + std::to_string(ms.team2_score));
     return s + back;
   } else if (m.which == "cmds") {
     s = Line("id", "cmds") + Line("kind", T("menu.commands_lc")) + Line("title", T("menu.prefer_typing"));

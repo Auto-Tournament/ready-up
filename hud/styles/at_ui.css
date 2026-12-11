@@ -1163,7 +1163,9 @@
 .ui-root .ui-panel.sharp .ui-team-b .ui-dot.on { background-color: #f0b43c; }
 .ui-root .ui-panel.sharp .ui-row { margin-top: 0px; padding: 6px 0px; border-top: 1px solid #ffffff14; }
 .ui-root .ui-panel.sharp .ui-rowk { font-size: 14px; color: #a3a3a3; }
-.ui-root .ui-panel.sharp .ui-rowv { font-family: "Noto Mono"; font-size: 14px; color: #ffffff; }
+.ui-root .ui-panel.sharp .ui-rowv { font-family: "Noto Sans"; font-size: 15px; color: #ffffff; }
+/* Only typed commands are mono (".menu", ".r"); a value like "Best of 3" or a score is plain text. */
+.ui-root .ui-panel.sharp .ui-rowv.cmd { font-family: "Noto Mono"; font-size: 14px; }
 /* The pill (size=mini): the label as coloured text, the bar under it. */
 .ui-root .ui-card.mini.sharp { border-radius: 0px; }
 .ui-root .ui-card.mini.sharp .ui-flow { height: 40px; padding: 0px 14px 0px 14px; }

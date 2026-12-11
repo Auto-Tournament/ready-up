@@ -90,7 +90,7 @@ std::string MapResultCardSpec(const ResultCardInfo& info, const std::string& lan
   const bool won = info.winner == "team1" || info.winner == "team2";
   std::string s = SpecLine("id", "mapresult") + SpecLine("color", "live") + SpecLine("kind", kind) +
                   SpecLine("title", won ? T(lang, "card.team_wins_map", {{"team", RawTeam(info, info.winner, lang)}}) : T(lang, "card.map_drawn_title")) +
-                  SpecLine("sub", std::to_string(info.team1Score) + " - " + std::to_string(info.team2Score));
+                  SpecLine("sub", std::to_string(info.team1Score) + " \xE2\x80\x93 " + std::to_string(info.team2Score));
   if (info.decidedByDamage) {
     s += SpecLine("hint", T(lang, "card.tied_damage", DamageArgs(info)));
   } else if (!info.nextMap.empty()) {
@@ -104,7 +104,7 @@ std::string SeriesResultCardSpec(const ResultCardInfo& info, const std::string& 
   return SpecLine("id", "seriesresult") + SpecLine("color", "live") + SpecLine("kind", T(lang, "card.kind_series")) +
          SpecLine("title", won ? T(lang, "card.team_wins_series", {{"team", RawTeam(info, info.winner, lang)}}) : T(lang, "card.series_drawn_title")) +
          SpecLine("sub", info.forfeit ? T(lang, "card.by_forfeit")
-                                      : std::to_string(info.team1Score) + " - " + std::to_string(info.team2Score));
+                                      : std::to_string(info.team1Score) + " \xE2\x80\x93 " + std::to_string(info.team2Score));
 }
 
 std::string AdminCallCardSpec(const std::string& name, const std::string& teamLabel, const std::string& message,
