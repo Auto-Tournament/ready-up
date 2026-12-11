@@ -262,8 +262,12 @@ static std::string ReadySpec(const Board& b, uint64_t viewer, const std::string&
   if (!btn.empty()) {
     // One id for both states: the chip updates in place (slides down, turns green) instead of
     // fading out and in when you ready up (Sivert, 2026-11-24).
+    // The chip says the state once ready, not the action: a green "Unready" read as "not ready"
+    // (Sivert, 2026-12-11). "You're ready 7 / 10" (or "Your team is ready"); holding E still
+    // unreadies. Not ready: "Ready up 3 / 10".
+    const std::string chipBtn = ok ? "btn=" + title + "|ghost||.ur\n" : "btn=" + T(lang, "menu.ready") + "|green|pulse|.r\n";
     return L("id", "readychip") + L("where", "chip") + L("color", ok ? "live" : "acc") + L("kind", kind) +
-           L("title", title) + btn + L("counter", count) + L("hold", "1");
+           L("title", title) + chipBtn + L("counter", count) + L("hold", "1");
   }
   // Ready: the card shrinks to a one-line pill (dots, count, a small Unready), welcome or not. It
   // waited for the welcome to end, which starts over at every respawn, so in warmup it stayed big

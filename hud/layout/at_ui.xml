@@ -4111,7 +4111,7 @@
 <Panel id="ui_badge" class="ui-badge" hittest="false">
 <Panel class="ui-badgeram" hittest="false" />
 </Panel>
-<Panel id="ui_hold" class="ui-hold" hittest="false">
+<Panel id="ui_hold" class="ui-hold sharp" hittest="false">
 <Panel class="ui-holdbg" hittest="false" />
 <Panel class="ui-holdfill" hittest="false" />
 <Panel class="ui-holdbody" hittest="false">

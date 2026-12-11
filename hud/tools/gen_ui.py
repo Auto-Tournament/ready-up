@@ -204,7 +204,8 @@ def main():
     # which runs the fill; at the end it presses the open card's button or opens .menu.
     keycap = panel(cls="ui-kc", children=(
         panel(cls="ui-kcbr ui-kcl") + panel(cls="ui-kcbr ui-kcr") + label("ui_hold_k", "ui-kct", "{g:csgo_key:k}")))
-    body += panel("ui_hold", "ui-hold", (
+    # `sharp`: the v5 look (addon 19), always; an older addon has no rules for it.
+    body += panel("ui_hold", "ui-hold sharp", (
         panel(cls="ui-holdbg") + panel(cls="ui-holdfill")
         + panel(cls="ui-holdbody", children=keycap + label("ui_hold_t", "ui-holdt"))))
     xml = f"""<!--

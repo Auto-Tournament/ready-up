@@ -412,6 +412,9 @@ std::string ExitOf(const Screen& s, const std::string& p) {
 
 std::vector<std::pair<std::string, std::string>> Utilities(const Screen& s, const std::string& p) {
   std::vector<std::pair<std::string, std::string>> out;
+  // The look (v5, 2026-12-11): black, AT orange, no corners, on every card, moment and menu. An
+  // addon older than 19 has no `sharp` rules and keeps the v4 look. The inventory keeps its own.
+  if (p == "ui_card" || p == "ui_mid" || p == "ui_left") out.emplace_back(p, "sharp");
   for (const auto& [part, c] : s.utils) {
     if (part.empty()) {
       out.emplace_back(p, c);
