@@ -7,7 +7,6 @@
 #include "readyup/players.h"
 #include "readyup/plugin_api.h"
 
-#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
@@ -103,78 +102,11 @@ std::vector<ru_player> Players(const ru_api* a) {
 std::mutex g_mu;
 std::unordered_map<uint64_t, int> g_startMoney;
 
-// Money each round (RoundEconomyLastRound). Game thread only.
-struct Track {
-  uint64_t id = 0;  // who held the slot; a new player starts over
-  int last = -1;    // money at the last poll
-  RoundMoney sum;
-};
-bool g_tracking = false;   // round_start .. round_officially_ended
-bool g_inFreeze = false;   // round_start .. round_freeze_end: rises refund spending first
-std::unordered_map<int, Track> g_track;       // by slot
-std::unordered_map<int, RoundMoney> g_lastRound;  // published at round_officially_ended
-// One poll can't be a buy or a reward this big: a money reset (half, overtime, a restore, an admin).
-constexpr int kMaxStep = 6000;
-
-void Poll(const ru_api* a, bool baseline) {
-  for (const auto& p : Players(a)) {
-    if (p.is_bot || p.slot < 0) continue;
-    void* ctrl = Controller(a, p);
-    const int money = ctrl ? Money(ctrl) : -1;
-    if (money < 0) continue;
-    Track& t = g_track[p.slot];
-    if (baseline || t.id != p.steamid64 || t.last < 0) {
-      t = Track{p.steamid64, money, {}};
-      continue;
-    }
-    const int d = money - t.last;
-    t.last = money;
-    if (d == 0 || d > kMaxStep || d < -kMaxStep) continue;
-    if (d < 0) {
-      t.sum.spent += -d;
-    } else if (g_inFreeze && t.sum.spent > 0) {
-      const int refund = std::min(d, t.sum.spent);
-      t.sum.spent -= refund;
-      t.sum.earned += d - refund;
-    } else {
-      t.sum.earned += d;
-    }
-  }
-}
-
 }  // namespace
-
-void RoundEconomyOnRoundOver() {
-  const ru_api* a = host::Api();
-  if (!a || !g_tracking || !Resolve(a)) return;
-  Poll(a, false);  // the round bonus, paid at round_end
-  g_tracking = false;
-  g_lastRound.clear();
-  for (const auto& [slot, t] : g_track) g_lastRound[slot] = t.sum;
-}
-
-void RoundEconomyTick() {
-  const ru_api* a = host::Api();
-  if (!a || !g_tracking || !Resolve(a)) return;
-  Poll(a, false);
-}
-
-bool RoundEconomyLastRound(int slot, RoundMoney* out) {
-  const auto it = g_lastRound.find(slot);
-  if (it == g_lastRound.end()) return false;
-  if (out) *out = it->second;
-  return true;
-}
 
 void RoundEconomyOnRoundStart() {
   const ru_api* a = host::Api();
   if (!a || !Resolve(a)) return;
-  // Last round's money stays for this freeze time's damage card, unless that round never reached
-  // round_officially_ended (then it is unknown, not stale).
-  if (g_tracking) g_lastRound.clear();
-  g_tracking = true;
-  g_inFreeze = true;
-  Poll(a, true);
   std::unordered_map<uint64_t, int> start;
   for (const auto& p : Players(a)) {
     const uint64_t id = StatsId(p);
@@ -190,8 +122,6 @@ void RoundEconomyOnRoundStart() {
 void RoundEconomyOnFreezeEnd() {
   const ru_api* a = host::Api();
   if (!a || !Resolve(a)) return;
-  if (g_tracking) Poll(a, false);
-  g_inFreeze = false;
   std::unordered_map<uint64_t, int> start;
   {
     std::lock_guard<std::mutex> lk(g_mu);

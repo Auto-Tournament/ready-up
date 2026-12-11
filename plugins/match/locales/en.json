@@ -470,7 +470,6 @@
   "dmg.stat_dealt": "Dealt",
   "dmg.stat_took": "Took",
   "dmg.stat_flashed": "Flashed",
-  "dmg.last_round": "Last round",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "practice mode enabled.",
   "admin.practice_off": "practice mode disabled.",

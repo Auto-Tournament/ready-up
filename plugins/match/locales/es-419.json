@@ -470,7 +470,6 @@
   "dmg.stat_dealt": "Infligido",
   "dmg.stat_took": "Recibido",
   "dmg.stat_flashed": "Cegados",
-  "dmg.last_round": "Ronda anterior",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "modo práctica activado.",
   "admin.practice_off": "modo práctica desactivado.",

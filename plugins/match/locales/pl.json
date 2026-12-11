@@ -484,7 +484,6 @@
   "dmg.stat_dealt": "Zadane",
   "dmg.stat_took": "Otrzymane",
   "dmg.stat_flashed": "Oślepieni",
-  "dmg.last_round": "Poprzednia runda",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "tryb treningu włączony.",
   "admin.practice_off": "tryb treningu wyłączony.",

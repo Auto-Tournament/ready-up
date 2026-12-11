@@ -470,7 +470,6 @@
   "dmg.stat_dealt": "Нанесени",
   "dmg.stat_took": "Поети",
   "dmg.stat_flashed": "Заслепени",
-  "dmg.last_round": "Миналия рунд",
   "dmg.stat_seconds": "{seconds} с",
   "admin.practice_on": "режимът тренировка е включен.",
   "admin.practice_off": "режимът тренировка е изключен.",

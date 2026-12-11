@@ -470,7 +470,6 @@
   "dmg.stat_dealt": "Tehty",
   "dmg.stat_took": "Otettu",
   "dmg.stat_flashed": "Sokaistu",
-  "dmg.last_round": "Edellinen kierros",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "harjoitustila päällä.",
   "admin.practice_off": "harjoitustila pois päältä.",

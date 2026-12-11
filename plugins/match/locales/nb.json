@@ -470,7 +470,6 @@
   "dmg.stat_dealt": "Ga",
   "dmg.stat_took": "Tok",
   "dmg.stat_flashed": "Blendet",
-  "dmg.last_round": "Forrige runde",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "treningsmodus er slått på.",
   "admin.practice_off": "treningsmodus er slått av.",

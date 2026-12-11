@@ -470,7 +470,6 @@
   "dmg.stat_dealt": "Verursacht",
   "dmg.stat_took": "Erlitten",
   "dmg.stat_flashed": "Geblendet",
-  "dmg.last_round": "Letzte Runde",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "Trainingsmodus eingeschaltet.",
   "admin.practice_off": "Trainingsmodus ausgeschaltet.",

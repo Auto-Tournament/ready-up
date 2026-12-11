@@ -470,7 +470,6 @@
   "dmg.stat_dealt": "Causado",
   "dmg.stat_took": "Recebido",
   "dmg.stat_flashed": "Cegados",
-  "dmg.last_round": "Rodada anterior",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "modo treino ligado.",
   "admin.practice_off": "modo treino desligado.",

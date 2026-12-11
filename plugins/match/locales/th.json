@@ -461,7 +461,6 @@
   "dmg.stat_dealt": "ทำ",
   "dmg.stat_took": "รับ",
   "dmg.stat_flashed": "ทำให้ตาบอด",
-  "dmg.last_round": "รอบที่แล้ว",
   "dmg.stat_seconds": "{seconds} วิ",
   "admin.practice_on": "เปิดโหมดฝึกแล้ว",
   "admin.practice_off": "ปิดโหมดฝึกแล้ว",

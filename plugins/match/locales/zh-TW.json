@@ -461,7 +461,6 @@
   "dmg.stat_dealt": "造成",
   "dmg.stat_took": "承受",
   "dmg.stat_flashed": "致盲",
-  "dmg.last_round": "上一回合",
   "dmg.stat_seconds": "{seconds}秒",
   "admin.practice_on": "練習模式已開啟。",
   "admin.practice_off": "練習模式已關閉。",

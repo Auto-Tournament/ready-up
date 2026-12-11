@@ -484,7 +484,6 @@
   "dmg.stat_dealt": "Завдано",
   "dmg.stat_took": "Отримано",
   "dmg.stat_flashed": "Осліплено",
-  "dmg.last_round": "Минулий раунд",
   "dmg.stat_seconds": "{seconds} с",
   "admin.practice_on": "режим тренування увімкнено.",
   "admin.practice_off": "режим тренування вимкнено.",

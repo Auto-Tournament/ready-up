@@ -470,7 +470,6 @@
   "dmg.stat_dealt": "Gav",
   "dmg.stat_took": "Tog",
   "dmg.stat_flashed": "Bländade",
-  "dmg.last_round": "Förra rundan",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "träningsläget påslaget.",
   "admin.practice_off": "träningsläget avstängt.",

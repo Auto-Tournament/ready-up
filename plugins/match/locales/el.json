@@ -470,7 +470,6 @@
   "dmg.stat_dealt": "Έδωσες",
   "dmg.stat_took": "Δέχτηκες",
   "dmg.stat_flashed": "Τυφλώθηκαν",
-  "dmg.last_round": "Προηγούμενος γύρος",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "η λειτουργία προπόνησης ενεργοποιήθηκε.",
   "admin.practice_off": "η λειτουργία προπόνησης απενεργοποιήθηκε.",

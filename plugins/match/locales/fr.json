@@ -470,7 +470,6 @@
   "dmg.stat_dealt": "Infligés",
   "dmg.stat_took": "Subis",
   "dmg.stat_flashed": "Aveuglés",
-  "dmg.last_round": "Manche précédente",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "mode entraînement activé.",
   "admin.practice_off": "mode entraînement désactivé.",
