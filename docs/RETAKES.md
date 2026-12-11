@@ -14,6 +14,8 @@ CS2 ships retake spawns for its own retake maps in `pak01_dir.vpk` (`maps/<map>_
 
 - **After the respawn** (`round_poststart`): everyone's weapons are taken (the knife stays) and the loadout is given: their rifle, a Desert Eagle, armor with helmet and, on CT, a defuse kit. One AWP per team goes to one of the players who asked for it, drawn at random. CS2 swaps a given M4A4 for the player's own M4A1-S pick (and Deagle for R8); the plugin sets the item back.
 
+- **Instant defuse**: once no T is alive, a CT on the bomb defuses at once, whether they started before or after the last T died. Only if the defuse would have finished before the bomb goes off (kit or not), and not while an HE grenade is in the air or a molotov / incendiary is flying or burning: then it waits and goes instant once the fire is out, if there is still time. CS2 alone would make them wait out the defuse timer.
+
 Bots play like everyone else. The rules cvars go in again every round: a map reload (the addons plugin's, an admin's) runs CS2's gamemode cfg over them. CS2's warmup is ended when it starts.
 
 ## Loadouts

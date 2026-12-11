@@ -212,6 +212,17 @@ static void TestGuns() {
   CHECK(ParseLoadouts("1 weapon_m4a1 weapon_aug 0\n2 weapon_ak47 weapon_negev 0\nx\n0 weapon_ak47 weapon_aug 0\n3 weapon_ak47 weapon_aug 1\n").size() == 1);
 }
 
+static void TestInstaDefuse() {
+  using retakes::InstaDefuse;
+  CHECK(InstaDefuse(true, 0, false, 105.f, 120.f));    // a kit defuse that makes it
+  CHECK(!InstaDefuse(true, 1, false, 105.f, 120.f));   // a T is still alive
+  CHECK(!InstaDefuse(false, 0, false, 105.f, 120.f));  // nobody on the bomb
+  CHECK(!InstaDefuse(true, 0, true, 105.f, 120.f));    // a molotov or HE could still kill the defuser
+  CHECK(!InstaDefuse(true, 0, false, 121.f, 120.f));   // too late: the bomb goes off first
+  CHECK(!InstaDefuse(true, 0, false, 120.f, 120.f));
+  CHECK(!InstaDefuse(true, 0, false, 0.f, 120.f));     // already instant (or unread)
+}
+
 int main() {
   TestVpk();
   TestParse();
@@ -219,6 +230,7 @@ int main() {
   TestTeams();
   TestPlace();
   TestGuns();
+  TestInstaDefuse();
   if (g_failures) std::fprintf(stderr, "%d failure(s)\n", g_failures);
   else std::printf("retakes_rules: ok\n");
   return g_failures ? 1 : 0;
