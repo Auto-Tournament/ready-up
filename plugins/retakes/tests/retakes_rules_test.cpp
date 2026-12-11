@@ -223,6 +223,31 @@ static void TestInstaDefuse() {
   CHECK(!InstaDefuse(true, 0, false, 0.f, 120.f));     // already instant (or unread)
 }
 
+static void TestHud() {
+  using retakes::EndWhy;
+  CHECK(retakes::WhyOf(1) == EndWhy::kBomb);
+  CHECK(retakes::WhyOf(7) == EndWhy::kDefused);
+  CHECK(retakes::WhyOf(8) == EndWhy::kTsDead);
+  CHECK(retakes::WhyOf(9) == EndWhy::kCtsDead);
+  CHECK(retakes::WhyOf(12) == EndWhy::kOther);
+  CHECK(retakes::ScrambleIn(4, 5) == 1);   // one more T win scrambles
+  CHECK(retakes::ScrambleIn(5, 5) == 0);   // the next round has new teams
+  CHECK(retakes::ScrambleIn(3, 5) == -1);  // not close
+  CHECK(retakes::ScrambleIn(1, 2) == 1);
+  CHECK(retakes::ScrambleIn(4, 0) == -1);  // scramble_after 0: never
+  CHECK(retakes::BombSeconds(140.f, 100.f) == 40);
+  CHECK(retakes::BombSeconds(140.f, 108.5f) == 32);  // 31.5 left: (32)
+  CHECK(retakes::BombSeconds(140.f, 139.9f) == 1);
+  CHECK(retakes::BombSeconds(140.f, 141.f) == 0);
+  std::vector<retakes::MapStat> all = {{1, "b", 3, 10}, {2, "a", 5, 2}, {3, "c", 3, 12}, {4, "d", 0, 0}};
+  const auto best = retakes::BestRetakers(all, 3);
+  CHECK(best.size() == 3);
+  CHECK(best[0].id == 2);  // most won
+  CHECK(best[1].id == 3);  // same won, more kills
+  CHECK(best[2].id == 1);
+  CHECK(retakes::BestRetakers({}, 3).empty());
+}
+
 int main() {
   TestVpk();
   TestParse();
@@ -231,6 +256,7 @@ int main() {
   TestPlace();
   TestGuns();
   TestInstaDefuse();
+  TestHud();
   if (g_failures) std::fprintf(stderr, "%d failure(s)\n", g_failures);
   else std::printf("retakes_rules: ok\n");
   return g_failures ? 1 : 0;

@@ -2085,6 +2085,7 @@ struct HoldSlot {
   uint64_t prev = 0;     // last tick's buttons: W S move the menu row on the press, not while held
   bool frozen = false;   // we stopped the pawn moving while the menu panel is up (FreezeFor)
   bool live = false;     // `c-live` on the chip
+  bool sharp = false;    // `sharp` on the chip
 };
 std::map<int, HoldSlot> g_hold;
 // The key the hold chip and buttons show. {g:csgo_key:k} in at_ui gives the value back as it is
@@ -2151,6 +2152,7 @@ struct HoldTarget {
   std::string action;  // "#cmd <chat>", a button id for ScreenClick, or "" for `.menu`
   std::string button;  // the button that shows the hold ("" = the chip)
   bool live = false;   // the chip in green (a where=chip screen with color=live: Ready)
+  bool sharp = false;  // the screen under it has the sharp look (cls=sharp): the chip too
 };
 
 bool HoldAction(int slot, HoldTarget* t) {
@@ -2163,6 +2165,11 @@ bool HoldAction(int slot, HoldTarget* t) {
   }
   auto it = g_screens.find(slot);
   const bool card = it != g_screens.end() && it->second.shown && !it->second.dismissed && !DemoActive(slot);
+  if (card)
+    for (const auto& u : it->second.cur.utils) t->sharp = t->sharp || (u.first.empty() && u.second == "sharp");
+  // hold=0: the screen wants no chip at all (retakes' round banner and site pill: a Close chip
+  // under them all round long was noise).
+  if (card && it->second.cur.noHold) return false;
   // The chip above the logo (v4): a where=chip screen (Ready up: no card at all) or a card that asks
   // for it with hold=1 (pause, votes: the card says what happened, its buttons are hidden). The chip
   // names the first button (and a chip screen's count); holding E presses it.
@@ -2213,6 +2220,11 @@ void HoldShow(int slot, HoldSlot& hs, const HoldTarget& t, bool has, bool hold) 
   if (live != hs.live) {
     IfSetClass(h, slot, "ui_hold", "c-live", live ? 1 : 0);
     hs.live = live;
+  }
+  const bool sharp = has && t.sharp;
+  if (sharp != hs.sharp) {
+    IfSetClass(h, slot, "ui_hold", "sharp", sharp ? 1 : 0);
+    hs.sharp = sharp;
   }
   const std::string button = has ? t.button : "";
   if (button != hs.button) {

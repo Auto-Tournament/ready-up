@@ -1123,6 +1123,82 @@
 #ui_left .ui-close.sel .ui-closelabel { font-weight: bold; color: #ffffff; }
 #ui_left .ui-close.hold .ui-btnfill { animation-name: ui-hold-fill; animation-duration: 0.6s; animation-timing-function: linear; animation-fill-mode: forwards; }
 
+/* ---- The sharp look (v5 draft, 2026-12-11; canvas page "Retakes (new look)") -------------------
+   Black, AT orange, no corners: a panel that carries `sharp` (spec cls=sharp, retakes first) gets
+   it, and the hold chip with it. The label is mono caps on a solid block in the screen's colour,
+   CT blue / T gold are the sides (orange is never a team), a 3 px bar in the colour at the bottom.
+   Everything else keeps the v4 look until the other screens are redrawn and reviewed. */
+.ui-root .ui-panel.sharp { background-color: #000000e6; border: 1px solid #ffffff1f; border-radius: 0px; }
+.ui-root .ui-panel.sharp .ui-back { background-color: #000000e6; }
+.ui-root .ui-panel.sharp .ui-flow { padding: 16px 22px 18px 22px; }
+.ui-root .ui-panel.sharp .ui-kind { margin-bottom: 8px; padding: 3px 8px; font-size: 11px; letter-spacing: 1.5px; color: #000000; background-color: #ff6a3d; }
+.ui-root .ui-panel.sharp.c-live .ui-kind { background-color: #3fc168; }
+.ui-root .ui-panel.sharp.c-warn .ui-kind { background-color: #f0b43c; }
+.ui-root .ui-panel.sharp.c-ban .ui-kind { background-color: #f2645f; }
+.ui-root .ui-panel.sharp.c-muted .ui-kind { background-color: #a3a3a3; }
+.ui-root .ui-panel.sharp.c-ct .ui-kind { background-color: #5b9bff; }
+.ui-root .ui-panel.sharp.c-t .ui-kind { background-color: #f0b43c; }
+.ui-root .ui-panel.sharp .ui-title { font-size: 28px; color: #ffffff; letter-spacing: -0.4px; }
+.ui-root .ui-card.sharp .ui-title { font-size: 20px; }
+.ui-root .ui-panel.sharp .ui-sub { margin-top: 4px; font-size: 14px; color: #a3a3a3; }
+.ui-root .ui-panel.sharp .ui-line { height: 3px; background-color: #ff6a3d; }
+.ui-root .ui-panel.sharp.c-live .ui-line { background-color: #3fc168; }
+.ui-root .ui-panel.sharp.c-warn .ui-line { background-color: #f0b43c; }
+.ui-root .ui-panel.sharp.c-ban .ui-line { background-color: #f2645f; }
+.ui-root .ui-panel.sharp.c-muted .ui-line { background-color: #a3a3a3; }
+.ui-root .ui-panel.sharp.c-ct .ui-line { background-color: #5b9bff; }
+.ui-root .ui-panel.sharp.c-t .ui-line { background-color: #f0b43c; }
+.ui-root .ui-panel.sharp .ui-dot { border-radius: 0px; background-color: #262626; }
+.ui-root .ui-panel.sharp .ui-dot.on { background-color: #ffffff; }
+.ui-root .ui-panel.sharp .ui-teamname { font-family: "Noto Mono"; font-size: 12px; font-weight: bold; color: #a3a3a3; }
+/* cls.teams=sides: the first team is CT, the second T, in their colours. */
+.ui-root .ui-panel.sharp .sides .ui-team-a .ui-teamname { color: #5b9bff; }
+.ui-root .ui-panel.sharp .sides .ui-team-b .ui-teamname { color: #f0b43c; }
+.ui-root .ui-panel.sharp .sides .ui-team-a .ui-dot.on { background-color: #5b9bff; }
+.ui-root .ui-panel.sharp .sides .ui-team-b .ui-dot.on { background-color: #f0b43c; }
+.ui-root .ui-panel.sharp .ui-row { margin-top: 0px; padding: 6px 0px; border-top: 1px solid #ffffff14; }
+.ui-root .ui-panel.sharp .ui-rowk { font-size: 14px; color: #a3a3a3; }
+.ui-root .ui-panel.sharp .ui-rowv { font-family: "Noto Mono"; font-size: 14px; color: #ffffff; }
+/* The pill (size=mini): the label as coloured text, the bar under it. */
+.ui-root .ui-card.mini.sharp { border-radius: 0px; }
+.ui-root .ui-card.mini.sharp .ui-flow { height: 40px; padding: 0px 14px 0px 14px; }
+.ui-root .ui-card.mini.sharp .ui-kind { margin: 0px; padding: 0px; font-size: 15px; letter-spacing: 0.5px; background-color: #00000000; color: #ff6a3d; }
+.ui-root .ui-card.mini.sharp.c-ct .ui-kind { color: #5b9bff; }
+.ui-root .ui-card.mini.sharp.c-t .ui-kind { color: #f0b43c; }
+.ui-root .ui-card.mini.sharp.c-ban .ui-kind { color: #f2645f; }
+.ui-root .ui-card.mini.sharp .ui-line { visibility: visible; }
+/* The menu list. */
+#ui_left.sharp { border: 1px solid #ffffff1f; border-radius: 0px; background-color: #000000e6; border-top: 3px solid #ff6a3d; }
+#ui_left.sharp .ui-back { background-color: #000000e6; }
+#ui_left.sharp .ui-kind { padding: 0px; background-color: #00000000; color: #ff6a3d; font-size: 11px; letter-spacing: 2px; }
+#ui_left.sharp .ui-title { color: #ffffff; font-size: 24px; }
+#ui_left.sharp .ui-sub { color: #a3a3a3; }
+#ui_left.sharp .ui-hint { color: #a3a3a3; font-size: 14px; }
+#ui_left.sharp .ui-rowmark { width: 8px; height: 8px; border-radius: 0px; }
+#ui_left.sharp .t-ct .ui-rowmark { background-color: #5b9bff; }
+#ui_left.sharp .t-t .ui-rowmark { background-color: #f0b43c; }
+#ui_left.sharp .ui-btnlabel { color: #ffffff; font-size: 18px; }
+#ui_left.sharp .ui-btn.picked .ui-btnlabel { color: #ff6a3d; font-weight: bold; }
+#ui_left.sharp .ui-btn.sel { background-color: #ff6a3d; }
+#ui_left.sharp .ui-btn.sel .ui-rowmark { background-color: #000000; }
+#ui_left.sharp .ui-btn.sel .ui-btnlabel { color: #000000; font-weight: bold; }
+#ui_left.sharp .ui-btn.sel .ui-btnsub { color: #000000; }
+#ui_left.sharp .ui-btn:hover { background-color: #ff6a3d33; }
+#ui_left.sharp .ui-btnfill { background-color: #ffffff59; }
+#ui_left.sharp .ui-close.sel { background-color: #ff6a3d; }
+#ui_left.sharp .ui-close.sel .ui-rowmark { background-color: #000000; }
+#ui_left.sharp .ui-close.sel .ui-closelabel { color: #000000; font-weight: bold; }
+#ui_left.sharp .ui-closelabel { color: #a3a3a3; font-size: 18px; }
+/* The hold chip, square, the key on an orange block. */
+.ui-hold.sharp { border-radius: 0px; }
+.ui-hold.sharp .ui-holdbg { border-radius: 0px; background-color: #000000e6; border: 1px solid #ff6a3d; }
+.ui-hold.sharp.on .ui-holdbg { animation-name: none; }
+.ui-hold.sharp .ui-holdfill { border-radius: 0px; background-color: #ff6a3d59; }
+.ui-hold.sharp .ui-kc { border-radius: 0px; background-color: #ff6a3d; }
+.ui-hold.sharp .ui-kct { color: #000000; }
+.ui-hold.sharp .ui-kcbr { visibility: collapse; }
+.ui-hold.sharp .ui-holdt { text-transform: uppercase; letter-spacing: 0.5px; color: #ffffff; }
+
 /* addon version (generated by hud/tools/gen_ui.py from plugins/hud/hud_addon.h) */
 .ui-ver.check.v-1 { visibility: collapse; }
 .ui-ver.check.v-2 { visibility: collapse; }
@@ -1142,6 +1218,7 @@
 .ui-ver.check.v-16 { visibility: collapse; }
 .ui-ver.check.v-17 { visibility: collapse; }
 .ui-ver.check.v-18 { visibility: collapse; }
+.ui-ver.check.v-19 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv (the grid) and ui_invd (an item) ===========================

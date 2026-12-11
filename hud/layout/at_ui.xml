@@ -38,7 +38,7 @@
 <Label id="ui_card_vsB" class="ui-vsname" text="{s:text}" hittest="false" />
 </Panel>
 <Panel id="ui_card_teams" class="ui-teams" hittest="false">
-<Panel class="ui-team" hittest="false">
+<Panel class="ui-team ui-team-a" hittest="false">
 <Label id="ui_card_tA" class="ui-teamname" text="{s:text}" hittest="false" />
 <Panel id="ui_card_dA0" class="ui-dot" hittest="false" />
 <Panel id="ui_card_dA1" class="ui-dot" hittest="false" />
@@ -46,7 +46,7 @@
 <Panel id="ui_card_dA3" class="ui-dot" hittest="false" />
 <Panel id="ui_card_dA4" class="ui-dot" hittest="false" />
 </Panel>
-<Panel class="ui-team" hittest="false">
+<Panel class="ui-team ui-team-b" hittest="false">
 <Label id="ui_card_tB" class="ui-teamname" text="{s:text}" hittest="false" />
 <Panel id="ui_card_dB0" class="ui-dot" hittest="false" />
 <Panel id="ui_card_dB1" class="ui-dot" hittest="false" />
@@ -562,7 +562,7 @@
 <Label id="ui_mid_vsB" class="ui-vsname" text="{s:text}" hittest="false" />
 </Panel>
 <Panel id="ui_mid_teams" class="ui-teams" hittest="false">
-<Panel class="ui-team" hittest="false">
+<Panel class="ui-team ui-team-a" hittest="false">
 <Label id="ui_mid_tA" class="ui-teamname" text="{s:text}" hittest="false" />
 <Panel id="ui_mid_dA0" class="ui-dot" hittest="false" />
 <Panel id="ui_mid_dA1" class="ui-dot" hittest="false" />
@@ -570,7 +570,7 @@
 <Panel id="ui_mid_dA3" class="ui-dot" hittest="false" />
 <Panel id="ui_mid_dA4" class="ui-dot" hittest="false" />
 </Panel>
-<Panel class="ui-team" hittest="false">
+<Panel class="ui-team ui-team-b" hittest="false">
 <Label id="ui_mid_tB" class="ui-teamname" text="{s:text}" hittest="false" />
 <Panel id="ui_mid_dB0" class="ui-dot" hittest="false" />
 <Panel id="ui_mid_dB1" class="ui-dot" hittest="false" />
@@ -1086,7 +1086,7 @@
 <Label id="ui_left_vsB" class="ui-vsname" text="{s:text}" hittest="false" />
 </Panel>
 <Panel id="ui_left_teams" class="ui-teams" hittest="false">
-<Panel class="ui-team" hittest="false">
+<Panel class="ui-team ui-team-a" hittest="false">
 <Label id="ui_left_tA" class="ui-teamname" text="{s:text}" hittest="false" />
 <Panel id="ui_left_dA0" class="ui-dot" hittest="false" />
 <Panel id="ui_left_dA1" class="ui-dot" hittest="false" />
@@ -1094,7 +1094,7 @@
 <Panel id="ui_left_dA3" class="ui-dot" hittest="false" />
 <Panel id="ui_left_dA4" class="ui-dot" hittest="false" />
 </Panel>
-<Panel class="ui-team" hittest="false">
+<Panel class="ui-team ui-team-b" hittest="false">
 <Label id="ui_left_tB" class="ui-teamname" text="{s:text}" hittest="false" />
 <Panel id="ui_left_dB0" class="ui-dot" hittest="false" />
 <Panel id="ui_left_dB1" class="ui-dot" hittest="false" />
