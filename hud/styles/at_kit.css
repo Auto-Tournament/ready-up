@@ -188,13 +188,9 @@
 .hit .at-dname { color: #ffffff; }
 .dead .at-dhp { color: #8a8a8a; }
 
-/* Damage card (Sivert, 2026-12-11): the old look (canvas option B, no money line): orange square and
-   ROUND, rows as separate grey blocks. "Dealt 176 · Took 76" sits on the ROUND line, on the right; the
-   stat strip under it is gone. Rows of players you killed get an orange edge (option D). */
-.b-dmg.dstrip .at-dstrip { visibility: collapse; }
-.b-dmg.dstrip .at-textbox { visibility: visible; }
-.b-dmg .at-head { margin-bottom: 10px; }
-.b-dmg .at-textbox .at-text { font-size: 15px; font-weight: bold; color: #ffffff; }
+/* Damage card (Sivert, 2026-12-11): canvas option B, no money line: orange square and ROUND, the
+   DEALT / TOOK / FLASHED strip under it, rows as separate grey blocks. Rows of players you killed get an
+   orange edge (option D). */
 .b-dmg .at-drow.kill { padding-left: 6px; background-color: #2a1710; border-left: 3px solid #ff6a3d; }
 
 .at-bar { flow-children: right; width: 300px; margin-left: 20px; }

@@ -167,7 +167,7 @@ bool ShowCard(const Outgoing& o, int round, double until = 0) {
   txt("at_ds2_v", std::to_string(o.flashed));
   char secs[16];
   std::snprintf(secs, sizeof(secs), "%.1f", o.blind);
-  txt("at_ds2_s", o.flashed > 0 ? "· " + text::ForLang(o.lang, "dmg.stat_seconds", {{"seconds", secs}}) : std::string());
+  txt("at_ds2_s", o.flashed > 0 ? text::ForLang(o.lang, "dmg.stat_seconds", {{"seconds", secs}}) : std::string());
   cls("at_ds0", "zero", o.total == 0);
   cls("at_ds1", "zero", o.took == 0);
   cls("at_ds2", "zero", o.flashed == 0);
