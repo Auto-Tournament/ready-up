@@ -56,7 +56,11 @@ def card():
     dmg_strip = panel(cls="at-dstrip", children="".join(panel(f"at_ds{n}", "at-dstat", (
         label(f"at_ds{n}_k", "at-dsk")
         + panel(cls="at-dsrow", children=label(f"at_ds{n}_v", "at-dsv") + label(f"at_ds{n}_s", "at-dss")))) for n in range(3)))
-    dmg = panel(cls="at-body at-dmg", children=dmg_strip + dmg_head + dmg_rows)
+    # Last round's money (addon 21, canvas option B): LAST ROUND, earned, spent, then the net, big.
+    dmg_money = panel("at_dmoney", "at-dmoney gone", (
+        label("at_dm_k", "at-dmk") + label("at_dm_e", "at-dme") + label("at_dm_s", "at-dms")
+        + panel(cls="at-dmgap") + label("at_dm_n", "at-dmn")))
+    dmg = panel(cls="at-body at-dmg", children=dmg_strip + dmg_head + dmg_rows + dmg_money)
     bar = panel(cls="at-body at-bar", children=(
         panel(cls="at-segs", children="".join(panel(f"at_s{n}", "at-seg") for n in range(10))) + label("at_pct", "at-pct")))
     chat = label(cls="at-chat", text="Press Y to chat")

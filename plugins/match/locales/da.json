@@ -470,6 +470,7 @@
   "dmg.stat_dealt": "Gav",
   "dmg.stat_took": "Tog",
   "dmg.stat_flashed": "Blændet",
+  "dmg.last_round": "Sidste runde",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "træningstilstand slået til.",
   "admin.practice_off": "træningstilstand slået fra.",

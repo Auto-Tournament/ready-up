@@ -470,6 +470,7 @@
   "dmg.stat_dealt": "Okozott",
   "dmg.stat_took": "Kapott",
   "dmg.stat_flashed": "Vakított",
+  "dmg.last_round": "Előző kör",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "edzésmód bekapcsolva.",
   "admin.practice_off": "edzésmód kikapcsolva.",

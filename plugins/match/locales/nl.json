@@ -470,6 +470,7 @@
   "dmg.stat_dealt": "Gedaan",
   "dmg.stat_took": "Gekregen",
   "dmg.stat_flashed": "Verblind",
+  "dmg.last_round": "Vorige ronde",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "trainingsmodus aangezet.",
   "admin.practice_off": "trainingsmodus uitgezet.",

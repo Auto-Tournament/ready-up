@@ -484,6 +484,7 @@
   "dmg.stat_dealt": "Způsobeno",
   "dmg.stat_took": "Utrženo",
   "dmg.stat_flashed": "Oslepeno",
+  "dmg.last_round": "Minulé kolo",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "tréninkový režim zapnut.",
   "admin.practice_off": "tréninkový režim vypnut.",
