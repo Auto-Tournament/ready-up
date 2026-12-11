@@ -53,6 +53,15 @@ inline const char* ListSep(const std::string& lang) {
   return ", ";
 }
 
+// tenths / 10 with one decimal, by lang's own rules: "4.9" in English, Japanese, Korean, Thai and
+// Chinese (and Latin American Spanish), "4,9" in the other languages.
+inline std::string Tenths(int tenths, const std::string& lang) {
+  const bool dot = lang == "en" || lang == "es-419" || lang == "ja" || lang == "ko" || lang == "th" ||
+                   lang == "zh-CN" || lang == "zh-TW" || lang.empty();
+  if (tenths < 0) tenths = 0;
+  return std::to_string(tenths / 10) + (dot ? "." : ",") + std::to_string(tenths % 10);
+}
+
 // tmpl with every {name} from args replaced; unknown placeholders stay as they are.
 std::string Format(const std::string& tmpl, const Args& args);
 

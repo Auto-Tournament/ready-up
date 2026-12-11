@@ -73,6 +73,8 @@ bool ScrimAutoToggle();
 
 // Seconds left on the all-ready countdown, or -1 when none is running.
 int ScrimCountdownSecondsLeft();
+// The same countdown in milliseconds (-1 when none is running): the HUD shows tenths at the end.
+long long ScrimCountdownMsLeft();
 
 // Router hook after a `.r`/`.ur` change: logs a `state:` line right away.
 void ScrimNoteReadyChanged();

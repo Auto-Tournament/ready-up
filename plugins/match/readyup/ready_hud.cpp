@@ -199,11 +199,15 @@ static std::string L(const char* k, const std::string& v) { return std::string(k
 
 // Warmup: the card (left, above the chat) with Ready / Unready; the countdown in the centre.
 static std::string ReadySpec(const Board& b, uint64_t viewer, const std::string& name, bool welcome, const std::string& lang) {
-  const int cd = b.scrim ? ScrimCountdownSecondsLeft() : -1;
-  if (cd >= 0) {
+  const long long ms = b.scrim ? ScrimCountdownMsLeft() : -1;
+  if (ms >= 0) {
     const bool knife = settings::Bool("knife_enabled_default");
+    // Whole seconds, then tenths for the last 5 (Sivert, 2026-12-11): "5.0" down to "0.1", written
+    // the viewer's way ("4,9" in German). The HUD writes only changes, so that is 10 a second.
+    const std::string secs = ms <= 5000 ? i18n::Tenths(static_cast<int>((ms + 99) / 100), lang)
+                                        : N(static_cast<int>((ms + 999) / 1000));
     return L("id", "countdown") + L("color", "live") + L("kind", T(lang, "spec.everyone_ready")) +
-           L("title", T(lang, knife ? "spec.knife_in" : "spec.live_in", {{"seconds", N(cd)}}));
+           L("title", T(lang, knife ? "spec.knife_in" : "spec.live_in", {{"seconds", secs}}));
   }
   const Entry* me = nullptr;
   int ready[2] = {0, 0}, total[2] = {0, 0};  // [0] CT, [1] T

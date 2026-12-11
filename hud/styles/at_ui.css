@@ -1136,7 +1136,8 @@
 .ui-root .ui-panel.sharp .ui-flow { padding: 16px 22px 18px 22px; }
 /* The label pill: Noto Sans bold 15, not mono 13. Black mono on a colour drew thin and hard to read in
    game (Sivert, 2026-12-11). */
-.ui-root .ui-panel.sharp .ui-kind { margin-bottom: 8px; padding: 3px 9px 2px 9px; font-family: "Noto Sans"; font-size: 15px; font-weight: bold; letter-spacing: 0.8px; color: #000000; background-color: #ff6a3d; }
+/* 17 px: at 15 the bold pill text ("LIVE") still read thin in game (Sivert, 2026-12-11). */
+.ui-root .ui-panel.sharp .ui-kind { margin-bottom: 8px; padding: 3px 10px 2px 10px; font-family: "Noto Sans"; font-size: 17px; font-weight: bold; letter-spacing: 1px; color: #000000; background-color: #ff6a3d; }
 .ui-root .ui-panel.sharp.c-live .ui-kind { background-color: #3fc168; }
 .ui-root .ui-panel.sharp.c-warn .ui-kind { background-color: #f0b43c; }
 .ui-root .ui-panel.sharp.c-ban .ui-kind { background-color: #f2645f; }
@@ -1252,6 +1253,13 @@
 #ui_left.sharp .ui-btnsub { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #a3a3a3; }
 #ui_left.sharp .ui-btn.sel .ui-btnsub { color: #000000; }
 #ui_left.sharp .ui-hint { margin: 12px 16px 0px 16px; }
+/* Tags and labels on team rows (.t, .ct). The generic .t-t / .t-ct rules (white tag, normal weight)
+   won over the list's own in CS2, so the selected T row's ".t" was thin white on orange (Sivert,
+   2026-12-11: "not visible at all"). These name the team class too, so they win either way. */
+#ui_left.sharp .ui-btn.t-t .ui-btnsub, #ui_left.sharp .ui-btn.t-ct .ui-btnsub { font-size: 14px; font-weight: bold; color: #a3a3a3; }
+#ui_left.sharp .ui-btn.t-t .ui-btnlabel, #ui_left.sharp .ui-btn.t-ct .ui-btnlabel { color: #ffffff; }
+#ui_left.sharp .ui-btn.sel .ui-btnsub, #ui_left.sharp .ui-btn.sel.t-t .ui-btnsub, #ui_left.sharp .ui-btn.sel.t-ct .ui-btnsub { font-size: 14px; font-weight: bold; color: #000000; }
+#ui_left.sharp .ui-btn.sel.t-t .ui-btnlabel, #ui_left.sharp .ui-btn.sel.t-ct .ui-btnlabel { font-weight: bold; color: #000000; }
 /* The chip: the key 6 in, label and count apart (ui_hold_c, addon 21), the count grey or the tone's. */
 .ui-hold.sharp .ui-holdbody { padding: 0px 16px 0px 6px; }
 .ui-holdc { vertical-align: center; margin-left: 10px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #a3a3a3; white-space: nowrap; }
@@ -1314,6 +1322,7 @@
 .ui-ver.check.v-21 { visibility: collapse; }
 .ui-ver.check.v-22 { visibility: collapse; }
 .ui-ver.check.v-23 { visibility: collapse; }
+.ui-ver.check.v-24 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv (the grid) and ui_invd (an item) ===========================
