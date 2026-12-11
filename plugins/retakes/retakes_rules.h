@@ -128,4 +128,10 @@ bool PickGun(const std::string& word, Loadout* l);
 std::map<uint64_t, Loadout> ParseLoadouts(const std::string& text);
 std::string FormatLoadouts(const std::map<uint64_t, Loadout>& all);
 
+// Instant defuse: a CT is defusing, no T is alive and nothing thrown can still hurt the defuser
+// (an HE in the air, a molotov or fire). Whether the defuse started before or after the last T
+// died. Only if it would have finished before the bomb goes off: `defuseDoneAt` and `blowAt` are
+// CPlantedC4's m_flDefuseCountDown and m_flC4Blow (game time).
+bool InstaDefuse(bool beingDefused, int tAlive, bool threat, float defuseDoneAt, float blowAt);
+
 }  // namespace retakes

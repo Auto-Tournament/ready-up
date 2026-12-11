@@ -385,4 +385,8 @@ std::string FormatLoadouts(const std::map<uint64_t, Loadout>& all) {
   return s;
 }
 
+bool InstaDefuse(bool beingDefused, int tAlive, bool threat, float defuseDoneAt, float blowAt) {
+  return beingDefused && tAlive == 0 && !threat && defuseDoneAt > 0 && defuseDoneAt < blowAt;
+}
+
 }  // namespace retakes

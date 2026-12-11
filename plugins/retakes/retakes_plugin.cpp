@@ -110,6 +110,8 @@ struct State {
   int round = 0;
   double equippedAt = 0;  // round_poststart
   std::set<int> fired;    // slots that fired this round
+  uint32_t c4 = 0xFFFFFFFFu;  // the planted bomb's handle this round (instant defuse)
+  double threatScanAt = 0;    // instant defuse: when the grenades were last looked for
 } g;
 
 constexpr double kSwapSeconds = 10;  // .guns swaps the rifle this long after the round's loadout
@@ -245,6 +247,7 @@ bool Plant(const float* pos, int site) {
   Put<bool>(c4, noDefuse, false);
   g_api->entity_set_abs_origin(g_api->self, c4, pos);
   if (g_api->entity_spawn(g_api->self, c4) != 1) return false;
+  g.c4 = g_api->entity_handle_of(g_api->self, c4);
   void* proxy = nullptr;
   if (void* rules = GameRules(&proxy)) {
     const int planted = F("CCSGameRules", "m_bBombPlanted"), defused = F("CCSGameRules", "m_bBombDefused");
@@ -253,6 +256,69 @@ bool Plant(const float* pos, int site) {
     g_api->entity_mark_changed(g_api->self, proxy);
   }
   return true;
+}
+
+// ---- instant defuse -----------------------------------------------------------------------------
+
+bool Running();
+
+template <typename T>
+T Get(const void* base, int off) {
+  T v{};
+  std::memcpy(&v, static_cast<const unsigned char*>(base) + off, sizeof v);
+  return v;
+}
+
+// Ts alive (controllers 1..64).
+int TsAlive() {
+  static const int team = g_api->schema_offset(g_api->self, "CBaseEntity", "m_iTeamNum");
+  static const int alive = g_api->schema_offset(g_api->self, "CCSPlayerController", "m_bPawnIsAlive");
+  if (team <= 0 || alive <= 0) return -1;
+  int n = 0;
+  for (int i = 1; i <= 64; ++i) {
+    void* e = g_api->entity_by_index(g_api->self, i);
+    const char* cls = e ? g_api->entity_classname(g_api->self, e) : nullptr;
+    if (!cls || std::strcmp(cls, "cs_player_controller") != 0) continue;
+    if (Get<uint8_t>(e, team) == RU_TEAM_T && Get<bool>(e, alive)) ++n;
+  }
+  return n;
+}
+
+// An HE in the air, a molotov / incendiary in the air or burning: the defuser could still die.
+bool GrenadeThreat() {
+  for (int i = 65; i < 2048; ++i) {
+    void* e = g_api->entity_by_index(g_api->self, i);
+    const char* cls = e ? g_api->entity_classname(g_api->self, e) : nullptr;
+    if (cls && (std::strcmp(cls, "hegrenade_projectile") == 0 || std::strcmp(cls, "molotov_projectile") == 0 ||
+                std::strcmp(cls, "inferno") == 0))
+      return true;
+  }
+  return false;
+}
+
+// A CT on the bomb with no T left alive defuses at once, whether they started before or after
+// the last T died, if the defuse would have made it before the bomb goes off. CS2 itself only
+// ends the round when the defuse timer runs out.
+void InstaDefuseTick(void*, const ru_tick_info* tick) {
+  if (g.c4 == 0xFFFFFFFFu || !Running()) return;
+  void* c4 = g_api->entity_from_handle(g_api->self, g.c4);
+  if (!c4) return;
+  auto F = [](const char* c, const char* f) { return g_api->schema_offset(g_api->self, c, f); };
+  static const int being = F("CPlantedC4", "m_bBeingDefused"), done = F("CPlantedC4", "m_flDefuseCountDown"),
+                   blow = F("CPlantedC4", "m_flC4Blow"), exploded = F("CPlantedC4", "m_bHasExploded"),
+                   defused = F("CPlantedC4", "m_bBombDefused");
+  if (being <= 0 || done <= 0 || blow <= 0 || exploded <= 0 || defused <= 0) return;
+  if (Get<bool>(c4, exploded) || Get<bool>(c4, defused) || !Get<bool>(c4, being)) return;
+  const int tAlive = TsAlive();
+  if (tAlive != 0) return;
+  // The grenade scan walks every entity: four times a second while a defuse could go instant.
+  if (tick->now - g.threatScanAt < 0.25) return;
+  g.threatScanAt = tick->now;
+  const float doneAt = Get<float>(c4, done), blowAt = Get<float>(c4, blow);
+  if (!retakes::InstaDefuse(true, tAlive, GrenadeThreat(), doneAt, blowAt)) return;
+  Put<float>(c4, done, 0.f);  // CS2 finishes the defuse on the bomb's next think
+  g_api->entity_mark_changed(g_api->self, c4);
+  ru_logf(g_api, RU_LOG_INFO, "retakes: instant defuse (%.1f s to spare)", static_cast<double>(blowAt - doneAt));
 }
 
 // ---- HUD and .guns ------------------------------------------------------------------------------
@@ -505,6 +571,7 @@ void OnMapStart(void*, const ru_event*) {
 }
 
 void OnRoundPrestart(void*, const char*, const ru_game_event*) {
+  g.c4 = 0xFFFFFFFFu;
   if (!Running()) return;
   ApplyCvars();
   // Every player on a team plays; spectators who want in wait in order.
@@ -736,6 +803,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
   sub(api->subscribe_game_event(api->self, "weapon_fire", &OnFire, nullptr) != 0, "weapon_fire");
   sub(api->subscribe_game_event(api->self, "round_announce_warmup", &OnWarmup, nullptr) != 0, "round_announce_warmup");
   api->subscribe(api->self, RU_EVENT_MAP_START, &OnMapStart, nullptr);
+  api->on_tick(api->self, &InstaDefuseTick, nullptr);
   api->subscribe(api->self, RU_EVENT_PLAYER_DISCONNECT, &OnDisconnect, nullptr);
   if (!api->register_chat_command(api->self, ".guns", &OnGuns, nullptr))
     ru_logf(api, RU_LOG_WARN, "could not register `.guns` (another plugin owns it)");
