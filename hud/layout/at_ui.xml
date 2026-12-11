@@ -4121,6 +4121,7 @@
 <Label id="ui_hold_k" class="ui-kct" text="{g:csgo_key:k}" hittest="false" />
 </Panel>
 <Label id="ui_hold_t" class="ui-holdt" text="{s:text}" hittest="false" />
+<Label id="ui_hold_c" class="ui-holdc" text="{s:text}" hittest="false" />
 </Panel>
 </Panel>
 </Panel>

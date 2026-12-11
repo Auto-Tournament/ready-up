@@ -1155,10 +1155,10 @@
 .ui-root .ui-panel.sharp .ui-dot.on { background-color: #ffffff; }
 .ui-root .ui-panel.sharp .ui-teamname { font-family: "Noto Mono"; font-size: 12px; font-weight: bold; color: #a3a3a3; }
 /* cls.teams=sides: the first team is CT, the second T, in their colours. */
-.ui-root .ui-panel.sharp .sides .ui-team-a .ui-teamname { color: #5b9bff; }
-.ui-root .ui-panel.sharp .sides .ui-team-b .ui-teamname { color: #f0b43c; }
-.ui-root .ui-panel.sharp .sides .ui-team-a .ui-dot.on { background-color: #5b9bff; }
-.ui-root .ui-panel.sharp .sides .ui-team-b .ui-dot.on { background-color: #f0b43c; }
+.ui-root .ui-panel.sharp .ui-team-a .ui-teamname { color: #5b9bff; }
+.ui-root .ui-panel.sharp .ui-team-b .ui-teamname { color: #f0b43c; }
+.ui-root .ui-panel.sharp .ui-team-a .ui-dot.on { background-color: #5b9bff; }
+.ui-root .ui-panel.sharp .ui-team-b .ui-dot.on { background-color: #f0b43c; }
 .ui-root .ui-panel.sharp .ui-row { margin-top: 0px; padding: 6px 0px; border-top: 1px solid #ffffff14; }
 .ui-root .ui-panel.sharp .ui-rowk { font-size: 14px; color: #a3a3a3; }
 .ui-root .ui-panel.sharp .ui-rowv { font-family: "Noto Mono"; font-size: 14px; color: #ffffff; }
@@ -1215,6 +1215,44 @@
 .ui-root .ui-panel.sharp .ui-wash { visibility: collapse; }
 .ui-root .ui-panel.sharp .ui-pixels { visibility: collapse; }
 .ui-root .ui-panel.sharp .ui-logo { border-radius: 0px; }
+
+/* ---- 1:1 with the canvas (addon 21, Sivert 2026-12-11: "build all of the cards 1:1 to our designs,
+   don't just recolor"). Numbers from the sharp page's templates (card / list / chip), checked side by
+   side with hud/tools/preview.py. -------------------------------------------------------------------- */
+/* Side card: 380 wide, everything left-aligned, values plain mono (no box). */
+.ui-root .ui-card.sharp { width: 380px; }
+.ui-root .ui-card.sharp .ui-flow { horizontal-align: left; }
+.ui-root .ui-card.sharp .ui-kind { horizontal-align: left; }
+.ui-root .ui-card.sharp .ui-title { horizontal-align: left; text-align: left; }
+.ui-root .ui-card.sharp .ui-sub { horizontal-align: left; text-align: left; }
+.ui-root .ui-card.sharp .ui-teams { horizontal-align: left; }
+.ui-root .ui-card.sharp .ui-hint { horizontal-align: left; text-align: left; }
+.ui-root .ui-panel.sharp .ui-lines { margin-top: 12px; }
+.ui-root .ui-panel.sharp .ui-rowv { font-weight: bold; }
+.ui-root .ui-panel.sharp .ui-rowv.cmd { padding: 0px; border: 0px solid #00000000; border-radius: 0px; background-color: #00000000; }
+/* Moment: 420 wide; team dots 4 apart, teams 22 apart. */
+.ui-root .ui-mid.sharp { min-width: 420px; }
+.ui-root .ui-panel.sharp .ui-teams { margin-top: 12px; }
+.ui-root .ui-panel.sharp .ui-team { margin: 0px 11px; }
+.ui-root .ui-panel.sharp .ui-teamname { margin-right: 10px; }
+.ui-root .ui-panel.sharp .ui-dot { margin-right: 4px; }
+/* The list: 400 wide, 16 in, the mark 8 square and 12 before the label, tags right in mono. */
+#ui_left.sharp { width: 400px; }
+#ui_left.sharp .ui-kind { margin: 0px 16px 2px 16px; }
+#ui_left.sharp .ui-title { margin: 0px 16px 8px 16px; }
+#ui_left.sharp .ui-close { margin-top: 6px; }
+#ui_left.sharp .ui-rowmark { margin-left: 16px; }
+#ui_left.sharp .ui-btnlabel { margin-left: 36px; }
+#ui_left.sharp .ui-closelabel { margin-left: 36px; }
+#ui_left.sharp .ui-btnsub { font-family: "Noto Mono"; font-size: 12px; font-weight: bold; color: #a3a3a3; }
+#ui_left.sharp .ui-btn.sel .ui-btnsub { color: #000000; }
+#ui_left.sharp .ui-hint { margin: 12px 16px 0px 16px; }
+/* The chip: the key 6 in, label and count apart (ui_hold_c, addon 21), the count grey or the tone's. */
+.ui-hold.sharp .ui-holdbody { padding: 0px 16px 0px 6px; }
+.ui-holdc { vertical-align: center; margin-left: 10px; font-family: "Noto Mono"; font-size: 13px; font-weight: bold; color: #a3a3a3; white-space: nowrap; }
+.ui-hold.sharp.c-live .ui-holdc { color: #3fc168; }
+.ui-hold.sharp.c-warn .ui-holdc { color: #f0b43c; }
+.ui-hold.sharp.c-ban .ui-holdc { color: #f2645f; }
 .ui-root .ui-panel.sharp .ui-brandname { color: #8a8a8a; }
 /* Moments and cards as one-line pills (size=mini) are square too. */
 .ui-root .ui-mid.mini.sharp { border-radius: 0px; }
@@ -1235,9 +1273,8 @@
 .ui-root .ui-panel.sharp .ui-btn.btn-l { border-radius: 0px; }
 .ui-root .ui-panel.sharp .ui-close { border-radius: 0px; background-color: #0d0d0d; border: 1px solid #ffffff33; }
 .ui-root .ui-panel.sharp .ui-closelabel { color: #a3a3a3; }
-/* Typed commands, pause chips, tabs, row tags: square boxes on black. */
+/* Typed commands, pause chips, tabs: square boxes on black (row values are plain mono, as drawn). */
 .ui-root .ui-panel.sharp .ui-kbd { border-radius: 0px; background-color: #1a1a1a; border: 1px solid #6b6b6b; }
-.ui-root .ui-panel.sharp .ui-rowv.cmd { border-radius: 0px; background-color: #1a1a1a; border: 1px solid #6b6b6b; }
 .ui-root .ui-panel.sharp .ui-cmdlabel { color: #c4c4c4; }
 .ui-root .ui-panel.sharp .ui-chipbox { border-radius: 0px; background-color: #1a1a1a; }
 .ui-root .ui-panel.sharp .ui-chipstate { color: #8a8a8a; }
@@ -1269,6 +1306,7 @@
 .ui-ver.check.v-18 { visibility: collapse; }
 .ui-ver.check.v-19 { visibility: collapse; }
 .ui-ver.check.v-20 { visibility: collapse; }
+.ui-ver.check.v-21 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv (the grid) and ui_invd (an item) ===========================

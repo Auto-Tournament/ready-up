@@ -47,7 +47,7 @@ struct Outgoing {
     std::string name, given, taken, hp;  // given..hp in `lang` (LocalizeRows)
     int dmg = 0, took = 0, health = 0, hitsGiven = 0, hitsTaken = 0;
     bool quiet = false;  // no hits either way: listed for their health, dimmed
-    bool killed = false, headshot = false;  // you got the kill: CS2's skull in the HP column (addon 20)
+    bool killed = false, headshot = false;  // you got the kill: an orange edge on the row (addon 21)
   };
   std::vector<Row> rows;
 };
@@ -205,8 +205,8 @@ bool ShowCard(const Outgoing& o, int round, double until = 0) {
     cls(r, "took", row.took > 0);
     cls(r, "dead", row.health == 0);
     cls(r, "quiet", row.quiet);  // no fight with them: dimmed (addon 18 on)
-    // You got the kill: CS2's kill-feed skull (headshot skull) in place of DEAD (addon 20 on; an
-    // older addon keeps showing DEAD). Dead to someone else still says DEAD (Sivert, 2026-12-11).
+    // You got the kill: the row gets an orange edge (addon 21 on; `hs` for a headshot, unused by
+    // the CSS so far). HP still says DEAD (Sivert, 2026-12-11).
     cls(r, "kill", row.killed);
     cls(r, "hs", row.headshot);
   }
