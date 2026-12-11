@@ -461,6 +461,7 @@
   "dmg.stat_dealt": "가함",
   "dmg.stat_took": "받음",
   "dmg.stat_flashed": "섬광",
+  "dmg.last_round": "지난 라운드",
   "dmg.stat_seconds": "{seconds}초",
   "admin.practice_on": "연습 모드를 켰습니다.",
   "admin.practice_off": "연습 모드를 껐습니다.",

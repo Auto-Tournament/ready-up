@@ -461,6 +461,7 @@
   "dmg.stat_dealt": "与えた",
   "dmg.stat_took": "受けた",
   "dmg.stat_flashed": "フラッシュ",
+  "dmg.last_round": "前のラウンド",
   "dmg.stat_seconds": "{seconds}秒",
   "admin.practice_on": "練習モードをオンにしました。",
   "admin.practice_off": "練習モードをオフにしました。",

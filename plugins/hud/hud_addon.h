@@ -11,5 +11,5 @@
 #pragma once
 
 namespace hud {
-constexpr int kAddonVersion = 20;  // 20: hold chip `low` (Ready up sits above the logo), kill skull on the damage card; 19: the sharp look for retakes (cls=sharp), team classes on the dots (18: dimmed damage rows; 17: damage card with Tab)
+constexpr int kAddonVersion = 21;  // 21: cards 1:1 with the canvas (side card left, list, chip count ui_hold_c, damage card), kill rows orange-edged; 20: hold chip `low` (Ready up sits above the logo), kill skull on the damage card; 19: the sharp look for retakes (cls=sharp), team classes on the dots (18: dimmed damage rows; 17: damage card with Tab)
 }  // namespace hud

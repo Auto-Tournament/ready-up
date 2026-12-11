@@ -18,6 +18,7 @@
 #include "readyup/coach.h"
 #include "readyup/config.h"
 #include "readyup/damage_report.h"
+#include "readyup/round_economy.h"
 #include "readyup/demo_recorder.h"
 #include "readyup/engine.h"
 #include "readyup/esports.h"
@@ -296,6 +297,7 @@ void OnTick(void*, const ru_tick_info* t) {
         s.Run("scrim", [] { ScrimTick(); });  // outside Tick() (which holds the modes mutex)
         s.Run("features", [] { MatchFeaturesTick(); });  // timeouts, technical auto-unpause, forfeit timer
         s.Run("damage", [] { DamageReportTick(); });     // damage reports built at round_end (damage_report.h)
+        s.Run("money", [] { RoundEconomyTick(); });      // last round's money (round_economy.h)
         s.Run("votes", [&] { VotesTick(t->now); });      // .gg / .stop vote timeouts (votes.h)
         s.Run("warmup_money", [&] { WarmupMoneyTick(t->now); });  // warmup money top-up (warmup_money.h)
         s.Run("settings", [&] { match_settings::Tick(t->now); });  // autoready, kick_when_no_match_loaded

@@ -2086,6 +2086,7 @@ struct HoldSlot {
   bool frozen = false;   // we stopped the pawn moving while the menu panel is up (FreezeFor)
   std::string tone;      // the chip's c-* colour class ("" = orange)
   bool low = false;      // the chip's `low` class (hold=low)
+  std::string count;     // what #ui_hold_c says now
 };
 std::map<int, HoldSlot> g_hold;
 // The key the hold chip and buttons show. {g:csgo_key:k} in at_ui gives the value back as it is
@@ -2153,6 +2154,7 @@ struct HoldTarget {
   std::string button;  // the button that shows the hold ("" = the chip)
   std::string tone;  // the card's colour on the chip: live (Ready, green, and it moves down), warn, ban
   bool low = false;  // hold=low: the chip sits down above the AT logo
+  std::string count;  // the screen's counter ("3 / 10"), beside the label
 };
 
 bool HoldAction(int slot, HoldTarget* t) {
@@ -2176,7 +2178,8 @@ bool HoldAction(int slot, HoldTarget* t) {
   if (card && chipScreen && !it->second.clicked && !it->second.cur.buttons.empty()) {
     const Button& b = it->second.cur.buttons[0];
     if (b.state != "off" && !b.cmd.empty() && !b.label.empty()) {
-      t->label = b.label + (it->second.cur.counter.empty() ? "" : "  " + it->second.cur.counter);
+      t->label = b.label;
+      t->count = it->second.cur.counter;  // its own label (ui_hold_c, addon 21): grey, or the tone's colour
       t->action = "#cmd " + b.cmd;
       const std::string& c = it->second.cur.color;
       if (c == "live" || c == "warn" || c == "ban") t->tone = c;
@@ -2220,6 +2223,11 @@ void HoldShow(int slot, HoldSlot& hs, const HoldTarget& t, bool has, bool hold) 
   if (tone != hs.tone) {
     for (const char* c : {"live", "warn", "ban"}) IfSetClass(h, slot, "ui_hold", (std::string("c-") + c).c_str(), tone == c ? 1 : 0);
     hs.tone = tone;
+  }
+  const std::string count = has && t.button.empty() ? t.count : "";
+  if (count != hs.count) {
+    IfSetText(h, slot, "ui_hold_c", "text", count.c_str());
+    hs.count = count;
   }
   const bool low = has && t.low;
   if (low != hs.low) {

@@ -741,6 +741,10 @@ void OnGameEvent(void* /*user*/, const char* name, const ru_game_event* ev) {
     ModesObserveRoundStart();       // practice's warmup-end check (modes.h)
   }
   if (std::strcmp(name, "round_freeze_end") == 0) RoundEconomyOnFreezeEnd();  // the buys
+  if (std::strcmp(name, "round_officially_ended") == 0) {
+    RoundEconomyOnRoundOver();  // last round's money, before CS2 resets it (round_economy.h)
+    return;
+  }
   if (std::strcmp(name, "round_start") == 0 || std::strcmp(name, "round_freeze_end") == 0) {
     MatchFeaturesOnGameEvent(name);  // freeze time tracking for pauses (match_features.h)
     if (name[6] == 'f') {
@@ -817,6 +821,7 @@ void MatchEventsInstall(const ru_api* api) {
   static const char* const kEvents[] = {
       "round_start", "round_end", "round_freeze_end", "round_announce_warmup", "player_spawn", "player_disconnect", "player_death",
       "player_hurt", "player_blind", "grenade_thrown", "bomb_planted", "bomb_defused", "round_mvp", "begin_new_match",
+      "round_officially_ended",
   };
   for (const char* e : kEvents) {
     if (!api->subscribe_game_event(api->self, e, &OnGameEvent, nullptr)) {

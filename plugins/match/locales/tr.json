@@ -470,6 +470,7 @@
   "dmg.stat_dealt": "Verilen",
   "dmg.stat_took": "Alınan",
   "dmg.stat_flashed": "Kör edilen",
+  "dmg.last_round": "Önceki raunt",
   "dmg.stat_seconds": "{seconds}s",
   "admin.practice_on": "antrenman modu açıldı.",
   "admin.practice_off": "antrenman modu kapatıldı.",

@@ -50,14 +50,17 @@ def card():
         label("at_dh_name", "at-dname") + label("at_dh_given", "at-dnum") + label("at_dh_taken", "at-dnum") + label("at_dh_hp", "at-dhp")))
     dmg_rows = "".join(panel(f"at_d{n}", "at-drow", (
         label(f"at_d{n}_name", "at-dname") + label(f"at_d{n}_given", "at-dnum at-given")
-        + label(f"at_d{n}_taken", "at-dnum at-taken") + label(f"at_d{n}_hp", "at-dhp")
-        + panel(cls="at-dkill"))) for n in range(5))  # addon 20: CS2's skull when you got the kill
+        + label(f"at_d{n}_taken", "at-dnum at-taken") + label(f"at_d{n}_hp", "at-dhp"))) for n in range(5))
     # The stat strip over the table (addon version 8): DEALT / TOOK / FLASHED, each a small key, the
     # number and a side note ("· 2.7s"). Shown when the server puts `dstrip` on #at_card.
     dmg_strip = panel(cls="at-dstrip", children="".join(panel(f"at_ds{n}", "at-dstat", (
         label(f"at_ds{n}_k", "at-dsk")
         + panel(cls="at-dsrow", children=label(f"at_ds{n}_v", "at-dsv") + label(f"at_ds{n}_s", "at-dss")))) for n in range(3)))
-    dmg = panel(cls="at-body at-dmg", children=dmg_strip + dmg_head + dmg_rows)
+    # Last round's money (addon 21, canvas option B): LAST ROUND, earned, spent, then the net, big.
+    dmg_money = panel("at_dmoney", "at-dmoney gone", (
+        label("at_dm_k", "at-dmk") + label("at_dm_e", "at-dme") + label("at_dm_s", "at-dms")
+        + panel(cls="at-dmgap") + label("at_dm_n", "at-dmn")))
+    dmg = panel(cls="at-body at-dmg", children=dmg_strip + dmg_head + dmg_rows + dmg_money)
     bar = panel(cls="at-body at-bar", children=(
         panel(cls="at-segs", children="".join(panel(f"at_s{n}", "at-seg") for n in range(10))) + label("at_pct", "at-pct")))
     chat = label(cls="at-chat", text="Press Y to chat")
@@ -116,8 +119,10 @@ def end():
     strip_names = panel(cls="at-erlbox", children=(
         label("at_e_rla", "at-erl empty") + label("at_e_rlb", "at-erl empty")))
     rounds = panel("at_erounds", "at-erounds", "".join(
-        panel(f"at_rt{n}", "at-rt", panel(cls="at-rtswitch") + label(f"at_rt{n}_u", "at-rtp")
-              + panel(cls="at-rtmid") + label(f"at_rt{n}_d", "at-rtp at-rtd"))
+        # Each part a panel holding its icon (addon 21): Panorama can only tint a whole panel, so the
+        # black icon on the side-coloured square (as the canvas draws it) needs its own child.
+        panel(f"at_rt{n}", "at-rt", panel(cls="at-rtswitch") + panel(f"at_rt{n}_u", "at-rtp", panel(cls="at-rtico"))
+              + panel(cls="at-rtmid") + panel(f"at_rt{n}_d", "at-rtp at-rtd", panel(cls="at-rtico")))
         for n in range(END_ROUNDS)))
     strip = panel(cls="at-estrip", children=strip_names + rounds)
     # Awards: two rows of four. Slots past the ones an older server fills start `empty`.

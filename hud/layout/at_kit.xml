@@ -98,35 +98,37 @@
 <Label id="at_d0_given" class="at-dnum at-given" text="{s:text}" hittest="false" />
 <Label id="at_d0_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d0_hp" class="at-dhp" text="{s:text}" hittest="false" />
-<Panel class="at-dkill" hittest="false" />
 </Panel>
 <Panel id="at_d1" class="at-drow" hittest="false">
 <Label id="at_d1_name" class="at-dname" text="{s:text}" hittest="false" />
 <Label id="at_d1_given" class="at-dnum at-given" text="{s:text}" hittest="false" />
 <Label id="at_d1_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d1_hp" class="at-dhp" text="{s:text}" hittest="false" />
-<Panel class="at-dkill" hittest="false" />
 </Panel>
 <Panel id="at_d2" class="at-drow" hittest="false">
 <Label id="at_d2_name" class="at-dname" text="{s:text}" hittest="false" />
 <Label id="at_d2_given" class="at-dnum at-given" text="{s:text}" hittest="false" />
 <Label id="at_d2_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d2_hp" class="at-dhp" text="{s:text}" hittest="false" />
-<Panel class="at-dkill" hittest="false" />
 </Panel>
 <Panel id="at_d3" class="at-drow" hittest="false">
 <Label id="at_d3_name" class="at-dname" text="{s:text}" hittest="false" />
 <Label id="at_d3_given" class="at-dnum at-given" text="{s:text}" hittest="false" />
 <Label id="at_d3_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d3_hp" class="at-dhp" text="{s:text}" hittest="false" />
-<Panel class="at-dkill" hittest="false" />
 </Panel>
 <Panel id="at_d4" class="at-drow" hittest="false">
 <Label id="at_d4_name" class="at-dname" text="{s:text}" hittest="false" />
 <Label id="at_d4_given" class="at-dnum at-given" text="{s:text}" hittest="false" />
 <Label id="at_d4_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d4_hp" class="at-dhp" text="{s:text}" hittest="false" />
-<Panel class="at-dkill" hittest="false" />
+</Panel>
+<Panel id="at_dmoney" class="at-dmoney gone" hittest="false">
+<Label id="at_dm_k" class="at-dmk" text="{s:text}" hittest="false" />
+<Label id="at_dm_e" class="at-dme" text="{s:text}" hittest="false" />
+<Label id="at_dm_s" class="at-dms" text="{s:text}" hittest="false" />
+<Panel class="at-dmgap" hittest="false" />
+<Label id="at_dm_n" class="at-dmn" text="{s:text}" hittest="false" />
 </Panel>
 </Panel>
 <Panel class="at-body at-bar" hittest="false">
@@ -252,183 +254,303 @@
 <Panel id="at_erounds" class="at-erounds" hittest="false">
 <Panel id="at_rt0" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt0_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt0_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt0_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt0_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt1" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt1_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt1_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt1_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt1_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt2" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt2_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt2_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt2_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt2_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt3" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt3_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt3_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt3_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt3_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt4" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt4_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt4_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt4_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt4_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt5" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt5_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt5_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt5_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt5_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt6" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt6_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt6_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt6_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt6_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt7" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt7_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt7_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt7_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt7_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt8" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt8_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt8_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt8_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt8_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt9" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt9_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt9_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt9_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt9_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt10" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt10_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt10_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt10_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt10_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt11" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt11_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt11_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt11_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt11_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt12" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt12_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt12_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt12_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt12_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt13" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt13_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt13_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt13_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt13_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt14" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt14_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt14_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt14_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt14_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt15" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt15_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt15_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt15_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt15_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt16" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt16_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt16_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt16_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt16_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt17" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt17_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt17_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt17_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt17_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt18" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt18_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt18_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt18_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt18_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt19" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt19_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt19_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt19_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt19_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt20" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt20_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt20_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt20_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt20_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt21" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt21_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt21_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt21_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt21_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt22" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt22_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt22_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt22_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt22_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt23" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt23_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt23_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt23_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt23_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt24" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt24_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt24_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt24_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt24_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt25" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt25_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt25_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt25_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt25_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt26" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt26_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt26_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt26_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt26_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt27" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt27_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt27_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt27_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt27_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt28" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt28_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt28_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt28_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt28_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 <Panel id="at_rt29" class="at-rt" hittest="false">
 <Panel class="at-rtswitch" hittest="false" />
-<Label id="at_rt29_u" class="at-rtp" text="{s:text}" hittest="false" />
+<Panel id="at_rt29_u" class="at-rtp" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 <Panel class="at-rtmid" hittest="false" />
-<Label id="at_rt29_d" class="at-rtp at-rtd" text="{s:text}" hittest="false" />
+<Panel id="at_rt29_d" class="at-rtp at-rtd" hittest="false">
+<Panel class="at-rtico" hittest="false" />
+</Panel>
 </Panel>
 </Panel>
 </Panel>

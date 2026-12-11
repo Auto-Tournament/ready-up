@@ -14,6 +14,7 @@
 #include "readyup/match_state.h"
 #include "readyup/modes.h"
 #include "readyup/players.h"
+#include "readyup/round_economy.h"
 #include "readyup/text.h"
 #include "readyup/i18n_api.h"
 
@@ -47,7 +48,7 @@ struct Outgoing {
     std::string name, given, taken, hp;  // given..hp in `lang` (LocalizeRows)
     int dmg = 0, took = 0, health = 0, hitsGiven = 0, hitsTaken = 0;
     bool quiet = false;  // no hits either way: listed for their health, dimmed
-    bool killed = false, headshot = false;  // you got the kill: CS2's skull in the HP column (addon 20)
+    bool killed = false, headshot = false;  // you got the kill: an orange edge on the row (addon 21)
   };
   std::vector<Row> rows;
 };
@@ -128,6 +129,14 @@ const ru_hud_v1* KitHud() {
   return h;
 }
 
+// "$1,400" with a sign: + for money in, the real minus sign (U+2212) for money out, none for 0.
+std::string Dollars(int v, bool sign) {
+  std::string digits = std::to_string(v < 0 ? -v : v);
+  for (int i = static_cast<int>(digits.size()) - 3; i > 0; i -= 3) digits.insert(static_cast<size_t>(i), ",");
+  if (!sign || v == 0) return "$" + digits;
+  return (v > 0 ? "+$" : "\xE2\x88\x92$") + digits;
+}
+
 double NowSeconds() {
   return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
@@ -205,10 +214,23 @@ bool ShowCard(const Outgoing& o, int round, double until = 0) {
     cls(r, "took", row.took > 0);
     cls(r, "dead", row.health == 0);
     cls(r, "quiet", row.quiet);  // no fight with them: dimmed (addon 18 on)
-    // You got the kill: CS2's kill-feed skull (headshot skull) in place of DEAD (addon 20 on; an
-    // older addon keeps showing DEAD). Dead to someone else still says DEAD (Sivert, 2026-12-11).
+    // You got the kill: the row gets an orange edge (addon 21 on; `hs` for a headshot, unused by
+    // the CSS so far). HP still says DEAD (Sivert, 2026-12-11).
     cls(r, "kill", row.killed);
     cls(r, "hs", row.headshot);
+  }
+  // Last round's money under the table (addon 21, canvas option B): earned, spent, the net. Not
+  // shown when unknown (joined mid-round, first round) or when nothing moved (at the money cap).
+  RoundMoney m;
+  const bool money = RoundEconomyLastRound(s, &m) && (m.earned > 0 || m.spent > 0);
+  cls("at_dmoney", "gone", !money);
+  if (money) {
+    txt("at_dm_k", text::ForLang(o.lang, "dmg.last_round"));
+    txt("at_dm_e", Dollars(m.earned, true));
+    txt("at_dm_s", Dollars(-m.spent, true));
+    txt("at_dm_n", Dollars(m.net(), true));
+    cls("at_dmoney", "up", m.net() > 0);
+    cls("at_dmoney", "down", m.net() < 0);
   }
   cls("at_card", "on", true);
   g_cardUntil[s] = until > 0 ? until : NowSeconds() + kCardSeconds;
