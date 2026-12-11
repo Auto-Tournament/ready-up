@@ -18,6 +18,7 @@
   "inv.empty": "Още нямаш предмети. Печели ги в мачове и турнири.",
   "inv.empty_tab": "Тук няма нищо.",
   "inv.pattern": "шаблон {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "От",
   "inv.one_side": "Само {side} купува {weapon}.",

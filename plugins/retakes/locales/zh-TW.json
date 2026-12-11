@@ -26,11 +26,11 @@
   "hud.loadout": "裝備",
   "end.ct_win": "CT 獲勝",
   "end.t_win": "T 獲勝",
-  "end.t_streak": "T 獲勝, {n} 連勝",
+  "end.t_streak": "T 獲勝，{n} 連勝",
   "end.instant": "瞬間拆除",
   "end.retake_won": "回防成功",
   "end.site_held": "守點成功",
-  "end.defused": "{name} 拆除, 剩餘 {secs} 秒",
+  "end.defused": "{name} 拆除，剩餘 {secs} 秒",
   "end.defused_name": "{name} 拆除",
   "end.bomb": "炸彈已爆炸",
   "end.cts_dead": "CT 全數陣亡",
@@ -39,6 +39,6 @@
   "end.scramble_one": "再贏一局就重新分隊",
   "best.title": "最佳回防者",
   "best.kind": "{rounds} 回合",
-  "best.line": "{won} 勝, {kills} 殺",
+  "best.line": "{won} 勝，{kills} 殺",
   "best.ct_rate": "CT 勝率"
 }

@@ -18,6 +18,7 @@
   "inv.empty": "Δεν έχεις αντικείμενα ακόμα. Κέρδισέ τα σε αγώνες και τουρνουά.",
   "inv.empty_tab": "Δεν υπάρχει τίποτα εδώ.",
   "inv.pattern": "μοτίβο {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Από",
   "inv.one_side": "Μόνο οι {side} αγοράζουν το {weapon}.",

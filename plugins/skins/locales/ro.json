@@ -18,6 +18,7 @@
   "inv.empty": "Încă nu ai obiecte. Câștigă-le în meciuri și turnee.",
   "inv.empty_tab": "Nimic aici.",
   "inv.pattern": "model {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "De la",
   "inv.one_side": "Doar {side} cumpără {weapon}.",

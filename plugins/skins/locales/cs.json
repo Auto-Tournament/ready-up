@@ -18,6 +18,7 @@
   "inv.empty": "Zatím žádné předměty. Vyhraj je v zápasech a turnajích.",
   "inv.empty_tab": "Nic tu není.",
   "inv.pattern": "vzor {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Z",
   "inv.one_side": "{weapon} kupuje jen {side}.",

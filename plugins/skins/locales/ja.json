@@ -18,6 +18,7 @@
   "inv.empty": "まだアイテムがありません。試合や大会で獲得しよう。",
   "inv.empty_tab": "ここには何もありません。",
   "inv.pattern": "パターン {n}",
+  "inv.sep": "、",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "入手",
   "inv.one_side": "{weapon} は {side} だけが買えます。",

@@ -18,6 +18,7 @@
   "inv.empty": "Belum ada item. Menangkan di pertandingan dan turnamen.",
   "inv.empty_tab": "Tidak ada apa-apa di sini.",
   "inv.pattern": "pola {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Dari",
   "inv.one_side": "Hanya {side} yang membeli {weapon}.",

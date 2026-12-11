@@ -86,7 +86,7 @@ std::string GoLiveCardSpec(const GoLiveCardInfo& info, const std::string& lang) 
 
 std::string MapResultCardSpec(const ResultCardInfo& info, const std::string& lang) {
   std::string kind = T(lang, "card.map_kind", {{"number", std::to_string(std::max(1, info.mapNumber))}});
-  if (!info.mapName.empty()) kind += ", " + PrettyMap(info.mapName);
+  if (!info.mapName.empty()) kind += i18n::ListSep(lang) + PrettyMap(info.mapName);
   const bool won = info.winner == "team1" || info.winner == "team2";
   std::string s = SpecLine("id", "mapresult") + SpecLine("color", "live") + SpecLine("kind", kind) +
                   SpecLine("title", won ? T(lang, "card.team_wins_map", {{"team", RawTeam(info, info.winner, lang)}}) : T(lang, "card.map_drawn_title")) +

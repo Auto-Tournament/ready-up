@@ -18,6 +18,7 @@
   "inv.empty": "아직 아이템이 없습니다. 경기와 대회에서 획득하세요.",
   "inv.empty_tab": "여기에는 아무것도 없습니다.",
   "inv.pattern": "패턴 {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "출처",
   "inv.one_side": "{weapon}은(는) {side}만 구매합니다.",

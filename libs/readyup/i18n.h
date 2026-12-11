@@ -44,6 +44,15 @@ class Catalog {
 // CLDR cardinal category of the integer n in lang: "one", "few", "many" or "other".
 const char* PluralCategory(const std::string& lang, long long n);
 
+// What joins two short items in lang, by that language's own rules: "、" in Japanese, "，" in Chinese,
+// a space in Thai, ", " elsewhere. Never the middle dot (Sivert, 2026-12-11).
+inline const char* ListSep(const std::string& lang) {
+  if (lang == "ja") return "\xE3\x80\x81";
+  if (lang == "zh-CN" || lang == "zh-TW") return "\xEF\xBC\x8C";
+  if (lang == "th") return " ";
+  return ", ";
+}
+
 // tmpl with every {name} from args replaced; unknown placeholders stay as they are.
 std::string Format(const std::string& tmpl, const Args& args);
 

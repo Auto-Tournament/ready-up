@@ -18,6 +18,7 @@
   "inv.empty": "Ingen gjenstander ennå. Vinn dem i kamper og turneringer.",
   "inv.empty_tab": "Ingenting her.",
   "inv.pattern": "mønster {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Fra",
   "inv.one_side": "Bare {side} kjøper {weapon}.",

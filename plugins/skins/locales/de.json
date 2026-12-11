@@ -18,6 +18,7 @@
   "inv.empty": "Noch keine Gegenstände. Gewinne sie in Matches und Turnieren.",
   "inv.empty_tab": "Hier ist nichts.",
   "inv.pattern": "Muster {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Von",
   "inv.one_side": "Nur {side} kauft die {weapon}.",

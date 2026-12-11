@@ -18,6 +18,7 @@
   "inv.empty": "Пока нет предметов. Выигрывай их в матчах и турнирах.",
   "inv.empty_tab": "Здесь ничего нет.",
   "inv.pattern": "паттерн {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Откуда",
   "inv.one_side": "{weapon} покупают только {side}.",

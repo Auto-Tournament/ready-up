@@ -18,6 +18,7 @@
   "inv.empty": "ยังไม่มีไอเทม ชนะได้จากแมตช์และทัวร์นาเมนต์",
   "inv.empty_tab": "ไม่มีอะไรที่นี่",
   "inv.pattern": "ลาย {n}",
+  "inv.sep": " ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "ได้จาก",
   "inv.one_side": "มีแค่ {side} ที่ซื้อ {weapon}",

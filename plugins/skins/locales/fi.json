@@ -18,6 +18,7 @@
   "inv.empty": "Ei vielä esineitä. Voita niitä otteluissa ja turnauksissa.",
   "inv.empty_tab": "Täällä ei ole mitään.",
   "inv.pattern": "kuvio {n}",
+  "inv.sep": ", ",
   "inv.stattrak": "StatTrak {n}",
   "inv.from": "Lähde",
   "inv.one_side": "Vain {side} ostaa aseen {weapon}.",
