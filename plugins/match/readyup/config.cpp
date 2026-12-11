@@ -142,6 +142,7 @@ void Apply(ReadyUpCfg* out, const std::string& key, const std::string& val) {
   else if (key == "consume_ready_chat") out->consume_ready_chat = ParseBool(val, out->consume_ready_chat);
   else if (key == "dev_bots_ready") out->dev_bots_ready = ParseBool(val, out->dev_bots_ready);
   else if (key == "dev_bots_scrim") out->dev_bots_scrim = ParseBool(val, out->dev_bots_scrim);
+  else if (key == "scrim_bots_per_team") out->scrim_bots_per_team = std::max(0, std::min(32, ParseInt(val, out->scrim_bots_per_team)));
   else if (key == "warmup_money") out->warmup_money = ParseBool(val, out->warmup_money);
   else if (key == "warmup_weapon_cleanup") out->warmup_weapon_cleanup = ParseBool(val, out->warmup_weapon_cleanup);
   else if (key == "knife_pick_seconds") out->knife_pick_seconds = ParseInt(val, out->knife_pick_seconds);
