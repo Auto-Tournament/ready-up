@@ -50,7 +50,8 @@ def card():
         label("at_dh_name", "at-dname") + label("at_dh_given", "at-dnum") + label("at_dh_taken", "at-dnum") + label("at_dh_hp", "at-dhp")))
     dmg_rows = "".join(panel(f"at_d{n}", "at-drow", (
         label(f"at_d{n}_name", "at-dname") + label(f"at_d{n}_given", "at-dnum at-given")
-        + label(f"at_d{n}_taken", "at-dnum at-taken") + label(f"at_d{n}_hp", "at-dhp"))) for n in range(5))
+        + label(f"at_d{n}_taken", "at-dnum at-taken") + label(f"at_d{n}_hp", "at-dhp")
+        + panel(cls="at-dkill"))) for n in range(5))  # addon 20: CS2's skull when you got the kill
     # The stat strip over the table (addon version 8): DEALT / TOOK / FLASHED, each a small key, the
     # number and a side note ("· 2.7s"). Shown when the server puts `dstrip` on #at_card.
     dmg_strip = panel(cls="at-dstrip", children="".join(panel(f"at_ds{n}", "at-dstat", (

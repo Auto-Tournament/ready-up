@@ -65,9 +65,17 @@ static void TestLedger() {
   l.OnHurt(1, 7, 25, 26);
   l.OnHurt(1, 7, 25, 0);
   CHECK(l.Dealt(1, 7).dmg == 100 && l.Dealt(1, 7).hits == 4);
+  // Who got the kill (the damage card's skull): attacker and headshot; a suicide or the world is nobody.
+  l.OnDeath(7, 1, true);
+  CHECK(l.KilledBy(7) == 1 && l.Headshot(7));
+  l.OnDeath(4, 4, false);
+  CHECK(l.KilledBy(4) == -1 && !l.Headshot(4) && l.Health(4) == 0);
+  l.OnDeath(8);
+  CHECK(l.KilledBy(8) == -1);
   // New round.
   l.Reset();
   CHECK(l.Health(5) == 100 && l.Dealt(1, 5).dmg == 0 && !l.AnyPlayerDamage());
+  CHECK(l.KilledBy(7) == -1 && !l.Headshot(7));
 }
 
 static void TestReport() {

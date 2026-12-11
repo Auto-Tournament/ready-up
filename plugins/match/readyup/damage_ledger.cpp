@@ -11,6 +11,7 @@ void DamageLedger::Reset() {
   dealt_.clear();
   self_.clear();
   taken_.clear();
+  killer_.clear();
 }
 
 int DamageLedger::Health(int key) const {
@@ -38,8 +39,20 @@ void DamageLedger::OnHurt(int attacker, int victim, int dmgHealth, int healthAft
   p.hits += 1;
 }
 
-void DamageLedger::OnDeath(int victim) {
-  if (victim >= 0) health_[victim] = 0;
+void DamageLedger::OnDeath(int victim, int attacker, bool headshot) {
+  if (victim < 0) return;
+  health_[victim] = 0;
+  if (attacker >= 0 && attacker != victim) killer_[victim] = {attacker, headshot};
+}
+
+int DamageLedger::KilledBy(int victim) const {
+  auto it = killer_.find(victim);
+  return it == killer_.end() ? -1 : it->second.first;
+}
+
+bool DamageLedger::Headshot(int victim) const {
+  auto it = killer_.find(victim);
+  return it != killer_.end() && it->second.second;
 }
 
 DamageLedger::Pair DamageLedger::Self(int key) const {

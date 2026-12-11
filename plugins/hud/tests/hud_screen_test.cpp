@@ -162,6 +162,9 @@ void TestButtonIds() {
   CHECK(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n").where == "left");
   // hold=1 hands the first button to the chip; hold=0 asks for no chip at all.
   CHECK(hud::ParseScreen("id=h\nhold=1\n").hold && !hud::ParseScreen("id=h\nhold=1\n").noHold);
+  // hold=low: a chip like hold=1, down above the AT logo (Ready up).
+  CHECK(hud::ParseScreen("id=h\nhold=low\n").hold && hud::ParseScreen("id=h\nhold=low\n").holdLow);
+  CHECK(!hud::ParseScreen("id=h\nhold=1\n").holdLow);
   CHECK(hud::ParseScreen("id=h\nhold=0\n").noHold && !hud::ParseScreen("id=h\nhold=0\n").hold);
   CHECK(!hud::ParseScreen("id=h\n").noHold);
   CHECK(hud::EnterOf(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), "ui_left") == "fx-fade");

@@ -47,6 +47,7 @@ struct Outgoing {
     std::string name, given, taken, hp;  // given..hp in `lang` (LocalizeRows)
     int dmg = 0, took = 0, health = 0, hitsGiven = 0, hitsTaken = 0;
     bool quiet = false;  // no hits either way: listed for their health, dimmed
+    bool killed = false, headshot = false;  // you got the kill: CS2's skull in the HP column (addon 20)
   };
   std::vector<Row> rows;
 };
@@ -91,6 +92,8 @@ void FillCard(Outgoing& o, const DamageParticipant& self, const std::vector<Dama
     r.hitsGiven = to.hits;
     r.hitsTaken = from.hits;
     r.health = ledger.Health(p.key);
+    r.killed = ledger.KilledBy(p.key) == self.key;
+    r.headshot = r.killed && ledger.Headshot(p.key);
     o.rows.push_back(std::move(r));
   }
   // Who you hit most first, then who hit you most, then the rest by health left (alive first).
@@ -202,6 +205,10 @@ bool ShowCard(const Outgoing& o, int round, double until = 0) {
     cls(r, "took", row.took > 0);
     cls(r, "dead", row.health == 0);
     cls(r, "quiet", row.quiet);  // no fight with them: dimmed (addon 18 on)
+    // You got the kill: CS2's kill-feed skull (headshot skull) in place of DEAD (addon 20 on; an
+    // older addon keeps showing DEAD). Dead to someone else still says DEAD (Sivert, 2026-12-11).
+    cls(r, "kill", row.killed);
+    cls(r, "hs", row.headshot);
   }
   cls("at_card", "on", true);
   g_cardUntil[s] = until > 0 ? until : NowSeconds() + kCardSeconds;
@@ -376,7 +383,8 @@ void OnGameEvent(void*, const char* name, const ru_game_event* ev) {
       }
     }
   } else if (std::strcmp(name, "player_death") == 0) {
-    g_ledger.OnDeath(a->ev_get_player_slot(a->self, ev, "userid"));
+    g_ledger.OnDeath(a->ev_get_player_slot(a->self, ev, "userid"), a->ev_get_player_slot(a->self, ev, "attacker"),
+                     a->ev_get_int(a->self, ev, "headshot", 0) != 0);
   } else if (std::strcmp(name, "round_end") == 0) {
     // Warmup rounds never end (mp_ignore_round_win_conditions 1): one that does means something
     // reset the warmup rules (a game mode cfg, another plugin). Said without debug=1, not every time.
