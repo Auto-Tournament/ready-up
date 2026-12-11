@@ -26,11 +26,11 @@
   "hud.loadout": "Equipamiento",
   "end.ct_win": "Gana CT",
   "end.t_win": "Gana T",
-  "end.t_streak": "Gana T · {n} seguidas",
+  "end.t_streak": "Gana T, {n} seguidas",
   "end.instant": "Desactivación instantánea",
   "end.retake_won": "Emplazamiento recuperado",
   "end.site_held": "Emplazamiento defendido",
-  "end.defused": "{name} desactivó · sobraron {secs} s",
+  "end.defused": "{name} desactivó, sobraron {secs} s",
   "end.defused_name": "{name} desactivó",
   "end.bomb": "La bomba explotó",
   "end.cts_dead": "Todos los CT murieron",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Una más y se mezclan los equipos",
   "best.title": "Mejores en recuperar",
   "best.kind": "{rounds} rondas",
-  "best.line": "{won} ganadas · {kills} bajas",
+  "best.line": "{won} ganadas, {kills} bajas",
   "best.ct_rate": "Victorias CT"
 }

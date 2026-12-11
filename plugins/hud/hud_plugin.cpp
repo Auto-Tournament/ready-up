@@ -1705,7 +1705,7 @@ const std::vector<std::pair<std::string, std::string>>& DemoScreens() {
   static const std::vector<std::pair<std::string, std::string>> k = {
       {"welcome", "id=warm\nwhere=card\nkind=Welcome, Simpert\ntitle=You're not ready\nbtn=Ready|green|pulse|#demo ready\nbw=l\ncounter=0 / 1\nhint=Press B to click\nmouse=b"},
       {"notready", "id=warm\nwhere=card\nkind=Scrim\ntitle=You're not ready\nteams=CT|3|5|T|3|5\nbtn=Ready|green|pulse|#demo ready\nbw=l\ncounter=6 / 10\nhint=Press B to click\nmouse=b"},
-      {"ready", "id=ready\nwhere=card\ncolor=live\nkind=Ready \xC2\xB7 7 / 10\nsize=mini\ntitle=You're ready\nteams=CT|4|5|T|3|5\nbtn=Unready|ghost||#demo notready\nbw=s\nmouse=b"},
+      {"ready", "id=ready\nwhere=card\ncolor=live\nkind=Ready 7 / 10\nsize=mini\ntitle=You're ready\nteams=CT|4|5|T|3|5\nbtn=Unready|ghost||#demo notready\nbw=s\nmouse=b"},
       {"everyone", "id=countdown\ncolor=live\nkind=Everyone is ready\ntitle=Knife round in 5s"},
       {"knife", "id=knife\ncolor=live\nkind=Knife round\ntitle=Winners pick a side"},
       {"pick", "id=pick\ncolor=live\nkind=You won the knife\ntitle=Which side do you want?\ntimer=20\nbtn=CT|ct||#demo pickedct\nbtn=T|t||#demo pickedt\nmouse=on"},
@@ -1725,15 +1725,15 @@ const std::vector<std::pair<std::string, std::string>>& DemoScreens() {
       {"admincall", "id=admincall\nwhere=card\ncolor=ban\nkind=Admin called\ntitle=Oli (Team B) needs an admin\nsub=my game crashed"},
       {"help", "id=help\nkind=Help\ntitle=What do you need?\nbtn=Ready|green||#demo ready\nbtn=Call an admin|ghost||\nbtn=Match info|ghost||#demo info\nbtn=Commands|ghost||#demo cmds\nbtn=Admin|ghost||#demo admin\ncols=3\nbw=m\nclose=Close|\nmouse=on"},
       {"helplive", "id=help\nkind=Help\ntitle=What do you need?\nbtn=Tech pause|ghost||#demo pause\nbtn=Votes|ghost||#demo votes\nbtn=Call an admin|ghost||\nbtn=Match info|ghost||#demo info\nbtn=Commands|ghost||#demo cmds\nbtn=Admin|ghost||#demo admin\ncols=3\nbw=m\nclose=Close|\nmouse=on"},
-      {"votes", "id=votes\nkind=Help \xC2\xB7 votes\ntitle=Start a vote\nbtn=Give up|danger||#demo vote\nbtn=Replay round|ghost||#demo replay\nbtn=Timeout|ghost||#demo timeout\ncols=3\nbw=m\nclose=Back|#demo helplive\nmouse=on"},
-      {"info", "id=info\nkind=Help \xC2\xB7 match\ntitle=Team A vs Team B\nline=Format|Best of 3 \xC2\xB7 24 rounds\nline=Maps|Dust2 \xE2\x86\x92 Mirage \xE2\x86\x92 Inferno\nline=Map|1 of 3\nline=Score|7 - 5\nclose=Back|#demo help\nmouse=on"},
-      {"cmds", "id=cmds\nkind=Help \xC2\xB7 commands\ntitle=Prefer typing?\nline=Ready|.r\nline=Tech pause|.p\nline=Timeout|.tac\nline=Give up|.gg\nline=Call an admin|.admin\nclose=Back|#demo help\nmouse=on"},
+      {"votes", "id=votes\nkind=votes\ntitle=Start a vote\nbtn=Give up|danger||#demo vote\nbtn=Replay round|ghost||#demo replay\nbtn=Timeout|ghost||#demo timeout\ncols=3\nbw=m\nclose=Back|#demo helplive\nmouse=on"},
+      {"info", "id=info\nkind=match\ntitle=Team A vs Team B\nline=Format|Best of 3, 24 rounds\nline=Maps|Dust2 \xE2\x86\x92 Mirage \xE2\x86\x92 Inferno\nline=Map|1 of 3\nline=Score|7 - 5\nclose=Back|#demo help\nmouse=on"},
+      {"cmds", "id=cmds\nkind=commands\ntitle=Prefer typing?\nline=Ready|.r\nline=Tech pause|.p\nline=Timeout|.tac\nline=Give up|.gg\nline=Call an admin|.admin\nclose=Back|#demo help\nmouse=on"},
       {"admin", "id=admin\nkind=Admin\ntitle=Match controls\nbtn=Pause|ghost||#demo adminpause\nbtn=Unpause|ghost||#demo off\nbtn=Replay a round|ghost||#demo rounds\nbtn=Change map|ghost||#demo maps\nbtn=Swap teams|ghost||\nbtn=Force ready|ghost||#demo everyone\nbtn=Restart map|ghost||\nbtn=End match|danger||#demo endwho\ncols=4\nbw=m\nclose=Close|\nmouse=on"},
-      {"maps", "id=maps\nkind=Admin \xC2\xB7 change map\ntitle=Pick a map\nbtn=Mirage|ghost||\nbtn=Inferno|ghost||\nbtn=Nuke|ghost||\nbtn=Ancient|ghost||\nbtn=Anubis|ghost||\nbtn=Dust2|ghost||\nbtn=Train|ghost||\nbtn=Overpass|ghost||\ncmd=Any other map or workshop id|.map <name or id>\ncols=4\nbw=s\nclose=Back|#demo admin\nmouse=on"},
-      {"rounds", "id=rounds\nkind=Admin \xC2\xB7 replay\ntitle=Back to which round?\nbtn=Round 14|ghost|||7-6\nbtn=Round 13|ghost|||6-6\nbtn=Round 12|ghost|||6-5\nbtn=Round 11|ghost|||5-5\nbtn=Round 10|ghost|||4-5\nbtn=Round 9|ghost|||4-4\ncols=3\nbw=m\nclose=Back|#demo admin\nmouse=on"},
-      {"endwho", "id=endwho\ncolor=ban\nkind=Admin \xC2\xB7 end match\ntitle=Who won?\nbtn=Team A|ghost||#demo endconfirm\nbtn=Team B|ghost||#demo endconfirm\nbtn=No winner|ghost||#demo endconfirm\ncols=3\nbw=m\nclose=Back|#demo admin\nmouse=on"},
-      {"endconfirm", "id=end\ncolor=ban\nkind=Admin \xC2\xB7 end match\ntitle=Team A wins?\nsub=Ends the match now. No undo.\nbtn=End match|danger||#demo seriesresult\nbtn=Cancel|ghost||#demo endwho\nbw=m\nmouse=on"},
-      {"mapresult", "id=mapresult\ncolor=live\nkind=Map 1 \xC2\xB7 Dust2\ntitle=Team A wins the map\nsub=13 - 7\nhint=Next: Mirage"},
+      {"maps", "id=maps\nkind=change map\ntitle=Pick a map\nbtn=Mirage|ghost||\nbtn=Inferno|ghost||\nbtn=Nuke|ghost||\nbtn=Ancient|ghost||\nbtn=Anubis|ghost||\nbtn=Dust2|ghost||\nbtn=Train|ghost||\nbtn=Overpass|ghost||\ncmd=Any other map or workshop id|.map <name or id>\ncols=4\nbw=s\nclose=Back|#demo admin\nmouse=on"},
+      {"rounds", "id=rounds\nkind=replay\ntitle=Back to which round?\nbtn=Round 14|ghost|||7-6\nbtn=Round 13|ghost|||6-6\nbtn=Round 12|ghost|||6-5\nbtn=Round 11|ghost|||5-5\nbtn=Round 10|ghost|||4-5\nbtn=Round 9|ghost|||4-4\ncols=3\nbw=m\nclose=Back|#demo admin\nmouse=on"},
+      {"endwho", "id=endwho\ncolor=ban\nkind=end match\ntitle=Who won?\nbtn=Team A|ghost||#demo endconfirm\nbtn=Team B|ghost||#demo endconfirm\nbtn=No winner|ghost||#demo endconfirm\ncols=3\nbw=m\nclose=Back|#demo admin\nmouse=on"},
+      {"endconfirm", "id=end\ncolor=ban\nkind=end match\ntitle=Team A wins?\nsub=Ends the match now. No undo.\nbtn=End match|danger||#demo seriesresult\nbtn=Cancel|ghost||#demo endwho\nbw=m\nmouse=on"},
+      {"mapresult", "id=mapresult\ncolor=live\nkind=Map 1, Dust2\ntitle=Team A wins the map\nsub=13 - 7\nhint=Next: Mirage"},
       {"seriesresult", "id=seriesresult\ncolor=live\nkind=Series\ntitle=Team A wins the series\nsub=2 - 1"},
       {"mapvote", "id=mapvote\nkind=Map vote\ntitle=Next map?\ntimer=25\nbtn=Mirage|ghost||#demo off|3\nbtn=Inferno|ghost||#demo off|2\nbtn=Nuke|ghost||#demo off|1\nbtn=Ancient|ghost||#demo off|0\nbtn=Anubis|ghost||#demo off|2\nbtn=Dust2|ghost||#demo off|1\ncols=3\nbw=m\nmouse=on"},
       // The rest of the drafts (v1 "Every event" board): screens the match does not send yet.
@@ -1915,7 +1915,7 @@ std::string DevMenuSpec(int page) {
   page = std::clamp(page, 0, pages - 1);
   const int from = page * kDevPerPage;
   const int to = std::min(n, from + kDevPerPage);
-  std::string s = "id=dev\nkind=Dev \xC2\xB7 " + std::to_string(from + 1) + "-" + std::to_string(to) + " of " + std::to_string(n) +
+  std::string s = "id=dev\nkind=Dev " + std::to_string(from + 1) + "-" + std::to_string(to) + " of " + std::to_string(n) +
                   "\ntitle=Show a screen\n";
   for (int i = from; i < to; ++i)
     s += "btn=" + DevLabel(list[static_cast<size_t>(i)].first) + "|ghost||#devshow " + std::to_string(i) + "|" +

@@ -26,11 +26,11 @@
   "hud.loadout": "Utrustning",
   "end.ct_win": "CT vinner",
   "end.t_win": "T vinner",
-  "end.t_streak": "T vinner · {n} i rad",
+  "end.t_streak": "T vinner, {n} i rad",
   "end.instant": "Omedelbar desarmering",
   "end.retake_won": "Bombplatsen återtagen",
   "end.site_held": "Bombplatsen hölls",
-  "end.defused": "{name} desarmerade · {secs} s kvar",
+  "end.defused": "{name} desarmerade, {secs} s kvar",
   "end.defused_name": "{name} desarmerade",
   "end.bomb": "Bomben exploderade",
   "end.cts_dead": "Alla CT är döda",
@@ -39,6 +39,6 @@
   "end.scramble_one": "En till så blandas lagen",
   "best.title": "Bästa återtagarna",
   "best.kind": "{rounds} rundor",
-  "best.line": "{won} vunna · {kills} k",
+  "best.line": "{won} vunna, {kills} k",
   "best.ct_rate": "CT:s vinstandel"
 }

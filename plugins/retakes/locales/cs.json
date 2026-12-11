@@ -26,11 +26,11 @@
   "hud.loadout": "Vybavení",
   "end.ct_win": "Výhra CT",
   "end.t_win": "Výhra T",
-  "end.t_streak": "Výhra T · {n}× za sebou",
+  "end.t_streak": "Výhra T, {n}× za sebou",
   "end.instant": "Okamžité zneškodnění",
   "end.retake_won": "Místo získáno zpět",
   "end.site_held": "Místo ubráněno",
-  "end.defused": "{name} zneškodnil · rezerva {secs} s",
+  "end.defused": "{name} zneškodnil, rezerva {secs} s",
   "end.defused_name": "{name} zneškodnil",
   "end.bomb": "Bomba vybuchla",
   "end.cts_dead": "Všichni CT jsou mrtví",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Ještě jedna a týmy se zamíchají",
   "best.title": "Nejlepší v přetahované",
   "best.kind": "Kol: {rounds}",
-  "best.line": "{won} výher · {kills} k",
+  "best.line": "{won} výher, {kills} k",
   "best.ct_rate": "Úspěšnost CT"
 }

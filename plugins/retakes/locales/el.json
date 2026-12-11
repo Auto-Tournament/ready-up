@@ -26,11 +26,11 @@
   "hud.loadout": "Εξοπλισμός",
   "end.ct_win": "Νίκη CT",
   "end.t_win": "Νίκη T",
-  "end.t_streak": "Νίκη T · {n} στη σειρά",
+  "end.t_streak": "Νίκη T, {n} στη σειρά",
   "end.instant": "Άμεση εξουδετέρωση",
   "end.retake_won": "Η περιοχή ανακτήθηκε",
   "end.site_held": "Η περιοχή κρατήθηκε",
-  "end.defused": "Ο/Η {name} εξουδετέρωσε · {secs} δ περιθώριο",
+  "end.defused": "Ο/Η {name} εξουδετέρωσε, {secs} δ περιθώριο",
   "end.defused_name": "Ο/Η {name} εξουδετέρωσε",
   "end.bomb": "Η βόμβα εξερράγη",
   "end.cts_dead": "Όλοι οι CT είναι νεκροί",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Ακόμα μία και οι ομάδες ανακατεύονται",
   "best.title": "Κορυφαίοι στην ανακατάληψη",
   "best.kind": "Γύροι: {rounds}",
-  "best.line": "{won} νίκες · {kills} φόνοι",
+  "best.line": "{won} νίκες, {kills} φόνοι",
   "best.ct_rate": "Ποσοστό νικών CT"
 }

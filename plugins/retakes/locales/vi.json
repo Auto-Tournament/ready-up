@@ -26,11 +26,11 @@
   "hud.loadout": "Trang bị",
   "end.ct_win": "CT thắng",
   "end.t_win": "T thắng",
-  "end.t_streak": "T thắng · {n} hiệp liên tiếp",
+  "end.t_streak": "T thắng, {n} hiệp liên tiếp",
   "end.instant": "Gỡ bom tức thì",
   "end.retake_won": "Đã chiếm lại khu",
   "end.site_held": "Đã giữ được khu",
-  "end.defused": "{name} gỡ bom · còn {secs} giây",
+  "end.defused": "{name} gỡ bom, còn {secs} giây",
   "end.defused_name": "{name} gỡ bom",
   "end.bomb": "Bom đã nổ",
   "end.cts_dead": "Toàn bộ CT đã chết",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Thêm một hiệp nữa là xáo đội",
   "best.title": "Người chiếm lại giỏi nhất",
   "best.kind": "{rounds} hiệp",
-  "best.line": "{won} thắng · {kills} hạ",
+  "best.line": "{won} thắng, {kills} hạ",
   "best.ct_rate": "Tỉ lệ thắng CT"
 }

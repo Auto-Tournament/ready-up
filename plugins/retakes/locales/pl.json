@@ -26,11 +26,11 @@
   "hud.loadout": "Wyposażenie",
   "end.ct_win": "Wygrana CT",
   "end.t_win": "Wygrana T",
-  "end.t_streak": "Wygrana T · {n} z rzędu",
+  "end.t_streak": "Wygrana T, {n} z rzędu",
   "end.instant": "Natychmiastowe rozbrojenie",
   "end.retake_won": "Strefa odbita",
   "end.site_held": "Strefa utrzymana",
-  "end.defused": "{name} rozbroił(a) · zapas {secs} s",
+  "end.defused": "{name} rozbroił(a), zapas {secs} s",
   "end.defused_name": "{name} rozbroił(a)",
   "end.bomb": "Bomba wybuchła",
   "end.cts_dead": "Wszyscy CT nie żyją",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Jeszcze jedna i drużyny zostaną przetasowane",
   "best.title": "Najlepsi w odbijaniu",
   "best.kind": "Rundy: {rounds}",
-  "best.line": "{won} wygr. · {kills} zab.",
+  "best.line": "{won} wygr., {kills} zab.",
   "best.ct_rate": "Skuteczność CT"
 }

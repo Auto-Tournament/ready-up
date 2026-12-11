@@ -123,13 +123,6 @@
 <Label id="at_d4_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d4_hp" class="at-dhp" text="{s:text}" hittest="false" />
 </Panel>
-<Panel id="at_dmoney" class="at-dmoney gone" hittest="false">
-<Label id="at_dm_k" class="at-dmk" text="{s:text}" hittest="false" />
-<Label id="at_dm_e" class="at-dme" text="{s:text}" hittest="false" />
-<Label id="at_dm_s" class="at-dms" text="{s:text}" hittest="false" />
-<Panel class="at-dmgap" hittest="false" />
-<Label id="at_dm_n" class="at-dmn" text="{s:text}" hittest="false" />
-</Panel>
 </Panel>
 <Panel class="at-body at-bar" hittest="false">
 <Panel class="at-segs" hittest="false">

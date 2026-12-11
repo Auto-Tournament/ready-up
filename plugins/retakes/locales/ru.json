@@ -26,11 +26,11 @@
   "hud.loadout": "Снаряжение",
   "end.ct_win": "Победа CT",
   "end.t_win": "Победа T",
-  "end.t_streak": "Победа T · {n} подряд",
+  "end.t_streak": "Победа T, {n} подряд",
   "end.instant": "Мгновенное разминирование",
   "end.retake_won": "Точка зачищена",
   "end.site_held": "Точка удержана",
-  "end.defused": "{name} разминировал(а) · запас {secs} с",
+  "end.defused": "{name} разминировал(а), запас {secs} с",
   "end.defused_name": "{name} разминировал(а)",
   "end.bomb": "Бомба взорвалась",
   "end.cts_dead": "Все CT мертвы",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Ещё одна — и команды перемешаются",
   "best.title": "Лучшие на зачистке",
   "best.kind": "Раундов: {rounds}",
-  "best.line": "{won} побед · {kills} уб.",
+  "best.line": "{won} побед, {kills} уб.",
   "best.ct_rate": "Победы CT"
 }

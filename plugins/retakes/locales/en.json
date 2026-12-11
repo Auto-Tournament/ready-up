@@ -26,11 +26,11 @@
   "hud.loadout": "Loadout",
   "end.ct_win": "CT win",
   "end.t_win": "T win",
-  "end.t_streak": "T win · {n} in a row",
+  "end.t_streak": "T win, {n} in a row",
   "end.instant": "Instant defuse",
   "end.retake_won": "Retake won",
   "end.site_held": "Site held",
-  "end.defused": "{name} defused · {secs} s to spare",
+  "end.defused": "{name} defused, {secs} s to spare",
   "end.defused_name": "{name} defused",
   "end.bomb": "The bomb went off",
   "end.cts_dead": "Every CT is dead",
@@ -39,6 +39,6 @@
   "end.scramble_one": "One more and teams scramble",
   "best.title": "Best retakers",
   "best.kind": "{rounds} rounds",
-  "best.line": "{won} won · {kills} k",
+  "best.line": "{won} won, {kills} k",
   "best.ct_rate": "CT win rate"
 }

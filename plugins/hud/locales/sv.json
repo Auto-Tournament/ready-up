@@ -1,6 +1,6 @@
 {
   "menu.none": "Det finns ingen meny på den här servern just nu.",
-  "menu.chat_help": "Kommandon: .r redo · .p teknisk paus · .tac timeout · .gg ge upp · .admin kalla på admin · .hud HUD",
+  "menu.chat_help": "Kommandon: .r redo, .p teknisk paus, .tac timeout, .gg ge upp, .admin kalla på admin, .hud HUD",
   "hud.now_off": "HUD av: Ready Up skriver till dig i chatten. .hud slår på den igen.",
   "hud.now_on": "HUD på.",
   "hud.outdated": "HUD:en är inaktuell. Klicka på ? på plattformen och välj HUD.",

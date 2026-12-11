@@ -26,11 +26,11 @@
   "hud.loadout": "Ekipman",
   "end.ct_win": "CT kazandı",
   "end.t_win": "T kazandı",
-  "end.t_streak": "T kazandı · üst üste {n}",
+  "end.t_streak": "T kazandı, üst üste {n}",
   "end.instant": "Anında imha",
   "end.retake_won": "Alan geri alındı",
   "end.site_held": "Alan korundu",
-  "end.defused": "{name} imha etti · {secs} sn kaldı",
+  "end.defused": "{name} imha etti, {secs} sn kaldı",
   "end.defused_name": "{name} imha etti",
   "end.bomb": "Bomba patladı",
   "end.cts_dead": "Tüm CT'ler öldü",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Bir tane daha ve takımlar karışır",
   "best.title": "En iyi geri alanlar",
   "best.kind": "{rounds} raunt",
-  "best.line": "{won} galibiyet · {kills} leş",
+  "best.line": "{won} galibiyet, {kills} leş",
   "best.ct_rate": "CT kazanma oranı"
 }

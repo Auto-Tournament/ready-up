@@ -708,7 +708,7 @@ std::string MenuSpec(int slot, uint64_t steamid64) {
       break;
     }
   }
-  const std::string kindLine = "kind=" + MenuText(mode + " \xC2\xB7 " + g.map) + "\n";
+  const std::string kindLine = "kind=" + MenuText(mode + ", " + g.map) + "\n";
   if (g_menuPage[slot] == "top") {
     std::string s = "id=move-top\n" + kindLine + "title=" + MenuText(T(slot, "menu.top")) + "\nsub=" + MenuText(best) + "\n";
     for (size_t i = 0; i < all.size() && i < 5; ++i) {

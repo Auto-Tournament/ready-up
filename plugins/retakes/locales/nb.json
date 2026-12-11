@@ -26,11 +26,11 @@
   "hud.loadout": "Oppakning",
   "end.ct_win": "CT vinner",
   "end.t_win": "T vinner",
-  "end.t_streak": "T vinner · {n} på rad",
+  "end.t_streak": "T vinner, {n} på rad",
   "end.instant": "Umiddelbar desarmering",
   "end.retake_won": "Området tatt tilbake",
   "end.site_held": "Området holdt",
-  "end.defused": "{name} desarmerte · {secs} s til gode",
+  "end.defused": "{name} desarmerte, {secs} s til gode",
   "end.defused_name": "{name} desarmerte",
   "end.bomb": "Bomben gikk av",
   "end.cts_dead": "Alle CT er døde",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Én til, så stokkes lagene",
   "best.title": "Beste motangripere",
   "best.kind": "{rounds} runder",
-  "best.line": "{won} vunnet · {kills} k",
+  "best.line": "{won} vunnet, {kills} k",
   "best.ct_rate": "CT-vinnerandel"
 }

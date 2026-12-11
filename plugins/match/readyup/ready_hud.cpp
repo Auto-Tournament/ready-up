@@ -273,7 +273,7 @@ static std::string ReadySpec(const Board& b, uint64_t viewer, const std::string&
   // waited for the welcome to end, which starts over at every respawn, so in warmup it stayed big
   // (2026-11-07).
   if (ok && !btn.empty()) {
-    s += L("id", "ready") + L("kind", T(lang, "spec.kind_ready") + " \xC2\xB7 " + count) + L("size", "mini") + btn + L("bw", "s") + L("mouse", "b") + L("hold", "1");
+    s += L("id", "ready") + L("kind", T(lang, "spec.kind_ready") + " " + count) + L("size", "mini") + btn + L("bw", "s") + L("mouse", "b") + L("hold", "1");
     return s;
   }
   // The team dots already say who is ready; the count only stands in when there are none (Miller).

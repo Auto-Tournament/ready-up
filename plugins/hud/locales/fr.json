@@ -1,6 +1,6 @@
 {
   "menu.none": "Pas de menu sur ce serveur pour le moment.",
-  "menu.chat_help": "Commandes : .r prêt · .p pause technique · .tac temps mort · .gg abandonner · .admin appeler un admin · .hud HUD",
+  "menu.chat_help": "Commandes : .r prêt, .p pause technique, .tac temps mort, .gg abandonner, .admin appeler un admin, .hud HUD",
   "hud.now_off": "HUD désactivé : Ready Up vous écrit dans le chat. .hud le réactive.",
   "hud.now_on": "HUD activé.",
   "hud.outdated": "HUD obsolète. Sur la plateforme, clique sur ? puis choisis HUD.",

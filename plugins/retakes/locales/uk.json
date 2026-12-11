@@ -26,11 +26,11 @@
   "hud.loadout": "Спорядження",
   "end.ct_win": "Перемога CT",
   "end.t_win": "Перемога T",
-  "end.t_streak": "Перемога T · {n} поспіль",
+  "end.t_streak": "Перемога T, {n} поспіль",
   "end.instant": "Миттєве знешкодження",
   "end.retake_won": "Точку перехоплено",
   "end.site_held": "Точку втримано",
-  "end.defused": "{name} знешкодив(ла) · запас {secs} с",
+  "end.defused": "{name} знешкодив(ла), запас {secs} с",
   "end.defused_name": "{name} знешкодив(ла)",
   "end.bomb": "Бомба вибухнула",
   "end.cts_dead": "Усі CT мертві",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Ще одна — і команди перемішаються",
   "best.title": "Найкращі в перехопленні",
   "best.kind": "Раундів: {rounds}",
-  "best.line": "{won} перемог · {kills} вбив.",
+  "best.line": "{won} перемог, {kills} вбив.",
   "best.ct_rate": "Перемоги CT"
 }

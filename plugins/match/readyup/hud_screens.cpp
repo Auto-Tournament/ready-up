@@ -120,13 +120,13 @@ std::string MenuSpec(const Menu& m, int csTeam, const std::string& lang) {
     if (admin) s += Btn(T("menu.admin"), "ghost", "", "#menu admin");
     s += Line("cols", "3") + Line("bw", "m");
   } else if (m.which == "votes") {
-    s = Line("id", "votes") + Line("kind", T("menu.help") + " \xC2\xB7 " + T("menu.votes_lc")) + Line("title", T("menu.start_vote"));
+    s = Line("id", "votes") + Line("kind", T("menu.votes_lc")) + Line("title", T("menu.start_vote"));
     s += Btn(T("menu.give_up"), "danger", "", ".gg") + Btn(T("menu.replay_round"), "ghost", "", ".stop") + Btn(T("menu.timeout"), "ghost", "", ".tac");
     return s + Line("cols", "3") + Line("bw", "m") + back;
   } else if (m.which == "info") {
     const auto ctx = WebhookGetMatchContext();
     const auto ms = MatchStateGet();
-    s = Line("id", "info") + Line("kind", T("menu.help") + " \xC2\xB7 " + T("menu.match_lc"));
+    s = Line("id", "info") + Line("kind", T("menu.match_lc"));
     if (ctx) {
       s += Line("title", HudSpecText(TeamName(WebhookTeam::Team1, lang) + " vs " + TeamName(WebhookTeam::Team2, lang)));
       const int maps = std::max(1, ctx->num_maps);
@@ -142,7 +142,7 @@ std::string MenuSpec(const Menu& m, int csTeam, const std::string& lang) {
     if (!Warmup()) s += Line("line", T("menu.score") + "|" + std::to_string(ms.team1_score) + " - " + std::to_string(ms.team2_score));
     return s + back;
   } else if (m.which == "cmds") {
-    s = Line("id", "cmds") + Line("kind", T("menu.help") + " \xC2\xB7 " + T("menu.commands_lc")) + Line("title", T("menu.prefer_typing"));
+    s = Line("id", "cmds") + Line("kind", T("menu.commands_lc")) + Line("title", T("menu.prefer_typing"));
     s += Line("line", T("menu.ready") + "|.r") + Line("line", T("menu.tech_pause") + "|.p") + Line("line", T("menu.timeout") + "|.tac") +
          Line("line", T("menu.give_up") + "|.gg") + Line("line", T("menu.call_admin") + "|.admin");
     return s + back;
@@ -155,7 +155,7 @@ std::string MenuSpec(const Menu& m, int csTeam, const std::string& lang) {
     if (SkinsHere()) s += Btn(T("menu.skins"), "ghost", "", ".skins");
     s += Line("cols", "4") + Line("bw", "m");
   } else if (m.which == "maps" && admin) {
-    s = Line("id", "maps") + Line("kind", T("menu.admin") + " \xC2\xB7 " + T("menu.change_map_lc")) + Line("title", T("menu.pick_map"));
+    s = Line("id", "maps") + Line("kind", T("menu.change_map_lc")) + Line("title", T("menu.pick_map"));
     for (const char* map : {"mirage", "inferno", "nuke", "ancient", "anubis", "dust2", "train", "overpass"}) {
       s += Btn(MapLabel(map), "ghost", "", std::string(".map de_") + map);
     }
@@ -164,7 +164,7 @@ std::string MenuSpec(const Menu& m, int csTeam, const std::string& lang) {
   } else if (m.which == "rounds" && admin) {
     const auto ms = MatchStateGet();
     const int cur = std::max(1, ms.team1_score + ms.team2_score + 1);
-    s = Line("id", "rounds") + Line("kind", T("menu.admin") + " \xC2\xB7 " + T("menu.replay_lc")) + Line("title", T("menu.which_round"));
+    s = Line("id", "rounds") + Line("kind", T("menu.replay_lc")) + Line("title", T("menu.which_round"));
     // Each round with the score it starts at: people remember "it was 7-6", not "round 14".
     std::vector<stats::RoundSummary> played;
     {
@@ -185,14 +185,14 @@ std::string MenuSpec(const Menu& m, int csTeam, const std::string& lang) {
     }
     return s + Line("cols", "3") + Line("bw", "m") + adminBack;
   } else if (m.which == "endwho" && admin) {
-    s = Line("id", "endwho") + Line("color", "ban") + Line("kind", T("menu.admin") + " \xC2\xB7 " + T("menu.end_match_lc")) + Line("title", T("menu.who_won"));
+    s = Line("id", "endwho") + Line("color", "ban") + Line("kind", T("menu.end_match_lc")) + Line("title", T("menu.who_won"));
     s += Btn(TeamName(WebhookTeam::Team1, lang), "ghost", "", "#menu end:team1") + Btn(TeamName(WebhookTeam::Team2, lang), "ghost", "", "#menu end:team2");
     s += Btn(T("menu.no_winner"), "ghost", "", "#menu end:none");
     return s + Line("cols", "3") + Line("bw", "m") + adminBack;
   } else if (m.which.rfind("end:", 0) == 0 && admin) {
     const std::string w = m.which.substr(4);
     const std::string title = w == "none" ? T("menu.end_no_winner") : T("menu.team_wins_q", {{"team", TeamName(w == "team1" ? WebhookTeam::Team1 : WebhookTeam::Team2, lang)}});
-    s = Line("id", "end") + Line("color", "ban") + Line("kind", T("menu.admin") + " \xC2\xB7 " + T("menu.end_match_lc")) + Line("title", HudSpecText(title)) +
+    s = Line("id", "end") + Line("color", "ban") + Line("kind", T("menu.end_match_lc")) + Line("title", HudSpecText(title)) +
         Line("sub", T("menu.ends_now"));
     s += Btn(T("menu.end_match"), "danger", "", ".endmatch " + w) + Btn(T("menu.cancel"), "ghost", "", "#menu endwho");
     return s + Line("bw", "m") + Line("mouse", "on");
