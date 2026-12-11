@@ -98,30 +98,35 @@
 <Label id="at_d0_given" class="at-dnum at-given" text="{s:text}" hittest="false" />
 <Label id="at_d0_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d0_hp" class="at-dhp" text="{s:text}" hittest="false" />
+<Panel class="at-dkill" hittest="false" />
 </Panel>
 <Panel id="at_d1" class="at-drow" hittest="false">
 <Label id="at_d1_name" class="at-dname" text="{s:text}" hittest="false" />
 <Label id="at_d1_given" class="at-dnum at-given" text="{s:text}" hittest="false" />
 <Label id="at_d1_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d1_hp" class="at-dhp" text="{s:text}" hittest="false" />
+<Panel class="at-dkill" hittest="false" />
 </Panel>
 <Panel id="at_d2" class="at-drow" hittest="false">
 <Label id="at_d2_name" class="at-dname" text="{s:text}" hittest="false" />
 <Label id="at_d2_given" class="at-dnum at-given" text="{s:text}" hittest="false" />
 <Label id="at_d2_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d2_hp" class="at-dhp" text="{s:text}" hittest="false" />
+<Panel class="at-dkill" hittest="false" />
 </Panel>
 <Panel id="at_d3" class="at-drow" hittest="false">
 <Label id="at_d3_name" class="at-dname" text="{s:text}" hittest="false" />
 <Label id="at_d3_given" class="at-dnum at-given" text="{s:text}" hittest="false" />
 <Label id="at_d3_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d3_hp" class="at-dhp" text="{s:text}" hittest="false" />
+<Panel class="at-dkill" hittest="false" />
 </Panel>
 <Panel id="at_d4" class="at-drow" hittest="false">
 <Label id="at_d4_name" class="at-dname" text="{s:text}" hittest="false" />
 <Label id="at_d4_given" class="at-dnum at-given" text="{s:text}" hittest="false" />
 <Label id="at_d4_taken" class="at-dnum at-taken" text="{s:text}" hittest="false" />
 <Label id="at_d4_hp" class="at-dhp" text="{s:text}" hittest="false" />
+<Panel class="at-dkill" hittest="false" />
 </Panel>
 </Panel>
 <Panel class="at-body at-bar" hittest="false">

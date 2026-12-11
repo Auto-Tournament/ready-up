@@ -29,8 +29,13 @@ class DamageLedger {
   // ticks is six hits. CS2's own damage report counts fewer for fire, which Sivert found is CS2
   // under-counting (2026-11-26; one hit per fire from 2026-11-24 to 2026-11-26).
   void OnHurt(int attacker, int victim, int dmgHealth, int healthAfter);
-  // player_death: the victim has 0 hp for the report.
-  void OnDeath(int victim);
+  // player_death: the victim has 0 hp for the report. attacker: who got the kill (< 0 or the
+  // victim: nobody, e.g. the world or a suicide); headshot: CS2's flag on the event.
+  void OnDeath(int victim, int attacker = -1, bool headshot = false);
+  // Who killed `victim` this round (-1: alive, or nobody got the kill).
+  int KilledBy(int victim) const;
+  // The kill on `victim` was a headshot.
+  bool Headshot(int victim) const;
 
   // Health left this round (100 if never hurt).
   int Health(int key) const;
@@ -48,6 +53,7 @@ class DamageLedger {
   std::map<std::pair<int, int>, Pair> dealt_;  // (attacker, victim)
   std::map<int, Pair> self_;   // victim -> own / world damage
   std::map<int, int> taken_;   // victim -> all health lost
+  std::map<int, std::pair<int, bool>> killer_;  // victim -> (attacker, headshot)
 };
 
 struct DamageParticipant {
