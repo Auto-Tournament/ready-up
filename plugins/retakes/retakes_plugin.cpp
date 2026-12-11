@@ -588,7 +588,7 @@ std::string QueueSpec(int slot, int place) {
 std::string BestSpec(int slot) {
   std::vector<retakes::MapStat> all;
   for (const auto& kv : g.stats) all.push_back(kv.second);
-  std::string spec = "id=retakes-best\nwhere=card\ncls=sharp\nkind=" + g.map + " · " +
+  std::string spec = "id=retakes-best\nwhere=card\ncls=sharp\nkind=" + g.map + ", " +
                      Tr(slot, "best.kind", {{"rounds", std::to_string(g.rounds)}}) + "\ntitle=" +
                      Tr(slot, "best.title") + "\n";
   int n = 0;

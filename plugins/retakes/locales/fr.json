@@ -26,11 +26,11 @@
   "hud.loadout": "Équipement",
   "end.ct_win": "Victoire CT",
   "end.t_win": "Victoire T",
-  "end.t_streak": "Victoire T · {n} d'affilée",
+  "end.t_streak": "Victoire T, {n} d'affilée",
   "end.instant": "Désamorçage instantané",
   "end.retake_won": "Site repris",
   "end.site_held": "Site tenu",
-  "end.defused": "{name} a désamorcé · {secs} s de marge",
+  "end.defused": "{name} a désamorcé, {secs} s de marge",
   "end.defused_name": "{name} a désamorcé",
   "end.bomb": "La bombe a explosé",
   "end.cts_dead": "Tous les CT sont morts",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Encore une et les équipes sont mélangées",
   "best.title": "Meilleurs repreneurs",
   "best.kind": "{rounds} manches",
-  "best.line": "{won} gagnées · {kills} k",
+  "best.line": "{won} gagnées, {kills} k",
   "best.ct_rate": "Taux de victoire CT"
 }

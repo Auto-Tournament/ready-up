@@ -26,11 +26,11 @@
   "hud.loadout": "Varustus",
   "end.ct_win": "CT voittaa",
   "end.t_win": "T voittaa",
-  "end.t_streak": "T voittaa · {n} putkeen",
+  "end.t_streak": "T voittaa, {n} putkeen",
   "end.instant": "Välitön purku",
   "end.retake_won": "Alue vallattu takaisin",
   "end.site_held": "Alue pidetty",
-  "end.defused": "{name} purki · {secs} s varaa",
+  "end.defused": "{name} purki, {secs} s varaa",
   "end.defused_name": "{name} purki",
   "end.bomb": "Pommi räjähti",
   "end.cts_dead": "Kaikki CT:t ovat kuolleet",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Vielä yksi, niin joukkueet sekoitetaan",
   "best.title": "Parhaat takaisinvaltaajat",
   "best.kind": "Eriä: {rounds}",
-  "best.line": "{won} voittoa · {kills} tappoa",
+  "best.line": "{won} voittoa, {kills} tappoa",
   "best.ct_rate": "CT:n voitto-osuus"
 }

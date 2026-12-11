@@ -26,11 +26,11 @@
   "hud.loadout": "Udstyr",
   "end.ct_win": "CT vinder",
   "end.t_win": "T vinder",
-  "end.t_streak": "T vinder · {n} i træk",
+  "end.t_streak": "T vinder, {n} i træk",
   "end.instant": "Øjeblikkelig desarmering",
   "end.retake_won": "Lokaliteten genindtaget",
   "end.site_held": "Lokaliteten holdt",
-  "end.defused": "{name} desarmerede · {secs} s tilbage",
+  "end.defused": "{name} desarmerede, {secs} s tilbage",
   "end.defused_name": "{name} desarmerede",
   "end.bomb": "Bomben sprang",
   "end.cts_dead": "Alle CT er døde",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Én til, og holdene blandes",
   "best.title": "Bedste genindtagere",
   "best.kind": "{rounds} runder",
-  "best.line": "{won} vundet · {kills} k",
+  "best.line": "{won} vundet, {kills} k",
   "best.ct_rate": "CT-sejrsrate"
 }

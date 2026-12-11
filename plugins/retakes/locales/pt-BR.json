@@ -26,11 +26,11 @@
   "hud.loadout": "Equipamento",
   "end.ct_win": "Vitória CT",
   "end.t_win": "Vitória T",
-  "end.t_streak": "Vitória T · {n} seguidas",
+  "end.t_streak": "Vitória T, {n} seguidas",
   "end.instant": "Desarme instantâneo",
   "end.retake_won": "Alvo retomado",
   "end.site_held": "Alvo defendido",
-  "end.defused": "{name} desarmou · sobraram {secs} s",
+  "end.defused": "{name} desarmou, sobraram {secs} s",
   "end.defused_name": "{name} desarmou",
   "end.bomb": "A bomba explodiu",
   "end.cts_dead": "Todos os CT morreram",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Mais uma e os times são embaralhados",
   "best.title": "Melhores na retomada",
   "best.kind": "{rounds} rodadas",
-  "best.line": "{won} vitórias · {kills} abates",
+  "best.line": "{won} vitórias, {kills} abates",
   "best.ct_rate": "Vitórias CT"
 }

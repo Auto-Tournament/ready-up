@@ -26,11 +26,11 @@
   "hud.loadout": "Uitrusting",
   "end.ct_win": "CT wint",
   "end.t_win": "T wint",
-  "end.t_streak": "T wint · {n} op rij",
+  "end.t_streak": "T wint, {n} op rij",
   "end.instant": "Direct ontmanteld",
   "end.retake_won": "Locatie heroverd",
   "end.site_held": "Locatie verdedigd",
-  "end.defused": "{name} ontmantelde · {secs} s over",
+  "end.defused": "{name} ontmantelde, {secs} s over",
   "end.defused_name": "{name} ontmantelde",
   "end.bomb": "De bom is ontploft",
   "end.cts_dead": "Alle CT's zijn dood",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Nog één en de teams worden gehusseld",
   "best.title": "Beste heroveraars",
   "best.kind": "{rounds} rondes",
-  "best.line": "{won} gewonnen · {kills} k",
+  "best.line": "{won} gewonnen, {kills} k",
   "best.ct_rate": "CT-winstpercentage"
 }

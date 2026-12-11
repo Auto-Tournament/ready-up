@@ -26,11 +26,11 @@
   "hud.loadout": "Assetto",
   "end.ct_win": "Vittoria CT",
   "end.t_win": "Vittoria T",
-  "end.t_streak": "Vittoria T · {n} di fila",
+  "end.t_streak": "Vittoria T, {n} di fila",
   "end.instant": "Disinnesco istantaneo",
   "end.retake_won": "Sito riconquistato",
   "end.site_held": "Sito difeso",
-  "end.defused": "{name} ha disinnescato · {secs} s di margine",
+  "end.defused": "{name} ha disinnescato, {secs} s di margine",
   "end.defused_name": "{name} ha disinnescato",
   "end.bomb": "La bomba è esplosa",
   "end.cts_dead": "Tutti i CT sono morti",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Un'altra e le squadre si mescolano",
   "best.title": "Migliori nella riconquista",
   "best.kind": "{rounds} round",
-  "best.line": "{won} vinti · {kills} uccisioni",
+  "best.line": "{won} vinti, {kills} uccisioni",
   "best.ct_rate": "Vittorie CT"
 }

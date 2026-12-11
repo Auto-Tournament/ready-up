@@ -26,11 +26,11 @@
   "hud.loadout": "Ausrüstung",
   "end.ct_win": "CT-Sieg",
   "end.t_win": "T-Sieg",
-  "end.t_streak": "T-Sieg · {n} in Folge",
+  "end.t_streak": "T-Sieg, {n} in Folge",
   "end.instant": "Sofort entschärft",
   "end.retake_won": "Zurückerobert",
   "end.site_held": "Bombenort gehalten",
-  "end.defused": "{name} hat entschärft · {secs} s übrig",
+  "end.defused": "{name} hat entschärft, {secs} s übrig",
   "end.defused_name": "{name} hat entschärft",
   "end.bomb": "Die Bombe ist explodiert",
   "end.cts_dead": "Alle CTs sind tot",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Noch einer, dann werden die Teams gemischt",
   "best.title": "Beste Rückeroberer",
   "best.kind": "{rounds} Runden",
-  "best.line": "{won} gewonnen · {kills} K",
+  "best.line": "{won} gewonnen, {kills} K",
   "best.ct_rate": "CT-Siegquote"
 }

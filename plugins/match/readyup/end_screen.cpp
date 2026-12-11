@@ -145,7 +145,7 @@ EndScreenData BuildEndScreenData(const EndScreenInfo& info) {
     out.rounds.push_back(r);
     ++n;
   }
-  const char* dot = " \xC2\xB7 ";
+  const char* dot = ", ";
   out.sides1 = "T " + std::to_string(st.team1.score_t) + dot + "CT " + std::to_string(st.team1.score_ct);
   out.sides2 = "T " + std::to_string(st.team2.score_t) + dot + "CT " + std::to_string(st.team2.score_ct);
   return out;

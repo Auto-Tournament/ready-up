@@ -1,6 +1,6 @@
 {
   "menu.none": "Server ini sedang tidak punya menu.",
-  "menu.chat_help": "Perintah: .r siap · .p jeda teknis · .tac timeout · .gg menyerah · .admin panggil admin · .hud HUD",
+  "menu.chat_help": "Perintah: .r siap, .p jeda teknis, .tac timeout, .gg menyerah, .admin panggil admin, .hud HUD",
   "hud.now_off": "HUD mati: Ready Up memakai chat untukmu. .hud menyalakannya lagi.",
   "hud.now_on": "HUD nyala.",
   "hud.outdated": "HUD sudah usang. Di platform, klik ? lalu pilih HUD.",

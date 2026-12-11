@@ -26,11 +26,11 @@
   "hud.loadout": "로드아웃",
   "end.ct_win": "CT 승리",
   "end.t_win": "T 승리",
-  "end.t_streak": "T 승리 · {n}연승",
+  "end.t_streak": "T 승리, {n}연승",
   "end.instant": "즉시 해체",
   "end.retake_won": "탈환 성공",
   "end.site_held": "방어 성공",
-  "end.defused": "{name} 해체 · {secs}초 남음",
+  "end.defused": "{name} 해체, {secs}초 남음",
   "end.defused_name": "{name} 해체",
   "end.bomb": "폭탄이 폭발했습니다",
   "end.cts_dead": "CT 전멸",
@@ -39,6 +39,6 @@
   "end.scramble_one": "한 번 더 이기면 팀 재편성",
   "best.title": "최고의 탈환자",
   "best.kind": "{rounds}라운드",
-  "best.line": "{won}승 · {kills}킬",
+  "best.line": "{won}승, {kills}킬",
   "best.ct_rate": "CT 승률"
 }

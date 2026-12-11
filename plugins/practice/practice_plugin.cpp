@@ -2063,7 +2063,7 @@ std::string MenuSpec(int slot, uint64_t steamid64) {
   const std::string map = MenuText(CurrentMap());
   auto L = [slot](const char* key, const readyup::i18n::Args& args = {}) { return MenuText(T(slot, key, args)); };
   auto B = [&](const char* key, const char* tone, const std::string& cmd) { return MenuBtn(T(slot, key), tone, cmd); };
-  auto kind = [&](const std::string& what) { return "kind=" + L("pm.practice") + " \xC2\xB7 " + MenuText(what) + "\n"; };
+  auto kind = [&](const std::string& what) { return "kind=" + MenuText(what) + "\n"; };
   const std::string back = "close=" + L("pm.back") + "|#home\nmouse=on\n";
   std::string s;
   if (m.page == "bots") {

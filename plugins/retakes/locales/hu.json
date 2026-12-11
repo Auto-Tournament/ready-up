@@ -26,11 +26,11 @@
   "hud.loadout": "Felszerelés",
   "end.ct_win": "CT-győzelem",
   "end.t_win": "T-győzelem",
-  "end.t_streak": "T-győzelem · {n} sorozatban",
+  "end.t_streak": "T-győzelem, {n} sorozatban",
   "end.instant": "Azonnali hatástalanítás",
   "end.retake_won": "Visszafoglalva",
   "end.site_held": "Bombahely megtartva",
-  "end.defused": "{name} hatástalanította · {secs} mp maradt",
+  "end.defused": "{name} hatástalanította, {secs} mp maradt",
   "end.defused_name": "{name} hatástalanította",
   "end.bomb": "A bomba felrobbant",
   "end.cts_dead": "Minden CT halott",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Még egy, és összekeverjük a csapatokat",
   "best.title": "Legjobb visszafoglalók",
   "best.kind": "Körök: {rounds}",
-  "best.line": "{won} győzelem · {kills} ölés",
+  "best.line": "{won} győzelem, {kills} ölés",
   "best.ct_rate": "CT győzelmi arány"
 }

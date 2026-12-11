@@ -26,11 +26,11 @@
   "hud.loadout": "Снаряжение",
   "end.ct_win": "Победа за CT",
   "end.t_win": "Победа за T",
-  "end.t_streak": "Победа за T · {n} поред",
+  "end.t_streak": "Победа за T, {n} поред",
   "end.instant": "Мигновено обезвреждане",
   "end.retake_won": "Зоната е превзета",
   "end.site_held": "Зоната е удържана",
-  "end.defused": "{name} обезвреди · {secs} с резерв",
+  "end.defused": "{name} обезвреди, {secs} с резерв",
   "end.defused_name": "{name} обезвреди",
   "end.bomb": "Бомбата избухна",
   "end.cts_dead": "Всички CT са мъртви",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Още една и отборите се разбъркват",
   "best.title": "Най-добри в превземането",
   "best.kind": "Рундове: {rounds}",
-  "best.line": "{won} победи · {kills} уб.",
+  "best.line": "{won} победи, {kills} уб.",
   "best.ct_rate": "Победи на CT"
 }

@@ -234,8 +234,8 @@ std::string DetailSpec(const Item& it, bool pending, const Text& tr, int cooldow
   s += "drawer.title=" + Line(it.name.empty() ? it.weaponName : it.name) + "\n";
   std::string sub;
   if (it.wear >= 0) sub = WearName(it.wear) + " " + Fmt("%.3f", it.wear);
-  if (it.pattern >= 0) sub += (sub.empty() ? "" : " \xC2\xB7 ") + tr("inv.pattern", {{"n", std::to_string(it.pattern)}});
-  if (it.stattrak >= 0) sub += (sub.empty() ? "" : " \xC2\xB7 ") + tr("inv.stattrak", {{"n", std::to_string(it.stattrak)}});
+  if (it.pattern >= 0) sub += (sub.empty() ? "" : ", ") + tr("inv.pattern", {{"n", std::to_string(it.pattern)}});
+  if (it.stattrak >= 0) sub += (sub.empty() ? "" : ", ") + tr("inv.stattrak", {{"n", std::to_string(it.stattrak)}});
   if (!sub.empty()) s += "drawer.sub=" + Clean(sub) + "\n";
   if (!it.source.empty()) s += "drawer.line=" + Clean(tr("inv.from", {})) + "|" + Clean(it.source) + "\n";
   const std::string id = std::to_string(it.id);

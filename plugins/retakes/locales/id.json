@@ -26,11 +26,11 @@
   "hud.loadout": "Perlengkapan",
   "end.ct_win": "CT menang",
   "end.t_win": "T menang",
-  "end.t_streak": "T menang · {n} beruntun",
+  "end.t_streak": "T menang, {n} beruntun",
   "end.instant": "Penjinakan instan",
   "end.retake_won": "Site direbut kembali",
   "end.site_held": "Site bertahan",
-  "end.defused": "{name} menjinakkan · sisa {secs} dtk",
+  "end.defused": "{name} menjinakkan, sisa {secs} dtk",
   "end.defused_name": "{name} menjinakkan",
   "end.bomb": "Bom meledak",
   "end.cts_dead": "Semua CT tewas",
@@ -39,6 +39,6 @@
   "end.scramble_one": "Satu lagi dan tim diacak",
   "best.title": "Perebut terbaik",
   "best.kind": "{rounds} ronde",
-  "best.line": "{won} menang · {kills} kill",
+  "best.line": "{won} menang, {kills} kill",
   "best.ct_rate": "Rasio menang CT"
 }
