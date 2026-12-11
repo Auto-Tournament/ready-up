@@ -37,7 +37,7 @@ static void TestTable() {
     CHECK(st::ConsoleName(s) == std::string("ru_") + s.name);
     CHECK(st::Find(st::ConsoleName(s)) == &s && st::Find(s.name) == &s);
   }
-  CHECK(st::Table().size() == 14);
+  CHECK(st::Table().size() == 15);
   // hostname_idle: the scoreboard's header with no match name (server.config.hostname_idle).
   CHECK(st::Find("hostname_idle") && st::Find("hostname_idle")->kind == st::Kind::Str &&
         std::string(st::Find("hostname_idle")->builtin).empty());

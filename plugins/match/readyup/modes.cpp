@@ -3,6 +3,7 @@
 
 #include "readyup/coach.h"
 #include "readyup/scrim_flow.h"
+#include "readyup/server_settings.h"
 
 #include "readyup/map_names.h"
 #include "readyup/demo_recorder.h"
@@ -313,12 +314,12 @@ static bool ApplyPhase(const phase_cvars::Phase& phase, bool matchValueForOwned 
   return any;
 }
 
-// readyup.cfg scrim_bots_per_team (for testing alone, Sivert 2026-12-11: "me with 4 bots vs 5"):
+// Server setting scrim_bots_per_team (for testing alone, Sivert 2026-12-11: "me with 4 bots vs 5"):
 // a scrim, warmup to the last round, has that many on each side, bots making up the rest. In
 // bot_quota_mode normal the quota is the bot count, so it follows the players on CT/T: one joins,
 // a bot goes. Only the quota: the engine adds and removes the bots, GOTV stays.
 static void MaybeFillScrimBotsLocked(State& st) {
-  const int perTeam = Cfg().scrim_bots_per_team;
+  const int perTeam = settings::Int("scrim_bots_per_team");
   bool scrim = st.mode == ReadyUpMode::ScrimWarmup;
   if (!scrim && (st.mode == ReadyUpMode::MatchKnife || st.mode == ReadyUpMode::MatchLive)) {
     const auto ctx = WebhookGetMatchContext();

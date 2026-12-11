@@ -20,6 +20,8 @@
 //   admin_chat_prefix "<text>"            str   ""       admins' chat name prefix (<Color> tokens), empty = [Admin]
 //   roster_names_enabled 0|1              bool  1        roster players' in-game names are their match roster
 //                                                        names (roster_names.h; match `roster_names` wins)
+//   scrim_bots_per_team <n>               int   0        for testing: a scrim has n on each side, bots making
+//                                                        up the rest; a player who joins takes a bot's place
 //
 // Where a value comes from (first one set wins):
 //   1. the runtime value: console / RCON `ru_<setting> <value>`, chat `.ru settings set <setting>

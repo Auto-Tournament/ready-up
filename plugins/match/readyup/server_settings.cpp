@@ -61,6 +61,8 @@ const std::vector<SettingInfo>& Table() {
        "chat name prefix of admins, <Color> tokens (empty = [Admin])"},
       {"roster_names_enabled", Kind::Bool, "1", 0, 1, nullptr, nullptr,
        "roster players play under their match roster names (match `roster_names` wins)"},
+      {"scrim_bots_per_team", Kind::Int, "0", 0, 32, nullptr, nullptr,
+       "for testing: a scrim has this many on each side, bots making up the rest (0 = off)"},
   };
   return k;
 }
