@@ -218,7 +218,7 @@ static void TestResultCards() {
   m.nextMap = "de_inferno";
   const std::string map = MapResultCardSpec(m);
   CHECK(Has(map, "id=mapresult\n") && Has(map, "Mirage\n"));
-  CHECK(Has(map, "title=Bravo wins the map\n") && Has(map, "sub=5 - 7\n") && Has(map, "hint=Next: Inferno\n"));
+  CHECK(Has(map, "title=Bravo wins the map\n") && Has(map, "sub=5 \xE2\x80\x93 7\n") && Has(map, "hint=Next: Inferno\n"));
 
   m.winner = "";
   m.nextMap = "";
@@ -230,7 +230,7 @@ static void TestResultCards() {
   s.winner = "team1";
   s.team1Score = 2;
   s.team2Score = 1;
-  CHECK(Has(SeriesResultCardSpec(s), "title=Alpha wins the series\n") && Has(SeriesResultCardSpec(s), "sub=2 - 1\n"));
+  CHECK(Has(SeriesResultCardSpec(s), "title=Alpha wins the series\n") && Has(SeriesResultCardSpec(s), "sub=2 \xE2\x80\x93 1\n"));
   s.forfeit = true;
   CHECK(Has(SeriesResultCardSpec(s), "sub=by forfeit\n"));
   s.winner = "";
