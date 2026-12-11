@@ -260,6 +260,8 @@ bool Plant(const float* pos, int site) {
 
 // ---- instant defuse -----------------------------------------------------------------------------
 
+bool Running();
+
 template <typename T>
 T Get(const void* base, int off) {
   T v{};
