@@ -98,6 +98,8 @@ struct State {
   int idleIgnoreWinSent = -1;
   // The bot_quota MaybeFillScrimBotsLocked last sent (-1 = none since the map loaded).
   int scrimBotQuotaSent = -1;
+  // When ApplyScrimWarmupRulesLocked last ran: its mp_restartgame 1 restarts the round a second later.
+  std::chrono::steady_clock::time_point scrimRulesAt{};
   bool warmupRespawn = true;
   bool warmupIgnoreWin = true;
   int warmupRoundTimeMinutes = 60;
@@ -326,6 +328,12 @@ static void MaybeFillScrimBotsLocked(State& st) {
     scrim = ctx && ctx->slug == "scrim";
   }
   if (perTeam <= 0 || !scrim) return;
+  // Not until the warmup's round restart is over: eight bots that joined in the restart's tick
+  // crashed the joining player's game (CopyExistingEntity: missing client entity, 2026-12-11).
+  if (st.mode == ReadyUpMode::ScrimWarmup &&
+      (!st.warmupRulesApplied || std::chrono::steady_clock::now() - st.scrimRulesAt < std::chrono::seconds(4))) {
+    return;
+  }
   int humans = 0;
   for (const auto& h : ListHumans()) {
     if (h.team == 2 || h.team == 3) ++humans;
@@ -1138,6 +1146,7 @@ static void ApplyWarmupRulesLocked(State& st) {
 // end, players respawn, buy anywhere with full money. live.cfg resets these
 // (mp_ignore_round_win_conditions 0, normal round/freeze times) on go-live.
 static void ApplyScrimWarmupRulesLocked(State& st) {
+  st.scrimRulesAt = std::chrono::steady_clock::now();
   bool any = false;
   // cfg-exec mode: warmup.cfg is the baseline; the lines below override it,
   // including ending the real warmup that warmup.cfg starts.
