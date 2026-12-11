@@ -179,7 +179,7 @@ Screen ParseScreen(const std::string& spec) {
     } else if (k == "pixels") {
       s.pixels = v != "0";
     } else if (k == "blur") {
-      s.blur = v != "0";
+      s.blur = v == "1";
     } else if (k == "chips") {
       s.chips = v == "1";
     }

@@ -29,7 +29,9 @@
 //   exit=close                   how it leaves: fade | close | slide | slide-left | shrink | drop |
 //                                rise | flip | none. Default follows the entrance (open closes,
 //                                slide slides back, pop shrinks, the rest fade).
-//   wash=0 pixels=0 blur=0       turn off the colour wash, the breathing pixels, the blur behind
+//   wash=0 pixels=0 blur=1       turn off the colour wash, the breathing pixels; blur=1 blurs the
+//                                game behind (off by default: CS2 drew it top left, the panel's
+//                                size, and it blacked out the sky, 2026-12-11)
 //   cls=edge glass-3 at-top      utilities on the panel (hud/styles/at_ui.css, "Tailwind for CS2")
 //   cls.title=text-2xl tc-live   utilities on one part: brand kind title sub hint timer counter
 //                                teams confirm lines cmds buttons close flow b0..b7
@@ -116,7 +118,7 @@ struct Screen {
   std::string fx;    // enter; empty: picked from the screen (RenderScreen)
   std::string exit;  // empty: follows the entrance (ExitOf)
   std::vector<std::pair<std::string, std::string>> utils;  // (part, "" = the panel; utility class)
-  bool wash = true, pixels = true, blur = true;
+  bool wash = true, pixels = true, blur = false;
   std::vector<Button> buttons;
   std::vector<Tab> tabs;
   std::string img;  // `img=`: the large picture's class
