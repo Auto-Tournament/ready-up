@@ -138,6 +138,9 @@ void TestUtilities() {
   CHECK(has("ui_mid", "sharp"));  // the v5 look, on every card, moment and menu
   CHECK(u.size() == 6);  // the unknown part is dropped
   CHECK(!has("ui_inv", "sharp"));
+  // No world blur unless asked: CS2 drew it top left, the panel's size (2026-12-11).
+  CHECK(!hud::ParseScreen("title=x\n").blur);
+  CHECK(hud::ParseScreen("title=x\nblur=1\n").blur);
   bool invSharp = false;
   for (const auto& kv : hud::Utilities(hud::ParseScreen("title=x\n"), "ui_inv")) invSharp = invSharp || kv.second == "sharp";
   CHECK(!invSharp);  // the inventory keeps its own look
