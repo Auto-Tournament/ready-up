@@ -56,9 +56,6 @@ struct ReadyUpCfg {
   bool dev_bots_ready = false;
   // DEBUG ONLY: a scrim can start and run with only bots on CT and T.
   bool dev_bots_scrim = false;
-  // For testing: a scrim has this many on each side, bots making up the rest (5 = 5v5 with you
-  // and 4 bots against 5 bots). 0 = off: the gamemode cfg's quota.
-  int scrim_bots_per_team = 0;
   // Scrims: knife round after everyone readied up is the server setting knife_enabled_default
   // (server_settings.h; readyup.cfg `scrim_knife` is read as its file value).
   // Scrim / match warmup: money topped up to mp_maxmoney after every purchase (warmup_money.h),

@@ -32,10 +32,6 @@ dev_bots_ready=0
 # (env override: READYUP_DEV_BOTS_SCRIM; console: ru_dev_bots_scrim 0|1|cfg)
 dev_bots_scrim=0
 
-# For testing: a scrim has this many on each side, bots making up the rest; a player who joins
-# takes a bot's place (5 = you and 4 bots against 5 bots). 0 = off.
-scrim_bots_per_team=0
-
 # Prefixes (supports ChatColors tokens like <DarkRed>, <Default>, <LightBlue>, <Orange>, ...).
 # Ready Up always adds a single space after the prefix in output.
 # chat_prefix=<LightRed>[Ready Up]<Default>   (the default when unset)
