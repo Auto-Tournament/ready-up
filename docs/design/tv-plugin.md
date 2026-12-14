@@ -29,7 +29,7 @@ own its broadcast settings and put them back itself.
 ## Goals
 
 1. A **broadcast profile**: `delay_seconds`, `allow_insecure_observers`, `max_clients`,
-   `relay_text_chat`, `relay_voice`. Server defaults (`readyup.cfg` `[tv]`, changed at runtime
+   `relay_text_chat`, `relay_voice`. Server defaults (`tv` section of `readyup/config.json`, changed at runtime
    with `ru tv set` / fleet `tv.set`), plus a per-match override from `match.assign`
    `config.rules.broadcast`.
 2. **Applied and kept**: on load, on assign, after every map load, `mp_restartgame` (match start)
@@ -69,7 +69,7 @@ own its broadcast settings and put them back itself.
 | `relay_text_chat` (`textchat`) | bool | | `tv_relaytextchat` | left alone |
 | `relay_voice` (`voice`) | bool | | `tv_relayvoice` | left alone |
 
-Precedence, per key: built-in "unset" < `readyup.cfg` `[tv]` < runtime server setting (`ru tv set`, fleet
+Precedence, per key: built-in "unset" < `tv` section of `readyup/config.json` < runtime server setting (`ru tv set`, fleet
 `tv.set {scope: server}`, saved in `csgo/readyup/plugins/tv/settings.json`) < the match profile
 (`rules.broadcast`) < a runtime match override (`ru tv match`, `tv.set {scope: match}`, dropped
 with the match).

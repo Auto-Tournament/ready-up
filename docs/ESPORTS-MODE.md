@@ -106,7 +106,7 @@ match-management cvars; keep them, they do not change gameplay.
 | Rule (source) | Ready Up today | Esports implementation |
 |---|---|---|
 | **Players' inventory access "should not be modified or augmented"** (L290) | `plugins/skins` gives paints, knives, gloves, agents the player may not own | Skins plugin is **off** in esports mode: `skins` checks `ru_api config_get("ruleset")` (or a core `ru_api ruleset()` getter) at load and on `ru reload`; when `valve`, it applies nothing and restores nothing (players keep their real Steam inventory: their own skins, stickers, gloves, agents are allowed by Valve). Core logs a loud line if `skins.so` is loaded with `ruleset=valve`. |
-| **Default agents / no custom cosmetics** (**TO option**, not Valve) | none | Match config `cosmetics: "inventory"` (default, Valve-compatible) \| `"default_agents"`. `default_agents`: on spawn, `entity_set_model(pawn, <map default model for team>)` through the existing skins engine surface (`cosmetics.cpp` path, same frame + next frame). The default models come from a cfg table `cfg/ReadyUp/esports_default_agents.cfg` (per team, per map faction); there is no CS2 server cvar for "default agents" on the current build (verify with `cvarlist model` after each update). Only the model is reset. Gloves and weapon stickers/skins from a real inventory are econ items; clearing them means writing econ fields, which is the thing that gets GSLTs banned, so **not offered**. Ban risk: `SetModel` to a stock model grants no item and edits no econ data; it is lower risk than the skins plugin, but it still needs `engine-surface.skins.json` and is the same call skin changers use. Ship it off by default and document the trade-off. |
+| **Default agents / no custom cosmetics** (**TO option**, not Valve) | none | Match config `cosmetics: "inventory"` (default, Valve-compatible) \| `"default_agents"`. `default_agents`: on spawn, `entity_set_model(pawn, <map default model for team>)` through the existing skins engine surface (`cosmetics.cpp` path, same frame + next frame). The default models come from a cfg table `readyup/config.json` (per team, per map faction); there is no CS2 server cvar for "default agents" on the current build (verify with `cvarlist model` after each update). Only the model is reset. Gloves and weapon stickers/skins from a real inventory are econ items; clearing them means writing econ fields, which is the thing that gets GSLTs banned, so **not offered**. Ban risk: `SetModel` to a stock model grants no item and edits no econ data; it is lower risk than the skins plugin, but it still needs `engine-surface.skins.json` and is the same call skin changers use. Ship it off by default and document the trade-off. |
 | **Pause rules**: tactical timeouts via Premier cvars (`mp_team_timeout_max 3`, `_time 31`, OT `+1`), technical `mp_technical_timeout_per_team 1` × `120 s`, `sv_vote_issue_pause_match_spec_only 1` | `.pause`/`.p`/`.tech` all call `mp_pause_match`, unlimited, both teams unpause (`match_router.cpp:259-277`) | `.tac`/`.pause` → built-in `timeout_ct_start` / `timeout_terrorist_start` for the caller's side (the engine counts and ends it). `.tech` → `mp_pause_match`, counted by Ready Up against `mp_technical_timeout_per_team`, auto-unpause after `mp_technical_timeout_duration_s` unless an admin extends it. Further pauses: admin only (`ru match pause`). `pause.type`/`is_tactical`/`pause_time` filled in events (closes PARITY.md P1 item). |
 | **Halftime pause** `mp_halftime_pausematch 1` | not set; RU unpause flow does not expect it | Treat the halftime pause as `pause.type="halftime"`: unpause by both teams `.unpause` or admin, no count against either team. |
 | **Disconnects** `sv_matchpause_auto_5v5 1` | none | Engine pauses at freezetime when not 5v5. RU must recognise that pause (`pause.type="auto_5v5"`), show it on the HUD, and not require `.unpause` from the short team to be counted as a tactical. |
@@ -155,12 +155,10 @@ match-management cvars; keep them, they do not change gameplay.
 
 ## Proposed switch
 
-`readyup.cfg` (core key, above the first section, so every plugin can read it with `config_get`):
+A server setting (`ru config set ruleset valve`; every plugin can read it with `config_get`):
 
-```ini
-# Ruleset for loaded matches: default (MatchZy-style cfgs) | valve (docs/ESPORTS-MODE.md).
-# A match config's "ruleset" wins over this.
-ruleset=default
+```
+ru config set ruleset valve     # default | valve; a match config's "ruleset" wins over this
 ```
 
 Match config (JSON, next to `map_sides`/`cvars`):
@@ -265,7 +263,7 @@ the exceptions above run after it, so Valve's values win.
 
 ## Implementation order (for the follow-up PR)
 
-1. `ruleset` key (core `readyup.cfg` + match config), the esports_live rules, go-live cfg switch,
+1. `ruleset` key (core `readyup/config.json` + match config), the esports_live rules, go-live cfg switch,
    `MatchState.ruleset`. (S)
 2. Refuse knife / OT keys / online coaches under `valve`; `tv_delay` + camera-man cvars. (S)
 3. Skins plugin inert under `valve`. (S)
@@ -289,15 +287,15 @@ the `.stop` round-restore vote.
 
 ### Switch and precedence
 
-- `readyup.cfg` top-level `ruleset=default|valve` (anything else: logged, `default`). Plugins can
-  read it with `config_get("ruleset")` (the core falls back to the top-level key).
+- the `ruleset` setting (`ru config set ruleset default|valve`) (anything else: logged, `default`). Plugins can
+  read it with `config_get("ruleset")` (the core falls back to the server setting).
 - Match config `"ruleset": "valve"` wins (fleet: `match.assign` `config.rules.ruleset`, mapped onto
-  the MAT config). Scrims follow `readyup.cfg` but keep their knife round.
+  the MAT config). Scrims follow `readyup/config.json` but keep their knife round.
 - **Preset + overrides.** The match config (fleet: `config.rules.overrides`) may carry
   `"overrides": {...}` with one named key per rule. Resolution, later wins: preset, then the
   per-match pause keys (`max_tech_pauses_per_team`, `tech_pause_max_seconds`,
   `tech_pause_budget_seconds`; under `default`
-  these and `readyup.cfg` are the preset, as before), then match `cvars` that set a rule's cvar,
+  these and `readyup/config.json` are the preset, as before), then match `cvars` that set a rule's cvar,
   then the overrides. Unknown keys, wrong types and out-of-range values refuse the load:
   `match-load[N]: error: match config not loaded: unknown override "freeztime" (known: ...)` on
   the console, `cmd.result rejected invalid_config` over the fleet link (also for `match.update`
@@ -308,9 +306,9 @@ the `.stop` round-restore vote.
 | `freezetime` | int 0..120 | 18 | 20 | `mp_freezetime` |
 | `tac_timeouts` | int 0..10 | 3 | 3 | `mp_team_timeout_max` (`.tac`, CS2 timeouts) |
 | `tac_timeout_seconds` | int 1..300 | 30 | 31 | `mp_team_timeout_time` |
-| `tech_pauses_per_team` | int 0..20 (0 = unlimited) | readyup.cfg, else 0 | 1 | Ready Up's counted `.tech` |
-| `tech_pause_seconds` | int 0..3600 (0 = never) | readyup.cfg, else 300 | 120 | auto-unpause |
-| `tech_pause_budget_seconds` | int 0..3600 (0 = off) | readyup.cfg, else 120 | 0 | technical pause time per team per map, over all its pauses (FACEIT-style); a pause ends when it is used up |
+| `tech_pauses_per_team` | int 0..20 (0 = unlimited) | config.json, else 0 | 1 | Ready Up's counted `.tech` |
+| `tech_pause_seconds` | int 0..3600 (0 = never) | config.json, else 300 | 120 | auto-unpause |
+| `tech_pause_budget_seconds` | int 0..3600 (0 = off) | config.json, else 120 | 0 | technical pause time per team per map, over all its pauses (FACEIT-style); a pause ends when it is used up |
 | `allow_knife` | bool | true | false | `map_sides: "knife"` refused at load when false |
 | `overtime.enabled` / `.maxrounds` / `.startmoney` / `.limit` | bool / 2..30 / 0..65535 / 0..100 | true / 6 / 10000 / (server) | true / 6 / 10000 / 0 | `mp_overtime_*` |
 | `zeus` | int -1..10 | 1 | 5 | `mp_weapons_allow_zeus` |
@@ -386,15 +384,15 @@ pauses the default flow does not expect.
   (`.ru map reload`) brings GOTV up. Admin override: `ru match start force` (`.ru match start force`),
   fleet `start {"force": true}`; chat then says the map is not recorded. Without `force`, fleet
   `start` gets `rejected gotv_off`. If the controllers cannot be read (entity system or the schema
-  field missing) the check is skipped with `esports: gotv=unknown ...`. Scrims (`readyup.cfg`
+  field missing) the check is skipped with `esports: gotv=unknown ...`. Scrims (`readyup/config.json`
   `ruleset=valve`) keep their own go-live and are not gated; `ru match start` on a scrim is.
 - Skins: when the effective rules lock inventories (`valve`, or `cosmetics: "inventory"`) the
   skins plugin applies, restores and counts nothing (no paints, knives, gloves, agents, StatTrak).
   It asks the match plugin (`readyup.match.v1` `inventory_locked` / `ruleset`, appended members)
-  once a second, else `readyup.cfg`. `skins_status` says `skins inert (valve ruleset)`, `ru
+  once a second, else `readyup/config.json`. `skins_status` says `skins inert (valve ruleset)`, `ru
   selftest` has `INFO skins: inert (valve ruleset)`, and it logs a WARN line when it turns inert.
 - Default models (organiser option, off by default): on `player_spawn` of a loaded match the pawn
-  gets `default_model_ct` / `default_model_t` (`readyup.cfg` `[match]`, defaults
+  gets `default_model_ct` / `default_model_t` (`match` section of `readyup/config.json`, defaults
   `agents/models/ctm_sas/ctm_sas.vmdl` / `agents/models/tm_phoenix/tm_phoenix.vmdl`, both in
   `pak01`) through `entity_set_model` (CBaseModelEntity::SetModel from
   `engine-surface.skins.json`) on the spawn frame and 1, 8 and 32 frames later. Only the model
@@ -425,14 +423,14 @@ pauses the default flow does not expect.
 - The auto 5v5 pause is inferred from the player counts at a round start, the way the halftime pause
   is inferred from the round count: Ready Up does not read the engine's pause flag.
 - Not built: mid-match substitution limits, the `game_type` / `game_mode` check, blocking `tv_delay` lowering
-  while live. `esports_default_agents.cfg` became the two `readyup.cfg` keys above.
+  while live. `esports_default_agents.cfg` became the two `readyup/config.json` keys above.
 
 ### Tests
 
 - ctest `match_ruleset`: presets, override validation (unknown / nested / type / range), preset,
   overrides, cvars and per-match keys together, `differs`, the commands after the cfg, the
   MatchState JSON (no null), the `ru match rules` text, knife refusal, parser integration (coaches,
-  overtime, `readyup.cfg` ruleset), the GOTV state and go-live verdicts (default / valve, up / down /
+  overtime, `readyup/config.json` ruleset), the GOTV state and go-live verdicts (default / valve, up / down /
   unknown, forced) and when `sv_matchpause_auto_5v5` is on. `match_rules`: when the auto 5v5 pause is
   expected and which side is short. `fleet_protocol`: every pause type validates against the
   `event.pause` schema. `match_fleet_state`: `rules.ruleset` / `rules.overrides`

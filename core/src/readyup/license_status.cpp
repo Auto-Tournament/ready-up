@@ -24,7 +24,7 @@ struct State {
   std::optional<std::string> consoleKey;  // last readyup_license_key value seen (may be "")
   std::optional<std::string> consoleLease;  // last readyup_license_lease value seen
   std::optional<std::string> consoleState;  // last readyup_license_state value seen
-  bool show = false;                      // readyup_show_license
+  std::optional<bool> consoleShow;        // readyup_show_license from the console, else config.json
   std::string lastLogged;                 // key whose status line was printed last
   bool noKeyLogged = false;
   std::optional<std::string> consoleAccepted;    // last readyup_license_accepted value seen
@@ -125,6 +125,10 @@ KeySource FindKeyLocked(State& s) {
 }
 
 // The lease / state: the console setting when seen, else readyup/config.json.
+bool Truthy(const std::string& v) {
+  return !(v.empty() || v[0] == '0' || v[0] == 'n' || v[0] == 'N' || v[0] == 'f' || v[0] == 'F');
+}
+bool ShowLocked(State& s) { return s.consoleShow ? *s.consoleShow : Truthy(FromConfig(kShowSetting)); }
 std::string LeaseLocked(State& s) { return s.consoleLease ? *s.consoleLease : FromConfig(kLeaseSetting); }
 std::string StateLocked(State& s) { return s.consoleState ? *s.consoleState : FromConfig(kStateSetting); }
 
@@ -297,11 +301,10 @@ bool HandleConsoleLine(const std::string& line) {
   if (ParseSetting(line, kShowSetting, &hasValue, &value)) {
     std::lock_guard<std::mutex> lk(s.mu);
     if (hasValue) {
-      s.show = !(value.empty() || value[0] == '0' || value[0] == 'n' || value[0] == 'N' || value[0] == 'f' ||
-                 value[0] == 'F');
+      s.consoleShow = Truthy(value);
     } else {
       Print("%s %d (1: players see \"Licensed to <licensee>\" in .help and .ru version)\n", kShowSetting,
-            s.show ? 1 : 0);
+            ShowLocked(s) ? 1 : 0);
     }
     return true;
   }
@@ -331,7 +334,7 @@ std::vector<std::string> StatusLines() {
   }
   if (!r.valid() && !r.issues.empty()) out.push_back("reason: " + r.issues.front().code);
   const std::string player = PlayerLine(r);
-  if (!s.show) {
+  if (!ShowLocked(s)) {
     out.push_back(std::string("players see nothing about the license (") + kShowSetting + " 0)");
   } else if (player.empty()) {
     out.push_back(std::string(kShowSetting) + " 1, but the key names no licensee to show");
@@ -345,7 +348,7 @@ std::vector<std::string> StatusLines() {
 std::string PlayerLineIfShown() {
   State& s = S();
   std::lock_guard<std::mutex> lk(s.mu);
-  if (!s.show) return {};
+  if (!ShowLocked(s)) return {};
   const KeySource src = FindKeyLocked(s);
   if (src.key.empty()) return {};
   return PlayerLine(Check(src.key));

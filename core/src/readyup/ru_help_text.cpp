@@ -58,7 +58,7 @@ std::vector<std::string> CoreRuSubHelpLines(const std::string& main) {
   if (main == "version") return {".ru version: the Ready Up build (also .ruversion / .version, console ru_version)"};
   if (main == "license") {
     return {".ru license: the license key's status, never blocks anything (admin; console: ru license)",
-            "server.cfg: readyup_license_key \"ATL1...\" (csm license set writes it), readyup_show_license 0|1"};
+            "ru config set readyup_license_key ATL1... (csm license set writes it), ru config set readyup_show_license 1"};
   }
   if (main == "help") return {".ru help: main commands", ".ru help <command>: its subcommands"};
   if (main == "list") return {".ru list: the commands you can use (= .ru help)"};

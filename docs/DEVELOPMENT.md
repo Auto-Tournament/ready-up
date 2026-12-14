@@ -61,7 +61,7 @@ scripts/ci/verify-cs2.sh /tmp/cs2 build-sniper   # sigcheck + hookcheck + report
 
 ## Debug logging
 
-Set `debug=1` in `game/csgo/readyup/bin/linuxsteamrt64/readyup.cfg` on the test server (then
+Run `ru config set debug 1` on the test server (then
 `.ru reload` or a restart). Deploy builds with `scripts/dev-deploy.sh [--restart]`, or a single
 plugin with `scripts/dev-deploy.sh --plugin <name>` (hot reload).
 

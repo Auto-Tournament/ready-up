@@ -1,17 +1,21 @@
 # Plugin settings
 
-The plugins' settings and their defaults are built into each plugin. Set a key in `readyup/bin/linuxsteamrt64/readyup.cfg` under a section named after the plugin, for example:
+The plugins' settings and their defaults are built into each plugin. Change one in the server
+console with `ru config set <plugin>.<key> <value>` (in chat `.ru config set ...`), for example:
 
-```ini
-[mapvote]
-maps=de_dust2, de_mirage, de_inferno
+```
+ru config set mapvote.maps "de_dust2, de_mirage, de_inferno"
+ru plugin reload mapvote
 ```
 
-The platform sets some of them itself. A server that still has a `cfg/ReadyUp/<plugin>.cfg` from an older install keeps it: Ready Up reads that file first. These examples used to ship as those files.
+It is saved in `game/csgo/readyup/config.json` and kept across restarts; `ru config unset
+<plugin>.<key>` goes back to the default. A plugin that reads its settings only when it loads needs
+the `ru plugin reload`. The platform sets some of them itself. Each block below lists a plugin's
+keys with their defaults.
 
 ## addons
 
-`[addons]` in readyup.cfg.
+`ru config set addons.<key> <value>`.
 
 ```ini
 // readyup-addons (plugins/addons): Steam Workshop addons the server downloads and mounts.
@@ -28,7 +32,7 @@ The platform sets some of them itself. A server that still has a `cfg/ReadyUp/<p
 
 ## community
 
-`[community]` in readyup.cfg.
+`ru config set community.<key> <value>`.
 
 ```ini
 // readyup-community (plugins/community): .rank, .top, .speclist and admin .kick. One key=value
@@ -44,7 +48,7 @@ The platform sets some of them itself. A server that still has a `cfg/ReadyUp/<p
 
 ## essentials
 
-`[essentials]` in readyup.cfg.
+`ru config set essentials.<key> <value>`.
 
 ```ini
 // readyup-essentials (plugins/essentials): admins, map commands, default maps per mode.
@@ -56,7 +60,7 @@ The platform sets some of them itself. A server that still has a `cfg/ReadyUp/<p
 
 ## deathmatch
 
-`[deathmatch]` in readyup.cfg.
+`ru config set deathmatch.<key> <value>`.
 
 ```ini
 // readyup-deathmatch (plugins/deathmatch): the rules on top of CS2's deathmatch game mode.
@@ -103,7 +107,7 @@ The platform sets some of them itself. A server that still has a `cfg/ReadyUp/<p
 
 ## mapvote
 
-`[mapvote]` in readyup.cfg.
+`ru config set mapvote.<key> <value>`.
 
 ```ini
 // readyup-mapvote (plugins/mapvote): .rtv, .nominate, an end-of-map vote and .timeleft on
@@ -141,7 +145,7 @@ maps=
 
 ## midas
 
-`[midas]` in readyup.cfg.
+`ru config set midas.<key> <value>`.
 
 ```ini
 // readyup-midas (plugins/midas): Midas players' weapons turn gold.
@@ -222,7 +226,7 @@ maps=
 
 ## movement
 
-`[movement]` in readyup.cfg.
+`ru config set movement.<key> <value>`.
 
 ```ini
 // readyup-movement (plugins/movement): surf, bhop and kz with a run timer, personal bests and top
@@ -243,7 +247,7 @@ maps=
 
 ## practice
 
-`[practice]` in readyup.cfg.
+`ru config set practice.<key> <value>`.
 
 ```ini
 // readyup-practice (plugins/practice) settings. Practice mode's cvars are built in and can't be changed
@@ -265,7 +269,7 @@ maps=
 
 ## tv
 
-`[tv]` in readyup.cfg.
+`ru config set tv.<key> <value>`.
 
 ```ini
 // readyup-tv (plugins/tv): the server's GOTV settings, kept for a whole series
@@ -301,7 +305,7 @@ maps=
 
 ## retakes
 
-`[retakes]` in readyup.cfg.
+`ru config set retakes.<key> <value>`.
 
 ```ini
 // readyup-retakes (plugins/retakes): retakes for fun servers. The bomb is planted every round;

@@ -81,8 +81,8 @@ have yet (a follow-up).
 
 ## Config
 
-a `[deathmatch]` section in `readyup.cfg`, read at every game
-start. The shipped template is all comments: the defaults below apply.
+`ru config set deathmatch.<key> <value>` (saved in `readyup/config.json`), read at every game
+start. Unset keys use the defaults below.
 
 | Key | Default | |
 |---|---|---|

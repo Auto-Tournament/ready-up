@@ -54,7 +54,7 @@ The core owns:
   primitives (attribute by name, subclass, model, bodygroup, network-state-changed).
 - **Output**: chat to all or to one slot (`UTIL_ClientPrintAll` / `ClientPrint`), center HTML (broadcast or per client).
 - **Players**: the identity and team registry (slot ↔ SteamID64 ↔ name ↔ team, bots).
-- **Infrastructure**: config (`readyup.cfg` core keys, plus per-plugin config lookup), logging, the crash handler.
+- **Infrastructure**: config (`readyup/config.json` core keys, plus per-plugin config lookup), logging, the crash handler.
 - **Admin checks**: the permission check (`is_admin`). Who counts as an admin comes from a
   provider; the match plugin registers the MAT / admins.json / platform-backed one (without it, only the console is).
 - **Status endpoint** (`/health /status /stream /metrics /selftest`, docs/FLEET.md §17): the
@@ -139,7 +139,7 @@ Everything is game-thread only except where noted.
 | Schema / entities | `schema_offset`, `entity_system_status`, `entity_by_index`, `entity_from_handle`, `entity_handle_of`, `entity_classname`, `entity_mark_changed`, `econ_attr_set_by_name`, `entity_change_subclass`, `entity_set_model`, `entity_set_bodygroup_by_name`; later `entity_set_abs_origin` (1.3), `entity_remove` (1.5, UTIL_Remove) and `entity_input` (1.23, CEntityInstance::AcceptInput: `Kill` removes a held weapon safely) | backed by `schema.*` and `entity.*`; each returns 0/NULL when its engine function did not resolve |
 | Match control | `set_round_termination_suppressed`, `set_chat_name_prefix` | see below for `terminate_round` |
 | Admins | `is_admin` (**any thread**, may block), `set_admin_provider` | the core's `IsReadyUpAdmin` asks the provider first, so core checks follow it too. Providers run on the caller's thread under a shared lock that unload takes exclusively |
-| Config | `config_get`, `debug_enabled` (any thread), `config_dir` (any thread) | `config_get` reads `csgo/cfg/ReadyUp/<plugin>.cfg` (top-level keys or a `[<plugin>]` section), then the `[<plugin>]` section of `readyup.cfg`. The core's own parser now ignores everything after the first `[section]` line |
+| Config | `config_get`, `debug_enabled` (any thread), `config_dir` (any thread) | `config_get` reads the plugin's section of `csgo/readyup/config.json` (`ru config set <plugin>.<key>`); `ruleset` falls back to the server's settings. Defaults are in each plugin's code |
 | Plugin-to-plugin | `provide_interface`, `get_interface` | one provider per name, removed on unload; look it up again in each callback |
 | Reload state | `stash_put`, `stash_get` | byte blobs keyed by (plugin, key), kept in core memory across unload/load, max 1 MiB each |
 
@@ -203,10 +203,10 @@ they disappear on unload.
 
 | Member | Thread | Purpose |
 |---|---|---|
-| `player_language(self, slot)` | game | the player's language code (`de`, `pt-BR`, ...): their `.lang`, else `set_player_language`, else readyup.cfg `language`; slot -1 = the server's |
+| `player_language(self, slot)` | game | the player's language code (`de`, `pt-BR`, ...): their `.lang`, else `set_player_language`, else `language` in config.json; slot -1 = the server's |
 | `set_player_language(self, steamid64, code)` | game | the platform's language for a player (fleet); `.lang` wins; not saved |
 | `chat_to_slot_ex(self, slot, msg, flags)` | game | `chat_to_slot` with `chat_all`'s flags (prefix, `RU_CHAT_RAW`, `RU_CHAT_IMPORTANT`) |
-| `dev_mode(self)` (1.21) | any | 1 with readyup.cfg `dev=1`: register developer / test commands only then |
+| `dev_mode(self)` (1.21) | any | 1 with `ru config set dev 1`: register developer / test commands only then |
 
 Plugins keep their text in `locales/<code>.json` (docs/DEVELOPMENT.md, Translations) and look it
 up with `libs/readyup/i18n.h`; `libs/readyup/i18n_api.h` adds `LanguageOf(api, slot)` and
@@ -226,7 +226,7 @@ The match plugin puts it on `event.kill` as `game_time`.
 
 | Member | Thread | Purpose |
 |---|---|---|
-| `set_core_setting(self, key, value)` | game | Runtime value of a core readyup.cfg setting that a platform pushes (FLEET.md §7.5 `server.config`): `chat_prefix` (`<Color>` tokens, max 64 bytes) and `status_http_token` (16..200 printable bytes; `status.json` is rewritten). Wins over readyup.cfg until cleared with `""`; not saved by the core (the plugin that set it restores it: match for `chat_prefix`, fleet for the token). Never logs the value |
+| `set_core_setting(self, key, value)` | game | Runtime value of a core config.json setting that a platform pushes (FLEET.md §7.5 `server.config`): `chat_prefix` (`<Color>` tokens, max 64 bytes) and `status_http_token` (16..200 printable bytes; `status.json` is rewritten). Wins over config.json until cleared with `""`; not saved by the core (the plugin that set it restores it: match for `chat_prefix`, fleet for the token). Never logs the value |
 
 ### v1.11 (implemented)
 
@@ -520,7 +520,7 @@ vendored code in `third_party/`, the non-engine helpers in `libs/readyup/`, the 
 | Files | What |
 |---|---|
 | `match_plugin.cpp` | entry points; registers the player chat commands (`.r` & co, `RU_CMD_HIDE` when `consume_ready_chat=1`), the `ru` subcommands, the console settings (`ru_match_token`, `ru_webhook_url`, `ru_warmup_*`, `ru_demo_*`, ...), a `tv_delay` observer, ticks / frames, lifecycle events, log lines, raw engine events, the admin provider, `readyup.match.v1` and `readyup.selftest.match` |
-| `host.*`, `engine.h`, `logging.h`, `players.h`, `workers.*`, `config.*` | the adapters: the functions the match flow called in the core (`Print`, `SendToChat`, `EnqueueServerCommand`, `ListHumans`, `FeatureEnabled`, ...) on top of `ru_api`; calls from worker threads are queued to the next frame. `workers` tracks every thread so unload can join them. Settings come from readyup.cfg (top level, as before, then `[match]`) and `cfg/ReadyUp/match.cfg`, re-read when a file changes |
+| `host.*`, `engine.h`, `logging.h`, `players.h`, `workers.*`, `config.*` | the adapters: the functions the match flow called in the core (`Print`, `SendToChat`, `EnqueueServerCommand`, `ListHumans`, `FeatureEnabled`, ...) on top of `ru_api`; calls from worker threads are queued to the next frame. `workers` tracks every thread so unload can join them. Settings come from config.json (top level, as before, then `[match]`) and `readyup/config.json`, re-read when a file changes |
 | `modes.*`, `scrim_flow.*`, `pause_state.*`, `match_state.*`, `knife_tracker.*` | the flow: idle / scrim / warmup / knife / live / postgame / practice |
 | `match_events.*` | the match half of the old `game_events.cpp`: round lifecycle, halftime / OT swaps, knife round end, per-map stats, damage totals (round events are handled on the frame's tick, after its log lines) |
 | `match_log.*` | the match half of `log_receiver`'s `LifecycleImpl`: map number, scores, the log-driven knife round, the log fallback of the round lifecycle, connect / disconnect webhooks |
@@ -543,7 +543,7 @@ Behaviour changes that come with the move:
   chat now); the card still shows on the team-switch log line / `player_team` event.
 - Admin checks only read memory: `admins.json` is re-read in the background when it changes
   (checked every 30 s).
-- Settings can also live in a `[match]` section or `cfg/ReadyUp/match.cfg`.
+- Settings can also live in the `match` section of `readyup/config.json`.
 
 ### readyup-skins (`plugins/skins/`)
 
@@ -653,8 +653,7 @@ all of them. `READYUP_PLUGINS_DIR` overrides the directory (tests).
 
 **Release** (`scripts/package-release.sh`, built and uploaded by CI on every run):
 
-- component zips `ready-up-{core,match,skins,hello}-X.Y.Z-linuxsteamrt64.zip` (match: `match.so`
-  plus the `cfg/ReadyUp/*.cfg` templates it execs), which the root `install.sh` mixes;
+- component zips `ready-up-{core,match,skins,hello}-X.Y.Z-linuxsteamrt64.zip` (match: `match.so`), which the root `install.sh` mixes;
 - bundles `ready-up-essentials-...` (core + match, the default, no skins) and
   `ready-up-full-...` (core + match + skins + the gamedata checkers);
 - `SHA256SUMS`.

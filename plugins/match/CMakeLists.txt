@@ -158,7 +158,7 @@ add_test(NAME match_cs2_update COMMAND match_cs2_update_test)
 
 # Pause limits / unpause rule / auto-unpause countdown, .forceready threshold, team name
 # sanitizing, the team-left forfeit timer, warmup money and the warmup weapon cleanup (its cvars
-# against cfg/ReadyUp/*.cfg) (readyup/match_rules.h, weapon_cleanup.h; ctest `match_rules`).
+# against the built-in phase rules) (readyup/match_rules.h, weapon_cleanup.h; ctest `match_rules`).
 add_executable(match_rules_test tests/match_rules_test.cpp readyup/match_rules.cpp)
 target_include_directories(match_rules_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(match_rules_test PRIVATE -Wall -Wextra)
@@ -166,7 +166,7 @@ readyup_embed_locales(match_rules_test ${CMAKE_CURRENT_SOURCE_DIR}/locales)
 add_test(NAME match_rules COMMAND match_rules_test)
 
 # Server settings (readyup/server_settings.h): the table, value checks, chat toggles, runtime >
-# readyup.cfg > built-in, the persist hook, `.settings` lines, hostname_format; the ready gate with
+# config.json > built-in, the persist hook, `.settings` lines, hostname_format; the ready gate with
 # substitutes and playout (match_rules.h) (ctest `match_server_settings`).
 add_executable(match_server_settings_test tests/server_settings_test.cpp readyup/server_settings.cpp
   readyup/match_rules.cpp)

@@ -39,17 +39,18 @@ Before it installs anything, the installer asks once:
 2. **A short summary of the terms**, with links to the license text and pricing. Type
    `I AGREE` (any case) to continue; anything else stops without installing.
 
-The answer is saved in `game/csgo/cfg/ReadyUp/license.cfg`:
+The answer and a pasted key are saved in `game/csgo/readyup/config.json` (the file that holds
+every setting you change, see [Settings](#settings-readyupconfigjson); `csm license set` writes the
+key there too):
 
-```
-readyup_license_accepted "noncommercial"        // or "commercial"
-readyup_license_accepted_at "2026-09-29T10:00:00Z"
+```json
+{"version": 1, "settings": {
+  "readyup_license_accepted": "noncommercial",
+  "readyup_license_accepted_at": "2026-09-29T10:00:00Z",
+  "readyup_license_key": "ATL1..."}}
 ```
 
-and a pasted key in `game/csgo/cfg/readyup_license.cfg` as `readyup_license_key "ATL1..."` (the
-file `csm license set` writes; the core reads both files at startup). Updates don't ask again.
-An answer saved by an older installer (`readyup/license-acceptance.json`) still counts and moves to
-`license.cfg` on the next run.
+Updates don't ask again.
 
 Unattended installs (CI, csm, containers, `--yes`, a bundle/component name, no terminal) pass the
 answer as flags; without them (and no saved answer) they stop before changing anything:
@@ -64,8 +65,8 @@ Removing components and uninstalling never ask.
 
 Without a recorded answer the server prints `License terms not accepted: run the installer or set
 readyup_license_accepted ...` once at startup and in `ru license`. That is a notice only: nothing
-is ever blocked or limited. Servers installed by hand can set the two lines above in
-`cfg/ReadyUp/license.cfg` (or any cfg the server runs).
+is ever blocked or limited. Servers installed by hand can set the answer in the server console:
+`ru config set readyup_license_accepted noncommercial`.
 
 ### Beta channel (pre-releases)
 
@@ -107,26 +108,21 @@ Every zip's root is the contents of `game/csgo`:
    idempotent, fixes a misplaced or duplicated entry, and writes a
    `.readyup-backup-<timestamp>` copy whenever it changes the file. `--check` only reports
    (exit 3 = needs patching); `--remove` takes the line out again.
-3. Copy `readyup/bin/linuxsteamrt64/readyup.cfg.example` to `readyup.cfg` next to it and
-   `readyup/cfg-templates/ReadyUp/*.cfg` to `game/csgo/cfg/ReadyUp/` if you don't have them yet.
-4. Restart the server.
+3. Restart the server.
 
 CS2 updates rewrite `gameinfo.gi`, so run the patcher (or the installer) again after each one.
 
 The zips only contain files Ready Up owns, so extracting a newer one over an install keeps
-your `readyup.cfg`, `cfg/` edits and the plugins' JSON data:
+your settings (`readyup/config.json`) and the plugins' JSON data:
 
 - `readyup/bin/linuxsteamrt64/libserver.so` (the core)
 - `readyup/bin/linuxsteamrt64/engine-surface.json` (signatures + identity anchors, also embedded in the core)
-- `readyup/bin/linuxsteamrt64/readyup.cfg.example`
 - `readyup/tools/patch_gameinfo.py`, `readyup/tools/install.sh`,
   `readyup/tools/migrate-postgres-to-json.py`
-- `readyup/cfg-templates/ReadyUp/*.cfg` (mode cfgs, only used when cfg exec is enabled)
 - `readyup/VERSION`, `README.md`, `INSTALL.md`, `LICENSE`, `BUILD_INFO` (commit + the CS2 build it was verified against)
 - skins only: `readyup/plugins/skins.so`, `readyup/bin/linuxsteamrt64/engine-surface.skins.json`, `readyup/SKINS-WARNING.txt`
-- fleet only: `readyup/plugins/fleet.so`, `readyup/cfg-templates/ReadyUp/fleet.cfg` (copied to
-  `cfg/ReadyUp/fleet.cfg` if missing; every line is commented out, so the link stays idle until
-  you set `url` and an enrollment code or key). Its data dir `readyup/plugins/fleet/`
+- fleet only: `readyup/plugins/fleet.so` (idle until it has a url: `ru fleet enroll <url> <code>`,
+  or csm writes it). Its data dir `readyup/plugins/fleet/`
   (`install_id`, `credentials.json`, spool) is never shipped and survives updates and removal.
 - hello only: `readyup/plugins/hello.so`
 - `readyup/manifests/<component>.json`
@@ -168,13 +164,13 @@ match plugin loads after a server restart:
 - `ru_series_end_kick_delay_no_demo`, `ru_series_end_kick_delay_demo_no_upload`,
   `ru_series_end_kick_delay_demo_upload`
 
-Not saved: `ru_dev_bots_scrim` (debug only; `ru_dev_bots_scrim cfg` goes back to readyup.cfg) and
+Not saved: `ru_dev_bots_scrim` (debug only; `ru_dev_bots_scrim cfg` goes back to config.json) and
 the read-only `ru_demo_status` / `ru_match_stats [matchid]` (one console line `match_stats {...}`: the
 current map's stats in the round_end / map_result team shape, `plugins/match/readyup/at_payloads.h`).
 
 How the value is chosen, lowest to highest:
 
-1. The built-in default. None of these settings has a `readyup.cfg` key.
+1. The built-in default. None of these settings has a `config.json` key.
 2. The saved value, applied when the plugin loads at server start.
 3. Any later command. That includes lines in `server.cfg` or other cfg files the server runs after
    Ready Up loads, so a setting kept in `server.cfg` still wins on every start, as before (and is
@@ -218,8 +214,8 @@ or `ru settings show` lists them all.
 `.ru settings set` also takes `series_end_kick_delay_no_demo`, `series_end_kick_delay_demo_no_upload`
 and `series_end_kick_delay_demo_upload` (the console settings above).
 
-Where a value comes from, first one set wins: the saved / runtime value, then `readyup.cfg` /
-`match.cfg` (the same key without `ru_`, e.g. `playout_enabled_default=1`; the older keys
+Where a value comes from, first one set wins: the saved / runtime value, then `config.json`
+(the same key without `ru_`, e.g. `ru config set playout_enabled_default 1`; the older keys
 `min_players_to_ready` and `scrim_knife` are read as `minimum_ready_required` and
 `knife_enabled_default`), then the default above. A match config sets its own value for one match
 with `playout`, `whitelist`, `autoready`, `roster_names`, `min_players_to_ready` and `players_per_team`
@@ -258,13 +254,28 @@ skins`) afterwards. Then `readyup_db.json` and the Postgres container can go whe
 Development builds go to a test server with `scripts/dev-deploy.sh` (see
 [DEVELOPMENT.md](DEVELOPMENT.md)); the old repo-root dev installer is gone.
 
-## Ready Up config (`readyup.cfg`)
+## Settings (`readyup/config.json`)
 
-Location (next to the shim):
+There are no cfg files. Every setting has its default in the code; what you change is saved in
+`game/csgo/readyup/config.json` (mode 0600) and kept across restarts and updates:
 
-- `game/csgo/readyup/bin/linuxsteamrt64/readyup.cfg`
+```
+ru config                               # every setting you changed
+ru config welcome                       # one setting
+ru config set welcome 0                 # change it
+ru config set tv.casters 7656119...     # a plugin's setting: <plugin>.<key>
+ru config unset welcome                 # back to the built-in default
+```
 
-The installer only creates this file if it's missing; it never overwrites your edits (a changed default is written as `readyup.cfg.default`).
+In chat it is `.ru config ...` (admins). The core and the match plugin pick a change up by
+themselves; a plugin that reads its settings only when it loads needs `ru plugin reload <name>`.
+The keys of each plugin are in [PLUGIN-SETTINGS.md](PLUGIN-SETTINGS.md). The file looks like this:
+
+```json
+{"version": 1,
+ "settings": {"language": "de", "welcome": "0"},
+ "plugins": {"tv": {"casters": "76561198000000001"}}}
+```
 
 The core reads `debug`, `banner`, `chat_prefix`, `chat_debug`, `consume_ru_chat`, `language` and the
 `status_http_*` keys.
@@ -276,9 +287,8 @@ or the Auto Tournament platform sends their site language. It takes a code (`de`
 tell the server a player's game language, so Ready Up cannot follow it by itself. The match plugin (`match.so`) reads its keys (`welcome`, `ready_hud`,
 `hud_*`, `admin_prefix`, `captain_prefix_*`, `consume_ready_chat`, `dev_bots_*`, the
 [match server settings](#match-server-settings),
-`knife_pick_seconds`, `idle_map_refresh_hours`, `backup_keep_hours`, `demo_keep_hours`, `warmup_money`, `warmup_weapon_cleanup`) from the same place, or from a `[match]` section of this file, or from
-`game/csgo/cfg/ReadyUp/match.cfg` (later ones win). It re-reads them by itself when one of those
-files changes.
+`knife_pick_seconds`, `idle_map_refresh_hours`, `backup_keep_hours`, `demo_keep_hours`, `warmup_money`, `warmup_weapon_cleanup`) from the same `settings` (or `match.<key>`), and re-reads
+them by itself when the file changes.
 
 ### Idle map refresh
 
@@ -363,15 +373,15 @@ chat_prefix="<Green>[PUG #1]<Default>"
   warmup rules whether or not `ru_cfg_exec_enable` applies the full warmup rules; the idle and
   knife rules have no bomb either, the prac rules keep it for plant practice. In idle, scrim warmup
   and match warmup a weapon with no owner for 2 seconds is removed (G-drops included, and a
-  bomb handed out before warmup started once it is dropped). readyup.cfg
-  `warmup_weapon_cleanup=0` turns the removal off. Going live puts CS2's defaults back
+  bomb handed out before warmup started once it is dropped). `ru config set
+  warmup_weapon_cleanup 0` turns the removal off. Going live puts CS2's defaults back
   (the live or esports_live rules, or the short code rules without cfg exec).
 
 ### Knife round
 
 - Real matches: `map_sides: "knife"` for a map; a map with no entry in `map_sides` gets the
   knife round when `knife_enabled_default` is on (default). Scrims: `knife_enabled_default`
-  (`.roundknife`; readyup.cfg `scrim_knife=` still works).
+  (`.roundknife`; `ru config set scrim_knife 0` still works).
 - After everyone is ready: the knife rules (+ overrides so the emulated
   warmup is undone, and `mp_logdetail 3` for the round), restart, knife round.
 - Works from server log lines alone (engine events are used when they arrive):
@@ -529,7 +539,7 @@ Ready Up maintains its own lightweight mode state machine and can display a **no
 - **Full phase rules (optional, MatchZy-style)**:
   - `ru_cfg_exec_enable 0|1`
   - When enabled, Ready Up sends the full built-in rules (`libs/readyup/phase_cvars.h`) for warmup,
-    practice, idle and live, as the old `cfg/ReadyUp/*.cfg` files did; off, those phases get the
+    practice, idle and live, as the old cfg files did; off, those phases get the
     short code rules. The knife round always gets its full rules, and so does live under the valve
     ruleset and for wingman.
   - A cvar the match config sets replaces the built-in line for it. There are no cfg files to copy.

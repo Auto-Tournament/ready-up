@@ -52,7 +52,7 @@ A scrim (no match config) normally needs a ready human on CT/T. The core dev fla
 `dev_bots_scrim` lets bots alone run one: with no humans on CT/T and bots on both sides,
 Ready Up enters scrim warmup, counts the bots as everyone ready, and skips the empty-scrim
 timeout. The test turns it on from the console for the run only
-(`ru_dev_bots_scrim 1`) and back to the readyup.cfg value (`ru_dev_bots_scrim cfg`) in
+(`ru_dev_bots_scrim 1`) and back to the config.json value (`ru_dev_bots_scrim cfg`) in
 cleanup, before `ru mode scrim`, so the restored bots do not start a scrim afterwards.
 
 | Step | Driven by | Checked by |
@@ -160,7 +160,7 @@ hand-over), `--no-offline`, `--no-resume`, `--save-backup FILE` / `--resume-only
 FILE` (resume from a backup of an earlier run), `--map ws:<id>` (a workshop map), `--out DIR`
 (frames.json, console.log, mock.log), `--save-examples DIR`.
 
-It writes `csgo/cfg/ReadyUp/fleet.cfg` for the run and afterwards moves it and fleet.so's data dir
+It writes `readyup/config.json` for the run and afterwards moves it and fleet.so's data dir
 (`csgo/readyup/plugins/fleet/`) to `<target>/.fleet-livetest/<time>/` and reloads fleet.so,
 so the server is standalone again. Nothing leaves the box: the enrollment code is a made-up
 constant and the mock mints a random token per run.

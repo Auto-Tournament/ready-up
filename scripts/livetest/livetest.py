@@ -36,7 +36,7 @@ kicked -> countdown -> one bot back (cancelled) -> kicked again -> forfeit -> po
 Esports flow (--ruleset valve, docs/ESPORTS-MODE.md): a match config with map_sides knife is
 refused; a match with "ruleset": "valve" + overrides loads (the esports: line names what differs),
 goes live without a knife round (esports_live.cfg), bots come back, then every Valve exception cvar
-(read from cfg/ReadyUp/esports_live.cfg), the Premier values and the overrides are queried from the
+(read from the built-in esports_live phase), the Premier values and the overrides are queried from the
 console; `ru match rules`, `skins_status` (inert), default_models (CT + T) and `ru selftest` are checked.
 
 Compatibility page (CI, .github/workflows/cs2-dynamic.yml): with COMPAT_STEP_EVENTS=1 every step
@@ -121,7 +121,7 @@ IDLE_AFTER_SERIES_TIMEOUT = 180
 VALVE_OVERRIDES = {"freezetime": 5, "spectators_max": 8, "default_models": True, "overtime": {"startmoney": 12500}}
 VALVE_DIFFERS = "freezetime,overtime.startmoney,spectators_max,default_models"
 # Premier values esports_live.cfg does not list itself (they come from gamemode_competitive[_tmm].cfg)
-# plus the overrides; the Valve exception list is read from cfg/ReadyUp/esports_live.cfg.
+# plus the overrides; the Valve exception list is the built-in esports_live phase (phase_cvars.h).
 VALVE_EXTRA_CVARS = {
     "mp_freezetime": "5",             # override (Premier 20)
     "mp_spectators_max": "8",         # override (Valve 10)

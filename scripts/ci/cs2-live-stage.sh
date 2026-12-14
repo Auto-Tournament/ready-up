@@ -58,7 +58,7 @@ for mode in match scrim fleet forfeit; do
     forfeit) extra+=(--forfeit); events=0 ;;
   esac
   if [ "$mode" = fleet ]; then
-    # fleet.cfg + fleet.so's data dir are in the install ($CS2_CI_DIR), the console in $t; the
+    # config.json + fleet.so's data dir are in the install ($CS2_CI_DIR), the console in $t; the
     # test moves both aside afterwards and reloads fleet.so standalone.
     COMPAT_STEP_EVENTS=1 COMPAT_STEP_PARENT="live-$mode" \
       python3 -u scripts/livetest/fleet_livetest.py --ssh '' --target "$t" --game-dir "$CS2_CI_DIR" \
