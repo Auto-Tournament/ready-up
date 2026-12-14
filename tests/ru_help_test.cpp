@@ -23,24 +23,26 @@ static bool Has(const std::string& s, const std::string& n) { return s.find(n) !
 
 int main() {
   const auto lines = RuMainHelpLines({"match (match)", "map (match)", "practice (practice)", "hello", "match (match)"});
-  CHECK(lines.size() == 1 + 10 + 1);  // header, 6 core + 4 plugin mains (match once), players line
+  CHECK(lines.size() == 1 + 11 + 1);  // header, 7 core + 4 plugin mains (match once), players line
   CHECK(Has(lines[0], ".ru help <command>"));
-  CHECK(lines[1] == ".ru hello: plugin");
-  CHECK(lines[2] == ".ru license: commercial license key status");
-  CHECK(Has(lines[3], ".ru list: "));
-  CHECK(lines[4] == ".ru map: match plugin");
-  CHECK(lines[5] == ".ru match: match plugin");
-  CHECK(lines[6] == ".ru plugin: plugins: list, load, reload, enable, disable, perf");
-  CHECK(lines[7] == ".ru practice: practice plugin");
-  CHECK(lines[8] == ".ru reload: reload readyup.cfg");
+  CHECK(Has(lines[1], ".ru config: ") && Has(lines[1], "config set <name> <value>"));
+  CHECK(lines[2] == ".ru hello: plugin");
+  CHECK(lines[3] == ".ru license: commercial license key status");
+  CHECK(Has(lines[4], ".ru list: "));
+  CHECK(lines[5] == ".ru map: match plugin");
+  CHECK(lines[6] == ".ru match: match plugin");
+  CHECK(lines[7] == ".ru plugin: plugins: list, load, reload, enable, disable, perf");
+  CHECK(lines[8] == ".ru practice: practice plugin");
+  CHECK(lines[9] == ".ru reload: re-read the settings (readyup/config.json)");
   CHECK(lines.back() == "Players: .help");
-  CHECK(RuMainHelpLines({}).size() == 1 + 6 + 1);
+  CHECK(RuMainHelpLines({}).size() == 1 + 7 + 1);
   for (const auto& l : lines) CHECK(l.size() < 120);  // one short chat line each
 
   CHECK(CoreRuSubHelpLines("plugin").size() == 5 && Has(CoreRuSubHelpLines("plugin")[2], "reload <name>"));
   CHECK(Has(CoreRuSubHelpLines("plugin")[3], "enable|disable <name>"));
   CHECK(Has(CoreRuSubHelpLines("plugin")[4], "perf [reset]"));
   CHECK(!CoreRuSubHelpLines("reload").empty() && !CoreRuSubHelpLines("selftest").empty());
+  CHECK(CoreRuSubHelpLines("config").size() == 4 && Has(CoreRuSubHelpLines("config")[3], "config unset <name>"));
   CHECK(CoreRuSubHelpLines("license").size() == 2 && Has(CoreRuSubHelpLines("license")[0], "never blocks"));
   CHECK(CoreRuSubHelpLines("match").empty());  // a plugin's: forwarded as `.ru match help`
 

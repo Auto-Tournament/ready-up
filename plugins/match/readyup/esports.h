@@ -15,7 +15,7 @@
 
 namespace readyup {
 
-// The effective rules of the loaded match, or readyup.cfg's preset when none is loaded.
+// The effective rules of the loaded match, or config.json's preset when none is loaded.
 // Cached for a quarter second (the match flow asks every tick). Any thread.
 EffectiveRuleSet CurrentEffectiveRules();
 // Same inputs for a given context (no cache).

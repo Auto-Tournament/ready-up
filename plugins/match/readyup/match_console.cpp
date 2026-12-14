@@ -262,9 +262,9 @@ static bool HandleWarmupEnableCommand(const std::string& line) {
   return true;
 }
 
-// DEBUG ONLY: runtime override of readyup.cfg `dev_bots_scrim` (the live test turns it on
+// DEBUG ONLY: runtime override of config.json `dev_bots_scrim` (the live test turns it on
 // for one run and back to `cfg` afterwards).
-// readyup.cfg dev=1 (or READYUP_DEV): the developer commands (ru_dev_bots_scrim) exist only then.
+// config.json dev=1 (or READYUP_DEV): the developer commands (ru_dev_bots_scrim) exist only then.
 static bool DevMode() {
   const ru_api* a = host::Api();
   return a && RU_API_HAS(a, dev_mode) && a->dev_mode && a->dev_mode(a->self);
@@ -288,7 +288,7 @@ static bool HandleDevBotsScrimCommand(const std::string& line) {
   }
   const int ov = DevBotsScrimOverride();
   Print("dev_bots_scrim: %d (%s)\n", DevBotsScrimEnabled() ? 1 : 0,
-        ov < 0 ? "from readyup.cfg / READYUP_DEV_BOTS_SCRIM" : "console override; `ru_dev_bots_scrim cfg` clears it");
+        ov < 0 ? "from config.json / READYUP_DEV_BOTS_SCRIM" : "console override; `ru_dev_bots_scrim cfg` clears it");
   return true;
 }
 

@@ -2,7 +2,7 @@
 
 // Idle map refresh. After a day or more of uptime player animations run in slow motion while
 // the tick rate is fine (float precision of the engine clock, most likely); a map load fixes it.
-// So when the server has sat on one map for `idle_map_refresh_hours` (readyup.cfg / match.cfg,
+// So when the server has sat on one map for `idle_map_refresh_hours` (config.json / config.json,
 // default 12, 0 = off) with no match loaded and no human connected, it loads the same map again
 // (`ru map reload`'s entry: workshop maps by their id). Loading a match always changes map too
 // (match_console.cpp ApplyLoadedMatch).

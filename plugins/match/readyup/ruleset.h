@@ -7,7 +7,7 @@
 //                       (Premier defaults + Valve's exception list), knife rounds refused,
 //                       inventories left alone (skins plugin inert), counted technical pauses.
 //   Where it comes from: match config `"ruleset"` (fleet: match.assign config.rules.ruleset) >
-//   readyup.cfg `ruleset=` > "default".
+//   config.json `ruleset=` > "default".
 //
 //   overrides  match config `"overrides": {...}` (fleet: config.rules.overrides): one named key
 //              per rule (RuleTable()), applied on top of the preset. Unknown keys, wrong types
@@ -33,7 +33,7 @@ enum class Ruleset { Default, Valve };
 const char* RulesetName(Ruleset r);
 // "default" | "valve" (case-insensitive, surrounding blanks ignored). False for anything else.
 bool ParseRuleset(const std::string& s, Ruleset* out);
-// readyup.cfg `ruleset=` (config.cpp sets it on every (re)load; the parser and the fleet assign
+// config.json `ruleset=` (config.cpp sets it on every (re)load; the parser and the fleet assign
 // validation use it when a match config has no "ruleset"). Any thread.
 void SetServerRuleset(Ruleset r);
 Ruleset ServerRuleset();
@@ -70,7 +70,7 @@ const RuleInfo* FindRule(const std::string& key);
 using RuleMap = std::map<std::string, RuleValue>;
 
 // The preset values. For Default, tech_pauses_per_team / tech_pause_seconds are not in the map:
-// they come from the pause-rule chain (match config keys > readyup.cfg > built-in, match_rules.h).
+// they come from the pause-rule chain (match config keys > config.json > built-in, match_rules.h).
 RuleMap PresetRules(Ruleset r);
 
 // A match config "overrides" object. Nested objects only where the table has dotted keys
@@ -84,7 +84,7 @@ struct RulesInput {
   Ruleset ruleset = Ruleset::Default;
   RuleMap overrides;
   MatchRules match;  // per-match pause/ready/forfeit keys (max_tech_pauses_per_team, ...), -1 unset
-  MatchRules cfg;    // readyup.cfg values of the same keys
+  MatchRules cfg;    // config.json values of the same keys
   std::map<std::string, std::string> cvars;  // match config cvars (applied after the cfg)
 };
 

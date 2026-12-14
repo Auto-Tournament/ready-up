@@ -2,7 +2,7 @@
 
 // Go-live card: when a map goes live (all ready -> live, the knife winners' .stay/.switch/.ct/.t,
 // a scrim going live, `ru match start`), everyone gets a center card for golive_card_seconds
-// (readyup.cfg, default 10, 0 = off): "LIVE · GO GO GO", the teams with their sides, and the
+// (config.json, default 10, 0 = off): "LIVE · GO GO GO", the teams with their sides, and the
 // commands that work now (.p/.pause/.tech, .up/.unpause, .tac, .admin). HTML: card_html.h.
 //
 // Timing: the go-live mp_restartgame and CS2's "Match started" announcement wipe the center

@@ -11,13 +11,13 @@ recorded (`readyup_license_accepted`); neither ever blocks anything.
 
 ## License key
 
- A paid license comes with a key (`ATL1...`). Put it in `server.cfg` (or let
+ A paid license comes with a key (`ATL1...`). Set it in the server console (or let
 [CS2 Server Manager](https://github.com/Auto-Tournament/cs2-server-manager) do it: `csm license set`
-writes `cfg/readyup_license.cfg` and execs it from `server.cfg`):
+writes it to `readyup/config.json`):
 
 ```
-readyup_license_key "ATL1...."
-readyup_show_license 0   // 1: players see "Licensed to <licensee>" in .help and .ru version
+ru config set readyup_license_key ATL1....
+ru config set readyup_show_license 1   // players see "Licensed to <licensee>" in .help and .ru version
 ```
 
 Ready Up checks the key offline (Ed25519, no network) and prints one console line at load and
@@ -39,11 +39,11 @@ never touched:
 - the key is in use on another Auto Tournament install ("Move to another install" in the console).
 
 The key never changes on renewal or more servers. CS2 Server Manager writes what it last heard
-from the license server next to the key, in `readyup_license.cfg`:
+from the license server next to the key, in `readyup/config.json`:
 
 ```
-readyup_license_lease "ATL1...."          // the license's current terms (signed, marked lease)
-readyup_license_state "replaced 2026-10-11" // the license server's answer: status and stop day
+"readyup_license_lease": "ATL1....",           // the license's current terms (signed, marked lease)
+"readyup_license_state": "replaced 2026-10-11" // the license server's answer: status and stop day
 ```
 
 `ru license` shows the paid license's standing.

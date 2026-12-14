@@ -74,7 +74,7 @@ typedef struct ru_match_v1 {
    * modified right now (ruleset "valve", or the cosmetics override "inventory"): the skins plugin
    * stays inert. 0 = allowed. */
   int (*inventory_locked)(void);
-  /* Effective ruleset of the loaded match (readyup.cfg's when none is loaded): "default" or
+  /* Effective ruleset of the loaded match (config.json's when none is loaded): "default" or
    * "valve". Static string. */
   const char* (*ruleset)(void);
   /* v1.2 (practice plugin, plugins/practice). Game thread. on = 1: the match flow enters its

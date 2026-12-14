@@ -78,7 +78,7 @@ bool CmdlineHasArg(const std::string& raw, const std::string& arg);
 
 // Effective `pause_after_restore` (1 / 0): the match config (MAT key / fleet
 // rules.pause.pause_after_restore), else the console setting ru_pause_after_restore, else
-// readyup.cfg, else on. -1 = not set at that level.
+// config.json, else on. -1 = not set at that level.
 int PauseAfterRestoreFor(int matchValue, int consoleValue, int cfgValue);
 
 // ---- crash / restart recovery ----------------------------------------------------------------

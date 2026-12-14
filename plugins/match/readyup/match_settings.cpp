@@ -183,8 +183,8 @@ void HostnameTick() {
   }
 }
 
-// chat_prefix: the core owns the chat prefix (readyup.cfg); a value set here (console, chat,
-// fleet server.config, match.cfg) is pushed to it with ru_api set_core_setting, "" hands it back.
+// chat_prefix: the core owns the chat prefix (config.json); a value set here (console, chat,
+// fleet server.config, config.json) is pushed to it with ru_api set_core_setting, "" hands it back.
 std::string g_pushedChatPrefix;
 bool g_chatPrefixPushed = false;
 

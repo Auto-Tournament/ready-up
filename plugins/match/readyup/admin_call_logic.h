@@ -13,7 +13,7 @@
 
 namespace readyup {
 
-// One call per player per `cooldownSeconds` (readyup.cfg admin_call_cooldown_s).
+// One call per player per `cooldownSeconds` (config.json admin_call_cooldown_s).
 class AdminCallCooldown {
  public:
   // True when `steamid64` may call at `now` (seconds, any monotonic clock); the cooldown then

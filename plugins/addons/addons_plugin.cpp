@@ -1,6 +1,6 @@
 // readyup-addons (plugins/addons, addons.so): Steam Workshop addons for the server.
 //
-// The server downloads the addons listed in readyup.cfg [addons] (`workshop_addons=<id>,...`),
+// The server downloads the addons listed in the addons section of config.json (`workshop_addons=<id>,...`),
 // plus the Auto Tournament HUD addon every player needs (addons_rules.h kHudAddon), and the
 // engine mounts them on the next map change, like it mounts a workshop map. Making
 // connecting players download them comes next (the connect / signon flow).
@@ -522,7 +522,7 @@ READYUP_PLUGIN_EXPORT const ru_plugin_info* readyup_plugin_info(void) {
       "addons",
       ADDONS_VERSION,
       "Ready Up",
-      "Steam Workshop addons for the server (readyup.cfg [addons])",
+      "Steam Workshop addons for the server (ru config set addons.workshop_addons ...)",
   };
   return &info;
 }
@@ -554,7 +554,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
     api->provide_interface(api->self, RU_SELFTEST_IFACE_PREFIX "addons", RU_SELFTEST_IFACE_VERSION,
                            const_cast<ru_selftest_iface_v1*>(&g_selftestIface));
   }
-  ru_logf(api, RU_LOG_INFO, "loaded " ADDONS_VERSION " (workshop_addons in readyup.cfg [addons]; map-change hook %s)",
+  ru_logf(api, RU_LOG_INFO, "loaded " ADDONS_VERSION " (addons.workshop_addons in config.json; map-change hook %s)",
           g_hookStatus.c_str());
   return 0;
 }

@@ -10,7 +10,7 @@
  * With a v1.1 core it also shows the newer members (each guarded by RU_API_HAS, so the
  * plugin still loads on a 1.0 core):
  *   stash_put/get     a load counter that survives `ru plugin reload hello`
- *   config_get        `greeting` from cfg/ReadyUp/hello.cfg or readyup.cfg [hello]
+ *   config_get        `greeting` (ru config set hello.greeting howdy)
  *   raw game events   player_death: attacker slot + weapon
  *   log lines         counted, shown by hello_status
  *   interfaces        publishes "readyup.hello.v1"

@@ -1,7 +1,7 @@
 // fleet.so inside the real plugin host (core/src/readyup/plugin_loader.cpp with stubbed core
 // functions, like tools/plugin_host_test.cpp), against the mock platform:
-//   1. no [fleet] url: loads, stays idle, `fleet status` says standalone, selftest INFO line
-//   2. [fleet] url + enroll_code: `ru plugin reload fleet` -> enrolls, connects, selftest OK,
+//   1. no fleet url: loads, stays idle, `fleet status` says standalone, selftest INFO line
+//   2. fleet url + enroll_code: `ru plugin reload fleet` -> enrolls, connects, selftest OK,
 //      `fleet status` shows it online, the network thread stops on unload
 //   build/plugins/fleet/fleet_host_test <fleet.so>
 #include "readyup/plugin_loader.h"
@@ -63,8 +63,8 @@ bool ClientPrintChat(int, const char*) { return true; }
 bool SendToSlotChat(int, const char*) { return true; }
 bool EnqueueServerCommand(const char*) { return true; }
 std::optional<int> GameEventsSlotForSteam(unsigned long long) { return std::nullopt; }
-std::string GetCsgoDirFromModuleDir() { return {}; }
-static std::string g_moduleDir;
+static std::string g_moduleDir;  // the test's dir: also the csgo dir (readyup/config.json)
+std::string GetCsgoDirFromModuleDir() { return g_moduleDir; }
 std::string GetThisModuleDir() { return g_moduleDir; }
 bool IsCoreChatCommand(const std::string& t) { return t == ".ru"; }
 }  // namespace readyup
@@ -144,14 +144,14 @@ int main(int argc, char** argv) {
   const std::string so = std::string(dir) + "/fleet.so";
   if (std::system(("cp '" + std::string(argv[1]) + "' '" + so + "'").c_str()) != 0) return 2;
 
-  std::puts("-- standalone: no [fleet] url");
+  std::puts("-- standalone: no fleet url");
   rp::Frame(false);
   Check(Logged("plugin: loaded fleet"), "fleet.so loaded");
-  Check(Logged("standalone (no [fleet] url); idle"), "standalone, idle");
+  Check(Logged("standalone (no fleet url); idle"), "standalone, idle");
   Check(!Logged("error"), "no errors in standalone mode");
   Check(rp::TryDispatchConsole("fleet status"), "`fleet` console command is owned by the plugin");
   rp::Frame(false);
-  Check(Logged("fleet: standalone (no [fleet] url)"), "`fleet status` reports standalone");
+  Check(Logged("fleet: standalone (no fleet url)"), "`fleet status` reports standalone");
   auto checks = rp::RunPluginSelftests();
   const auto* link = FindCheck(checks, "link");
   Check(link && link->status == "INFO", "selftest: fleet link INFO (standalone)");
@@ -177,8 +177,11 @@ int main(int argc, char** argv) {
   if (!platform.Start()) return 2;
   platform.heartbeatIntervalMs = 500;
   {
-    FILE* cfg = std::fopen((std::string(dir) + "/readyup.cfg").c_str(), "w");
-    std::fprintf(cfg, "debug=1\n[fleet]\nurl=%s\ninsecure_dev=1\nenroll_code=RUE-HOST-TEST-CODE\noffline_pause_minutes=3\n",
+    mkdir((std::string(dir) + "/readyup").c_str(), 0755);
+    FILE* cfg = std::fopen((std::string(dir) + "/readyup/config.json").c_str(), "w");
+    std::fprintf(cfg,
+                 R"({"version": 1, "settings": {"debug": "1"}, "plugins": {"fleet": {"url": "%s", "insecure_dev": "1",)"
+                 R"( "enroll_code": "RUE-HOST-TEST-CODE", "offline_pause_minutes": "3"}}})",
                  platform.BaseUrl().c_str());
     std::fclose(cfg);
   }
@@ -187,7 +190,7 @@ int main(int argc, char** argv) {
   ClearLog();
   rp::HandlePluginCommand({"reload", "fleet"}, false);
   rp::Frame(false);
-  Check(Logged("plugin: reloaded fleet"), "reloaded with the [fleet] section");
+  Check(Logged("plugin: reloaded fleet"), "reloaded with the fleet section of config.json");
   Check(FramesUntil([] { return AnyLogContains("fleet: online"); }, 8000), "enrolled and online");
   Check(platform.enrollments() == 1, "one enrollment request");
   Check(stat((std::string(dir) + "/fleet/credentials.json").c_str(), &st) == 0 && (st.st_mode & 0777) == 0600,

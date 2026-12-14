@@ -35,13 +35,13 @@ bool LoadCredentials(const std::string& path, Credentials* out, std::string* err
 bool SaveCredentials(const std::string& path, const Credentials& c, std::string* err);  // 0600
 
 // The server.config fields (FLEET.md §7.5) fleet.so applies itself; the match plugin applies the
-// rest. Both are platform layers over readyup.cfg: absent in the latest server.config = the
-// readyup.cfg value again.
-//   settings.offline_pause_minutes  -> the offline timer (D12), over [fleet] offline_pause_minutes
+// rest. Both are platform layers over config.json: absent in the latest server.config = the
+// config.json value again.
+//   settings.offline_pause_minutes  -> the offline timer (D12), over fleet.offline_pause_minutes
 //   settings.status_http.token      -> the core's status endpoint token (ru_api set_core_setting
-//                                      "status_http_token"), over readyup.cfg status_http_token
+//                                      "status_http_token"), over config.json status_http_token
 struct ServerConfigLocal {
-  int offlinePauseMinutes = -1;  // -1 = not set (readyup.cfg); 0 = timer off; at most 1440
+  int offlinePauseMinutes = -1;  // -1 = not set (config.json); 0 = timer off; at most 1440
   std::string statusToken;       // "" = not set; never logged
 };
 // server.config payload ({rev, settings}) -> the fields above. Out-of-range or wrong-type values

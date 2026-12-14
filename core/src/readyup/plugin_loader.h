@@ -79,7 +79,7 @@ bool TryDispatchConsole(const std::string& line);
 void Frame(bool simulating);
 // The server's game time for the next ticks' ru_tick_info::game_time (NaN = unknown).
 void SetGameTime(double seconds);
-// readyup.cfg perf_warn_ms / perf_gap_warn_ms (0 = no gap lines): a simulated frame whose plugin
+// config.json perf_warn_ms / perf_gap_warn_ms (0 = no gap lines): a simulated frame whose plugin
 // callbacks took longer, or that came that long after the previous one, is logged (`ru perf`).
 void SetPerfThresholds(int warnMs, int gapWarnMs);
 // Tests: run the first-frame scan of the plugins dir again (disabled plugins are skipped).

@@ -343,7 +343,7 @@ void EnginePauseTick(double now) {
 
 }  // namespace
 
-// The ruleset (esports.h): preset, the match config and readyup.cfg keys, overrides.
+// The ruleset (esports.h): preset, the match config and config.json keys, overrides.
 MatchRules EffectiveRules() { return CurrentEffectiveRules().match_rules; }
 
 void MatchFeaturesOnGameEvent(const char* name) {

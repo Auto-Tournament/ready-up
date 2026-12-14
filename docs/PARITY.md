@@ -58,12 +58,12 @@ The platform used to send these as RCON commands (`ru_server_id`, `ru_bootstrap_
 
 ## 2. Per-server settings
 
-These arrived as bootstrap `commands[]` (`ru_<setting> <value>`). Now they are Ready Up server settings, set by `settings.set`, `server.config`, `.ru settings` or `readyup.cfg`.
+These arrived as bootstrap `commands[]` (`ru_<setting> <value>`). Now they are Ready Up server settings, set by `settings.set`, `server.config`, `.ru settings` or `readyup/config.json`.
 
 | Feature | How (fleet message / Ready Up command) | Status | Stability | Engine | Effort |
 |---|---|---|---|---|---|
 | Minimum ready required | Setting `.readyrequired` / `settings.set`; match `min_players_to_ready`, fleet `rules.ready.min_per_team`. 0 = a full team (`server_settings.h`, `match_rules.h`) | done | stable | none | – |
-| Allow force ready | `allow_force_ready` (match config / `readyup.cfg`) | done | tested | none | – |
+| Allow force ready | `allow_force_ready` (match config / `readyup/config.json`) | done | tested | none | – |
 | Pause after restore | `pause_after_restore` (state.json); match key / fleet `rules.pause.pause_after_restore` wins | done | tested | none | – |
 | `.stop` command available / no damage | `stop_command_available`, `stop_command_no_damage`, `stop_vote_seconds` (votes.cpp); off under the valve ruleset | done | tested | none | – |
 | Whitelist enabled default | Setting `.whitelist`; match `whitelist` / fleet `rules.whitelist` wins | done | tested | none | – |
@@ -178,7 +178,7 @@ The whole AT `PlayerStats` set is computed in `match_stats.h` (tested in `tests/
 | 1k–5k, 1vN, first kills / deaths, trades, KAST | `StatsAccumulator`; KAST as percent | done | tested | events | – |
 | Stats rewind on round restore, continue after a crash | `stats::RewindTo`, `match_recovery.*` | done | tested | none | – |
 | Match stats as one JSON line (`get_match_stats`) | `ru_match_stats [matchid]`: one console line `match_stats {...}` with the current map's stats in the round_end / map_result team shape (`team1` / `team2` with `players[{steamid, name, stats}]`, AT `PlayerStats` incl. `kast` %), which is what the platform parses (`matchEventHandler.ts` reads `stats.kills`, `damage`, `rounds_played`, `kast`, `mvp`, ...); the platform itself never called `get_match_stats` (it takes stats from the events). ME's per-match DB dump `{match, maps, players}` has no Ready Up equivalent (no database, D13): another match id gets ME's "No stats found" (`at::MatchStatsJson`, `match_flow_test`) | done | tested | none | – |
-| Reload config (`at_reload_config`) | `.ru reload` / `ru reload` re-reads readyup.cfg (plugins re-read their own settings files when they change); aliases `ru_reload_config` (console) and `.reload_config` (chat, admin) like ME's `matchzy_reload_config` / `.reload_config`. Ready Up has no `config.cfg` to exec: its settings are readyup.cfg + `state.json` | done | tested | none | – |
+| Reload config (`at_reload_config`) | `.ru reload` / `ru reload` re-reads config.json (plugins re-read their own settings files when they change); aliases `ru_reload_config` (console) and `.reload_config` (chat, admin) like ME's `matchzy_reload_config` / `.reload_config`. Ready Up has no `config.cfg` to exec: its settings are config.json + `state.json` | done | tested | none | – |
 
 ## 9. ME features not previously listed
 

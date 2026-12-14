@@ -7,7 +7,7 @@ Runs on the cs2 box as sivert (like livetest.py, whose console helpers it uses):
 
   1. starts scripts/livetest/fleet_mock_platform.py in Docker (python:3.12-slim, host network,
      127.0.0.1:18095-18097); it validates every frame against plugins/fleet/protocol/v1,
-  2. points fleet.so at it (csgo/cfg/ReadyUp/fleet.cfg: url, insecure_dev, a one-time code,
+  2. points fleet.so at it (the fleet section of csgo/readyup/config.json: url, insecure_dev, a one-time code,
      offline_pause_minutes=1) and reloads it: enroll + hello,
   3. match.assign (epoch 2, empty rosters, knife, 4 rounds): cmd.result ok, state.snapshot, bots
      play (empty roster = everyone ready), phase events warmup -> knife -> side_pick -> live,
@@ -33,7 +33,7 @@ Runs on the cs2 box as sivert (like livetest.py, whose console helpers it uses):
   --resume-only runs 1-2 and 9 only (with --resume-backup); --save-backup FILE keeps step 7's
   backup for such a later run.
 
-Afterwards the server is standalone again: fleet.cfg and fleet.so's data dir are moved to
+Afterwards the server is standalone again: config.json is put back, fleet.so's data dir is moved to
 <target>/.fleet-livetest/<time>/, fleet.so reloaded, `ru mode idle`, `ru mode scrim`, bot_quota back.
 Exit 0 PASS, 1 FAIL, 2 no verdict (server busy / down, or the mock platform could not start).
 
@@ -216,7 +216,7 @@ class Test:
         self.results = []
         self.failures = []
         game = (a.game_dir or a.target).rstrip("/")
-        self.cfg_path = f"{game}/game/csgo/cfg/ReadyUp/fleet.cfg"
+        self.cfg_path = f"{game}/game/csgo/readyup/config.json"
         self.data_dir = f"{game}/game/csgo/readyup/plugins/fleet"
         # admins.set is cached by match.so (fleet-admins.json): kept aside and put back afterwards.
         self.admins_cache = f"{game}/game/csgo/readyup/plugins/match/fleet-admins.json"
@@ -328,11 +328,18 @@ class Test:
 
     # ---- server config ----------------------------------------------------------------------
     def configure_fleet(self) -> None:
-        cfg = (f"url=http://127.0.0.1:{self.a.http_port}\ninsecure_dev=1\nenroll_code={CODE}\n"
-               "offline_pause_minutes=1\n")
+        fleet = {"url": f"http://127.0.0.1:{self.a.http_port}", "insecure_dev": "1", "enroll_code": CODE,
+                 "offline_pause_minutes": "1"}
+        # Merge the fleet section into the server's config.json (the rest is kept), mode 0600.
+        merge = ("import json,os,sys\np,f=sys.argv[1],json.loads(sys.argv[2])\n"
+                 "try: d=json.load(open(p))\nexcept Exception: d={}\n"
+                 "d.setdefault('version',1); d.setdefault('plugins',{})['fleet']=f\n"
+                 "os.makedirs(os.path.dirname(p),exist_ok=True)\n"
+                 "fd=os.open(p+'.tmp',os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)\n"
+                 "os.write(fd,json.dumps(d,indent=2).encode()); os.close(fd); os.replace(p+'.tmp',p)\n")
         q = shlex.quote
         self.srv.run(f"test ! -e {q(self.cfg_path)} || cp -p {q(self.cfg_path)} "
-                     f"{q(self.cfg_path)}.pre-livetest; printf %s {q(cfg)} > {q(self.cfg_path)}; "
+                     f"{q(self.cfg_path)}.pre-livetest; python3 -c {q(merge)} {q(self.cfg_path)} {q(json.dumps(fleet))}; "
                      f"test ! -e {q(self.admins_cache)} || cp -p {q(self.admins_cache)} {q(self.admins_cache)}.pre-livetest",
                      check=True)
         self.touched = True
@@ -346,7 +353,7 @@ class Test:
                      f"test -e {q(self.admins_cache)} && mv {q(self.admins_cache)} {q(trash)}/; "
                      f"test -e {q(self.admins_cache)}.pre-livetest && mv {q(self.admins_cache)}.pre-livetest "
                      f"{q(self.admins_cache)}; true")
-        log(f"fleet.cfg and fleet data moved to {trash}")
+        log(f"config.json put back; the test's copy and fleet data moved to {trash}")
 
     # ---- the test ---------------------------------------------------------------------------
     def assign_payload(self, map_name: str) -> dict:

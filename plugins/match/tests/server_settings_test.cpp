@@ -1,5 +1,5 @@
 // Offline tests for readyup/server_settings.h: the table, value checks, chat toggles, where a value
-// comes from (runtime > readyup.cfg > built-in), the persist hook, `.settings` lines and the
+// comes from (runtime > config.json > built-in), the persist hook, `.settings` lines and the
 // hostname_format expansion; plus the ready gate with substitutes and playout (match_rules.h).
 // ctest `match_server_settings`.
 #include "readyup/match_rules.h"
@@ -108,7 +108,7 @@ static void TestStore() {
   // Built-in default.
   CHECK(s.Get("playout_enabled_default") == "0" && s.Source("playout_enabled_default") == "default");
   CHECK(s.Get("nope").empty() && s.Source("nope").empty());
-  // readyup.cfg: the setting's own key, or its legacy key; bad values are ignored.
+  // config.json: the setting's own key, or its legacy key; bad values are ignored.
   s.SetFileValues({{"playout_enabled_default", "true"}, {"min_players_to_ready", "4"}, {"scrim_knife", "0"},
                    {"whitelist_enabled_default", "banana"}, {"welcome", "1"}});
   CHECK(s.Get("playout_enabled_default") == "1" && s.Source("playout_enabled_default") == "cfg");

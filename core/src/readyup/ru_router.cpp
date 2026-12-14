@@ -4,6 +4,7 @@
 #include "readyup/chat.h"
 #include "readyup/client_print.h"
 #include "readyup/config.h"
+#include "readyup/config_command.h"
 #include "readyup/features.h"
 #include "readyup/license_status.h"
 #include "readyup/logging.h"
@@ -113,7 +114,7 @@ void HandleLang(uint64_t steamid64, const std::vector<std::string>& parts, int s
     if (!readyup::SendToSlotChat(slot, msg.c_str())) readyup::SendToChat(msg.c_str());
   };
   if (steamid64 == 0) {
-    readyup::PrintLine("lang: players choose their language in chat (.lang <code>); the server's is `language` in readyup.cfg");
+    readyup::PrintLine("lang: players choose their language in chat (.lang <code>); the server's: ru config set language <code>");
     return;
   }
   size_t n = 0;
@@ -297,6 +298,12 @@ void RouteChatCommand(uint64_t steamid64, const std::string& playerName, const s
       }
       SendToChat(("Ready Up " + r.summary).c_str());
     }
+    return;
+  }
+
+  if (cmd == "config") {
+    if (!requireAdmin()) return;
+    for (const auto& l : RunConfigCommand(std::vector<std::string>(parts.begin() + 2, parts.end()))) replyPrivate(l);
     return;
   }
 

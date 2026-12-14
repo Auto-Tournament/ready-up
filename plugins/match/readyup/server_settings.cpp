@@ -56,7 +56,7 @@ const std::vector<SettingInfo>& Table() {
       {"scrim_when_idle", Kind::Bool, "1", 0, 1, nullptr, nullptr,
        "players joining an idle server start a scrim warmup (0: idle until .ru mode scrim or a match)"},
       {"chat_prefix", Kind::Str, "", 0, 64, nullptr, nullptr,
-       "Ready Up's chat prefix, <Color> tokens (empty = readyup.cfg chat_prefix)"},
+       "Ready Up's chat prefix, <Color> tokens (empty = the chat_prefix in config.json, else the built-in one)"},
       {"admin_chat_prefix", Kind::Str, "", 0, 64, "admin_prefix", nullptr,
        "chat name prefix of admins, <Color> tokens (empty = [Admin])"},
       {"roster_names_enabled", Kind::Bool, "1", 0, 1, nullptr, nullptr,

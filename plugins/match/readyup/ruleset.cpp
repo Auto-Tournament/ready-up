@@ -417,7 +417,7 @@ EffectiveRuleSet ResolveEffective(const RulesInput& in) {
     e.source["tech_pause_seconds"] = src(in.match.tech_pause_max_seconds, in.cfg.tech_pause_max_seconds);
     e.source["tech_pause_budget_seconds"] = src(in.match.tech_pause_budget_seconds, in.cfg.tech_pause_budget_seconds);
   } else {
-    // Valve: readyup.cfg (the scrim values) does not apply; a match config key is a deviation.
+    // Valve: config.json (the scrim values) does not apply; a match config key is a deviation.
     if (in.match.tech_pauses_per_team >= 0) {
       e.values["tech_pauses_per_team"] = RuleValue::MakeInt(in.match.tech_pauses_per_team);
       e.source["tech_pauses_per_team"] = "match";

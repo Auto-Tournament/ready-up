@@ -2,7 +2,7 @@
 
 // `.admin [message]`: any player calls an admin (docs/ADMINS.md "Calling an admin").
 //
-// - Per player once every admin_call_cooldown_s (readyup.cfg, default 60); on cooldown the caller
+// - Per player once every admin_call_cooldown_s (config.json, default 60); on cooldown the caller
 //   gets a private "you can call again in Ns".
 // - The caller gets a private "admins notified".
 // - Every in-game admin (IsReadyUpAdmin) gets a private chat line and, for a few seconds, a center

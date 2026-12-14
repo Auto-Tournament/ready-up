@@ -42,7 +42,7 @@ const std::vector<RuMainCommand>& MatchRuCommands() {
        {
            {"show", "", "every setting and its value (also .settings)", false},
            {"set", "<setting> <value>", "change one; saved across restarts", true},
-           {"default", "<setting>", "back to readyup.cfg / the built-in default", true},
+           {"default", "<setting>", "back to config.json / the built-in default", true},
        }},
   };
   return k;

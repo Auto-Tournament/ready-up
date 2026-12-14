@@ -135,8 +135,8 @@ static void TestBackupFlagHint() {
 
 static void TestPauseAfterRestore() {
   CHECK(PauseAfterRestoreFor(-1, -1, -1) == 1);  // default on
-  CHECK(PauseAfterRestoreFor(-1, -1, 0) == 0);   // readyup.cfg
-  CHECK(PauseAfterRestoreFor(-1, 1, 0) == 1);    // the console setting beats readyup.cfg
+  CHECK(PauseAfterRestoreFor(-1, -1, 0) == 0);   // config.json
+  CHECK(PauseAfterRestoreFor(-1, 1, 0) == 1);    // the console setting beats config.json
   CHECK(PauseAfterRestoreFor(-1, 0, 1) == 0);
   CHECK(PauseAfterRestoreFor(1, 0, 0) == 1);     // the match config beats both
   CHECK(PauseAfterRestoreFor(0, 1, -1) == 0);

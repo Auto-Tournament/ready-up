@@ -12,15 +12,12 @@
 # plugin whose needs this CS2 build does not meet; docs/CS2-COMPAT.md "Plugin needs").
 #
 # Component zips (the installer mixes these):
-#   ready-up-core-<v>-linuxsteamrt64.zip    the core (libserver.so, engine-surface.json,
-#                                            readyup.cfg.example, tools, docs, LICENSE,
-#                                            THIRD_PARTY_NOTICES.txt)
+#   ready-up-core-<v>-linuxsteamrt64.zip    the core (libserver.so, engine-surface.json, tools,
+#                                            docs, LICENSE, THIRD_PARTY_NOTICES.txt)
 #   ready-up-match-<v>-linuxsteamrt64.zip   plugins/match.so (ready-up, scrims, knife, pauses,
-#                                            practice, match configs, webhooks, demos) + the
-#                                            cfg/ReadyUp/*.cfg templates it execs
-#   ready-up-fleet-<v>-linuxsteamrt64.zip   plugins/fleet.so (link to the Auto Tournament platform)
-#                                            + a commented cfg/ReadyUp/fleet.cfg template. Idle
-#                                            until a url is configured, so bundles carry it.
+#                                            practice, match configs, webhooks, demos)
+#   ready-up-fleet-<v>-linuxsteamrt64.zip   plugins/fleet.so (link to the Auto Tournament platform).
+#                                            Idle until a url is configured, so bundles carry it.
 #   ready-up-skins-<v>-linuxsteamrt64.zip   plugins/skins.so + engine-surface.skins.json
 #   ready-up-hello-<v>-linuxsteamrt64.zip   plugins/hello.so (example plugin)
 #   ready-up-midas-<v>-linuxsteamrt64.zip   plugins/midas.so (fun: gold weapons, off by default)
@@ -39,9 +36,9 @@
 # Plus SHA256SUMS over every zip.
 #
 # Each component ships readyup/manifests/<component>.json ({component, version, files}),
-# which is how install.sh knows what to update or remove. Nothing in any zip overwrites
-# admin-owned files: readyup.cfg, cfg/ReadyUp/*.cfg and the plugins' JSON data (admins,
-# state, loadouts) are never shipped as such (readyup.cfg.example and readyup/cfg-templates/ are).
+# which is how install.sh knows what to update or remove. No zip ships settings files: every
+# default is built in, and what an admin changes lives in readyup/config.json (`ru config set`)
+# and the plugins' JSON data (admins, state, loadouts), which no zip contains.
 set -euo pipefail
 
 BUILD="${1:?usage: $0 <build-dir> <version> <out-dir>}"
@@ -84,7 +81,6 @@ PY
 core_files=(
   "$BUILD/libserver.so:bin/linuxsteamrt64/libserver.so:755"
   "$ROOT_DIR/gamedata/engine-surface.json:bin/linuxsteamrt64/engine-surface.json"
-  "$ROOT_DIR/cfg/readyup.cfg.example:bin/linuxsteamrt64/readyup.cfg.example"
   "$ROOT_DIR/scripts/patch_gameinfo.py:tools/patch_gameinfo.py:755"
   "$ROOT_DIR/scripts/migrate-postgres-to-json.py:tools/migrate-postgres-to-json.py:755"
   "$ROOT_DIR/install.sh:tools/install.sh:755"
@@ -110,12 +106,12 @@ match_files=("$BUILD/plugins/match.so:plugins/match.so:755"
   "$ROOT_DIR/plugins/match/needs.json:plugins/match.needs.json")
 stage_component match "Ready-up, scrims, knife round, pauses, practice, match configs, webhooks, demos" "${match_files[@]}"
 
-# The platform link. fleet.so stays idle without a url, and the template is all comments. The
-# protocol schemas (plugins/fleet/protocol) are for tests only; the plugin does not read them.
+# The platform link. fleet.so stays idle until readyup/config.json has a fleet url
+# (`ru fleet enroll <url> <code>`, or csm). The protocol schemas (plugins/fleet/protocol) are for
+# tests only; the plugin does not read them.
 stage_component fleet "Link to the Auto Tournament platform (idle until configured)" \
   "$BUILD/plugins/fleet.so:plugins/fleet.so:755" \
-  "$ROOT_DIR/plugins/fleet/needs.json:plugins/fleet.needs.json" \
-  "$ROOT_DIR/cfg/ReadyUp/fleet.cfg:cfg-templates/ReadyUp/fleet.cfg"
+  "$ROOT_DIR/plugins/fleet/needs.json:plugins/fleet.needs.json"
 
 cat >"$WORK/SKINS-WARNING.txt" <<'EOF'
 Ready Up skins (weapon paints, knives, gloves, agents)
@@ -141,7 +137,7 @@ stage_component midas "Fun: weapons picked up by chosen players turn gold (off b
 
 # Steam Workshop addons (downloaded, mounted with every map change, their models precached). Idle
 # without workshop_addons: it downloads nothing and never reloads the map. Its gamedata fragment ships next to the core's engine-surface.json, like the skins one.
-stage_component addons "Steam Workshop addons for the server: the Auto Tournament HUD addon every player needs, plus workshop_addons in readyup.cfg [addons] (always on)" \
+stage_component addons "Steam Workshop addons for the server: the Auto Tournament HUD addon every player needs, plus addons.workshop_addons (ru config) (always on)" \
   "$BUILD/plugins/addons.so:plugins/addons.so:755" \
   "$ROOT_DIR/plugins/addons/needs.json:plugins/addons.needs.json" \
   "$ROOT_DIR/gamedata/engine-surface.addons.json:bin/linuxsteamrt64/engine-surface.addons.json"

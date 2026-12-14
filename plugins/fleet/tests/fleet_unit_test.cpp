@@ -457,7 +457,7 @@ TEST(TestServerConfigLocal) {
   CHECK_EQ(c.offlinePauseMinutes, 5);
   CHECK_EQ(c.statusToken, std::string("platform_token_0123456789"));
   CHECK(ignored.empty());
-  // Absent = not set (readyup.cfg applies again).
+  // Absent = not set (config.json applies again).
   CHECK(ParseServerConfigLocal(R"({"rev":4,"settings":{}})", &c, &ignored));
   CHECK_EQ(c.offlinePauseMinutes, -1);
   CHECK(c.statusToken.empty());
@@ -516,7 +516,7 @@ TEST(TestPublicAddr) {
   CHECK_EQ(NormalizePublicAddr("x;rm -rf", 27015), std::string());
   CHECK_EQ(NormalizePublicAddr("[zz::1]:1", 27015), std::string());
   CHECK_EQ(NormalizePublicAddr("h", 0), std::string());  // no usable port
-  // fleet.cfg wins, even loopback (the admin said so); detected values skip wildcards and loopback.
+  // fleet.public_addr in config.json wins, even loopback (the admin said so); detected values skip wildcards and loopback.
   CHECK_EQ(PickPublicAddr("127.0.0.1", {"203.0.113.7"}, 27015), std::string("127.0.0.1:27015"));
   CHECK_EQ(PickPublicAddr("", {"", "0.0.0.0"}, 27015), std::string());
   CHECK_EQ(PickPublicAddr("", {"127.0.0.1", "192.168.50.196"}, 27055), std::string("192.168.50.196:27055"));

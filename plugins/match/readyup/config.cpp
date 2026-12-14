@@ -5,15 +5,13 @@
 #include "readyup/host.h"
 #include "readyup/logging.h"
 #include "readyup/ruleset.h"
+#include "readyup/server_config.h"
 #include "readyup/server_settings.h"
-
-#include <sys/stat.h>
 
 #include <algorithm>
 #include <atomic>
 #include <cctype>
 #include <cstdlib>
-#include <fstream>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -34,26 +32,8 @@ CfgState& State() {
   return st;
 }
 
-std::string Trim(std::string s) {
-  while (!s.empty() && (s.back() == '\r' || s.back() == '\n' || s.back() == ' ' || s.back() == '\t')) s.pop_back();
-  size_t i = 0;
-  while (i < s.size() && (s[i] == ' ' || s[i] == '\t')) i++;
-  if (i) s.erase(0, i);
-  return s;
-}
-
 std::string Lower(std::string s) {
   for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  return s;
-}
-
-std::string Unquote(std::string s) {
-  if (s.size() < 2) return s;
-  const char q = s.front();
-  if ((q == '"' || q == '\'') && s.back() == q) {
-    s.erase(s.begin());
-    s.pop_back();
-  }
   return s;
 }
 
@@ -181,57 +161,22 @@ void Apply(ReadyUpCfg* out, const std::string& key, const std::string& val) {
 }
 
 // `sections`: which parts of the file count ("" = top level, "match" = [match]).
-bool ReadFile(const std::string& path, const std::vector<std::string>& sections, ReadyUpCfg* out) {
-  std::ifstream f(path);
-  if (!f.good()) return false;
-  std::string line, cur;
-  while (std::getline(f, line)) {
-    line = Trim(line);
-    if (line.empty() || line[0] == '#' || line.rfind("//", 0) == 0) continue;
-    if (line.front() == '[' && line.back() == ']') {
-      cur = Lower(Trim(line.substr(1, line.size() - 2)));
-      continue;
-    }
-    if (std::find(sections.begin(), sections.end(), cur) == sections.end()) continue;
-    const size_t eq = line.find('=');
-    if (eq == std::string::npos) continue;
-    Apply(out, Lower(Trim(line.substr(0, eq))), Unquote(Trim(line.substr(eq + 1))));
-  }
-  return true;
+std::string ConfigPath() {
+  static const std::string p = server_config::PathFor(GetCsgoDirFromModuleDir());
+  return p;
 }
 
-std::string CorePath() {
-  const std::string d = GetThisModuleDir();
-  return d.empty() ? std::string() : d + "/readyup.cfg";
-}
-
-std::string MatchCfgPath() {
-  const std::string c = GetCsgoDirFromModuleDir();
-  return c.empty() ? std::string() : c + "/cfg/ReadyUp/match.cfg";
-}
-
-std::string Signature() {
-  std::string sig;
-  for (const std::string& p : {CorePath(), MatchCfgPath()}) {
-    struct stat st {};
-    if (!p.empty() && stat(p.c_str(), &st) == 0) {
-      sig += std::to_string(static_cast<long long>(st.st_mtim.tv_sec)) + "." +
-             std::to_string(static_cast<long long>(st.st_mtim.tv_nsec)) + ":" +
-             std::to_string(static_cast<long long>(st.st_size));
-    }
-    sig += ";";
-  }
-  return sig;
-}
+std::string Signature() { return std::to_string(server_config::Stamp(ConfigPath())); }
 
 // Must hold st.mu.
 bool LoadLocked(CfgState& st, std::string* err) {
   ReadyUpCfg c = DefaultCfg();
-  const std::string core = CorePath();
-  // Top level first (legacy location), then [match] in the same file.
-  const bool coreOk = !core.empty() && ReadFile(core, {"", "match"}, &c);
-  const std::string m = MatchCfgPath();
-  if (!m.empty()) (void)ReadFile(m, {"", "match"}, &c);
+  // csgo/readyup/config.json: the server's settings, then the match plugin's own section.
+  const auto doc = server_config::Load(ConfigPath());
+  for (const auto& [k, v] : doc.settings) Apply(&c, k, v);
+  if (const auto m = doc.plugins.find("match"); m != doc.plugins.end()) {
+    for (const auto& [k, v] : m->second) Apply(&c, k, v);
+  }
   Ruleset rs = Ruleset::Default;
   if (!ParseRuleset(c.ruleset, &rs)) {
     Print("config: ruleset=\"%s\" is not default|valve; using default\n", c.ruleset.c_str());
@@ -242,8 +187,11 @@ bool LoadLocked(CfgState& st, std::string* err) {
   st.cfg = std::move(c);
   st.loaded = true;
   st.sig = Signature();
-  if (!coreOk && err) *err = "could not open: " + (core.empty() ? std::string("readyup.cfg") : core);
-  return coreOk;
+  if (ConfigPath().empty()) {
+    if (err) *err = "csgo dir not resolved (cannot locate readyup/config.json)";
+    return false;
+  }
+  return true;
 }
 
 void EnsureLoaded(CfgState& st) {
@@ -290,7 +238,7 @@ bool MaybeReloadCfg() {
     if (st.loaded && Signature() == st.sig) return false;
   }
   (void)ReloadCfg(nullptr);
-  Debug("match: settings (re)loaded from readyup.cfg / cfg/ReadyUp/match.cfg\n");
+  Debug("match: settings (re)loaded from readyup/config.json\n");
   return true;
 }
 

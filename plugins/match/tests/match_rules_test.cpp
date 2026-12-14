@@ -52,7 +52,7 @@ static void TestResolve() {
   MatchRules r = ResolveRules(MatchRules{}, MatchRules{});
   CHECK(r.tech_pauses_per_team == 0 && r.forfeit_after_seconds == 240);
 
-  // readyup.cfg (base) over defaults, the match over both; 0 is a value, not "unset".
+  // config.json (base) over defaults, the match over both; 0 is a value, not "unset".
   MatchRules cfg;
   cfg.tech_pauses_per_team = 5;
   cfg.forfeit_after_seconds = 0;
@@ -223,7 +223,7 @@ static void TestForceReady() {
 }
 
 static void TestTeamReady() {
-  // Off by default; the match config wins over readyup.cfg.
+  // Off by default; the match config wins over config.json.
   CHECK(BuiltinDefaultRules().team_ready == 0);
   MatchRules m, base;
   CHECK(ResolveRules(m, base).team_ready == 0);
@@ -303,7 +303,6 @@ static void TestForfeit() {
   CHECK(u.Update(5, false, 60, true, false).action == A::Cancelled);
 }
 
-// Whole cfg file (READYUP_CFG_DIR = cfg/ReadyUp), "" if missing.
 // The built-in phase commands (phase_cvars.h) by their old file name, one per line.
 static std::string ReadCfg(const char* name) {
   using namespace phase_cvars;

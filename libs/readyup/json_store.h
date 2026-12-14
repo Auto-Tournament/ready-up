@@ -25,8 +25,9 @@ enum class LoadResult { Ok, Missing, Corrupt };
 // `maxVersion`: the newest schema this build understands.
 LoadResult Load(const std::string& path, int maxVersion, Json* out, std::string* note);
 
-// Adds "version" first when `doc` has none. Pretty-printed (2 spaces), trailing newline.
-bool Save(const std::string& path, const Json& doc, int version, std::string* err);
+// Adds "version" first when `doc` has none. Pretty-printed (2 spaces), trailing newline. `mode`:
+// the new file's permissions (0600 for files with secrets).
+bool Save(const std::string& path, const Json& doc, int version, std::string* err, unsigned mode = 0644);
 
 // mkdir -p (0755).
 bool MakeDirs(const std::string& dir, std::string* err);

@@ -13,7 +13,7 @@ void Print(const char* fmt, ...);
 // Print a single line with the [ReadyUp] log prefix.
 void PrintLine(const char* msg);
 
-// Debug-only logging (enabled by `readyup.cfg: debug=1` or env READYUP_DEBUG=1).
+// Debug-only logging (enabled by `config.json: debug=1` or env READYUP_DEBUG=1).
 // These are intentionally noisy and should be used for deep diagnostics.
 void Debug(const char* fmt, ...);
 void DebugLine(const char* msg);

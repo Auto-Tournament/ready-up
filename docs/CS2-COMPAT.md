@@ -308,7 +308,7 @@ job waits in the queue until one is.
      127.0.0.1 (free ports per run; `websockets` + `jsonschema` pip-installed once into
      `~/.cache/readyup-livetest/`, as the runner user is not in the docker group), the
      enrollment code is a made-up constant and the token a random one minted per run. It writes
-     `game/csgo/cfg/ReadyUp/fleet.cfg` of the CI install for the run and moves it and fleet.so's
+     the `fleet` section of `readyup/config.json` of the CI install for the run and moves it and fleet.so's
      data dir to `<tmp>/.fleet-livetest/` afterwards, so the install is standalone again.
      `--ruleset valve` (the esports ruleset) is not run: it refuses to go live without GOTV, and
      the CI server boots without `tv_enable 1` (turning it on also needs a `tv_port` outside the

@@ -72,7 +72,7 @@ typedef enum ru_log_level {
   RU_LOG_INFO = 0,
   RU_LOG_WARN = 1,
   RU_LOG_ERROR = 2,
-  RU_LOG_DEBUG = 3 /* only printed when readyup.cfg debug=1 */
+  RU_LOG_DEBUG = 3 /* only printed when config.json debug=1 */
 } ru_log_level;
 
 /* CS team numbers as used by the engine. */
@@ -451,15 +451,15 @@ typedef struct ru_api {
   /* -- config -- */
 
   /*
-   * Plugin config value: `key = value` from cfg/ReadyUp/<plugin>.cfg (csgo/cfg; top-level keys
-   * or a `[<plugin>]` section), then the `[<plugin>]` section of readyup.cfg. Core key `ruleset` falls back to the
-   * top level of readyup.cfg (docs/ESPORTS-MODE.md). Returns the value length (truncated to len-1 in
+   * Plugin config value: the plugin's own section of csgo/readyup/config.json ("plugins": {"<plugin>":
+   * {...}}, set with `ru config set <plugin>.<key> <value>`). Key `ruleset` falls back to the server's
+   * "settings" (docs/ESPORTS-MODE.md). Every default is the plugin's own, in its code. Returns the value length (truncated to len-1 in
    * buf), or -1 if the key is not set.
    */
   int (*config_get)(ru_plugin* self, const char* key, char* buf, uint32_t len);
-  /* Any thread. readyup.cfg debug=1. */
+  /* Any thread. config.json debug=1. */
   int (*debug_enabled)(ru_plugin* self);
-  /* Any thread. Absolute directory holding readyup.cfg (the core's dir). */
+  /* Any thread. Absolute directory of the core (readyup/bin/linuxsteamrt64). */
   const char* (*config_dir)(ru_plugin* self);
 
   /* -- plugin-to-plugin -- */
@@ -644,10 +644,10 @@ typedef struct ru_api {
    * Appended in 1.10. Require 1.10 in ru_plugin_info.api_version, or check RU_API_HAS().
    */
   /*
-   * Runtime value of a core readyup.cfg setting, for settings a platform pushes (docs/FLEET.md
-   * §7.5 server.config). It wins over readyup.cfg until it is cleared (value NULL or ""), and is
+   * Runtime value of a core config.json setting, for settings a platform pushes (docs/FLEET.md
+   * §7.5 server.config). It wins over config.json until it is cleared (value NULL or ""), and is
    * not saved by the core: the plugin that sets it restores it after a restart. Keys:
-   *   "chat_prefix"        the chat prefix, with <Color> tokens like readyup.cfg (max 64 bytes)
+   *   "chat_prefix"        the chat prefix, with <Color> tokens like config.json (max 64 bytes)
    *   "status_http_token"  the local status endpoint's token (FLEET.md §17): 16..200 printable
    *                        bytes, no spaces or quotes; status.json is rewritten with it
    * Game thread. 1 = applied, 0 = unknown key or invalid value. Never logs the value.
@@ -771,7 +771,7 @@ typedef struct ru_api {
    * Each player's language (libs/readyup/i18n.h looks a plugin's text up in it).
    */
   /* The language of the player in `slot`, a platform code ("en", "de", "pt-BR", "zh-CN", ...):
-   * their own `.lang` choice, else what set_player_language gave, else readyup.cfg `language`
+   * their own `.lang` choice, else what set_player_language gave, else config.json `language`
    * (default "en"). slot -1 or no such player: the server's language. The string lives as long
    * as the core. Game thread. */
   const char* (*player_language)(ru_plugin* self, int slot);
@@ -787,7 +787,7 @@ typedef struct ru_api {
   /* ==== v1.21 ===========================================================
    * Appended in 1.21. Check RU_API_HAS() before use.
    */
-  /* 1 when readyup.cfg has dev=1: register developer / test commands (demos, act-as, debug
+  /* 1 when config.json has dev=1: register developer / test commands (demos, act-as, debug
    * dumps) only then, so a real server's help and chat show what admins use. Read at load. */
   int (*dev_mode)(ru_plugin* self);
 

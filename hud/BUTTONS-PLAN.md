@@ -28,7 +28,7 @@ off. Practice mode had made it boot into surf_utopia.
 
 Known gaps: the map vote (mapvote plugin) and the welcome / go-live / result cards still use center
 HTML. `.help` stays essentials' chat list, so the HUD menu opens with `.menu`. With
-`hud_screens=0` in readyup.cfg everything goes back to center HTML.
+`ru config set hud_screens 0` everything goes back to center HTML.
 
 ## 1. Test first (instance 5, scrim warmup on de_mirage)
 

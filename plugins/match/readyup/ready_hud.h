@@ -9,7 +9,7 @@ namespace readyup {
 // scrim / match warmup (who is ready, per side, the viewer highlighted), the knife round and its
 // side pick, and pauses or a missing team on a live map. Without the HUD (no hud.so, hud_screens=0)
 // or for players who turned it off, ready-up runs in chat (ChatUnlessHud); the old centre-HTML
-// panel is gone. Disabled by readyup.cfg `ready_hud=0`.
+// panel is gone. Disabled by config.json `ready_hud=0`.
 void ReadyHudTick();
 
 // True while ready_hud is on and the clickable HUD draws its screens. Thread-safe.

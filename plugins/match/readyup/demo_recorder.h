@@ -44,8 +44,8 @@
 // installs the StreamHooks below). A streamed demo is never HTTP-uploaded. Everything else is
 // unchanged: without a fleet link (or for local matches) demos are recorded, kept and uploaded
 // exactly as above. fleet.so deletes a streamed file only after the platform confirmed it stored it
-// in full, after [fleet] demo_keep_hours. Separately, the retention sweep (retention.h) deletes any
-// .dem in DemoDirs() last written more than readyup.cfg demo_keep_hours ago (default 24, 0 = keep),
+// in full, after fleet.demo_keep_hours. Separately, the retention sweep (retention.h) deletes any
+// .dem in DemoDirs() last written more than config.json demo_keep_hours ago (default 24, 0 = keep),
 // except the recording in progress (ActiveDemoFiles) and the loaded match's demos.
 // Per match: match.assign rules.demo.record / rules.demo.upload (RecordingInfo::record / upload)
 // win over ru_demo_recording_enabled and the upload / stream for that match.

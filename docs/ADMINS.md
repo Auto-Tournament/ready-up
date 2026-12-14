@@ -77,7 +77,7 @@ everything else (`.r`, `.pause`, `.stay` / `.switch`, `.settings`, `.coach`, `.a
 | `.ru match swap` | admin | swaps the teams' sides in warmup (`mp_swapteams`); team1 / team2 stay who they are (`.switch` when no knife pick is pending) |
 | `.ru match team1\|team2 <name>` | admin | renames a team of a match loaded with `ru match load` (fleet matches: rename on the platform); the in-game names follow |
 | `.ru settings show` | admin | every [match server setting](INSTALL.md#match-server-settings) and where it comes from (players: `.settings`) |
-| `.ru settings set <setting> <value>` / `default <setting>` | admin | change one (saved across restarts) / back to readyup.cfg or the default |
+| `.ru settings set <setting> <value>` / `default <setting>` | admin | change one (saved across restarts) / back to config.json or the default |
 | `.admin [message]` | everyone | calls an admin ([below](#calling-an-admin-admin)); not an `ru` command |
 | `.ru map change <name\|workshop id\|link> [force]` | admin | `changelevel <name>`, or `host_workshop_map <id>` for `3084291314`, `ws:<id>`, `workshop/<id>[/name]` or a pasted Workshop link (`…/filedetails/?id=3084291314`); refused during a knife round or a live map unless `force` (essentials plugin) |
 | `.ru map reload [force]` | admin | loads the current map again (a workshop map by its id) (essentials plugin) |
@@ -96,7 +96,7 @@ everything else (`.r`, `.pause`, `.stay` / `.switch`, `.settings`, `.coach`, `.a
 | `.ru midas` / `.ru midas give\|take <player>` | admin | midas plugin: who is Midas and why (midas_steamids, given, best player); give Midas to a player (again: takes it back) / take a given Midas back (`<player>`: part of the name or a SteamID64; kept in `plugins/midas/given.txt`) |
 | `.ru plugin list\|load\|unload\|reload <name>` | admin | plugins (core); load / unload last until a restart |
 | `.ru plugin enable\|disable <name>` | admin | load / unload a plugin and keep it that way after a restart (`csgo/readyup/plugins/plugins.json`) |
-| `.ru reload` | admin | reloads `readyup.cfg` (core); also `.reload_config`, and `ru_reload_config` on the console (the old plugin's `matchzy_reload_config` / `at_reload_config`) |
+| `.ru reload` | admin | reloads `readyup/config.json` (core); also `.reload_config`, and `ru_reload_config` on the console (the old plugin's `matchzy_reload_config` / `at_reload_config`) |
 | `.ru selftest` | admin | core |
 | `.ru` / `.ru version` / `.ru help` / `.ru list` | everyone | core: the build / the commands you can use. `.ruversion` / `.version` = `.ru version`; `ru_version` on the console (the old plugin's `matchzy_version` / `at_version`) |
 | `.rcon <command>` | `admins.json` admins | essentials plugin: runs a server console command (the old plugin's `.rcon` / `css_rcon`). Only the server's own admins (`admins.json`), not a match config's admins or the platform's list (the platform has root-only cmd `exec`). Logged with who ran it. Refused: `quit`, `exit`, `_restart`, `restart`, `killserver`, `shutdown`, `sv_setsteamaccount`, `rcon_password`, `rcon`, `readyup_license_key`, `alias` and the fleet link's commands, in any `;`-separated part |
@@ -150,7 +150,7 @@ gate, the auto_5v5 count or the forfeit check.
 Any player (roster, spectator, scrim, any mode) can type `.admin [message]` in chat:
 
 - The caller gets a private "admins notified.". Each player can call once every
-  `admin_call_cooldown_s` seconds (`readyup.cfg`, default 60, 0 = no cooldown); a call during the
+  `admin_call_cooldown_s` seconds (`ru config set`, default 60, 0 = no cooldown); a call during the
   cooldown only answers "you can call again in Ns".
 - Every admin in game gets a private chat line (`ADMIN CALL <name> (<team>, <side>) needs an
   admin: <message>`) and a center card for about 6 s ("ADMIN CALLED", same text) at

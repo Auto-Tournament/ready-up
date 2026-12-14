@@ -41,8 +41,8 @@ over the link (§12.2), so fleet mode needs no upload URL or token.
 | Interface for other plugins | `core/include/readyup/fleet_iface.h` (the core's `/status` reads `get_status`; members after it are for plugins) |
 | Plugin lines in `ru selftest` | `core/include/readyup/selftest_iface.h` (`readyup.selftest.<plugin>`) |
 
-Config is the `[fleet]` section of `readyup.cfg` (or `csgo/cfg/ReadyUp/fleet.cfg`), read with
-`config_get`: `url`, `enroll_code`, `enroll_key`, `insecure_dev`, `ca_file`, `pin_sha256`,
+Config is the `fleet` section of `readyup/config.json` (`ru config set fleet.<key> <value>`; csm
+writes `url`, `enroll_key` and `public_addr` there), read with `config_get`: `url`, `enroll_code`, `enroll_key`, `insecure_dev`, `ca_file`, `pin_sha256`,
 `offline_pause_minutes` (default 3, 0 = off; the platform's `server.config` value wins),
 `spool_max_msgs`, `spool_max_mb`, `demo_keep_hours` (24; 0 = keep streamed demos), `demo_chunk_kb`
 (128), `demo_window_kb` (1024), `public_addr` (the connect address, §6.1), `enabled`.
@@ -278,7 +278,7 @@ No open questions remain ([§20](#20-open-questions)).
 | Tournament logic, brackets, scheduling | platform | platform (unchanged) |
 | Map veto, side choice from veto | platform (browser) | platform (unchanged) |
 | Match config (teams, rosters, maps, rules) | fetched by URL per match; AT: bootstrap + RCON cvars | platform → `match.assign` over WS |
-| Server settings (chat prefix, demo, pause rules, kick delays…) | `readyup.cfg` / RCON `ru_*` per server | platform → `server.config` over WS, same for every server |
+| Server settings (chat prefix, demo, pause rules, kick delays…) | `ru config` / RCON `ru_*` per server | platform → `server.config` over WS, same for every server |
 | Admins | `admins.json` (was Postgres, D13) + MAT admins URL | platform → `admins.set` (one fleet-wide list), cached on disk |
 | Skins loadouts | `loadouts.json` (`plugins/skins/docs/json-contract.md`; was Postgres, D13) | platform → `skins.loadout` (opt-in, D6), cached per player |
 | StatTrak counters | server writes `stattrak.json` | server reports increments, platform stores |
@@ -352,8 +352,7 @@ Two ways in. Both end with the same per-server token.
 1. Admin clicks **Add server**. The platform creates a server record (`pending`) and shows a
    code (`RUE-7F3K-9QX2-LM4D-P8TW`, four groups of four base32 characters, single use, 15 min
    TTL, stored hashed; case- and dash-insensitive, `O`->`0`, `I`/`L`->`1`).
-2. The operator sets `fleet_url` and `fleet_enroll_code` in `cfg/ReadyUp/fleet.cfg`, or runs
-   `ru fleet enroll <url> <code>` in the console.
+2. The operator runs `ru fleet enroll <url> <code>` in the console.
 
 **B. Fleet enrollment key (csm, containers).**
 
@@ -416,7 +415,7 @@ endpoint (§12), nothing else.
 ### 4.4 Transport security
 
 - `wss://` and `https://` by default. `ws://`/`http://` (any host) only with an explicit opt-in:
-  `insecure 1` in fleet.cfg (old name `insecure_dev`) or `ru fleet enroll <url> <code> --insecure`
+  `ru config set fleet.insecure 1` (old name `insecure_dev`) or `ru fleet enroll <url> <code> --insecure`
   (kept in credentials.json). The token then travels unencrypted.
 - An enrollment over `https://` that gets `ws_url` `ws://` for the same host (a TLS proxy that does
   not pass X-Forwarded-Proto) uses `wss://` at that host instead.
@@ -525,7 +524,7 @@ welcome {
 for players, so the platform must not use it as the connect host. fleet.so fills
 `public_addr` from, in order:
 
-1. `public_addr=` in `[fleet]` (fleet.cfg); a bare host gets the game port.
+1. `fleet.public_addr` in config.json; a bare host gets the game port.
 2. `+net_public_adr`, then `+ip` / `-ip` on the command line.
 3. The `net_public_adr`, then `ip` cvar (ru_api 1.11 `cvar_query`, ~10 s after start). An
    address learned this way after `hello` went out reconnects the link once, so the next
@@ -810,8 +809,8 @@ change wins until the next `server.config`. An absent field leaves its setting a
 
 | `settings` field | Ready Up setting | Applied by |
 |---|---|---|
-| `chat_prefix` | server setting `chat_prefix` (`ru_chat_prefix`; `<Color>` tokens; pushed to the core with ru_api `set_core_setting`, `""` = readyup.cfg's) | match |
-| `admin_chat_prefix` | server setting `admin_chat_prefix` (`ru_admin_chat_prefix`; readyup.cfg `admin_prefix`) | match |
+| `chat_prefix` | server setting `chat_prefix` (`ru_chat_prefix`; `<Color>` tokens; pushed to the core with ru_api `set_core_setting`, `""` = config.json's) | match |
+| `admin_chat_prefix` | server setting `admin_chat_prefix` (`ru_admin_chat_prefix`; `admin_prefix` in config.json) | match |
 | `hostname_format` | server setting `hostname_format` | match |
 | `hostname_idle` | server setting `hostname_idle`: the hostname when no match name is shown (the platform sends its own address, e.g. `cs.example.org`; empty = the server's own) | match |
 | `scrim_knife` | server setting `knife_enabled_default` | match |
@@ -820,11 +819,11 @@ change wins until the next `server.config`. An absent field leaves its setting a
 | `demo.path` / `demo.name_format` | `ru_demo_path` / `ru_demo_name_format` | match |
 | `warmup.message_html` / `respawn` / `money` | `ru_warmup_message_html` / `ru_warmup_respawn` / `ru_warmup_startmoney` | match |
 | `offline_pause_minutes` | the offline timer (D12), over `[fleet] offline_pause_minutes` | fleet.so |
-| `status_http.token` | the local status endpoint token (§17), over readyup.cfg `status_http_token`; `status.json` is rewritten | fleet.so (core via `set_core_setting`) |
+| `status_http.token` | the local status endpoint token (§17), over `status_http_token` in config.json; `status.json` is rewritten | fleet.so (core via `set_core_setting`) |
 
 `offline_pause_minutes` and `status_http.token` are platform layers: fleet.so keeps the latest
 values in `server-config.json` (0600) and re-applies them at load; absent from the latest
-`server.config` = the readyup.cfg value again. The token is never logged. There is no demo upload
+`server.config` = the config.json value again. The token is never logged. There is no demo upload
 target here: in fleet mode demos are streamed over the link (§12.2).
 
 ```ts
@@ -1224,7 +1223,7 @@ The contract (schemas `plugins/fleet/protocol/v1/messages/demo.*.json`, examples
    `[fleet] demo_keep_hours` (default 24) later; `demo_keep_hours=0` keeps every file. A demo the
    platform never confirms (silent, refused, failed) is kept forever. While any streamed demo is
    unconfirmed, `get_status().update_blocked` is 1 (the local file is the only copy), and the
-   match plugin's retention sweep (readyup.cfg `demo_keep_hours`, INSTALL.md "File retention")
+   match plugin's retention sweep (`demo_keep_hours` in config.json, INSTALL.md "File retention")
    deletes no demos.
 
 A streamed demo is never HTTP-uploaded. `event.demo` still reports `recording_started` /

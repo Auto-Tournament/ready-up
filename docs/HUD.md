@@ -49,7 +49,7 @@ Logos must be hosted as a PNG already scaled to the display size.
 
 The ready list shows in scrim warmup and in match warmup. `ru_warmup_enable 0` does not just hide
 it: it turns off ready-up for loaded matches (no panel, no knife round, live on the next round
-start). To hide the panel but keep ready-up, set `ready_hud=0` in `readyup.cfg` (chat reminders
+start). To hide the panel but keep ready-up, set `ready_hud=0` in `readyup/config.json` (chat reminders
 come back).
 
 ## Knife panel and chat
@@ -72,7 +72,7 @@ While a map is live the panel is only shown when there is something to wait for
 ## Go-live card
 
 When a map goes live (all ready, the knife winners' `.stay` / `.switch` / `.ct` / `.t`, a scrim going
-live, `ru match start`), everyone gets a card for `golive_card_seconds` (readyup.cfg, default 10,
+live, `ru match start`), everyone gets a card for `golive_card_seconds` (config.json, default 10,
 0 = off): **LIVE · GO GO GO**, the team names with their sides (`Team A (CT) vs Team B (T)`; not in
 scrims) and the commands that work: `.p` / `.pause` / `.tech`, `.up` / `.unpause`, `.tac`,
 `.admin [message]`. The go-live restart and CS2's "Match started" announcement wipe the panel, so
@@ -81,7 +81,7 @@ card, and the same HTML is re-sent every frame (`hud_resend_ms` / `hud_duration_
 HUD, see "Refresh rules") at `RU_HTML_PRIO_NOTICE` for the full `golive_card_seconds`. It ends when
 the go-live round's freeze time ends at the latest (the defaults, 5 s + 10 s, fit in the live rules'
 18 s `mp_freezetime`; a shorter freeze time cuts the card short), and early when a pause or a
-forfeit countdown needs the panel (the live panel above takes over). With `debug=1` (readyup.cfg), the log
+forfeit countdown needs the panel (the live panel above takes over). With `debug=1` (config.json), the log
 shows when the card was armed, shown, skipped for a player (welcome / `.admin` card,
 a higher panel) and why it ended, with the number of sends. Chat keeps the
 single "LIVE!" line; if center HTML is unavailable, one chat line lists the commands instead.

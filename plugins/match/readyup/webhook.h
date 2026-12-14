@@ -126,7 +126,7 @@ struct WebhookMatchContext {
   // Pause / ready / forfeit rules from the match config (-1 = unset; match_rules.h).
   MatchRules rules;
 
-  // Ruleset (ruleset.h): "" = the match config has none (readyup.cfg `ruleset=` applies),
+  // Ruleset (ruleset.h): "" = the match config has none (config.json `ruleset=` applies),
   // "default" | "valve". overrides_json: the validated "overrides" object ("" = none).
   std::string ruleset;
   std::string overrides_json;

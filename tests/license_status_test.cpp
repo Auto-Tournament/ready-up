@@ -1,7 +1,7 @@
 // Offline tests for core/src/readyup/license_status.h: the `readyup_license_key` /
-// `readyup_show_license` console settings, the csgo/cfg/readyup_license.cfg fallback that CS2
-// Server Manager writes, the license answer install.sh records (readyup_license_accepted in
-// csgo/cfg/ReadyUp/license.cfg), and that nothing printed contains the key. ctest `license_status`.
+// `readyup_show_license` console settings, the readyup/config.json fallback that CS2 Server
+// Manager and install.sh write (the key, and the license answer readyup_license_accepted), and
+// that nothing printed contains the key. ctest `license_status`.
 #include "readyup/license.h"
 #include "readyup/license_status.h"
 
@@ -43,6 +43,16 @@ static int g_failures = 0;
     }                                                                               \
   } while (0)
 
+// readyup/config.json with these "settings" (what csm / install.sh write).
+static void WriteConfig(const std::vector<std::pair<std::string, std::string>>& settings) {
+  std::ofstream f(g_csgoDir + "/readyup/config.json");
+  f << "{\"version\": 1, \"settings\": {";
+  for (size_t i = 0; i < settings.size(); ++i) {
+    f << (i ? ", " : "") << "\"" << settings[i].first << "\": \"" << settings[i].second << "\"";
+  }
+  f << "}}\n";
+}
+
 static bool Has(const std::string& s, const std::string& n) { return s.find(n) != std::string::npos; }
 // The line about what players see (the last line is the license-terms answer).
 static std::string PlayersLine() {
@@ -70,9 +80,9 @@ int main() {
   CHECK(dir != nullptr);
   if (!dir) return 1;
   g_csgoDir = dir;
-  mkdir((g_csgoDir + "/cfg").c_str(), 0700);
+  mkdir((g_csgoDir + "/readyup").c_str(), 0700);
 
-  // Nothing set anywhere: no line at load (server.cfg may still set it), the free-use line in status.
+  // Nothing set anywhere: no line at load (the console may still set it), the free-use line in status.
   license::LogAtLoad();
   CHECK(g_log.empty());
   CHECK(license::StatusLines().front() == license::kNoKeyLine);
@@ -87,23 +97,18 @@ int main() {
   CHECK(!license::HandleConsoleLine("readyup_license_keys \"x\""));
   CHECK(!license::HandleConsoleLine("exec readyup_license.cfg"));
 
-  // csm's file (comments first) is read before server.cfg has run.
-  {
-    std::ofstream f(g_csgoDir + "/cfg/readyup_license.cfg");
-    f << "// Written by csm: the Auto Tournament license key for Ready Up.\n"
-      << "// Change it with `csm license set` / `csm license clear`; edits here are overwritten.\n"
-      << "readyup_license_key \"" << kFileKey << "\"\n";
-  }
+  // The key csm writes to readyup/config.json is read at load.
+  WriteConfig({{"readyup_license_key", kFileKey}});
   license::LogAtLoad();
   CHECK(g_log.size() == 1 && Has(g_log[0], "License warning: the license key is not valid"));
   CHECK(Has(g_log[0], "runs as normal"));
   auto lines = license::StatusLines();
-  CHECK(lines.size() >= 3 && Has(lines[1], "readyup_license.cfg") && Has(lines[1], "version line"));
+  CHECK(lines.size() >= 3 && Has(lines[1], "readyup/config.json") && Has(lines[1], "version line"));
   CHECK(Has(lines[2], "unknown_kid"));
   license::LogAtLoad();  // the same key again: no second line
   CHECK(g_log.size() == 1);
 
-  // server.cfg execs the file: the same key, nothing new. A new key: one line.
+  // The console sets the same key: nothing new. A new key: one line.
   CHECK(license::HandleConsoleLine("readyup_license_key \"" + kFileKey + "\""));
   CHECK(g_log.size() == 1);
   CHECK(license::HandleConsoleLine("  readyup_license_key " + kConsoleKey + "  "));
@@ -134,18 +139,14 @@ int main() {
   license::LogOnReload();
   CHECK(g_log.size() == before + 2);
 
-  // The installer's answer: cfg/ReadyUp/license.cfg, read without the file being exec'd.
-  mkdir((g_csgoDir + "/cfg/ReadyUp").c_str(), 0700);
-  {
-    std::ofstream f(g_csgoDir + "/cfg/ReadyUp/license.cfg");
-    f << "// Written by the Ready Up installer\n"
-      << "readyup_license_accepted \"noncommercial\"\n"
-      << "readyup_license_accepted_at \"2026-09-29T10:00:00Z\"\n";
-  }
+  // The installer's answer, next to the key in readyup/config.json.
+  WriteConfig({{"readyup_license_key", kFileKey},
+               {"readyup_license_accepted", "noncommercial"},
+               {"readyup_license_accepted_at", "2026-09-29T10:00:00Z"}});
   CHECK(license::AcceptedUse() == "noncommercial");
   CHECK(Has(license::StatusLines().back(), "accepted for noncommercial use on 2026-09-29T10:00:00Z"));
-  CHECK(Has(license::StatusLines().back(), "ReadyUp/license.cfg"));
-  // The same settings from a cfg / the console win; any case; an unknown answer counts as none.
+  CHECK(Has(license::StatusLines().back(), "(readyup/config.json)"));
+  // The same settings from the console win; any case; an unknown answer counts as none.
   CHECK(!license::HandleConsoleLine("readyup_license_acceptedx 1"));
   CHECK(license::HandleConsoleLine("readyup_license_accepted \"Commercial\""));
   CHECK(license::HandleConsoleLine("readyup_license_accepted_at \"2026-10-01\""));
@@ -163,10 +164,8 @@ int main() {
     CHECK(!Has(l, kFileKey.substr(5, 40)) && !Has(l, kConsoleKey.substr(5, 40)));
   }
 
-  std::remove((g_csgoDir + "/cfg/readyup_license.cfg").c_str());
-  std::remove((g_csgoDir + "/cfg/ReadyUp/license.cfg").c_str());
-  rmdir((g_csgoDir + "/cfg/ReadyUp").c_str());
-  rmdir((g_csgoDir + "/cfg").c_str());
+  std::remove((g_csgoDir + "/readyup/config.json").c_str());
+  rmdir((g_csgoDir + "/readyup").c_str());
   rmdir(g_csgoDir.c_str());
   std::printf("license_status_test: %s\n", g_failures ? "FAIL" : "PASS");
   return g_failures ? 1 : 0;

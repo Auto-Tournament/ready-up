@@ -72,9 +72,9 @@ std::optional<int> GameEventsSlotForSteam(unsigned long long steamid64) {
   if (steamid64 == 76561198000000001ull) return 4;
   return std::nullopt;
 }
-std::string GetCsgoDirFromModuleDir() { return {}; }
-static std::string g_moduleDir;  // holds the test's readyup.cfg
-std::string GetThisModuleDir() { return g_moduleDir; }
+static std::string g_csgoDir;  // holds the test's readyup/config.json
+std::string GetCsgoDirFromModuleDir() { return g_csgoDir; }
+std::string GetThisModuleDir() { return {}; }
 bool IsCoreChatCommand(const std::string& t) { return t == ".ru" || t == ".r" || t == ".ready"; }
 }  // namespace readyup
 
@@ -149,6 +149,7 @@ int main(int argc, char** argv) {
   char tmpl[] = "/tmp/ru-plugin-test.XXXXXX";
   const char* dir = mkdtemp(tmpl);
   if (!dir) return 2;
+  readyup::g_csgoDir = dir;  // config_get: readyup/config.json, written before the reload below
   setenv("READYUP_PLUGINS_DIR", dir, 1);
   const std::string so = std::string(dir) + "/hello.so";
   if (!CopyFile(argv[1], so)) return 2;
@@ -302,11 +303,13 @@ int main(int argc, char** argv) {
 
   std::puts("-- hot reload with a rebuilt hello.so");
   if (!CopyFile(argv[2], so)) return 2;
-  readyup::g_moduleDir = dir;  // config_get: readyup.cfg [hello] section
   {
-    FILE* cfg = std::fopen((std::string(dir) + "/readyup.cfg").c_str(), "w");
+    // config_get reads the plugin's own section only (the server's keys and other plugins' are not its).
+    mkdir((std::string(dir) + "/readyup").c_str(), 0755);
+    FILE* cfg = std::fopen((std::string(dir) + "/readyup/config.json").c_str(), "w");
     if (!cfg) return 2;
-    std::fputs("debug=0\ngreeting=not-for-plugins\n[other]\ngreeting=wrong\n[hello]\ngreeting = \"howdy\"\n", cfg);
+    std::fputs(R"({"version": 1, "settings": {"debug": "0", "greeting": "not-for-plugins"},
+                  "plugins": {"other": {"greeting": "wrong"}, "hello": {"greeting": "howdy"}}})", cfg);
     std::fclose(cfg);
   }
   g_chat.clear();
@@ -327,7 +330,7 @@ int main(int argc, char** argv) {
   rp::TryDispatchChat(76561198000000001ull, "alice", ".hello");
   rp::Frame(true);
   Check(Chatted("readyup-hello 1.0.1-reloaded, greeting #1"), "new code answers .hello with fresh state");
-  Check(Logged("load #2, greeting \"howdy\""), "stash survived the reload; config_get read the [hello] section");
+  Check(Logged("load #2, greeting \"howdy\""), "stash survived the reload; config_get read the hello section");
   Check(Chatted("howdy, alice!"), "configured greeting used");
   Check(rp::WantedGameEvents().size() == 1, "old image's game event subscription was dropped (not doubled)");
 
@@ -434,7 +437,8 @@ int main(int argc, char** argv) {
   rp::SetNeedsAdminNotifier(nullptr);
 
   unlink(so.c_str());
-  unlink((std::string(dir) + "/readyup.cfg").c_str());
+  unlink((std::string(dir) + "/readyup/config.json").c_str());
+  rmdir((std::string(dir) + "/readyup").c_str());
   rmdir(dir);
   std::printf("%s (%d failed)\n", g_failed ? "FAILED" : "ALL OK", g_failed);
   return g_failed ? 1 : 0;

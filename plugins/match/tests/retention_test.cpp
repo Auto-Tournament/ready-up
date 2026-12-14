@@ -40,7 +40,7 @@ int main() {
   CHECK(!ParseRetainedBackupName("readyup_backup__map1_round07.txt", &id));
   CHECK(!ParseRetainedBackupName("readyup_backup_42_map1.txt", &id));
   CHECK(!ParseRetainedBackupName("readyup_backup_42_mapX_round07.txt", &id));
-  CHECK(!ParseRetainedBackupName("readyup.cfg", &id));
+  CHECK(!ParseRetainedBackupName("config.json", &id));
 
   CHECK(DemoNameHasMatchId("2026-09-29_12-00-00_42_de_dust2_a_vs_b.dem", 42));
   CHECK(DemoNameHasMatchId("42_de_dust2.dem", 42));

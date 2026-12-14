@@ -16,7 +16,7 @@
 //   scrim_when_idle 0|1                   bool  1        players joining an idle server start a scrim warmup
 //   chat_prefix "<text>"                  str   ""       Ready Up's chat prefix (<Color> tokens); pushed to the
 //                                                        core (ru_api set_core_setting) when set at runtime,
-//                                                        empty = the core's readyup.cfg chat_prefix
+//                                                        empty = the core's config.json chat_prefix
 //   admin_chat_prefix "<text>"            str   ""       admins' chat name prefix (<Color> tokens), empty = [Admin]
 //   roster_names_enabled 0|1              bool  1        roster players' in-game names are their match roster
 //                                                        names (roster_names.h; match `roster_names` wins)
@@ -28,7 +28,7 @@
 //      <value>` (admins) and its shortcuts (.readyrequired, .playout, .roundknife, .whitelist), the
 //      fleet `cmd settings.set` / `server.config`; saved in state.json and restored after a restart,
 //      `ru_<setting> default` clears it,
-//   2. readyup.cfg / match.cfg: a key of the same name (or its legacy key: `min_players_to_ready`,
+//   2. config.json / config.json: a key of the same name (or its legacy key: `min_players_to_ready`,
 //      `scrim_knife`, `admin_prefix`),
 //   3. the built-in default above.
 // Per-match values (match config `playout`, `whitelist`, `autoready`, `min_players_to_ready`,
@@ -53,7 +53,7 @@ struct SettingInfo {
   const char* builtin;    // built-in default, normalized ("0" / "1", "5", "")
   int min;                // Int range (inclusive); Str: max length in bytes
   int max;
-  const char* cfgKey;     // legacy readyup.cfg key read as well (nullptr: none)
+  const char* cfgKey;     // legacy config.json key read as well (nullptr: none)
   const char* chat;       // chat shortcut (".playout"; nullptr: none)
   const char* help;
 };
@@ -83,7 +83,7 @@ class Store {
   // Runtime value (normalized), or clear it (nullopt). Saved through the persist hook.
   bool Set(const std::string& name, const std::string& value, std::string* err);
   bool Clear(const std::string& name);
-  // readyup.cfg / match.cfg values (key -> raw text) of this (re)load; unknown keys are ignored.
+  // config.json / config.json values (key -> raw text) of this (re)load; unknown keys are ignored.
   void SetFileValues(const std::map<std::string, std::string>& values);
   // Restores runtime values without saving them again (plugin load).
   void LoadRuntime(const std::string& name, const std::string& value);

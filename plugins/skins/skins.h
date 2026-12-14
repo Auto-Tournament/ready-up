@@ -18,7 +18,7 @@ namespace skins {
 // ---- host (skins_plugin.cpp) --------------------------------------------------------------
 extern const ru_api* g_api;
 void Log(int level, const char* fmt, ...) RU_PRINTF(2, 3);
-bool DebugOn();  // readyup.cfg debug=1 (any thread)
+bool DebugOn();  // config.json debug=1 (any thread)
 // Whether nothing is being played (Ready Up's idle, practice or a match / scrim warmup, or no
 // match plugin): a new loadout may swap the held weapons and gloves at once. Game thread.
 bool WarmupLike();
@@ -34,7 +34,7 @@ void InventoryTick(double now);
 void InventoryForgetAll();
 // Ruleset "valve" (docs/ESPORTS-MODE.md, Valve rulebook: inventories "should not be modified or
 // augmented"): the plugin applies and restores nothing. Asked from the match plugin
-// (readyup.match.v1 inventory_locked), else readyup.cfg `ruleset=`; refreshed once a second on the
+// (readyup.match.v1 inventory_locked), else config.json `ruleset=`; refreshed once a second on the
 // game thread. Inert() any thread; InertReason() "" when active.
 bool Inert();
 std::string InertReason();
@@ -106,7 +106,7 @@ void IncrementStatTrakAsync(uint64_t steamid64, int weapon_team, int weapon_defi
 // gloves + agents on spawn. Everything the engine does for skins happens here.
 void GameFrameTick();
 std::string ApplyStatus();
-// Dev only: treat bot `slot` as `steamid64` (0 clears). Needs readyup.cfg debug=1.
+// Dev only: treat bot `slot` as `steamid64` (0 clears). Needs config.json debug=1.
 bool SetDebugAs(int slot, uint64_t steamid64);
 bool ApplySpawnCosmetics(void* pawn, uint64_t steamid64, int team, bool late);
 // The player died (or left): gloves they took off may come off now, on their next life (cosmetics.cpp).

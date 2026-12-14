@@ -8,7 +8,7 @@
 //  - sweep: in idle, scrim warmup and match warmup (not once go-live is pending), a weapon_*
 //    entity with no owner for kWeaponCleanupGraceSeconds is removed (ru_api entity_remove, core
 //    API 1.5). Covers G-drops, which weapon_auto_cleanup_time only removes when no player is
-//    near. readyup.cfg / match.cfg `warmup_weapon_cleanup=0` turns the sweep off. Log lines: `weapon-cleanup: ...` (debug only, plus one line if unavailable).
+//    near. config.json / config.json `warmup_weapon_cleanup=0` turns the sweep off. Log lines: `weapon-cleanup: ...` (debug only, plus one line if unavailable).
 
 #include <cstdint>
 #include <cstring>

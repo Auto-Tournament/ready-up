@@ -3,9 +3,9 @@
 #include "readyup/license.h"
 #include "readyup/logging.h"
 #include "readyup/path.h"
+#include "readyup/server_config.h"
 
 #include <chrono>
-#include <fstream>
 #include <mutex>
 #include <optional>
 
@@ -16,15 +16,15 @@
 namespace readyup::license {
 namespace {
 
-constexpr const char* kCfgFile = "readyup_license.cfg";
-constexpr const char* kAcceptCfgFile = "ReadyUp/license.cfg";  // install.sh writes it
+// The settings file (server_config.h): install.sh and csm write the license answer and key there.
+constexpr const char* kConfigName = "readyup/config.json";
 
 struct State {
   std::mutex mu;
   std::optional<std::string> consoleKey;  // last readyup_license_key value seen (may be "")
   std::optional<std::string> consoleLease;  // last readyup_license_lease value seen
   std::optional<std::string> consoleState;  // last readyup_license_state value seen
-  bool show = false;                      // readyup_show_license
+  std::optional<bool> consoleShow;        // readyup_show_license from the console, else config.json
   std::string lastLogged;                 // key whose status line was printed last
   bool noKeyLogged = false;
   std::optional<std::string> consoleAccepted;    // last readyup_license_accepted value seen
@@ -70,29 +70,12 @@ bool ParseSetting(const std::string& rawLine, const char* name, bool* hasValue, 
   return true;
 }
 
-std::string CfgFilePath(const char* file = kCfgFile) {
-  const std::string csgo = GetCsgoDirFromModuleDir();
-  return csgo.empty() ? std::string() : csgo + "/cfg/" + file;
+// A license setting from readyup/config.json ("settings"), or "".
+std::string FromConfig(const char* name) {
+  static const std::string path = server_config::PathFor(GetCsgoDirFromModuleDir());
+  std::string v;
+  return server_config::Get(path, "", name, &v) ? TrimWs(v) : std::string();
 }
-
-// The value of the last `name` line of a cfg file (like exec: last one wins), or "".
-std::string SettingFromFile(const std::string& path, const char* name) {
-  if (path.empty()) return {};
-  std::ifstream f(path);
-  if (!f.good()) return {};
-  std::string line, found;
-  size_t read = 0;
-  while (read < 64 * 1024 && std::getline(f, line)) {
-    read += line.size() + 1;
-    bool hasValue = false;
-    std::string v;
-    if (ParseSetting(line, name, &hasValue, &v) && hasValue) found = v;
-  }
-  return found;
-}
-
-// The readyup_license_key line of csgo/cfg/readyup_license.cfg, or "".
-std::string KeyFromCfgFile() { return SettingFromFile(CfgFilePath(), kKeySetting); }
 
 std::string Lower(std::string v) {
   for (char& c : v) {
@@ -107,24 +90,17 @@ struct Acceptance {
   std::string origin;  // where it came from
 };
 
-// The console setting (any cfg the server ran) wins; else cfg/ReadyUp/license.cfg (install.sh),
-// else cfg/readyup_license.cfg.
+// The console setting wins; else readyup/config.json (install.sh, csm).
 Acceptance FindAcceptanceLocked(State& s) {
   Acceptance a;
   if (s.consoleAccepted) {
     a.use = Lower(*s.consoleAccepted);
     a.at = s.consoleAcceptedAt.value_or("");
     a.origin = kAcceptedSetting;
-  } else {
-    for (const char* file : {kAcceptCfgFile, kCfgFile}) {
-      const std::string path = CfgFilePath(file);
-      const std::string use = SettingFromFile(path, kAcceptedSetting);
-      if (use.empty()) continue;
-      a.use = Lower(use);
-      a.at = SettingFromFile(path, kAcceptedAtSetting);
-      a.origin = path;
-      break;
-    }
+  } else if (const std::string use = FromConfig(kAcceptedSetting); !use.empty()) {
+    a.use = Lower(use);
+    a.at = FromConfig(kAcceptedAtSetting);
+    a.origin = kConfigName;
   }
   if (a.use != "noncommercial" && a.use != "commercial") a.use.clear();
   return a;
@@ -143,14 +119,18 @@ struct KeySource {
 
 KeySource FindKeyLocked(State& s) {
   if (s.consoleKey) return {*s.consoleKey, kKeySetting};
-  std::string k = KeyFromCfgFile();
+  std::string k = FromConfig(kKeySetting);
   if (k.empty()) return {};
-  return {k, CfgFilePath()};
+  return {k, kConfigName};
 }
 
-// The lease / state: the console setting when seen, else readyup_license.cfg.
-std::string LeaseLocked(State& s) { return s.consoleLease ? *s.consoleLease : SettingFromFile(CfgFilePath(), kLeaseSetting); }
-std::string StateLocked(State& s) { return s.consoleState ? *s.consoleState : SettingFromFile(CfgFilePath(), kStateSetting); }
+// The lease / state: the console setting when seen, else readyup/config.json.
+bool Truthy(const std::string& v) {
+  return !(v.empty() || v[0] == '0' || v[0] == 'n' || v[0] == 'N' || v[0] == 'f' || v[0] == 'F');
+}
+bool ShowLocked(State& s) { return s.consoleShow ? *s.consoleShow : Truthy(FromConfig(kShowSetting)); }
+std::string LeaseLocked(State& s) { return s.consoleLease ? *s.consoleLease : FromConfig(kLeaseSetting); }
+std::string StateLocked(State& s) { return s.consoleState ? *s.consoleState : FromConfig(kStateSetting); }
 
 Standing StandingLocked(State& s) {
   const std::string state = StateLocked(s);
@@ -229,8 +209,8 @@ void LicenseFrame() {
   if (s.frameDone) return;
   const auto now = std::chrono::steady_clock::now();
   if (!s.firstFrame) s.firstFrame = now;
-  // server.cfg (and the readyup_license.cfg it execs) ran during the first map load; give
-  // late cfgs a few seconds before saying there is no key.
+  // A key set from the console or RCON right after start: give it a few seconds before saying
+  // there is no key.
   if (now - *s.firstFrame < std::chrono::seconds(10)) return;
   s.frameDone = true;
   if (FindKeyLocked(s).key.empty() && s.lastLogged.empty() && !s.noKeyLogged) {
@@ -321,11 +301,10 @@ bool HandleConsoleLine(const std::string& line) {
   if (ParseSetting(line, kShowSetting, &hasValue, &value)) {
     std::lock_guard<std::mutex> lk(s.mu);
     if (hasValue) {
-      s.show = !(value.empty() || value[0] == '0' || value[0] == 'n' || value[0] == 'N' || value[0] == 'f' ||
-                 value[0] == 'F');
+      s.consoleShow = Truthy(value);
     } else {
       Print("%s %d (1: players see \"Licensed to <licensee>\" in .help and .ru version)\n", kShowSetting,
-            s.show ? 1 : 0);
+            ShowLocked(s) ? 1 : 0);
     }
     return true;
   }
@@ -339,7 +318,7 @@ std::vector<std::string> StatusLines() {
   const std::string line = std::string("this build's version line: ") + (*LineDate() ? LineDate() : "unknown");
   const std::string terms = AcceptanceLine(FindAcceptanceLocked(s));
   if (src.key.empty()) {
-    return {kNoKeyLine, std::string("Commercial use: ") + kKeySetting + " \"ATL1...\" in server.cfg (or `csm license set`)",
+    return {kNoKeyLine, std::string("Commercial use: ") + kKeySetting + " in readyup/config.json (`csm license set`, or ru config set readyup_license_key ATL1...)",
             line, terms};
   }
   const Result r = Check(src.key);
@@ -355,7 +334,7 @@ std::vector<std::string> StatusLines() {
   }
   if (!r.valid() && !r.issues.empty()) out.push_back("reason: " + r.issues.front().code);
   const std::string player = PlayerLine(r);
-  if (!s.show) {
+  if (!ShowLocked(s)) {
     out.push_back(std::string("players see nothing about the license (") + kShowSetting + " 0)");
   } else if (player.empty()) {
     out.push_back(std::string(kShowSetting) + " 1, but the key names no licensee to show");
@@ -369,7 +348,7 @@ std::vector<std::string> StatusLines() {
 std::string PlayerLineIfShown() {
   State& s = S();
   std::lock_guard<std::mutex> lk(s.mu);
-  if (!s.show) return {};
+  if (!ShowLocked(s)) return {};
   const KeySource src = FindKeyLocked(s);
   if (src.key.empty()) return {};
   return PlayerLine(Check(src.key));

@@ -36,7 +36,7 @@ constexpr uint64_t kFlagHidden = 1ull << 4;   // FCVAR_HIDDEN
 // did not match.
 bool LooksLikeInt32Cvar(const uint8_t* block, uint64_t nameAddr, int32_t defaultValue, std::string* why);
 
-// The history in ticks wanted from readyup.cfg [essentials] client_frames (0 = leave CS2's), clamped
+// The history in ticks wanted from essentials.client_frames in config.json (0 = leave CS2's), clamped
 // to 64..2048. Empty / unparsable = the default, 512 (8 s at 64 tick).
 int WantedFrames(const std::string& configValue);
 

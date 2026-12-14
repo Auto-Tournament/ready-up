@@ -20,7 +20,7 @@ namespace readyup {
 void SendToChat(const char* msg);
 // Chat to everyone, no prefix (payload may carry CS2 color bytes). Any thread.
 void SendRawToChat(const char* payload);
-// Debug chat (readyup.cfg chat_debug=1 and debug=1 only). Any thread.
+// Debug chat (config.json chat_debug=1 and debug=1 only). Any thread.
 void AnnounceToChat(const char* msg);
 // Chat to one player slot, no prefix. Any thread (queued: then always true).
 bool ClientPrintChat(int slot, const char* msg);
@@ -75,7 +75,7 @@ inline bool IsDisabled() { return false; }
 
 // ---- paths / versions ----------------------------------------------------------------------------
 
-// The core's directory (csgo/readyup/bin/linuxsteamrt64: readyup.cfg). Any thread.
+// The core's directory (csgo/readyup/bin/linuxsteamrt64: config.json). Any thread.
 std::string GetThisModuleDir();
 // csgo/. Any thread.
 std::string GetCsgoDirFromModuleDir();

@@ -25,7 +25,7 @@ namespace readyup {
 
 struct HumanIdentity;
 
-// True when the clickable HUD draws the match screens: readyup.cfg hud_screens (default on), and
+// True when the clickable HUD draws the match screens: config.json hud_screens (default on), and
 // hud.so is loaded with `screen` and can draw on this CS2 build. Off: the center-HTML panels.
 bool HudScreensOn();
 // The player turned the custom HUD off (.hud off, or the platform's player setting; hud.so keeps

@@ -102,7 +102,7 @@ std::string JoinUrl(const std::string& base, const std::string& path, bool ws);
 // True if the URL's host is loopback, RFC 1918, link-local or "localhost".
 bool IsPrivateHostUrl(const std::string& url);
 // §4.4 scheme check. Empty = allowed, otherwise the reason. `insecure` (explicit opt-in:
-// fleet.cfg insecure = 1 or `ru fleet enroll ... --insecure`) allows http:// / ws:// to any host.
+// fleet.insecure 1 in config.json or `ru fleet enroll ... --insecure`) allows http:// / ws:// to any host.
 std::string CheckUrlAllowed(const std::string& url, bool insecure);
 // The platform answered ws://host/... to an enrollment over https://host: behind a TLS proxy that
 // does not pass X-Forwarded-Proto it thinks it is plain http. Returns wss:// at the enroll host
@@ -113,7 +113,7 @@ std::string UpgradeSameHostWs(const std::string& base, const std::string& wsUrl)
 // "[v6]" or "[v6]:port" (quotes and blanks trimmed); a missing port becomes `gamePort`. "" when
 // raw is empty, not an address (bad characters, port out of range) or a wildcard (0.0.0.0, ::).
 std::string NormalizePublicAddr(std::string_view raw, int gamePort);
-// The address hello reports: `configured` (fleet.cfg public_addr) when it normalizes, else the
+// The address hello reports: `configured` (fleet.public_addr in config.json) when it normalizes, else the
 // first `detected` value (+ip / -ip / net_public_adr) that normalizes and is not loopback.
 // "" = leave public_addr out (the platform then uses the connection's peer address).
 std::string PickPublicAddr(std::string_view configured, std::initializer_list<std::string_view> detected,
