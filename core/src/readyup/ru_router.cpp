@@ -4,6 +4,7 @@
 #include "readyup/chat.h"
 #include "readyup/client_print.h"
 #include "readyup/config.h"
+#include "readyup/config_command.h"
 #include "readyup/features.h"
 #include "readyup/license_status.h"
 #include "readyup/logging.h"
@@ -297,6 +298,12 @@ void RouteChatCommand(uint64_t steamid64, const std::string& playerName, const s
       }
       SendToChat(("Ready Up " + r.summary).c_str());
     }
+    return;
+  }
+
+  if (cmd == "config") {
+    if (!requireAdmin()) return;
+    for (const auto& l : RunConfigCommand(std::vector<std::string>(parts.begin() + 2, parts.end()))) replyPrivate(l);
     return;
   }
 

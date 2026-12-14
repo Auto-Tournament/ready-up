@@ -303,7 +303,6 @@ static void TestForfeit() {
   CHECK(u.Update(5, false, 60, true, false).action == A::Cancelled);
 }
 
-// Whole cfg file (READYUP_CFG_DIR = cfg/ReadyUp), "" if missing.
 // The built-in phase commands (phase_cvars.h) by their old file name, one per line.
 static std::string ReadCfg(const char* name) {
   using namespace phase_cvars;

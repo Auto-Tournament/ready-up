@@ -31,6 +31,7 @@ add_library(server_shim SHARED
   core/src/readyup/command_buffer_hook.cpp
   core/src/readyup/stay_awake.cpp
   core/src/readyup/config.cpp
+  core/src/readyup/config_command.cpp
   core/src/readyup/console_command.cpp
   core/src/readyup/crash_handler.cpp
   core/src/readyup/disabled.cpp
@@ -67,6 +68,8 @@ add_library(server_shim SHARED
   core/src/readyup/status_http.cpp
   core/src/readyup/status_server.cpp
   libs/readyup/status_snapshot.cpp
+  libs/readyup/json_store.cpp
+  libs/readyup/server_config.cpp
   core/src/readyup/signature_scan.cpp
   core/src/readyup/sigtest.cpp
   core/src/readyup/slot_registry.cpp
@@ -408,7 +411,8 @@ target_compile_definitions(readyup_plugin_hello_reload_test PRIVATE HELLO_VERSIO
 target_link_libraries(readyup_plugin_hello_reload_test PRIVATE m)  # hello_nade (cos/sin)
 
 add_executable(readyup_plugin_host_test tools/plugin_host_test.cpp core/src/readyup/plugin_loader.cpp core/src/readyup/perf_stats.cpp
-  core/src/readyup/plugin_state.cpp core/src/readyup/plugin_needs.cpp libs/readyup/minijson.cpp)
+  core/src/readyup/plugin_state.cpp core/src/readyup/plugin_needs.cpp libs/readyup/minijson.cpp
+  libs/readyup/server_config.cpp libs/readyup/json_store.cpp libs/readyup/status_snapshot.cpp)
 target_include_directories(readyup_plugin_host_test PRIVATE ${CMAKE_SOURCE_DIR}/core/src ${CMAKE_SOURCE_DIR}/libs ${CMAKE_SOURCE_DIR}/core/include)
 target_compile_options(readyup_plugin_host_test PRIVATE -Wall -Wextra)
 target_link_libraries(readyup_plugin_host_test PRIVATE dl)

@@ -3,6 +3,7 @@
 #include "readyup/client_print.h"
 
 #include "readyup/config.h"
+#include "readyup/config_command.h"
 #include "readyup/license_status.h"
 #include "readyup/logging.h"
 #include "readyup/plugin_loader.h"
@@ -157,6 +158,11 @@ static bool HandleRuCommandLine(const std::string& line) {
 
   if (parts[1] == "status_http") {
     for (const auto& l : status_feed::StatusLines()) Print("%s\n", l.c_str());
+    return true;
+  }
+
+  if (parts[1] == "config") {
+    for (const auto& l : RunConfigCommand(std::vector<std::string>(parts.begin() + 2, parts.end()))) PrintLine(l.c_str());
     return true;
   }
 

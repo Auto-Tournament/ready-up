@@ -356,8 +356,10 @@ int main(int argc, char** argv) {
     std::fclose(old);
   }
   {
-    FILE* cfg = std::fopen((readyup::g_moduleDir + "/readyup.cfg").c_str(), "w");
-    std::fputs("debug=0\nwelcome=0\nconsume_ready_chat=1\n[match]\nknife_pick_seconds=33\n", cfg);
+    std::system(("mkdir -p '" + csgo + "/readyup'").c_str());
+    FILE* cfg = std::fopen((csgo + "/readyup/config.json").c_str(), "w");
+    std::fputs(R"({"version": 1, "settings": {"debug": "0", "welcome": "0", "consume_ready_chat": "1"},
+                  "plugins": {"match": {"knife_pick_seconds": "33"}}})", cfg);
     std::fclose(cfg);
   }
 

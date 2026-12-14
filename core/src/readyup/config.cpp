@@ -3,10 +3,10 @@
 #include "readyup/chat_colors.h"
 #include "readyup/logging.h"
 #include "readyup/path.h"
+#include "readyup/server_config.h"
 
 #include <atomic>
 #include <cstdlib>
-#include <fstream>
 #include <mutex>
 #include <algorithm>
 #include <cstdlib>
@@ -29,31 +29,7 @@ CfgState& State() {
   return st;
 }
 
-static std::string CfgPath() {
-  const std::string dir = GetThisModuleDir();
-  if (dir.empty()) return {};
-  return dir + "/readyup.cfg";
-}
-
-std::string Trim(std::string s) {
-  while (!s.empty() && (s.back() == '\r' || s.back() == '\n' || s.back() == ' ' || s.back() == '\t')) {
-    s.pop_back();
-  }
-  size_t i = 0;
-  while (i < s.size() && (s[i] == ' ' || s[i] == '\t')) i++;
-  if (i) s.erase(0, i);
-  return s;
-}
-
-std::string Unquote(std::string s) {
-  if (s.size() < 2) return s;
-  const char q = s.front();
-  if ((q == '"' || q == '\'') && s.back() == q) {
-    s.erase(s.begin());
-    s.pop_back();
-  }
-  return s;
-}
+static std::string CfgPath() { return server_config::PathFor(GetCsgoDirFromModuleDir()); }
 
 bool ParseBool(const std::string& v, bool defaultValue) {
   if (v.empty()) return defaultValue;
@@ -124,37 +100,13 @@ bool LoadCfgFromDisk(ReadyUpCfg* out, std::string* err, bool allowMissing) {
 
   const std::string path = CfgPath();
   if (path.empty()) {
-    if (err) *err = "module dir not resolved (cannot locate readyup.cfg)";
+    if (err) *err = "csgo dir not resolved (cannot locate readyup/config.json)";
     return false;
   }
+  (void)allowMissing;  // a missing config.json is an empty one: every default is built in
 
-  std::ifstream f(path);
-  if (!f.good()) {
-    if (allowMissing) return false;
-    if (err) *err = "could not open: " + path;
-    return false;
-  }
-
-  std::string line;
-  bool inPluginSection = false;  // [name] blocks hold plugin keys (ru_api config_get), not core keys
-  while (std::getline(f, line)) {
-    line = Trim(line);
-    if (line.empty()) continue;
-    if (line.rfind("#", 0) == 0) continue;
-    if (line.rfind("//", 0) == 0) continue;
-    if (line.front() == '[' && line.back() == ']') {
-      inPluginSection = true;
-      continue;
-    }
-    if (inPluginSection) continue;
-
-    const auto eq = line.find('=');
-    if (eq == std::string::npos) continue;
-    std::string key = Trim(line.substr(0, eq));
-    std::string val = Trim(line.substr(eq + 1));
-    val = Unquote(std::move(val));
-
-    // (Match keys in the same file are read by plugins/match.)
+  // (Match keys in the same section are read by plugins/match.)
+  for (const auto& [key, val] : server_config::Load(path).settings) {
     if (key == "debug") out->debug = ParseBool(val, out->debug);
     else if (key == "dev") out->dev = ParseBool(val, out->dev);
     else if (key == "banner") out->banner = ParseBool(val, out->banner);

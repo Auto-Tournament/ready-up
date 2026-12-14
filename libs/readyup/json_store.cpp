@@ -146,7 +146,7 @@ bool MakeDirs(const std::string& dir, std::string* err) {
   return true;
 }
 
-bool Save(const std::string& path, const Json& doc, int version, std::string* err) {
+bool Save(const std::string& path, const Json& doc, int version, std::string* err, unsigned mode) {
   Json out = Json::Object();
   out["version"] = version;
   for (const auto& kv : doc.Members()) {
@@ -157,7 +157,7 @@ bool Save(const std::string& path, const Json& doc, int version, std::string* er
   if (!MakeDirs(dir, err)) return false;
   static unsigned s_counter = 0;
   const std::string tmp = path + ".tmp." + std::to_string(::getpid()) + "." + std::to_string(++s_counter);
-  const int fd = ::open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+  const int fd = ::open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, static_cast<mode_t>(mode));
   if (fd < 0) {
     if (err) *err = "open " + tmp + ": " + std::strerror(errno);
     return false;

@@ -7,14 +7,15 @@
 namespace readyup {
 
 const std::vector<std::string>& CoreRuMainCommands() {
-  static const std::vector<std::string> k = {"plugin", "reload", "selftest", "version", "license", "help", "list"};
+  static const std::vector<std::string> k = {"plugin", "config", "reload", "selftest", "version", "license", "help", "list"};
   return k;
 }
 
 std::vector<std::string> RuMainHelpLines(const std::vector<std::string>& pluginMains) {
   static const std::map<std::string, std::string> kCore = {
       {"plugin", "plugins: list, load, reload, enable, disable, perf"},
-      {"reload", "reload readyup.cfg"},
+      {"config", "settings changed from their defaults: config, config set <name> <value>, config unset <name>"},
+      {"reload", "re-read the settings (readyup/config.json)"},
       {"selftest", "engine / plugin check, PASS or FAIL"},
       {"version", "the Ready Up build"},
       {"license", "commercial license key status"},
@@ -43,8 +44,14 @@ std::vector<std::string> CoreRuSubHelpLines(const std::string& main) {
             ".ru plugin enable|disable <name>: load / unload it and keep it that way after a restart",
             ".ru plugin perf [reset]: time each plugin takes per server frame (console: ru perf)"};
   }
+  if (main == "config") {
+    return {".ru config: the settings changed from their built-in defaults (admin)",
+            ".ru config <name>: one setting; <name> is a key (welcome) or <plugin>.<key> (tv.casters)",
+            ".ru config set <name> <value>: change it, kept after a restart (readyup/config.json)",
+            ".ru config unset <name>: back to the built-in default"};
+  }
   if (main == "reload") {
-    return {".ru reload: reload readyup.cfg; plugins re-read their settings (admin; also .reload_config, console "
+    return {".ru reload: re-read the settings (readyup/config.json) (admin; also .reload_config, console "
             "ru_reload_config)"};
   }
   if (main == "selftest") return {".ru selftest: engine surface, hooks, features, plugins; PASS/FAIL (admin)"};

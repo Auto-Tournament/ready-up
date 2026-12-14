@@ -94,6 +94,7 @@ set(MATCH_SOURCES
   readyup/license_checkin.cpp
   ${CMAKE_SOURCE_DIR}/libs/readyup/json_store.cpp
   ${CMAKE_SOURCE_DIR}/libs/readyup/minijson.cpp
+  ${CMAKE_SOURCE_DIR}/libs/readyup/server_config.cpp
   ${CMAKE_SOURCE_DIR}/libs/readyup/status_snapshot.cpp
   ${CMAKE_SOURCE_DIR}/libs/readyup/steamid.cpp)
 
@@ -126,7 +127,8 @@ endif()
 # `ru plugin reload match` keeping the scrim / the loaded match, unload (ctest `match_host`).
 add_executable(match_host_test tests/match_host_test.cpp ${CMAKE_SOURCE_DIR}/core/src/readyup/plugin_loader.cpp ${CMAKE_SOURCE_DIR}/core/src/readyup/perf_stats.cpp
   ${CMAKE_SOURCE_DIR}/core/src/readyup/plugin_state.cpp ${CMAKE_SOURCE_DIR}/core/src/readyup/plugin_needs.cpp
-  ${CMAKE_SOURCE_DIR}/libs/readyup/minijson.cpp)
+  ${CMAKE_SOURCE_DIR}/libs/readyup/minijson.cpp ${CMAKE_SOURCE_DIR}/libs/readyup/server_config.cpp
+  ${CMAKE_SOURCE_DIR}/libs/readyup/json_store.cpp ${CMAKE_SOURCE_DIR}/libs/readyup/status_snapshot.cpp)
 target_include_directories(match_host_test PRIVATE ${CMAKE_SOURCE_DIR}/core/src ${CMAKE_SOURCE_DIR}/libs
   ${CMAKE_SOURCE_DIR}/core/include)
 target_compile_options(match_host_test PRIVATE -Wall -Wextra)
@@ -160,7 +162,6 @@ add_test(NAME match_cs2_update COMMAND match_cs2_update_test)
 add_executable(match_rules_test tests/match_rules_test.cpp readyup/match_rules.cpp)
 target_include_directories(match_rules_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(match_rules_test PRIVATE -Wall -Wextra)
-target_compile_definitions(match_rules_test PRIVATE READYUP_CFG_DIR="${CMAKE_SOURCE_DIR}/cfg/ReadyUp")
 readyup_embed_locales(match_rules_test ${CMAKE_CURRENT_SOURCE_DIR}/locales)
 add_test(NAME match_rules COMMAND match_rules_test)
 
@@ -225,7 +226,6 @@ add_executable(match_simulation_test tests/simulation_test.cpp readyup/simulatio
 target_include_directories(match_simulation_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/libs
   ${CMAKE_SOURCE_DIR}/core/include)
 target_compile_options(match_simulation_test PRIVATE -Wall -Wextra)
-target_compile_definitions(match_simulation_test PRIVATE READYUP_CFG_DIR="${CMAKE_SOURCE_DIR}/cfg/ReadyUp")
 add_test(NAME match_simulation COMMAND match_simulation_test)
 
 # Idle map refresh decision (readyup/idle_refresh.h; ctest `match_idle_refresh`).
