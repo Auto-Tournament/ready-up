@@ -181,7 +181,7 @@ def main():
     body += block_inv() + block_invd()
     # "Your HUD addon is out of date": shown unless hud.so's v-<n> class is one this addon knows.
     body += panel("ui_ver", "ui-ver", label("ui_ver_t", "ui-vertext"))
-    # Dev servers (readyup.cfg dev=1): which HUD this client has and which hud.so the server runs.
+    # Dev servers (ru config set dev 1): which HUD this client has and which hud.so the server runs.
     # __AT_HUD_BUILD__ is replaced by hud/build.ps1 with the commit and build time.
     body += panel("ui_dev", "ui-dev", label(cls="ui-devt", text="HUD __AT_HUD_BUILD__")
                   + label("ui_dev_srv", "ui-devt"))
