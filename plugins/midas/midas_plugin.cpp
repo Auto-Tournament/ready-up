@@ -24,9 +24,9 @@
 // a StatTrak counter = the player's kills on this map (the match plugin's stats while they record,
 // else Midas's own player_death count since the map started), rewritten when it changes.
 //
-//   readyup.cfg [midas], re-read every 5 s: docs/PLUGIN-SETTINGS.md.
+//   config.json (midas), re-read every 5 s: docs/PLUGIN-SETTINGS.md.
 //
-// Never active under the valve ruleset (the match plugin's ruleset, else readyup.cfg's): going
+// Never active under the valve ruleset (the match plugin's ruleset, else config.json's): going
 // inert puts every weapon it touched back (white / handed back to skins.so), and so does
 // unloading. `ru plugin reload midas` therefore restores, then the new image paints again on the
 // next pickup / spawn. Engine access through ru_api only (schema offsets, entity handles,
@@ -1456,7 +1456,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
     api->provide_interface(api->self, RU_SELFTEST_IFACE_PREFIX "midas", RU_SELFTEST_IFACE_VERSION,
                            const_cast<ru_selftest_iface_v1*>(&g_selftestIface));
   }
-  ru_logf(api, RU_LOG_INFO, "loaded " MIDAS_VERSION " (enable with enabled=1 and midas_steamids in readyup.cfg [midas])");
+  ru_logf(api, RU_LOG_INFO, "loaded " MIDAS_VERSION " (enable with ru config set midas.enabled 1 and midas.midas_steamids)");
   return 0;
 }
 

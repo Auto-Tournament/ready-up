@@ -34,7 +34,7 @@ std::string PaidKey();
 
 // The license answer install.sh records (docs/INSTALL.md "License"): `readyup_license_accepted
 // "noncommercial"|"commercial"` and `readyup_license_accepted_at "<ISO time>"` in
-// csgo/cfg/ReadyUp/license.cfg (read at load; the same settings also work from any cfg or the
+// config.json (read at load; the same settings also work from any cfg or the
 // console). Without an answer the core prints kNotAcceptedLine once and in `ru license`. Warning
 // only: nothing is blocked or limited.
 constexpr const char* kAcceptedSetting = "readyup_license_accepted";

@@ -4,7 +4,7 @@
 // timer hook. Match control (assign/cmd/events) arrives in later steps through the
 // "readyup.fleet.v1" interface (core/include/readyup/fleet_iface.h).
 //
-// Config: the [fleet] section of readyup.cfg (or csgo/cfg/ReadyUp/fleet.cfg):
+// Config: the fleet section of config.json (or config.json):
 //   url=https://tournament.example.com   platform base URL; unset = standalone (the plugin idles)
 //   enroll_code=RUE-XXXX-XXXX-XXXX-XXXX  one-time code from the UI (Add server)
 //   enroll_key=rfk_...                   fleet enrollment key (csm / containers), reusable
@@ -104,7 +104,7 @@ struct Settings {
   int demoWindowKb = 1024;
 };
 Settings g_set;
-int g_cfgOfflinePauseMinutes = 3;  // readyup.cfg's; g_set holds the effective value
+int g_cfgOfflinePauseMinutes = 3;  // config.json's; g_set holds the effective value
 fleet::ServerConfigLocal g_serverCfg;  // game thread
 std::string g_dataDir;
 fleet::HelloInfo g_hello;  // game thread
@@ -518,7 +518,7 @@ void ApplyServerConfigLocal(const char* why) {
   const char* token = "not set";
   if (g_api && RU_API_HAS(g_api, set_core_setting) && g_api->set_core_setting) {
     if (g_api->set_core_setting(g_api->self, "status_http_token", g_serverCfg.statusToken.c_str())) {
-      token = g_serverCfg.statusToken.empty() ? "readyup.cfg / generated" : "from the platform";
+      token = g_serverCfg.statusToken.empty() ? "config.json / generated" : "from the platform";
     } else {
       token = "refused by the core";
     }
@@ -526,7 +526,7 @@ void ApplyServerConfigLocal(const char* why) {
     token = "not applied (core too old: ru_api 1.10 needed)";
   }
   Log(RU_LOG_INFO, "fleet: server.config (%s): offline_pause_minutes=%d%s, status token %s", why,
-      g_set.offlinePauseMinutes, g_serverCfg.offlinePauseMinutes >= 0 ? " (platform)" : " (readyup.cfg)", token);
+      g_set.offlinePauseMinutes, g_serverCfg.offlinePauseMinutes >= 0 ? " (platform)" : " (config.json)", token);
 }
 
 void OnServerConfig(const std::string& payload) {
@@ -1367,7 +1367,7 @@ void SelftestRun(ru_selftest_add_fn add, void* ctx) {
   }
   if (!c) {
     add(ctx, "INFO", "link",
-        configured ? "disabled (enabled=0)" : "standalone: no [fleet] url, nothing to connect to");
+        configured ? "disabled (enabled=0)" : "standalone: no fleet url, nothing to connect to");
     return;
   }
   const fleet::ClientStatus st = c->Status();
@@ -1457,8 +1457,8 @@ void PrintStatus(void (*out)(void*, const std::string&), void* user, bool brief)
   }
   if (!c) {
     if (!startError.empty()) out(user, "fleet: cannot start: " + startError);
-    else if (!g_set.enabled) out(user, "fleet: disabled (enabled=0 in [fleet])");
-    else out(user, "fleet: standalone (no [fleet] url). Enroll with: ru fleet enroll <url> <code|key>");
+    else if (!g_set.enabled) out(user, "fleet: disabled (fleet.enabled 0 in config.json)");
+    else out(user, "fleet: standalone (no fleet url). Enroll with: ru fleet enroll <url> <code|key>");
     return;
   }
   const fleet::ClientStatus st = c->Status();
@@ -1541,7 +1541,7 @@ void Enroll(const std::vector<std::string>& rawArgs) {
     url = c ? c->Status().url : g_set.url;
   }
   if (url.empty()) {
-    Log(RU_LOG_WARN, "fleet: no platform url: set url in the [fleet] section or use `ru fleet enroll <url> <code>`");
+    Log(RU_LOG_WARN, "fleet: no platform url: ru fleet enroll <url> <code>, or ru config set fleet.url <url>");
     return;
   }
   if (const std::string why = fleet::CheckUrlAllowed(url, g_set.insecureDev || insecure); !why.empty()) {
@@ -1848,7 +1848,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
       g_configured = true;
       Log(RU_LOG_INFO, "fleet " FLEET_VERSION ": disabled (enabled=0)");
     } else if (g_set.url.empty() && !haveCreds) {
-      Log(RU_LOG_INFO, "fleet " FLEET_VERSION ": standalone (no [fleet] url); idle");
+      Log(RU_LOG_INFO, "fleet " FLEET_VERSION ": standalone (no fleet url); idle");
     } else {
       Log(RU_LOG_INFO, "fleet " FLEET_VERSION ": platform %s, %s", g_set.url.empty() ? "(from credentials.json)" : g_set.url.c_str(),
           haveCreds ? "enrolled" : (!g_set.key.empty() ? "enrolling with the fleet key"

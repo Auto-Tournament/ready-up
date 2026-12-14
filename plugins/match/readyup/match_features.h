@@ -38,7 +38,7 @@
 
 namespace readyup {
 
-// The match's rules resolved against readyup.cfg and the built-in defaults. Any thread.
+// The match's rules resolved against config.json and the built-in defaults. Any thread.
 MatchRules EffectiveRules();
 
 // Engine game events (synchronous, game thread): round_start, round_freeze_end, round_end,

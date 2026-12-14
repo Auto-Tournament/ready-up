@@ -1,13 +1,13 @@
 #pragma once
 
-// End-of-round damage report (docs/PARITY.md §7, readyup.cfg / match.cfg `damage_report=1`, on
+// End-of-round damage report (docs/PARITY.md §7, config.json / config.json `damage_report=1`, on
 // by default). After every round of a live map each player on CT/T gets, privately (chat to
 // their slot), one line per opponent:
 //
 //   Given: 54 in 2 | Taken: 27 in 1 — Name (46 hp)
 //
 // from player_hurt (damage capped at the victim's remaining health) and player_death. Knife
-// rounds and warmup are not reported. Bots get no chat; with readyup.cfg debug=1 every line is
+// rounds and warmup are not reported. Bots get no chat; with config.json debug=1 every line is
 // also logged (`[dbg] damage-report: <name>: <line>`), plus one `damage-report: round ...`
 // summary line per round. Never under the valve ruleset (ruleset.h PlayerExtrasAllowed). The bookkeeping is damage_ledger.h.
 

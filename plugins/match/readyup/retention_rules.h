@@ -8,7 +8,7 @@
 //     the resume copies fleet_bridge.cpp writes, readyup_resume_<matchid>_map<N>_round<NN>.txt, in
 //     backup_files::BackupDirs(),
 //   - GOTV demos (*.dem) in the demo dir (<write path>/<ru_demo_path>).
-// readyup.cfg `backup_keep_hours` (default 72) and `demo_keep_hours` (default 24) say how long a
+// config.json `backup_keep_hours` (default 72) and `demo_keep_hours` (default 24) say how long a
 // file is kept after it was last written; 0 = keep forever. Files of a protected match (the loaded
 // one, and the one a restarted server recovers) are never selected, whatever their age, nor are
 // the demos named in `keepNames` (the recording in progress).

@@ -33,7 +33,7 @@ struct ClientConfig {
   std::string url;         // platform base URL, e.g. https://tournament.example.com
   std::string enrollCode;  // one-time code (RUE-...)
   std::string enrollKey;   // fleet enrollment key (rfk_...), reusable
-  bool insecureDev = false;  // fleet.cfg insecure: allow plain ws:// / http:// (any host; token unencrypted)
+  bool insecureDev = false;  // config.json (fleet) insecure: allow plain ws:// / http:// (any host; token unencrypted)
   std::string caFile;        // extra CA bundle (private CA)
   std::string pinSha256;     // SPKI pin, base64 sha256 (CURLOPT_PINNEDPUBLICKEY "sha256//...")
   std::string dataDir;       // credentials.json, install_id, spool/
@@ -217,7 +217,7 @@ class Client {
   // *epoch (optional) = the published state's epoch (0 = none).
   std::string BuildSnapshot(const char* reason, const std::string& extraJson = {}, int64_t* epoch = nullptr);
   std::string WsUrl() const;
-  // Plain http/ws allowed: fleet.cfg insecure, or an explicit --insecure enrollment.
+  // Plain http/ws allowed: config.json (fleet) insecure, or an explicit --insecure enrollment.
   bool Insecure() const { return cfg_.insecureDev || insecure_; }
   void Log(int level, const std::string& msg) const;
 

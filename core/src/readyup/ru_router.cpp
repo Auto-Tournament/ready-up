@@ -114,7 +114,7 @@ void HandleLang(uint64_t steamid64, const std::vector<std::string>& parts, int s
     if (!readyup::SendToSlotChat(slot, msg.c_str())) readyup::SendToChat(msg.c_str());
   };
   if (steamid64 == 0) {
-    readyup::PrintLine("lang: players choose their language in chat (.lang <code>); the server's is `language` in readyup.cfg");
+    readyup::PrintLine("lang: players choose their language in chat (.lang <code>); the server's: ru config set language <code>");
     return;
   }
   size_t n = 0;

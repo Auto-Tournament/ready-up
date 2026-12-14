@@ -1,4 +1,4 @@
-// Ready Up's built-in server commands per phase (they were the cfg/ReadyUp/*.cfg files). A line
+// Ready Up's built-in server commands per phase (they were cfg files once). A line
 // whose cvar the match config sets is skipped: the platform's value goes out instead. Later lines win.
 #pragma once
 

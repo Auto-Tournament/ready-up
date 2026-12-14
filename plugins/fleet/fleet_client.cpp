@@ -440,7 +440,7 @@ bool Client::DoEnroll(const std::string& secret, const std::string& urlOverride,
   *fatal = false;
   const std::string base = urlOverride.empty() ? cfg_.url : urlOverride;
   if (base.empty()) {
-    act->what = "no platform url (set url in the [fleet] section or use `ru fleet enroll <url> <code>`)";
+    act->what = "no platform url (ru fleet enroll <url> <code>, or ru config set fleet.url <url>)";
     *fatal = true;
     return false;
   }

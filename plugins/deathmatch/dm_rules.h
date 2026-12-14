@@ -20,7 +20,7 @@ using Tr = std::function<std::string(const char* key, const readyup::i18n::Args&
 const char* ModeKey(Mode m);  // mode.ffa | mode.tdm
 bool ParseMode(const std::string& s, Mode* out);  // ffa / tdm (case-insensitive); "dm" = ffa
 
-// ---- settings (readyup.cfg [deathmatch]) ---------------------------------------------------
+// ---- settings (config.json (deathmatch)) ---------------------------------------------------
 
 struct Settings {
   int killLimitFfa = 30;           // kill_limit_ffa: first player to N kills wins (0 = no limit)
@@ -51,7 +51,7 @@ int KillLimit(const Settings& s, Mode m);
 
 // CS2's deathmatch game mode. game_type / game_mode take effect on the next map load.
 std::vector<std::string> GameModeCommands();  // game_type 1, game_mode 2
-// The mode's rules on top of gamemode_deathmatch.cfg: sent at every map start (and once more a
+// The mode's rules on top of gamemode_deathconfig.json: sent at every map start (and once more a
 // few seconds later) while the mode is on.
 std::vector<std::string> ModeCommands(Mode m, const Settings& s);
 // What `dm off` puts back (the next map load resets the rest: gamemode_competitive.cfg).

@@ -10,7 +10,7 @@
  *   - the core, for the local status endpoint (docs/FLEET.md §17, `platform` in /status). It
  *     looks it up on the game thread whenever it rebuilds the status snapshot (a few times a
  *     second) and only uses get_status. Without the interface, or when get_status returns 0
- *     (fleet.so loaded but no [fleet] url: standalone), it reports `platform: {mode: "standalone"}`.
+ *     (fleet.so loaded but no fleet url: standalone), it reports `platform: {mode: "standalone"}`.
  *   - other plugins (match, skins), through api->get_interface(). Look it up again in every
  *     callback (fleet.so can be reloaded) and check struct_size before touching a member
  *     after get_status: offsetof(ru_fleet_v1, member) + sizeof(member) <= iface->struct_size.
@@ -51,7 +51,7 @@ typedef enum ru_fleet_state {
 
 /* Finer-grained link state (ru_fleet_status.link_state, connection_state()). */
 typedef enum ru_fleet_link_state {
-  RU_FLEET_LINK_STANDALONE = 0, /* no [fleet] url: fleet mode off */
+  RU_FLEET_LINK_STANDALONE = 0, /* no fleet url: fleet mode off */
   RU_FLEET_LINK_UNENROLLED = 1, /* url set, no credentials and no code/key: `ru fleet enroll <code>` */
   RU_FLEET_LINK_ENROLLING = 2,
   RU_FLEET_LINK_CONNECTING = 3,
@@ -103,7 +103,7 @@ typedef void (*ru_fleet_msg_fn)(void* user, const ru_fleet_msg* msg);
 typedef struct ru_fleet_v1 {
   uint32_t struct_size; /* sizeof(ru_fleet_v1) of the provider */
   /* Any thread. Fills *out (up to out->struct_size bytes). Returns 1 on success, 0 when the
-   * plugin is standalone (no [fleet] url). */
+   * plugin is standalone (no fleet url). */
   int (*get_status)(ru_fleet_status* out);
   /* ---- appended (plugins/fleet step 1) ---- */
   /* Any thread. Random per load of fleet.so. */
@@ -155,7 +155,7 @@ typedef struct ru_fleet_v1 {
    * {"match_id": str, "epoch": int, "map_number": int, "path": "/abs/path/x.dem", "started_at": unix ms}.
    * fleet.so tails the file, sends it over the link at the lowest priority, resumes from the
    * platform's ack after any reconnect / reload / restart, and deletes the local file only after
-   * the platform confirmed the whole file ([fleet] demo_keep_hours later; 0 = never). 1 = fleet.so
+   * the platform confirmed the whole file (fleet section demo_keep_hours later; 0 = never). 1 = fleet.so
    * streams it (do not HTTP-upload it); 0 = not streamed (standalone, not enrolled, bad spec): keep
    * doing what you do without a platform. Never blocks.
    */

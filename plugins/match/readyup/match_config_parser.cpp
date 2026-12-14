@@ -37,12 +37,12 @@ bool ApplyRulesetToContext(const std::string& json, WebhookMatchContext* ctx, st
     ctx->ruleset = RulesetName(rs);
   }
   // Wingman is 2v2; the valve ruleset is 5v5 CS Major rules. A match that asks for both is
-  // refused; readyup.cfg's valve preset gives way to the default ruleset for a wingman match.
+  // refused; config.json's valve preset gives way to the default ruleset for a wingman match.
   if (ctx->wingman && rs == Ruleset::Valve) {
     if (cfg->Find("ruleset")) return fail("wingman needs ruleset \"default\" (the valve ruleset is 5v5)");
     rs = Ruleset::Default;
     ctx->ruleset = RulesetName(rs);
-    ctx->ruleset_notes.push_back("wingman: ruleset default for this match (readyup.cfg sets valve, which is 5v5)");
+    ctx->ruleset_notes.push_back("wingman: ruleset default for this match (the server is set to valve, which is 5v5)");
   }
   RuleMap overrides;
   if (const Json* o = cfg->Find("overrides")) {

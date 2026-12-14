@@ -1,7 +1,7 @@
 // fleet.so inside the real plugin host (core/src/readyup/plugin_loader.cpp with stubbed core
 // functions, like tools/plugin_host_test.cpp), against the mock platform:
-//   1. no [fleet] url: loads, stays idle, `fleet status` says standalone, selftest INFO line
-//   2. [fleet] url + enroll_code: `ru plugin reload fleet` -> enrolls, connects, selftest OK,
+//   1. no fleet url: loads, stays idle, `fleet status` says standalone, selftest INFO line
+//   2. fleet url + enroll_code: `ru plugin reload fleet` -> enrolls, connects, selftest OK,
 //      `fleet status` shows it online, the network thread stops on unload
 //   build/plugins/fleet/fleet_host_test <fleet.so>
 #include "readyup/plugin_loader.h"
@@ -144,14 +144,14 @@ int main(int argc, char** argv) {
   const std::string so = std::string(dir) + "/fleet.so";
   if (std::system(("cp '" + std::string(argv[1]) + "' '" + so + "'").c_str()) != 0) return 2;
 
-  std::puts("-- standalone: no [fleet] url");
+  std::puts("-- standalone: no fleet url");
   rp::Frame(false);
   Check(Logged("plugin: loaded fleet"), "fleet.so loaded");
-  Check(Logged("standalone (no [fleet] url); idle"), "standalone, idle");
+  Check(Logged("standalone (no fleet url); idle"), "standalone, idle");
   Check(!Logged("error"), "no errors in standalone mode");
   Check(rp::TryDispatchConsole("fleet status"), "`fleet` console command is owned by the plugin");
   rp::Frame(false);
-  Check(Logged("fleet: standalone (no [fleet] url)"), "`fleet status` reports standalone");
+  Check(Logged("fleet: standalone (no fleet url)"), "`fleet status` reports standalone");
   auto checks = rp::RunPluginSelftests();
   const auto* link = FindCheck(checks, "link");
   Check(link && link->status == "INFO", "selftest: fleet link INFO (standalone)");

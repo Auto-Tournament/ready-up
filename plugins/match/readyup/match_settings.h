@@ -5,7 +5,7 @@
 //
 //   console / RCON   ru_<setting>                 show the value, where it comes from, what it does
 //                    ru_<setting> <value>         set it (saved in state.json)
-//                    ru_<setting> default         back to readyup.cfg / the built-in default
+//                    ru_<setting> default         back to config.json / the built-in default
 //   chat (admins)    .ru settings show            every setting (also .settings, any player)
 //                    .ru settings set <s> <v>     set one (also the ru_series_end_kick_delay_* ones)
 //                    .ru settings default <s>

@@ -52,7 +52,7 @@ std::atomic<bool> g_started{false};
 std::shared_ptr<status::Hub> g_hub;
 status::StatusServer* g_server = nullptr;
 std::string g_bind, g_token, g_discoveryPath, g_hostname, g_startError;
-std::string g_baseToken;  // readyup.cfg's / the generated one (SetTokenOverride("") goes back to it)
+std::string g_baseToken;  // config.json's / the generated one (SetTokenOverride("") goes back to it)
 int g_gamePort = 0, g_statusPort = 0;
 long long g_startedAtMs = 0;
 
@@ -116,7 +116,7 @@ std::string RandomToken() {
   return t;
 }
 
-// Token: readyup.cfg, else the one already in status.json (stable across restarts), else new.
+// Token: config.json, else the one already in status.json (stable across restarts), else new.
 std::string LoadOrCreateToken(const std::string& configured, const std::string& discoveryPath) {
   if (!configured.empty()) return configured;
   const std::string existing = ReadFile(discoveryPath, 64 * 1024);
@@ -500,7 +500,7 @@ bool SetTokenOverride(const std::string& token) {
   g_server->SetToken(next);
   std::string werr;
   if (!WriteDiscovery(&werr)) Print("status: could not write %s: %s\n", g_discoveryPath.c_str(), werr.c_str());
-  Print("status: token %s (platform server.config)\n", token.empty() ? "back to readyup.cfg / generated" : "replaced");
+  Print("status: token %s (platform server.config)\n", token.empty() ? "back to config.json / generated" : "replaced");
   return true;
 }
 

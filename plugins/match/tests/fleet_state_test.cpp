@@ -253,7 +253,7 @@ static void TestAssign() {
     CHECK(c3 && c3->playout == 1 && c3->whitelist == 0 && c3->autoready == -1);
   }
   {
-    // Rules left out stay unset (-1) so the server's readyup.cfg / defaults apply.
+    // Rules left out stay unset (-1) so the server's config.json / defaults apply.
     Json bare = *p.Find("config");
     bare["rules"] = J(R"({"max_rounds": 24})");
     auto c2 = ParseWebhookMatchContextFromJson(fs::AssignToMatConfig("x", bare, nullptr).Dump(), &err);

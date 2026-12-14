@@ -3,7 +3,7 @@
 // Warmup money: Ready Up emulates warmup (CS2's own warmup would cover the ready HUD), so the
 // money CS2's warmup refills has to be topped up by hand. In scrim and match warmup, each human
 // player's account (CCSPlayerController m_pInGameMoneyServices -> m_iAccount) goes back to
-// `kWarmupMoney` right after a purchase and once a second. readyup.cfg / match.cfg
+// `kWarmupMoney` right after a purchase and once a second. config.json / config.json
 // `warmup_money=0` turns it off. Log lines: `warmup-money: ...` (debug only).
 
 #include <string>

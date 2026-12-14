@@ -97,7 +97,7 @@ bool LaunchedWithSteamToken() {
 const bool g_steamToken = LaunchedWithSteamToken();
 
 // Game thread, once a second: the match plugin knows the loaded match's ruleset (and overrides);
-// without it, readyup.cfg `ruleset=` (config_get falls back to the core key).
+// without it, config.json `ruleset=` (config_get falls back to the core key).
 void RefreshInert(double now) {
   if (now - g_lastInertCheck < 1.0) return;
   g_lastInertCheck = now;
@@ -390,7 +390,7 @@ void OnRefresh(void*, const ru_command_ctx* ctx) {
 
 void OnDebugAs(void*, const ru_command_ctx* ctx) {
   if (!DebugOn()) {
-    Log(RU_LOG_WARN, "skins_debug_as needs readyup.cfg debug=1");
+    Log(RU_LOG_WARN, "skins_debug_as needs ru config set debug 1");
     return;
   }
   if (ctx->argc < 3) {

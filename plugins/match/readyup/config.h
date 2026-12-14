@@ -3,10 +3,10 @@
 // readyup-match settings.
 //
 // Read from, in order (later wins):
-//   1. readyup.cfg next to the core, top-level keys (where these keys lived while the match flow
+//   1. config.json next to the core, top-level keys (where these keys lived while the match flow
 //      was part of the core, so existing configs keep working),
-//   2. the `[match]` section of readyup.cfg,
-//   3. csgo/cfg/ReadyUp/match.cfg (top-level keys or a `[match]` section).
+//   2. the `[match]` section of config.json,
+//   3. config.json (top-level keys or a `[match]` section).
 // Re-read automatically when any of those files changes (checked once a second), and on
 // `ru reload`. Environment overrides as before: READYUP_DEV_BOTS_READY, READYUP_DEV_BOTS_SCRIM,
 // READYUP_CHAT_DEBUG. `debug` is the core's (ru_api debug_enabled).
@@ -57,7 +57,7 @@ struct ReadyUpCfg {
   // DEBUG ONLY: a scrim can start and run with only bots on CT and T.
   bool dev_bots_scrim = false;
   // Scrims: knife round after everyone readied up is the server setting knife_enabled_default
-  // (server_settings.h; readyup.cfg `scrim_knife` is read as its file value).
+  // (server_settings.h; config.json `scrim_knife` is read as its file value).
   // Scrim / match warmup: money topped up to mp_maxmoney after every purchase (warmup_money.h),
   // like CS2's own warmup. 0 = off (players keep what they did not spend).
   bool warmup_money = true;
@@ -93,7 +93,7 @@ struct ReadyUpCfg {
 };
 
 ReadyUpCfg Cfg();
-// ru_api debug_enabled (readyup.cfg debug=1 or READYUP_DEBUG=1). Any thread.
+// ru_api debug_enabled (config.json debug=1 or READYUP_DEBUG=1). Any thread.
 bool DebugEnabled();
 bool ChatDebugEnabled();
 std::string AdminPrefix();
@@ -107,7 +107,7 @@ bool DevBotsScrimEnabled();
 void SetDevBotsScrimOverride(int v);
 int DevBotsScrimOverride();
 
-// Re-reads every source now. False (and *err) if readyup.cfg could not be read.
+// Re-reads every source now. False (and *err) if config.json could not be read.
 bool ReloadCfg(std::string* err = nullptr);
 // Frame: re-reads when a source file changed (stat at most once a second). True if it did.
 bool MaybeReloadCfg();

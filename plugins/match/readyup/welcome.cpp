@@ -32,15 +32,15 @@ using Clock = std::chrono::steady_clock;
 
 // Display timing. The card waits for the player's first spawn after joining a team
 // (before that the client is still in the team menu / spawn transition, which wipes
-// the center panel), then the same HTML is re-sent on the ready HUD's cadence (readyup.cfg
+// the center panel), then the same HTML is re-sent on the ready HUD's cadence (config.json
 // hud_resend_ms / hud_duration_s, default every tick): CS2's center panel ignores the event's
 // duration and only stays steady when re-sent every frame (docs/HUD.md). Then the ready HUD
 // (ready_hud.cpp) takes the panel over (WelcomeActiveForSteam turns false at HandOver()).
 constexpr auto kAfterSpawn = std::chrono::milliseconds(750);       // let the spawn fade finish
 constexpr auto kSpawnWait = std::chrono::seconds(20);              // no spawn seen: show anyway
-// After a round (re)start: readyup.cfg welcome_round_delay_ms (CS2's "Match started" announcement).
+// After a round (re)start: config.json welcome_round_delay_ms (CS2's "Match started" announcement).
 constexpr auto kDelayTentative = std::chrono::milliseconds(1500);  // give log/event a chance to confirm
-// How long the card stays: readyup.cfg welcome_show_seconds (default 8), sent until the end; the
+// How long the card stays: config.json welcome_show_seconds (default 8), sent until the end; the
 // HUD takes the panel over on the next tick.
 std::chrono::milliseconds ShowFor() { return std::chrono::milliseconds(std::max(1, Cfg().welcome_show_seconds) * 1000); }
 std::chrono::milliseconds HandOver() { return ShowFor(); }

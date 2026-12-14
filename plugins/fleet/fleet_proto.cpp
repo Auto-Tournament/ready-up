@@ -528,7 +528,7 @@ std::string CheckUrlAllowed(const std::string& url, bool insecure) {
   if (s == "http" || s == "ws") {
     if (!insecure) {
       return "plain " + s + ":// is refused: use " + (s == "http" ? "https" : "wss") +
-             "://, or opt in with `insecure = 1` in fleet.cfg or `ru fleet enroll <url> <code> --insecure` "
+             "://, or opt in with `ru config set fleet.insecure 1` or `ru fleet enroll <url> <code> --insecure` "
              "(the token then travels unencrypted)";
     }
     return {};

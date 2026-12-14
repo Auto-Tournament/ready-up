@@ -42,7 +42,7 @@ void BackupsCommand(const Reply& reply);
 
 // Console lines ru_pause_after_restore / ru_listbackups / ru_loadbackup; false when not ours.
 bool HandleConsoleLine(const std::string& line);
-// The console setting: -1 = not set (readyup.cfg / default), 0 / 1.
+// The console setting: -1 = not set (config.json / default), 0 / 1.
 int ConsolePauseAfterRestore();
 void SetConsolePauseAfterRestore(int v);
 // Effective for the loaded match (round_restore_rules.h PauseAfterRestoreFor).

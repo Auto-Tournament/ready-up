@@ -11,7 +11,7 @@ constexpr const char* kLogPrefix = "[ReadyUp]";
 // Print with the [ReadyUp] log prefix. One call = one console line (long lines are kept whole).
 void Print(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 void PrintLine(const char* msg);
-// Only when readyup.cfg debug=1 (or READYUP_DEBUG=1): `[ReadyUp] [dbg] <msg>`.
+// Only when config.json debug=1 (or READYUP_DEBUG=1): `[ReadyUp] [dbg] <msg>`.
 void Debug(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 void DebugLine(const char* msg);
 

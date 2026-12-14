@@ -202,7 +202,7 @@ bool OnGameThread() {
 // Plugin time per game frame (`ru perf`, perf_stats.h). Game thread only.
 PerfStats g_perf;
 bool g_perfStarted = false;
-double g_perfWarnMs = 8, g_perfGapWarnMs = 250;  // SetPerfThresholds (readyup.cfg)
+double g_perfWarnMs = 8, g_perfGapWarnMs = 250;  // SetPerfThresholds (config.json)
 
 double PerfNowS() {
   return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -1352,7 +1352,7 @@ bool IsCoreRuSubcommand(const std::string& sub) {
   for (const char* c : kCore) {
     if (sub == c) return true;
   }
-  // Developer / test commands: only with readyup.cfg dev=1.
+  // Developer / test commands: only with config.json dev=1.
   return DevEnabled() && (sub == "sigtest" || sub == "chatcolors");
 }
 

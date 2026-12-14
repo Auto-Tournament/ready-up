@@ -5,7 +5,7 @@
 //
 // CS2's center panel ignores the event's duration: a panel only stays steady when it is re-sent
 // every frame (docs/HUD.md "Refresh rules"). The card therefore re-sends on the ready HUD's
-// cadence (readyup.cfg hud_resend_ms, default 0 = every tick) for the full golive_card_seconds.
+// cadence (config.json hud_resend_ms, default 0 = every tick) for the full golive_card_seconds.
 
 #include <cstdint>
 
@@ -33,7 +33,7 @@ int64_t GoLiveCardUntilMs(int64_t startMs, int seconds);
 
 enum class GoLiveCardAction { Wait, Send, Stop };
 
-// What the tick does at nowMs. Stop sets *why (never None). resendMs: readyup.cfg hud_resend_ms
+// What the tick does at nowMs. Stop sets *why (never None). resendMs: config.json hud_resend_ms
 // (0 = every tick, like the ready HUD).
 GoLiveCardAction GoLiveCardDecide(const GoLiveCardClock& c, int64_t nowMs, bool live, bool livePanelBusy,
                                   int resendMs, GoLiveCardStop* why);

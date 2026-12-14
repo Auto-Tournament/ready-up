@@ -96,7 +96,7 @@ static void TestValvePreset() {
 
 static void TestDefaultPreset() {
   RulesInput in;
-  in.cfg.tech_pauses_per_team = 5;  // readyup.cfg
+  in.cfg.tech_pauses_per_team = 5;  // config.json
   in.match.tech_pause_max_seconds = 60;  // match config key
   const EffectiveRuleSet e = ResolveEffective(in);
   // The chain is the default preset: no differences, and the flow sees exactly ResolveRules().
@@ -208,7 +208,7 @@ static void TestCvarsAndLegacyKeys() {
   in.cvars["mp_overtime_enable"] = "0";
   in.cvars["mp_roundtime"] = "1.92";  // not a table rule
   in.match.tech_pauses_per_team = 4;  // match config max_tech_pauses_per_team
-  in.cfg.tech_pause_max_seconds = 30;  // readyup.cfg: not under valve
+  in.cfg.tech_pause_max_seconds = 30;  // config.json: not under valve
   EffectiveRuleSet e = ResolveEffective(in);
   CHECK(e.Int("freezetime", -1) == 15 && e.source.at("freezetime") == "cvars");
   CHECK(!e.Bool("overtime.enabled", true) && e.source.at("overtime.enabled") == "cvars");
@@ -303,7 +303,7 @@ static void TestParser() {
   CHECK(!ctx && err.find("unknown override \"freeze_time\"") != std::string::npos);
   ctx = ParseWebhookMatchContextFromJson(MatConfig(R"(, "ruleset": "esl")"), &err);
   CHECK(!ctx && err.find("ruleset must be") != std::string::npos);
-  // No "ruleset": readyup.cfg's applies (knife refused on a valve server) ...
+  // No "ruleset": config.json's applies (knife refused on a valve server) ...
   SetServerRuleset(Ruleset::Valve);
   ctx = ParseWebhookMatchContextFromJson(MatConfig(R"(, "map_sides": ["knife"])"), &err);
   CHECK(!ctx && err.find("ruleset valve") != std::string::npos);

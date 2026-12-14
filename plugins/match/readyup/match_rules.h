@@ -10,7 +10,7 @@
 //      `rules.pause.technical_seconds`, `rules.pause.unpause`, `rules.ready.allow_force_ready`, `rules.ready.team_ready`,
 //      `rules.ready.min_per_team` and `rules.forfeit.team_absent_seconds` onto them
 //      (fleet_state.cpp AssignToMatConfig),
-//   2. readyup.cfg / match.cfg keys of the same names (scrims only have these),
+//   2. config.json / config.json keys of the same names (scrims only have these),
 //   3. the built-in defaults (BuiltinDefaultRules).
 //
 // Tactical timeouts (`.tac`) are CS2's own (timeout_ct_start / timeout_terrorist_start): their
@@ -53,7 +53,7 @@ struct MatchRules {
   int stop_vote_seconds = -1;       // the other team has this long to confirm a .stop
   // After a round restore (round_restore.h): stay paused (1) or go live 3 s later (0). MAT key
   // pause_after_restore; fleet rules.pause.pause_after_restore; between the match config and
-  // readyup.cfg sits the console setting ru_pause_after_restore.
+  // config.json sits the console setting ru_pause_after_restore.
   int pause_after_restore = -1;
 };
 

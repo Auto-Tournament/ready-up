@@ -9,7 +9,7 @@
 // HTTP thread with one pointer swap. The HTTP thread never
 // calls back into the core, so a slow or hostile client cannot cost a frame.
 //
-// readyup.cfg (core keys):
+// config.json (core keys):
 //   status_http_enabled = 1          env READYUP_STATUS_HTTP=0 turns it off
 //   status_http_bind    = 127.0.0.1
 //   status_http_port    = 0          0 = game port + 7 (27022 for 27015); env READYUP_STATUS_HTTP_PORT
@@ -30,7 +30,7 @@ void FrameTick(bool simulating);
 void NoteSelftest(const SelftestResult& r);
 // Runtime token (ru_api set_core_setting "status_http_token", from the platform's server.config
 // status_http.token): 16..200 printable bytes, no spaces, quotes or backslashes; "" = back to
-// readyup.cfg's / the generated one. status.json is rewritten. Game thread. False = refused.
+// config.json's / the generated one. status.json is rewritten. Game thread. False = refused.
 bool ValidOverrideToken(const std::string& token);
 bool SetTokenOverride(const std::string& token);
 // `ru status_http`: address, token hint, counters.

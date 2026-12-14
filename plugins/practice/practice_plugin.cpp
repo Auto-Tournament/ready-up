@@ -7,7 +7,7 @@
 //   ru practice on|off|status   the same from the console / `.ru practice ...` (admin)
 //   ru practice as <slot> <.command> [args]   console only: run a tool as that player (bot tests)
 //   ru practice dryrun      the same as .dryrun (admin)
-//   readyup.cfg [practice]:
+//   config.json (practice):
 //     always=0              1 = dedicated practice server: practice is switched on at load and on
 //                           every map, whenever nothing blocks it. The platform's practice.set
 //                           {always} stores it in <data_dir>/always.txt, which wins over the cfg
@@ -71,7 +71,7 @@
 //   per map and written after every change by a writer thread (joined on unload).
 //   .dry / .dryrun        admin, practice only: one round with normal rules (ME defaults: money,
 //                         freeze time, round time, no infinite ammo / cheats / buddha; then
-//                         cfg/ReadyUp/dryrun.cfg if it exists, for overrides) after bot_kick and
+//                         config.json if it exists, for overrides) after bot_kick and
 //                         mp_restartgame. When that round ends, or on .dryrun / .prac again,
 //                         prac.cfg comes back. Tools keep working; the feedback lines are off.
 //
@@ -1587,7 +1587,7 @@ int AlwaysStored() {  // -1 = none
 }
 int g_alwaysStored = -2;  // -2 = not read yet
 
-// always=1 in readyup.cfg [practice], unless always.txt says otherwise.
+// always=1 in config.json (practice), unless always.txt says otherwise.
 bool AlwaysOn() {
   if (g_alwaysStored == -2) g_alwaysStored = AlwaysStored();
   if (g_alwaysStored >= 0) return g_alwaysStored == 1;
@@ -1875,7 +1875,7 @@ void OnRu(void*, const ru_command_ctx* c) {
 
 // ---- feedback: flashes and damage in chat (practice_feedback.h) -------------------------------------
 
-// feedback=0 in readyup.cfg [practice] turns the lines off.
+// feedback=0 in config.json (practice) turns the lines off.
 // Read at most once every 5 s (player_hurt can fire many times a tick with fire); never under the
 // valve ruleset.
 bool FeedbackOn() {

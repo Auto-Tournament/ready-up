@@ -4,7 +4,7 @@
 
 namespace readyup {
 
-// Core keys of readyup.cfg (top level, before the first `[section]`). The match flow's keys
+// Core keys of config.json (top level, before the first `[section]`). The match flow's keys
 // (welcome, ready_hud, hud_*, admin/captain prefixes, consume_ready_chat, dev_bots_*,
 // scrim_knife, knife_pick_seconds) are read by plugins/match itself (its config.h).
 struct ReadyUpCfg {
@@ -38,20 +38,20 @@ struct ReadyUpCfg {
 ReadyUpCfg Cfg();
 
 bool DebugEnabled();
-// readyup.cfg dev, or READYUP_DEV in the environment (CI's live test server).
+// config.json dev, or READYUP_DEV in the environment (CI's live test server).
 bool DevEnabled();
 bool BannerEnabled();
 bool ChatDebugEnabled();
 
-// Chat prefix (may include CS2 chat color control bytes): the runtime one, else readyup.cfg's.
+// Chat prefix (may include CS2 chat color control bytes): the runtime one, else config.json's.
 std::string ChatPrefix();
 // Runtime chat prefix (ru_api set_core_setting "chat_prefix", pushed by the platform): <Color>
-// tokens like readyup.cfg, at most 64 bytes, no control bytes. "" = back to readyup.cfg. Kept
+// tokens like config.json, at most 64 bytes, no control bytes. "" = back to config.json. Kept
 // across `ru reload`, not saved. False when refused.
 bool SetChatPrefixOverride(const std::string& tokenText);
 bool ConsumeRuChat();
 
-// Reloads `readyup.cfg` from disk (best-effort).
+// Reloads `config.json` from disk (best-effort).
 // Returns true if the file was successfully read+parsed, false otherwise.
 bool ReloadCfg(std::string* err = nullptr);
 

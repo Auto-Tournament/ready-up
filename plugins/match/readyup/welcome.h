@@ -21,7 +21,7 @@ namespace readyup {
 // is still up, the team line updates in place. A `Loading map`/`Started map` log
 // line resets the policy.
 //
-// Toggle: readyup.cfg `welcome=1` (default) / env READYUP_WELCOME=0.
+// Toggle: config.json `welcome=1` (default) / env READYUP_WELCOME=0.
 
 enum class WelcomeSource {
   LogLine,

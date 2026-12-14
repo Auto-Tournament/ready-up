@@ -3,7 +3,7 @@
 // Which language each player gets Ready Up's text in (docs/ARCHITECTURE.md, API 1.19):
 // their own `.lang` choice (saved in csgo/readyup/player_languages.json, until a plugin sets
 // one), else the one a plugin set for them (the platform's site language, through fleet), else
-// readyup.cfg `language`
+// config.json `language`
 // (default "en"). CS2 does not send the server a client's game language (cl_language is not a
 // userinfo convar), so it cannot be read. Codes are the platform's: en, de, pt-BR, zh-CN, ...
 // Pure parts are tested by ctest `player_language`.
@@ -34,7 +34,7 @@ std::string ChoicesJson(const std::map<uint64_t, std::string>& choices);
 // ---- runtime (thread-safe) ----
 // The player's language code (never empty; a stable pointer).
 const char* ForSteamId(uint64_t steamid64);
-// The server's language (readyup.cfg `language`, else "en").
+// The server's language (config.json `language`, else "en").
 const char* ServerDefault();
 // The player's own `.lang` choice, or nullptr.
 const Language* Chosen(uint64_t steamid64);

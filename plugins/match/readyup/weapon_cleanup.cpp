@@ -32,7 +32,7 @@ constexpr int kLimitMargin = 512;
 constexpr int kMinLimit = 2048;
 int g_passes = 0;  // every 8th sweep covers the whole range, so slots past the limit are found too
 int g_removed = 0;  // this pass (debug line)
-bool g_enabled = true;  // readyup.cfg warmup_weapon_cleanup
+bool g_enabled = true;  // config.json warmup_weapon_cleanup
 double g_nextCfg = 0;
 DroppedWeaponTracker g_tracker;
 // For `ru selftest` (any thread): 0 not checked yet, 1 ok, -1 no entity_remove, -2 no schema field.
@@ -85,7 +85,7 @@ std::string WeaponCleanupStatus() {
 }
 
 void WeaponCleanupTick(double now) {
-  // The mode every tick, readyup.cfg once a second (Cfg() copies the whole config).
+  // The mode every tick, config.json once a second (Cfg() copies the whole config).
   if (now >= g_nextCfg) {
     g_enabled = Cfg().warmup_weapon_cleanup;
     g_nextCfg = now + 1.0;

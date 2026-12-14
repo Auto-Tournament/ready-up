@@ -106,7 +106,7 @@ void ModesFinishSeriesResetToIdle();
 bool ForfeitCurrentMap(WebhookTeam loser, const char* reason);
 
 // Knife decider (match config `map_sides: "knife"`, or scrims with
-// readyup.cfg `scrim_knife=1`). Log-driven; engine events are an optional
+// config.json `scrim_knife=1`). Log-driven; engine events are an optional
 // second source (deduped by phase):
 //
 //   match_warmup --(everyone ready)--> match_knife/starting
