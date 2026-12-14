@@ -46,22 +46,37 @@ line_of() { grep -nE "^[[:space:]]*Game[[:space:]]+$2[[:space:]]*$" "$1" | cut -
 count_ru() { grep -cE '^[[:space:]]*Game[[:space:]]+csgo/readyup[[:space:]]*$' "$1" || true; }
 installed() { python3 -c 'import json,sys; print(" ".join(sorted(json.load(open(sys.argv[1]))["components"])))' "$1/game/csgo/readyup/installed.json"; }
 run() { bash "$INSTALL" "$@" </dev/null; }
-# "<use> <how> <last char of accepted_at>" from cfg/ReadyUp/license.cfg (install.sh's answer).
-lic() {
-  python3 - "$1/game/csgo/cfg/ReadyUp/license.cfg" <<'PY'
-import re, sys
-text = open(sys.argv[1]).read()
-use = re.search(r'^readyup_license_accepted "([a-z]+)"$', text, re.M).group(1)
-at = re.search(r'^readyup_license_accepted_at "([^"]+)"$', text, re.M).group(1)
-how = re.search(r"accepted via: ([a-z]+)", text).group(1)
-print(use, how, at[-1])
+# A key of readyup/config.json: setting <server> <key>, or plugin_setting <server> <plugin> <key>.
+setting() {
+  python3 - "$1/game/csgo/readyup/config.json" "$2" <<'PY'
+import json, sys
+try:
+    print(json.load(open(sys.argv[1]))["settings"].get(sys.argv[2], ""))
+except Exception:
+    print("")
 PY
 }
-key_of() { sed -n 's/^readyup_license_key "\(.*\)"$/\1/p' "$1/game/csgo/cfg/readyup_license.cfg"; }
+plugin_setting() {
+  python3 - "$1/game/csgo/readyup/config.json" "$2" "$3" <<'PY'
+import json, sys
+try:
+    print(json.load(open(sys.argv[1]))["plugins"][sys.argv[2]].get(sys.argv[3], ""))
+except Exception:
+    print("")
+PY
+}
+# "<use> <how> <last char of accepted_at>": install.sh's answer in readyup/config.json.
+lic() {
+  local at
+  at="$(setting "$1" readyup_license_accepted_at)"
+  echo "$(setting "$1" readyup_license_accepted) $(setting "$1" readyup_license_accepted_via) ${at: -1}"
+}
+key_of() { setting "$1" readyup_license_key; }
+# No cfg file anywhere under the server's csgo dir (settings are built in, changes in config.json).
+no_cfg() { ! find "$1" \( -path '*/cfg/ReadyUp/*' -o -name 'readyup.cfg' -o -name 'readyup_license.cfg' -o -name '*.cfg.example' \) | grep -q .; }
 TEST_KEY="ATL1.eyJ2IjoxfQ.c2lnbmF0dXJl"
 # The file exists and has no active `key = value` line (only comments / blank lines).
 not_in() { ! grep -q "$1" "$2"; }
-idle_cfg() { [[ -f "$1" ]] && ! grep -Ev '^[[:space:]]*(//|#|$)' "$1" | grep -q .; }
 
 echo "== license: unattended install without a choice is refused, nothing installed"
 S="$T/server-nolic"
@@ -79,52 +94,45 @@ else
 fi
 echo "== license: --accept-license=commercial is recorded"
 run --dir "$S" --zip "$ESS" --accept-license=commercial essentials >"$T/out" 2>&1 || { cat "$T/out"; fail "commercial install exited non-zero"; }
-check "license.cfg: commercial, flag, UTC time" test "$(lic "$S")" = "commercial flag Z"
+check "config.json: commercial, flag, UTC time" test "$(lic "$S")" = "commercial flag Z"
+check "config.json is mode 600" test "$(stat -c %a "$S/game/csgo/readyup/config.json")" = 600
 check "commercial without a key says how to add it later" grep -q "license-key" "$T/out"
-check "no key file without --license-key" test ! -e "$S/game/csgo/cfg/readyup_license.cfg"
-echo "== license: --license-key goes to cfg/readyup_license.cfg (csm's file), other lines kept"
-printf '// csm header\nreadyup_show_license 1\nreadyup_license_key "ATL1.old"\n' >"$S/game/csgo/cfg/readyup_license.cfg"
+check "no key without --license-key" test -z "$(key_of "$S")"
+echo "== license: --license-key goes to readyup/config.json (where csm puts it), other settings kept"
+cat >"$S/game/csgo/readyup/config.json" <<'JSON'
+{"version": 1, "settings": {"readyup_license_accepted": "commercial", "readyup_license_key": "ATL1.old", "welcome": "0"},
+ "plugins": {"tv": {"casters": "76561198000000001"}}}
+JSON
 run --dir "$S" --zip "$ESS" --accept-license=commercial --license-key "$TEST_KEY" essentials >"$T/out" 2>&1 ||
   { cat "$T/out"; fail "install with --license-key exited non-zero"; }
 check "key saved as readyup_license_key" test "$(key_of "$S")" = "$TEST_KEY"
-check "old key line replaced, one key line" test "$(grep -c '^readyup_license_key' "$S/game/csgo/cfg/readyup_license.cfg")" = 1
-check "other lines in readyup_license.cfg kept" grep -q '^readyup_show_license 1' "$S/game/csgo/cfg/readyup_license.cfg"
+check "other settings kept" test "$(setting "$S" welcome)" = 0
+check "plugin settings kept" test "$(plugin_setting "$S" tv casters)" = 76561198000000001
 check "the key is not printed" not_in "c2lnbmF0dXJl" "$T/out"
 if run --dir "$S" --zip "$ESS" --accept-license=commercial --license-key 'not a key' essentials >"$T/out" 2>&1; then
   fail "a malformed --license-key was accepted"
 else
   check "malformed --license-key refused" grep -q "does not look like a Ready Up license key" "$T/out"
 fi
-echo "== license: an answer saved by an older installer (readyup/license-acceptance.json) still counts"
-S5="$T/server-legacy-license"
-make_server "$S5" 0
-mkdir -p "$S5/game/csgo/readyup"
-echo '{"use": "noncommercial", "accepted_at": "2026-09-01T00:00:00Z", "how": "prompt"}' >"$S5/game/csgo/readyup/license-acceptance.json"
-run --dir "$S5" --zip "$ESS" -y >"$T/out" 2>&1 || { cat "$T/out"; fail "install with a legacy license answer exited non-zero"; }
-check "legacy answer used" grep -q "license: noncommercial use (accepted earlier" "$T/out"
-check "legacy answer moved to license.cfg" test "$(lic "$S5")" = "noncommercial earlier Z"
-
 for mm in 0 1; do
   S="$T/server-mm$mm"
   make_server "$S" "$mm"
   CS="$S/game/csgo"
   echo "== fresh essentials install (metamod=$mm)"
   run --dir "$S" --zip "$ESS" --accept-license=noncommercial essentials >"$T/out" 2>&1 || { cat "$T/out"; fail "install exited non-zero"; continue; }
-  check "license.cfg: noncommercial, flag, UTC time" test "$(lic "$S")" = "noncommercial flag Z"
+  check "config.json: noncommercial, flag, UTC time" test "$(lic "$S")" = "noncommercial flag Z"
   check "core libserver.so installed" test -x "$CS/readyup/bin/linuxsteamrt64/libserver.so"
   check "match.so installed" test -x "$CS/readyup/plugins/match.so"
   check "engine-surface.json installed" test -f "$CS/readyup/bin/linuxsteamrt64/engine-surface.json"
   check "no skins.so in essentials" test ! -e "$CS/readyup/plugins/skins.so"
   check "no skins gamedata in essentials" test ! -e "$CS/readyup/bin/linuxsteamrt64/engine-surface.skins.json"
   check "no deathmatch.so in essentials (Full only)" test ! -e "$CS/readyup/plugins/deathmatch.so"
-  check "readyup.cfg created from the example" test -f "$CS/readyup/bin/linuxsteamrt64/readyup.cfg"
+  check "no cfg files installed (settings are built in)" no_cfg "$CS"
   check "fleet.so installed" test -x "$CS/readyup/plugins/fleet.so"
-  check "fleet.cfg seeded, all comments (fleet stays idle)" idle_cfg "$CS/cfg/ReadyUp/fleet.cfg"
   check "practice.so installed (essentials)" test -x "$CS/readyup/plugins/practice.so"
   check "practice gamedata next to the core (grenade spawning)" test -f "$CS/readyup/bin/linuxsteamrt64/engine-surface.practice.json"
   check "essentials.so installed (essentials bundle)" test -x "$CS/readyup/plugins/essentials.so"
   check "mapvote.so installed (essentials bundle)" test -x "$CS/readyup/plugins/mapvote.so"
-  check "no practice.cfg seeded (defaults are built in)" test ! -e "$CS/cfg/ReadyUp/practice.cfg"
   check "installed.json lists addons core essentials fleet match practice" test "$(installed "$S")" = "addons core essentials fleet hud mapvote match practice"
   for gi in gameinfo.gi gameinfo_branchspecific.gi; do
     check "$gi: exactly one readyup line" test "$(count_ru "$CS/$gi")" = 1
@@ -135,25 +143,24 @@ for mm in 0 1; do
     check "$gi: backup written" compgen -G "$CS/$gi.readyup-backup-*" >/dev/null
   done
 
-  echo "== rerun is a no-op; user config kept"
-  echo "// my edit" >>"$CS/cfg/ReadyUp/fleet.cfg"
-  echo "debug=1" >>"$CS/readyup/bin/linuxsteamrt64/readyup.cfg"
+  echo "== rerun is a no-op; the admin's settings kept"
+  python3 - "$CS/readyup/config.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+d["settings"]["debug"] = "1"
+d.setdefault("plugins", {})["fleet"] = {"url": "https://t.example.com"}
+json.dump(d, open(sys.argv[1], "w"))
+PY
   cp "$CS/gameinfo.gi" "$T/gi.before"
   nbak="$(compgen -G "$CS/gameinfo.gi.readyup-backup-*" | wc -l)"
   run --dir "$S" --zip "$ESS" essentials >"$T/out" 2>&1 || { cat "$T/out"; fail "rerun exited non-zero"; }
   check "gameinfo.gi unchanged on rerun" cmp -s "$T/gi.before" "$CS/gameinfo.gi"
   check "no new backup on rerun" test "$(compgen -G "$CS/gameinfo.gi.readyup-backup-*" | wc -l)" = "$nbak"
-  check "edited fleet.cfg kept" grep -q "my edit" "$CS/cfg/ReadyUp/fleet.cfg"
-  check "edited readyup.cfg kept" grep -q "^debug=1" "$CS/readyup/bin/linuxsteamrt64/readyup.cfg"
-  check "no .default when the template did not change" test ! -e "$CS/cfg/ReadyUp/fleet.cfg.default"
+  check "settings kept" test "$(setting "$S" debug)" = 1
+  check "plugin settings kept" test "$(plugin_setting "$S" fleet url)" = "https://t.example.com"
   check "rerun reports up to date" grep -q "already up to date" "$T/out"
   check "rerun uses the saved license choice" grep -q "license: noncommercial use (accepted earlier" "$T/out"
 
-  echo "== changed template -> .default next to the user's copy"
-  echo "// older template" >>"$CS/readyup/cfg-templates/ReadyUp/fleet.cfg"
-  run --dir "$S" --zip "$ESS" -y >"$T/out" 2>&1 || { cat "$T/out"; fail "update exited non-zero"; }
-  check "fleet.cfg.default written" test -f "$CS/cfg/ReadyUp/fleet.cfg.default"
-  check "user fleet.cfg still kept" grep -q "my edit" "$CS/cfg/ReadyUp/fleet.cfg"
 done
 
 S="$T/server-mm0"
@@ -172,7 +179,7 @@ check "installed.json back to core essentials fleet match practice" test "$(inst
 echo "== add midas from the full zip (off by default), then remove it"
 run --dir "$S" --zip "$FULL" midas >"$T/out" 2>&1 || { cat "$T/out"; fail "midas install exited non-zero"; }
 check "midas.so installed" test -x "$CS/readyup/plugins/midas.so"
-check "no midas.cfg seeded (defaults are built in)" test ! -e "$CS/cfg/ReadyUp/midas.cfg"
+check "no cfg files with midas" no_cfg "$CS"
 run --dir "$S" --remove midas >"$T/out" 2>&1 || { cat "$T/out"; fail "--remove midas exited non-zero"; }
 check "midas.so removed" test ! -e "$CS/readyup/plugins/midas.so"
 
@@ -185,29 +192,26 @@ check "whitelist.so removed" test ! -e "$CS/readyup/plugins/whitelist.so"
 echo "== add deathmatch from the full zip (off until .ru dm ffa|tdm), then remove it"
 run --dir "$S" --zip "$FULL" deathmatch >"$T/out" 2>&1 || { cat "$T/out"; fail "deathmatch install exited non-zero"; }
 check "deathmatch.so installed" test -x "$CS/readyup/plugins/deathmatch.so"
-check "no deathmatch.cfg seeded (defaults are built in)" test ! -e "$CS/cfg/ReadyUp/deathmatch.cfg"
 run --dir "$S" --remove deathmatch >"$T/out" 2>&1 || { cat "$T/out"; fail "--remove deathmatch exited non-zero"; }
 check "deathmatch.so removed" test ! -e "$CS/readyup/plugins/deathmatch.so"
 
 echo "== addons comes with core (the HUD addon every player needs) and can't be removed"
 check "addons.so installed" test -x "$CS/readyup/plugins/addons.so"
 check "addons gamedata next to the core" test -f "$CS/readyup/bin/linuxsteamrt64/engine-surface.addons.json"
-check "no addons.cfg seeded (defaults are built in)" test ! -e "$CS/cfg/ReadyUp/addons.cfg"
 if run --dir "$S" --remove addons >"$T/out" 2>&1; then fail "--remove addons should be refused"; fi
 check "--remove addons says why" grep -q "addons can't be removed" "$T/out"
 check "addons.so still there" test -x "$CS/readyup/plugins/addons.so"
 
-echo "== remove fleet (its data dir and user fleet.cfg stay), add it back from the fleet zip"
+echo "== remove fleet (its data dir and settings stay), add it back from the fleet zip"
 mkdir -p "$CS/readyup/plugins/fleet" && echo '{}' >"$CS/readyup/plugins/fleet/credentials.json"
-echo "url = https://t.example.com" >>"$CS/cfg/ReadyUp/fleet.cfg"
 run --dir "$S" --remove fleet >"$T/out" 2>&1 || { cat "$T/out"; fail "--remove fleet exited non-zero"; }
 check "fleet.so removed" test ! -e "$CS/readyup/plugins/fleet.so"
 check "fleet credentials kept" test -f "$CS/readyup/plugins/fleet/credentials.json"
-check "user fleet.cfg kept" grep -q "t.example.com" "$CS/cfg/ReadyUp/fleet.cfg"
+check "fleet url kept" test "$(plugin_setting "$S" fleet url)" = "https://t.example.com"
 check "installed.json is core essentials match practice" test "$(installed "$S")" = "addons core essentials hud mapvote match practice"
 run --dir "$S" --zip "$(ls "$DIST"/ready-up-fleet-*.zip)" fleet >"$T/out" 2>&1 || { cat "$T/out"; fail "fleet install exited non-zero"; }
 check "fleet.so back" test -x "$CS/readyup/plugins/fleet.so"
-check "user fleet.cfg not overwritten" grep -q "t.example.com" "$CS/cfg/ReadyUp/fleet.cfg"
+check "fleet url not overwritten" test "$(plugin_setting "$S" fleet url)" = "https://t.example.com"
 check "installed.json is core essentials fleet match practice again" test "$(installed "$S")" = "addons core essentials fleet hud mapvote match practice"
 
 echo "== older install (core + match, before practice / essentials were split out) -> update adds both"
@@ -250,14 +254,14 @@ if command -v script >/dev/null 2>&1; then
   make_server "$S2" 0
   printf '1\nyes\n' | script -qec "TERM=dumb bash '$INSTALL' --dir '$S2' --zip '$ESS'" /dev/null >"$T/out" 2>&1 || true
   check "\"yes\" is not I AGREE: nothing installed" test ! -e "$S2/game/csgo/readyup/bin/linuxsteamrt64/libserver.so"
-  check "declined prompt saves nothing" test ! -e "$S2/game/csgo/cfg/ReadyUp/license.cfg"
+  check "declined prompt saves nothing" test ! -e "$S2/game/csgo/readyup/config.json"
   check "the summary links the license" grep -q "polyformproject.org/licenses/noncommercial" "$T/out"
   check "the prompt asks for I AGREE" grep -q "Type I AGREE" "$T/out"
   printf '\n' | script -qec "TERM=dumb bash '$INSTALL' --dir '$S2' --zip '$ESS'" /dev/null >"$T/out" 2>&1 || true
   check "no answer installs nothing" test ! -e "$S2/game/csgo/readyup/bin/linuxsteamrt64/libserver.so"
   printf '1\ni agree\n\ny\n' | script -qec "TERM=dumb bash '$INSTALL' --dir '$S2' --zip '$ESS'" /dev/null >"$T/out" 2>&1 || true
   check "noncommercial + i agree (any case) installs" test -f "$S2/game/csgo/readyup/bin/linuxsteamrt64/libserver.so"
-  check "license.cfg: noncommercial, prompt" test "$(lic "$S2")" = "noncommercial prompt Z"
+  check "config.json: noncommercial, prompt" test "$(lic "$S2")" = "noncommercial prompt Z"
 
   echo "== license prompt through a pty: commercial, key pasted"
   S6="$T/server-prompt-commercial"
@@ -266,13 +270,13 @@ if command -v script >/dev/null 2>&1; then
   check "commercial answer names the contact" grep -q "sivert@autotournament.gg" "$T/out"
   check "a malformed pasted key is asked again" grep -q "does not look like a Ready Up license key" "$T/out"
   check "commercial + I AGREE installs" test -f "$S6/game/csgo/readyup/bin/linuxsteamrt64/libserver.so"
-  check "license.cfg: commercial, prompt" test "$(lic "$S6")" = "commercial prompt Z"
+  check "config.json: commercial, prompt" test "$(lic "$S6")" = "commercial prompt Z"
   check "pasted key saved" test "$(key_of "$S6")" = "$TEST_KEY"
   S7="$T/server-prompt-commercial-later"
   make_server "$S7" 0
   printf '2\n\nI AGREE\n\ny\n' | script -qec "TERM=dumb bash '$INSTALL' --dir '$S7' --zip '$ESS'" /dev/null >"$T/out" 2>&1 || true
   check "commercial, key later: installs" test -f "$S7/game/csgo/readyup/bin/linuxsteamrt64/libserver.so"
-  check "commercial, key later: no key file" test ! -e "$S7/game/csgo/cfg/readyup_license.cfg"
+  check "commercial, key later: no key" test -z "$(key_of "$S7")"
   check "commercial, key later: says how to add it" grep -q "license-key" "$T/out"
 
   echo "== answering n changes nothing"
@@ -404,13 +408,11 @@ for mm in 0 1; do
   done
   [[ $mm == 1 ]] && check "metamod line untouched" test -n "$(line_of "$CS/gameinfo.gi" csgo/addons/metamod)"
   check "libserver.so removed" test ! -e "$CS/readyup/bin/linuxsteamrt64/libserver.so"
-  check "readyup.cfg kept" test -f "$CS/readyup/bin/linuxsteamrt64/readyup.cfg"
-  check "cfg/ReadyUp kept" test -f "$CS/cfg/ReadyUp/fleet.cfg"
+  check "settings kept" test "$(setting "$S" debug)" = 1
 done
 S="$T/server-mm0"
 run --dir "$S" --uninstall --purge >"$T/out" 2>&1 || { cat "$T/out"; fail "purge exited non-zero"; }
 check "--purge removed readyup/" test ! -e "$S/game/csgo/readyup"
-check "--purge removed cfg/ReadyUp" test ! -e "$S/game/csgo/cfg/ReadyUp"
 
 echo
 if [[ $fails -ne 0 ]]; then

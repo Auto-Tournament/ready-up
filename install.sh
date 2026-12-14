@@ -16,7 +16,7 @@
 #   core | match | fleet | practice | skins | hello | midas | whitelist | deathmatch | retakes | mapvote | community | movement | addons | tv | hud | playersettings   single components
 #                (the essentials plugin comes with the bundles; --remove essentials drops it) (core is always included).
 #                fleet links the server to the Auto Tournament platform; it stays idle until
-#                cfg/ReadyUp/fleet.cfg (or readyup.cfg [fleet]) sets a url
+#                it has a url (ru fleet enroll <url> <code>, or csm)
 #
 #   --dir PATH       CS2 server root (contains game/csgo) or a game/csgo directory (default: .)
 #   --version vX.Y.Z install that release instead of the latest (also a pre-release such as
@@ -32,18 +32,17 @@
 #                    your use of Ready Up (PolyForm Noncommercial 1.0.0; commercial use needs a
 #                    paid license). Asked in a terminal (answer "I AGREE" to the summary);
 #                    required for unattended installs (--yes, a bundle/component name, no
-#                    terminal) until an answer is saved in game/csgo/cfg/ReadyUp/license.cfg
+#                    terminal) until an answer is saved in game/csgo/readyup/config.json
 #   --license-key ATL1...
 #                    your commercial license key: saved as readyup_license_key in
-#                    game/csgo/cfg/readyup_license.cfg (the file `csm license set` writes)
-#   --uninstall      remove Ready Up: the gameinfo.gi line and its files. Config is kept
-#   --purge          with --uninstall: also delete readyup.cfg, the plugins' JSON data
-#                    (admins, match state, skins loadouts) and cfg/ReadyUp
+#                    game/csgo/readyup/config.json (where `csm license set` puts it too)
+#   --uninstall      remove Ready Up: the gameinfo.gi line and its files. Settings are kept
+#   --purge          with --uninstall: also delete readyup/config.json and the plugins' JSON
+#                    data (admins, match state, skins loadouts)
 #   -h, --help       this text
 #
-# What it touches: game/csgo/readyup/, game/csgo/cfg/ReadyUp/ (only files that are missing;
-# changed templates are written as *.default; cfg/ReadyUp/license.cfg holds the license answer),
-# cfg/readyup_license.cfg (only with --license-key), and gameinfo.gi / gameinfo_branchspecific.gi
+# What it touches: game/csgo/readyup/ (readyup/config.json holds the license answer and key;
+# every other setting is built in), and gameinfo.gi / gameinfo_branchspecific.gi
 # (one "Game csgo/readyup" line after Metamod if present; backup gameinfo.gi.readyup-backup-*).
 # It never uses sudo, stops or starts servers, or touches databases. Needs bash 4+, python3,
 # curl or wget (downloads only), and unzip (else python3 extracts).
@@ -62,7 +61,7 @@ declare -A NOTE=([core]="required" [match]="ready-up, knife, pauses, webhooks"
   [essentials]="admins + map commands (needed for admins without a match config)"
   [deathmatch]="FFA / team deathmatch with a leaderboard (off until .ru dm ffa|tdm)"
   [retakes]="retakes: Ts hold a planted site, CTs retake it (off until the retakes mode is picked)"
-  [mapvote]=".rtv, .nominate and an end-of-map vote (off until readyup.cfg [mapvote] lists maps)"
+  [mapvote]=".rtv, .nominate and an end-of-map vote (off until ru config set mapvote.maps ...)"
   [community]=".rank, .top, .speclist and admin .kick"
   [movement]="surf / bhop / kz timers and records (on surf_, bhop_, kz_ maps)"
   [tv]="GOTV broadcast settings, insecure observers for HUD tools, casters (idle until set)"
@@ -267,7 +266,7 @@ patch_all_gameinfo() {  # [--remove]
 }
 
 # ---- uninstall ------------------------------------------------------------------------------------
-PROTECTED_RE='^readyup/bin/linuxsteamrt64/readyup\.cfg$'
+PROTECTED_RE='^readyup/config\.json$'  # the admin's settings: never a shipped file, never removed
 
 remove_component() {  # <component>
   local c="$1" m="$RU/manifests/$1.json" f
@@ -297,11 +296,11 @@ if [[ $UNINSTALL -eq 1 ]]; then
   [[ -f "$RU/manifests/tools.json" ]] && remove_component tools
   rm -f "$STATE"
   if [[ $PURGE -eq 1 ]]; then
-    rm -rf "$RU" "$CSGO/cfg/ReadyUp"
-    ok "deleted $RU and $CSGO/cfg/ReadyUp"
+    rm -rf "$RU"
+    ok "deleted $RU"
   else
     find "$RU" -depth -type d -empty -delete 2>/dev/null || true
-    [[ -d "$RU" ]] && say "  kept your config and data in $RU (readyup.cfg, plugins/*/*.json) and $CSGO/cfg/ReadyUp; --purge deletes it"
+    [[ -d "$RU" ]] && say "  kept your settings and data in $RU (config.json, plugins/*/*.json); --purge deletes it"
   fi
   say ""
   say "Restart the server to finish. CS2 then loads its own libserver.so again."
@@ -312,62 +311,58 @@ fi
 # Ready Up is PolyForm Noncommercial 1.0.0; commercial use needs a paid license (and its key).
 # Installing or updating needs a recorded answer: asked once in a terminal (the use, then a summary
 # that has to be answered with "I AGREE"), or --accept-license=... (required for unattended
-# installs). The answer and when it was given go to cfg/ReadyUp/license.cfg
-# (readyup_license_accepted / readyup_license_accepted_at, which the core reads at startup); a key
-# goes to cfg/readyup_license.cfg as readyup_license_key, the file `csm license set` writes and
-# the core already reads. Removing components and uninstalling never ask.
-LICENSE_CFG="$CSGO/cfg/ReadyUp/license.cfg"
-KEY_CFG="$CSGO/cfg/readyup_license.cfg"
-LEGACY_LICENSE_FILE="$RU/license-acceptance.json"  # installers before cfg/ReadyUp/license.cfg
-license_saved() {  # -> the saved choice, or nothing
-  python3 - "$LICENSE_CFG" "$LEGACY_LICENSE_FILE" <<'PY'
-import json, re, sys
-use = ""
+# installs). The answer and when it was given, and a key, go to readyup/config.json ("settings":
+# readyup_license_accepted / readyup_license_accepted_at / readyup_license_key), the file the core
+# reads its settings from and `csm license set` writes. Removing components and uninstalling never ask.
+CONFIG_JSON="$RU/config.json"
+config_get() {  # <key> -> the value in readyup/config.json "settings", or nothing
+  python3 - "$CONFIG_JSON" "$1" <<'PY'
+import json, sys
 try:
-    for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
-        m = re.match(r'\s*readyup_license_accepted\s+"?([A-Za-z]+)"?\s*(;|//|$)', line)
-        if m:
-            use = m.group(1).lower()  # last one wins, like exec
-except OSError:
-    try:
-        use = json.load(open(sys.argv[2])).get("use", "")
-    except Exception:
-        use = ""
-print(use if use in ("noncommercial", "commercial") else "")
+    v = json.load(open(sys.argv[1], encoding="utf-8")).get("settings", {}).get(sys.argv[2], "")
+except Exception:
+    v = ""
+print(v if isinstance(v, str) else "")
 PY
 }
+config_set() {  # <key> <value> ... : set keys in readyup/config.json "settings", keep the rest (mode 0600)
+  mkdir -p "$RU"
+  python3 - "$CONFIG_JSON" "$@" <<'PY'
+import json, os, sys
+path, pairs = sys.argv[1], sys.argv[2:]
+try:
+    doc = json.load(open(path, encoding="utf-8"))
+    if not isinstance(doc, dict):
+        doc = {}
+except Exception:
+    doc = {}
+doc["version"] = 1
+settings = doc.setdefault("settings", {})
+doc.setdefault("plugins", {})
+for k, v in zip(pairs[0::2], pairs[1::2]):
+    settings[k] = v
+fd = os.open(path + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w", encoding="utf-8") as f:
+    json.dump(doc, f, indent=2)
+    f.write("\n")
+os.replace(path + ".tmp", path)
+PY
+}
+license_saved() {  # -> the saved choice, or nothing
+  local use
+  use="$(config_get readyup_license_accepted | tr '[:upper:]' '[:lower:]')"
+  if [[ "$use" == noncommercial || "$use" == commercial ]]; then echo "$use"; fi
+  return 0
+}
 license_save() {  # <noncommercial|commercial> <how: flag|prompt|earlier>
-  mkdir -p "$(dirname "$LICENSE_CFG")"
-  local now
-  now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  {
-    echo "// Written by the Ready Up installer: how this server uses Ready Up (accepted via: $2)."
-    echo "// noncommercial = PolyForm Noncommercial 1.0.0 ($LICENSE_URL)"
-    echo "// commercial = a separate paid license ($PRICING_URL); its key goes in cfg/readyup_license.cfg"
-    echo "// Run install.sh --accept-license=... to change it. The core reads this file at startup."
-    echo "readyup_license_accepted \"$1\""
-    echo "readyup_license_accepted_at \"$now\""
-  } >"$LICENSE_CFG.tmp"
-  mv -f "$LICENSE_CFG.tmp" "$LICENSE_CFG"
+  config_set readyup_license_accepted "$1" readyup_license_accepted_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    readyup_license_accepted_via "$2"
 }
 license_key_ok() {  # <key> : the shape of a key (the core checks the signature)
   [[ "$1" =~ ^ATL1\.[A-Za-z0-9_.-]+$ && ${#1} -le 4096 ]]
 }
-license_key_save() {  # <key> : set readyup_license_key in cfg/readyup_license.cfg, keep the rest
-  mkdir -p "$(dirname "$KEY_CFG")"
-  python3 - "$KEY_CFG" "$1" <<'PY'
-import os, re, sys
-path, key = sys.argv[1:]
-try:
-    lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
-except OSError:
-    lines = ["// Ready Up license key (install.sh --license-key and `csm license set` write this file;",
-             "// the core reads it at startup and it can be exec'd from server.cfg)."]
-lines = [l for l in lines if not re.match(r"\s*readyup_license_key(\s|$|;)", l)]
-lines.append('readyup_license_key "%s"' % key)
-open(path + ".tmp", "w", encoding="utf-8").write("\n".join(lines) + "\n")
-os.replace(path + ".tmp", path)
-PY
+license_key_save() {  # <key>
+  config_set readyup_license_key "$1"
 }
 license_commercial_text() {
   say "Commercial use of Ready Up needs a paid license. Commercial use means anyone earning money"
@@ -379,25 +374,23 @@ license_commercial_text() {
 }
 license_key_later_text() {
   say "Add the key later with: install.sh --license-key ATL1...  (or csm license set, or"
-  say "readyup_license_key \"ATL1...\" in server.cfg). A missing key never blocks anything."
+  say "ru config set readyup_license_key ATL1... in the server console). A missing key never blocks anything."
 }
 license_gate() {
   if [[ -n "$ACCEPT_LICENSE" ]]; then
     license_save "$ACCEPT_LICENSE" flag
     if [[ "$ACCEPT_LICENSE" == commercial ]]; then
-      ok "license: commercial use, under your separate paid license (saved in $LICENSE_CFG)"
+      ok "license: commercial use, under your separate paid license (saved in $CONFIG_JSON)"
       [[ -n "$LICENSE_KEY" ]] || license_key_later_text
     else
-      ok "license: noncommercial use, PolyForm Noncommercial 1.0.0 (saved in $LICENSE_CFG)"
+      ok "license: noncommercial use, PolyForm Noncommercial 1.0.0 (saved in $CONFIG_JSON)"
     fi
     return 0
   fi
   local saved
   saved="$(license_saved)"
   if [[ -n "$saved" ]]; then
-    say "  ${D}license: $saved use (accepted earlier, $LICENSE_CFG)${N}"
-    # Answers from before cfg/ReadyUp/license.cfg (readyup/license-acceptance.json) move there once.
-    [[ -f "$LICENSE_CFG" ]] || license_save "$saved" earlier
+    say "  ${D}license: $saved use (accepted earlier, $CONFIG_JSON)${N}"
     return 0
   fi
   if [[ $YES -eq 1 || ${#WANT[@]} -gt 0 ]] || ! (exec 3<>/dev/tty) 2>/dev/null; then
@@ -472,7 +465,7 @@ license_gate() {
   fi
   license_save "$use" prompt
   [[ -n "$key" ]] && LICENSE_KEY="$key"
-  ok "license: $use use accepted (saved in $LICENSE_CFG)"
+  ok "license: $use use accepted (saved in $CONFIG_JSON)"
   if [[ "$use" == commercial && -z "$LICENSE_KEY" ]]; then license_key_later_text; fi
 }
 if [[ -n "$LICENSE_KEY" ]] && ! license_key_ok "$LICENSE_KEY"; then
@@ -483,7 +476,7 @@ if [[ ${#REMOVE[@]} -eq 0 || ${#WANT[@]} -gt 0 ]]; then
 fi
 if [[ -n "$LICENSE_KEY" ]]; then
   license_key_save "$LICENSE_KEY"
-  ok "license key saved in $KEY_CFG (readyup_license_key; the server checks it at startup)"
+  ok "license key saved in $CONFIG_JSON (readyup_license_key; the server checks it at startup)"
 fi
 
 # ---- where the files come from ----------------------------------------------------------------
@@ -785,39 +778,14 @@ install_file() {  # <src> <dst> ; atomic replace (a running server keeps its map
   mv -f "$dst.readyup-new" "$dst"
 }
 
-# Keep user-owned copies; offer the new default next to them when the shipped one changed.
-seed_user_file() {  # <new-template> <old-template-or-empty> <user-file>
-  local new="$1" old="$2" user="$3"
-  if [[ ! -f "$user" ]]; then
-    mkdir -p "$(dirname "$user")"
-    cp "$new" "$user"
-    say "  + ${user#"$CSGO"/}"
-  elif ! cmp -s "$new" "$user" && { [[ -z "$old" ]] || ! cmp -s "$new" "$old"; }; then
-    cp "$new" "$user.default"
-    say "  ~ kept ${user#"$CSGO"/}; the new default is in $(basename "$user").default"
-  fi
-}
-
 install_component() {  # <component>
-  local c="$1" m root f old_tpl
+  local c="$1" m root f
   ensure_staged "$c"
   m="${STAGED[$c]}"
   root="$(dirname "$(dirname "$(dirname "$m")")")"  # <stage>/readyup/manifests/x.json -> <stage>
   while IFS= read -r f; do
     [[ -n "$f" ]] || continue
-    old_tpl=""
-    case "$f" in
-      readyup/cfg-templates/ReadyUp/*.cfg | readyup/bin/linuxsteamrt64/readyup.cfg.example)
-        [[ -f "$CSGO/$f" ]] && { old_tpl="$WORK/old-$(basename "$f")"; cp "$CSGO/$f" "$old_tpl"; }
-        ;;
-    esac
     install_file "$root/$f" "$CSGO/$f"
-    case "$f" in
-      readyup/cfg-templates/ReadyUp/*.cfg)
-        seed_user_file "$root/$f" "$old_tpl" "$CSGO/cfg/ReadyUp/$(basename "$f")" ;;
-      readyup/bin/linuxsteamrt64/readyup.cfg.example)
-        seed_user_file "$root/$f" "$old_tpl" "$BIN/readyup.cfg" ;;
-    esac
   done < <(manifest_files "$m")
   # Files the previous version shipped but this one does not.
   if [[ -f "$RU/manifests/$c.json" ]]; then
