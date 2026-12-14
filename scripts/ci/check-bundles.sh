@@ -6,9 +6,9 @@
 #   - core / match / essentials contain NO skins code or gamedata: no skins.so, no
 #     engine-surface.skins.json, no skins warning, and libserver.so has no skins SQL/symbols
 #   - skins / full do contain skins.so + engine-surface.skins.json
-#   - fleet / essentials / full contain plugins/fleet.so + an all-comments fleet.cfg template
-#     (the link stays idle until configured); the fleet zip has no match.so
-#   - match / essentials / full contain plugins/match.so (+ the cfg/ReadyUp templates); the core
+#   - fleet / essentials / full contain plugins/fleet.so; the fleet zip has no match.so
+#   - no zip ships a cfg file: settings are built in (readyup/config.json holds changes)
+#   - match / essentials / full contain plugins/match.so; the core
 #     zip does not, and its libserver.so has no match flow in it (it must run without match.so)
 #   - practice / essentials / full contain engine-surface.practice.json (grenade spawning); core does not
 #   - addons / essentials / full contain plugins/addons.so + engine-surface.addons.json; core does
@@ -102,15 +102,12 @@ core_without_match() {
 
 has_fleet() {  # <bundle>
   local dir="$WORK/$1"
-  for f in readyup/plugins/fleet.so readyup/cfg-templates/ReadyUp/fleet.cfg; do
-    if [[ -f "$dir/$f" ]]; then ok "$1 has $f"; else bad "$1 lacks $f"; fi
-  done
-  # The template must leave the link idle: no active (uncommented) key = value line.
-  local tpl="$dir/readyup/cfg-templates/ReadyUp/fleet.cfg"
-  if [[ -f "$tpl" ]] && grep -Ev '^[[:space:]]*(//|#|$)' "$tpl" | grep -q .; then
-    bad "$1: fleet.cfg template has active settings (fleet must stay idle by default)"
+  if [[ -f "$dir/readyup/plugins/fleet.so" ]]; then ok "$1 has readyup/plugins/fleet.so"; else bad "$1 lacks readyup/plugins/fleet.so"; fi
+  # Settings are built in: no zip carries a cfg file or template.
+  if find "$dir" -name '*.cfg' -o -name '*.cfg.example' | grep -q .; then
+    bad "$1: ships cfg files: $(find "$dir" -name '*.cfg' -o -name '*.cfg.example' | sed "s|$dir/||" | tr '\n' ' ')"
   else
-    ok "$1: fleet.cfg template is all comments"
+    ok "$1: no cfg files"
   fi
 }
 

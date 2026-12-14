@@ -479,7 +479,8 @@ target_compile_definitions(readyup_license_test PRIVATE
 target_link_libraries(readyup_license_test PRIVATE readyup_monocypher)
 # readyup_license_key / readyup_show_license and csm's readyup_license.cfg (license_status.h).
 add_executable(readyup_license_status_test tests/license_status_test.cpp core/src/readyup/license_status.cpp
-  core/src/readyup/license.cpp core/src/readyup/license_keys.cpp libs/readyup/minijson.cpp)
+  core/src/readyup/license.cpp core/src/readyup/license_keys.cpp libs/readyup/minijson.cpp
+  libs/readyup/server_config.cpp libs/readyup/json_store.cpp libs/readyup/status_snapshot.cpp)
 target_include_directories(readyup_license_status_test PRIVATE ${CMAKE_SOURCE_DIR}/core/src ${CMAKE_SOURCE_DIR}/libs)
 target_compile_options(readyup_license_status_test PRIVATE -Wall -Wextra)
 target_compile_definitions(readyup_license_status_test PRIVATE READYUP_LINE_DATE="2026-09-28")
