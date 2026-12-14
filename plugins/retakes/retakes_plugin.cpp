@@ -69,7 +69,7 @@ void ChatSlotKey(int slot, const char* key, const Args& args = {}) {
   g_api->chat_to_slot(g_api->self, slot, text.c_str());
 }
 
-// config.json (retakes)
+// the retakes section of config.json
 struct Settings {
   // Off until a server asks for it ([retakes] enabled=1): installed with "full" since v0.2.24, it
   // took over every idle server (2026-11-24). The other modes are off in plugins.json instead.

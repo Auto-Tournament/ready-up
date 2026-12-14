@@ -18,7 +18,7 @@
 //
 // Admin / console: `ru mapvote start|cancel|status|reload`, `ru mapvote change <map>`.
 //
-// Settings: config.json (mapvote) (docs/PLUGIN-SETTINGS.md), re-read on every map start and with
+// Settings: the mapvote section of config.json (docs/PLUGIN-SETTINGS.md), re-read on every map start and with
 // `ru mapvote reload`. The pool is `maps=` there, unless the platform gave the server its own
 // (fleet `mapvote.set`, readyup.mapvote.v1): that one is kept in <data_dir>/pool.txt and wins.
 // Maps load through essentials (readyup.essentials.v1 load_map: the change card and the

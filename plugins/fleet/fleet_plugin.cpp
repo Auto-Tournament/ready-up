@@ -4,7 +4,7 @@
 // timer hook. Match control (assign/cmd/events) arrives in later steps through the
 // "readyup.fleet.v1" interface (core/include/readyup/fleet_iface.h).
 //
-// Config: the fleet section of config.json (or config.json):
+// Config: the fleet section of readyup/config.json:
 //   url=https://tournament.example.com   platform base URL; unset = standalone (the plugin idles)
 //   enroll_code=RUE-XXXX-XXXX-XXXX-XXXX  one-time code from the UI (Add server)
 //   enroll_key=rfk_...                   fleet enrollment key (csm / containers), reusable

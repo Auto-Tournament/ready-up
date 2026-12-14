@@ -37,7 +37,7 @@ bool SaveCredentials(const std::string& path, const Credentials& c, std::string*
 // The server.config fields (FLEET.md §7.5) fleet.so applies itself; the match plugin applies the
 // rest. Both are platform layers over config.json: absent in the latest server.config = the
 // config.json value again.
-//   settings.offline_pause_minutes  -> the offline timer (D12), over fleet section offline_pause_minutes
+//   settings.offline_pause_minutes  -> the offline timer (D12), over fleet.offline_pause_minutes
 //   settings.status_http.token      -> the core's status endpoint token (ru_api set_core_setting
 //                                      "status_http_token"), over config.json status_http_token
 struct ServerConfigLocal {

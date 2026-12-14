@@ -155,7 +155,7 @@ typedef struct ru_fleet_v1 {
    * {"match_id": str, "epoch": int, "map_number": int, "path": "/abs/path/x.dem", "started_at": unix ms}.
    * fleet.so tails the file, sends it over the link at the lowest priority, resumes from the
    * platform's ack after any reconnect / reload / restart, and deletes the local file only after
-   * the platform confirmed the whole file (fleet section demo_keep_hours later; 0 = never). 1 = fleet.so
+   * the platform confirmed the whole file (fleet.demo_keep_hours later; 0 = never). 1 = fleet.so
    * streams it (do not HTTP-upload it); 0 = not streamed (standalone, not enrolled, bad spec): keep
    * doing what you do without a platform. Never blocks.
    */

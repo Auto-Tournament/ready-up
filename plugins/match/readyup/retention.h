@@ -6,7 +6,7 @@
 // Runs at plugin load and at every map start, on a worker thread (directory listings of the
 // backup and demo dirs). The game thread only collects what must be kept: the loaded match, the
 // match a restarted server recovers (state.json) and the demo being recorded. fleet.so's own
-// deletion of streamed demos (fleet section demo_keep_hours after the platform stored them) is separate;
+// deletion of streamed demos (fleet.demo_keep_hours after the platform stored them) is separate;
 // while fleet.so has a streamed demo the platform has not confirmed (the local file is the only
 // copy), no demo is deleted.
 //

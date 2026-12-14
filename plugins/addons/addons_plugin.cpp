@@ -1,6 +1,6 @@
 // readyup-addons (plugins/addons, addons.so): Steam Workshop addons for the server.
 //
-// The server downloads the addons listed in config.json (addons) (`workshop_addons=<id>,...`),
+// The server downloads the addons listed in the addons section of config.json (`workshop_addons=<id>,...`),
 // plus the Auto Tournament HUD addon every player needs (addons_rules.h kHudAddon), and the
 // engine mounts them on the next map change, like it mounts a workshop map. Making
 // connecting players download them comes next (the connect / signon flow).

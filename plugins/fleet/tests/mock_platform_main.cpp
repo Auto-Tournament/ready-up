@@ -2,7 +2,7 @@
 //
 //   build/fleet_mock_platform [--port 28105] [--interval-ms 10000] [--timeout-ms 30000]
 //
-// Then in config.json:  fleet section  url=http://127.0.0.1:28105  insecure_dev=1  enroll_code=RUE-TEST-TEST-TEST
+// Then: ru config set fleet.url http://127.0.0.1:28105, fleet.insecure_dev 1, fleet.enroll_code RUE-TEST-TEST-TEST
 // Prints every frame (secrets redacted). Commands on stdin:
 //   close <code> [reason]   send a close frame          drop       drop the TCP connection
 //   send <type> <json>      reliable message            ping       platform ping

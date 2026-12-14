@@ -13,7 +13,7 @@
 // Chat: the runner hears when the timer starts and stops (left the start, died, noclip) and
 // their time. Others hear a finish per [movement] finish_chat (default: only server records).
 //
-// The mode comes from config.json (movement) `mode=` (auto: from the map prefix surf_ / bhop_ /
+// The mode comes from the movement section of config.json `mode=` (auto: from the map prefix surf_ / bhop_ /
 // kz_). Zones are the map's own triggers and buttons by name (map_start / map_end,
 // timer_startzone / timer_endzone, climb_startbutton / climb_endbutton, ...): their boxes are read
 // on map start, players are checked against them every tick. Bonus courses (b1_start / b1_end,

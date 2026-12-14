@@ -150,7 +150,7 @@ int main() {
   CHECK(broken("server.tv.json", [](Value* p) { *p = Value::Object(); }));
   CHECK(broken("hello.tv.json", [](Value* p) { p->Get("tv")->Set("secure_bypass", Value::Int(1)); }));
 
-  // hello.host.public_addr (config.json (fleet) public_addr / +ip / net_public_adr): optional string.
+  // hello.host.public_addr (fleet.public_addr in config.json / +ip / net_public_adr): optional string.
   CHECK(broken("hello.public_addr.json", [](Value* p) { p->Get("host")->Set("public_addr", Value::Int(27055)); }));
   CHECK(broken("hello.public_addr.json", [](Value* p) {
     p->Get("host")->Set("public_addr", Value::Str(std::string(256, 'a')));

@@ -24,7 +24,7 @@
 // a StatTrak counter = the player's kills on this map (the match plugin's stats while they record,
 // else Midas's own player_death count since the map started), rewritten when it changes.
 //
-//   config.json (midas), re-read every 5 s: docs/PLUGIN-SETTINGS.md.
+//   the midas section of config.json, re-read every 5 s: docs/PLUGIN-SETTINGS.md.
 //
 // Never active under the valve ruleset (the match plugin's ruleset, else config.json's): going
 // inert puts every weapon it touched back (white / handed back to skins.so), and so does
