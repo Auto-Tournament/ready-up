@@ -1,21 +1,21 @@
 {
  "schema": 1,
  "cs2": {
-  "buildid": "26879581",
-  "patch": "1.42.0.1"
+  "buildid": "27425232",
+  "patch": "1.42.0.2"
  },
  "readyup": {
   "version": "0.1.0-beta.70-dev.b2c1266",
   "commit": "b2c1266bec77334bb55d8c96de43636eb098555d"
  },
  "run": {
-  "id": "50032312087",
-  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/50032312087",
+  "id": "50271852445",
+  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/50271852445",
   "trigger": "nightly",
   "stage": "selftest",
   "state": "fail",
-  "started_at": "2026-12-17T10:32:05Z",
-  "finished_at": "2026-12-17T10:37:34Z"
+  "started_at": "2026-12-18T10:01:47Z",
+  "finished_at": "2026-12-18T10:07:18Z"
  },
  "overall": "fail",
  "components": [
@@ -65,7 +65,7 @@
      "passed": 128,
      "total": 129,
      "failures": [
-      "vtable CServerSideClient::ProcessRespondCvarValue [40] CServerSideClient vtable 0x7ff764732d20 slot[40]=0x7ff7642101e0; ok code_bytes \"B8 01 00 00 00 C3\"; slot 35: ok string_ref \"Server::CmdKeyValues\"; slot 39: FAIL code_bytes \"48 8D 05 ..."
+      "vtable CServerSideClient::ProcessRespondCvarValue [40] CServerSideClient vtable 0x7fddbf85ed20 slot[40]=0x7fddbf33c1e0; ok code_bytes \"B8 01 00 00 00 C3\"; slot 35: ok string_ref \"Server::CmdKeyValues\"; slot 39: FAIL code_bytes \"48 8D 05 ..."
      ]
     }
    ]
@@ -941,5 +941,5 @@
    ]
   }
  ],
- "checked_at": "2026-12-17T10:37:34Z"
+ "checked_at": "2026-12-18T10:07:18Z"
 }
