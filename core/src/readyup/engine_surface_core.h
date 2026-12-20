@@ -86,6 +86,7 @@ struct FunctionSpec {
   // ("engine2" = libengine2.so). Only plugin fragments list other modules; the core's own
   // engine-surface.json stays libserver-only.
   std::string library = "server";
+  std::string owner;  // the plugin whose fragment added it ("" = the core's own entry)
 };
 
 // One virtual slot we patch or call through. Verified by locating the implementing class's
@@ -101,6 +102,7 @@ struct VtableSpec {
   std::vector<Anchor> anchors;    // identity anchors checked on the slot target
   std::string module = "server";  // "server": verifiable offline; other modules: runtime RTTI only
   std::string note;
+  std::string owner;  // the plugin whose fragment added it ("" = the core's own entry)
 };
 
 // A struct layout that is trusted only when the engine code that reads it verified: the
@@ -110,12 +112,14 @@ struct LayoutSpec {
   std::string verified_by;                          // vtable_indices or functions key
   std::vector<std::pair<std::string, int>> fields;  // field -> byte offset
   std::optional<int> Field(const std::string& f) const;
+  std::string owner;  // the plugin whose fragment added it ("" = the core's own entry)
 };
 
 struct RttiSpec {
   std::string cls;
   std::string typeinfo_name;  // mangled, e.g. "14CSource2Server"
   std::string module = "server";
+  std::string owner;  // the plugin whose fragment added it ("" = the core's own entry)
 };
 
 struct EngineSurface {
@@ -139,7 +143,10 @@ std::optional<EngineSurface> ParseEngineSurface(const std::string& json, std::st
 // Appends a fragment (e.g. gamedata/engine-surface.skins.json) to `base`. A fragment may only
 // add entries: a function, vtable, rtti class or layout that `base` already has is an error
 // (nothing is merged then). Fragment vtables/layouts may refer to base rtti and functions.
-bool MergeEngineSurface(EngineSurface* base, const EngineSurface& fragment, std::string* err);
+// `owner` (the plugin the fragment belongs to) is stamped on every merged entry, so a miss in
+// one is that plugin's problem, not the core's (selftest reports it as a WARN).
+bool MergeEngineSurface(EngineSurface* base, const EngineSurface& fragment, std::string* err,
+                        const std::string& owner = "");
 
 struct Resolution {
   uintptr_t addr = 0;     // valid only if ok
