@@ -129,7 +129,7 @@
       "linux": 40,
       "class": "CServerSideClient",
       "module": "engine2",
-      "note": "bool ProcessRespondCvarValue(const CCLCMsg_RespondCvarValue_t&): a `return true` stub in CS2, hooked for the answers. Its neighbours tie the index down: slot 35 is ProcessCmdKeyValues, slot 41 ProcessPacketStart (not a stub).",
+      "note": "bool ProcessRespondCvarValue(const CCLCMsg_RespondCvarValue_t&): a `return true` stub in CS2, hooked for the answers. Its neighbours tie the index down: slot 35 is ProcessCmdKeyValues, slot 41 ProcessPacketStart (not a stub). Slot 39's prologue changed in 1.42.0.2, so it is no longer an anchor.",
       "anchors": [
         {
           "type": "code_bytes",
@@ -143,8 +143,8 @@
         },
         {
           "type": "slot_code",
-          "slot": 39,
-          "bytes": "48 8D 05 ? ? ? ? 55 48 89 E5"
+          "slot": 41,
+          "bytes": "55 48 89 E5 41 56 4C 8D B7 ? ? ? ? 41 55"
         }
       ]
     },
