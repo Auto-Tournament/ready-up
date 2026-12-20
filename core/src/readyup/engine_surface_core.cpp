@@ -487,7 +487,7 @@ Resolution Resolve(const Image& img, const FunctionSpec& spec) {
   return res;
 }
 
-bool MergeEngineSurface(EngineSurface* base, const EngineSurface& frag, std::string* err) {
+bool MergeEngineSurface(EngineSurface* base, const EngineSurface& frag, std::string* err, const std::string& owner) {
   if (!base) return false;
   auto dup = [&](const char* what, const std::string& name) {
     if (err) *err = std::string("duplicate ") + what + " \"" + name + "\"";
@@ -501,10 +501,16 @@ bool MergeEngineSurface(EngineSurface* base, const EngineSurface& frag, std::str
     if (base->FindRtti(r.cls)) return dup("rtti", r.cls);
   for (const auto& l : frag.layouts)
     if (base->FindLayout(l.name)) return dup("layout", l.name);
-  base->functions.insert(base->functions.end(), frag.functions.begin(), frag.functions.end());
-  base->vtables.insert(base->vtables.end(), frag.vtables.begin(), frag.vtables.end());
-  base->rtti.insert(base->rtti.end(), frag.rtti.begin(), frag.rtti.end());
-  base->layouts.insert(base->layouts.end(), frag.layouts.begin(), frag.layouts.end());
+  auto add = [&](auto& to, const auto& from) {
+    for (auto e : from) {
+      if (!owner.empty()) e.owner = owner;
+      to.push_back(std::move(e));
+    }
+  };
+  add(base->functions, frag.functions);
+  add(base->vtables, frag.vtables);
+  add(base->rtti, frag.rtti);
+  add(base->layouts, frag.layouts);
   return true;
 }
 

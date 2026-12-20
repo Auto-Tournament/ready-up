@@ -121,6 +121,19 @@ int main() {
   slotOnly.bytes = "C3";
   Check(!es::CheckAnchor(img, kStub, slotOnly, nullptr), "slot_code: refused outside a vtable entry");
 
+  // Fragment entries carry the plugin they belong to (#481: selftest warns instead of failing).
+  {
+    es::EngineSurface base, frag;
+    base.functions.emplace_back().name = "CoreFn";
+    frag.functions.emplace_back().name = "PluginFn";
+    frag.vtables.emplace_back().name = "CPlugin::Slot";
+    std::string err;
+    Check(es::MergeEngineSurface(&base, frag, &err, "playersettings"), "merge: the fragment merges");
+    Check(base.Find("CoreFn")->owner.empty(), "merge: the core's own entries have no owner");
+    Check(base.Find("PluginFn")->owner == "playersettings", "merge: a fragment function carries its plugin");
+    Check(base.FindVtable("CPlugin::Slot")->owner == "playersettings", "merge: a fragment vtable carries its plugin");
+  }
+
   std::printf("%s\n", g_failed ? "FAILED" : "OK");
   return g_failed ? 1 : 0;
 }

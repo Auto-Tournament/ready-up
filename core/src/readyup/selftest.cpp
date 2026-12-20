@@ -140,6 +140,13 @@ struct Report {
 
 // ---- Sections -----------------------------------------------------------------------------------
 
+// A failed entry from a plugin's gamedata fragment only turns that plugin off (it disables
+// itself, like a missed needs.json entry), so it is a WARN, never a core FAIL (#481).
+const char* Failed(const std::string& owner) { return owner.empty() ? "FAIL" : "WARN"; }
+std::string OwnedBy(const std::string& owner) {
+  return owner.empty() ? std::string() : "; only plugin " + owner + " needs it (it turns itself off)";
+}
+
 void AddFunctions(Report& r, const es::EngineSurface& s) {
   r.Section("engine-surface functions");
   const es::Image* img = RealServerImage();
@@ -148,8 +155,9 @@ void AddFunctions(Report& r, const es::EngineSurface& s) {
     const es::Resolution res = EngineFunctionResolution(f.name.c_str());
     const std::string where =
         res.addr ? Fmt("%p (rva %s)", reinterpret_cast<void*>(res.addr), Hex(res.addr - base).c_str()) : std::string("-");
-    r.Check(res.ok ? "OK" : "FAIL", "fn " + f.name,
-            where + (f.required ? " required" : "") + (res.ok ? " verified; " : " UNVERIFIED; ") + res.detail);
+    r.Check(res.ok ? "OK" : Failed(f.owner), "fn " + f.name,
+            where + (f.required ? " required" : "") + (res.ok ? " verified; " : " UNVERIFIED; ") + res.detail +
+                (res.ok ? "" : OwnedBy(f.owner)));
   }
 }
 
@@ -164,14 +172,17 @@ void AddRttiVtablesLayouts(Report& r, const es::EngineSurface& s) {
     std::string detail;
     const auto vt = img ? es::FindVtableByRtti(*img, rt.typeinfo_name, &detail) : std::nullopt;
     if (!img) detail = "real libserver.so not loaded";
-    r.Check(vt ? "OK" : "FAIL", "rtti " + rt.cls, rt.typeinfo_name + "  " + detail);
+    r.Check(vt ? "OK" : Failed(rt.owner), "rtti " + rt.cls, rt.typeinfo_name + "  " + detail + (vt ? "" : OwnedBy(rt.owner)));
   }
 
   r.Section("vtable slots");
   for (const auto& v : EngineVtableReport()) {
-    const char* st = !v.checked ? "PEND" : v.ok ? "OK" : "FAIL";
+    const es::VtableSpec* spec = s.FindVtable(v.name);
+    const std::string owner = spec ? spec->owner : std::string();
+    const char* st = !v.checked ? "PEND" : v.ok ? "OK" : Failed(owner);
     std::string detail = v.detail;
     if (v.ok) detail += v.patched ? "; PATCHED (hook live)" : "; not patched (called through / unused)";
+    else if (v.checked) detail += OwnedBy(owner);
     r.Check(st, Fmt("vtable %s [%d]", v.name.c_str(), v.index), detail);
   }
 
@@ -179,7 +190,10 @@ void AddRttiVtablesLayouts(Report& r, const es::EngineSurface& s) {
   for (const auto& l : EngineLayoutReport()) {
     std::string fields;
     for (const auto& f : l.fields) fields += Fmt(" %s=0x%x", f.first.c_str(), f.second);
-    r.Check(l.ok ? "OK" : "FAIL", "layout " + l.name, fields.substr(fields.empty() ? 0 : 1) + " (verified by " + l.verified_by + ")");
+    const es::LayoutSpec* spec = s.FindLayout(l.name);
+    const std::string owner = spec ? spec->owner : std::string();
+    r.Check(l.ok ? "OK" : Failed(owner), "layout " + l.name,
+            fields.substr(fields.empty() ? 0 : 1) + " (verified by " + l.verified_by + ")" + (l.ok ? "" : OwnedBy(owner)));
   }
 }
 
@@ -257,7 +271,7 @@ void AddFunchookSites(Report& r, const es::EngineSurface& s) {
     if (f.hook != "funchook") continue;
     const es::Resolution res = EngineFunctionResolution(f.name.c_str());
     if (!res.ok) {
-      r.Check("FAIL", "hook " + f.name, "unresolved; cannot be detoured");
+      r.Check(Failed(f.owner), "hook " + f.name, "unresolved; cannot be detoured" + OwnedBy(f.owner));
       continue;
     }
     bool live = false;
@@ -283,8 +297,8 @@ void AddFunchookSites(Report& r, const es::EngineSurface& s) {
     const int rv = fh ? funchook_prepare(fh, &target, reinterpret_cast<void*>(&SelftestDummyDetour)) : -1;
     const std::string err = fh && rv != 0 ? funchook_error_message(fh) : std::string();
     if (fh) funchook_destroy(fh);
-    r.Check(rv == 0 ? "OK" : "FAIL", "hook " + f.name,
-            rv == 0 ? "not installed (" + role + "); prologue relocates" : "funchook_prepare failed: " + err);
+    r.Check(rv == 0 ? "OK" : Failed(f.owner), "hook " + f.name,
+            rv == 0 ? "not installed (" + role + "); prologue relocates" : "funchook_prepare failed: " + err + OwnedBy(f.owner));
   }
 }
 

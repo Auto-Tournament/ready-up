@@ -74,6 +74,8 @@ void LoadOnce() {
   // package ships engine-surface.skins.json). They only add entries; the core resolves them
   // like its own and plugins reach them through ru_api. Absent fragment => those API members
   // return 0. A fragment that fails to parse or collides with an existing entry is skipped.
+  // A fragment entry that fails to verify only turns its plugin off: selftest counts it as a
+  // WARN, so /health stays ok (issue #481).
   std::vector<std::string> frags;
   if (DIR* d = dir.empty() ? nullptr : opendir(dir.c_str())) {
     while (dirent* e = readdir(d)) {
@@ -92,7 +94,9 @@ void LoadOnce() {
     std::stringstream ss;
     ss << in.rdbuf();
     auto frag = es::ParseEngineSurface(ss.str(), &err);
-    if (!frag || !es::MergeEngineSurface(&*g_surface, *frag, &err)) {
+    // engine-surface.<plugin>.json: its entries belong to <plugin>.
+    const std::string owner = f.substr(15, f.size() - 15 - 5);
+    if (!frag || !es::MergeEngineSurface(&*g_surface, *frag, &err, owner)) {
       Print("engine-surface: skipping fragment %s (%s)\n", path.c_str(), err.c_str());
       continue;
     }
