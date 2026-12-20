@@ -5,24 +5,24 @@
   "patch": "1.42.0.2"
  },
  "readyup": {
-  "version": "0.1.0-beta.70-dev.b2c1266",
-  "commit": "b2c1266bec77334bb55d8c96de43636eb098555d"
+  "version": "0.1.0-beta.70-dev.b4be38e",
+  "commit": "b4be38ed038fe0687ef4059d5cf55027d3296309"
  },
  "run": {
-  "id": "50609134272",
-  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/50609134272",
-  "trigger": "nightly",
-  "stage": "selftest",
-  "state": "fail",
-  "started_at": "2026-12-20T09:44:21Z",
-  "finished_at": "2026-12-20T09:49:46Z"
+  "id": "50637176027",
+  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/50637176027",
+  "trigger": "code_change",
+  "stage": "live",
+  "state": "warn",
+  "started_at": "2026-12-20T14:25:19Z",
+  "finished_at": "2026-12-20T14:50:58Z"
  },
- "overall": "fail",
+ "overall": "warn",
  "components": [
   {
    "id": "core",
    "name": "Core",
-   "status": "fail",
+   "status": "warn",
    "checks": [
     {
      "kind": "signature",
@@ -61,11 +61,11 @@
     },
     {
      "kind": "selftest",
-     "status": "fail",
+     "status": "warn",
      "passed": 128,
      "total": 129,
      "failures": [
-      "vtable CServerSideClient::ProcessRespondCvarValue [40] CServerSideClient vtable 0x7f115b3f5d20 slot[40]=0x7f115aed31e0; ok code_bytes \"B8 01 00 00 00 C3\"; slot 35: ok string_ref \"Server::CmdKeyValues\"; slot 39: FAIL code_bytes \"48 8D 05 ..."
+      "vtable CServerSideClient::ProcessRespondCvarValue [40] CServerSideClient vtable 0x7fbc2c887d20 slot[40]=0x7fbc2c3651e0; ok code_bytes \"B8 01 00 00 00 C3\"; slot 35: ok string_ref \"Server::CmdKeyValues\"; slot 39: FAIL code_bytes \"48 8D 05 ..."
      ]
     }
    ]
@@ -401,9 +401,9 @@
     },
     {
      "kind": "livetest",
-     "status": "pending",
-     "passed": 0,
-     "total": 0,
+     "status": "pass",
+     "passed": 3,
+     "total": 3,
      "failures": []
     }
    ]
@@ -933,13 +933,13 @@
     },
     {
      "kind": "livetest",
-     "status": "pending",
-     "passed": 0,
-     "total": 0,
+     "status": "pass",
+     "passed": 1,
+     "total": 1,
      "failures": []
     }
    ]
   }
  ],
- "checked_at": "2026-12-20T09:49:46Z"
+ "checked_at": "2026-12-20T14:50:58Z"
 }
