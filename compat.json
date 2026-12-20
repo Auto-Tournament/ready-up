@@ -5,24 +5,24 @@
   "patch": "1.42.0.2"
  },
  "readyup": {
-  "version": "0.1.0-beta.70-dev.b4be38e",
-  "commit": "b4be38ed038fe0687ef4059d5cf55027d3296309"
+  "version": "0.1.0-beta.70-dev.92e9dac",
+  "commit": "92e9daced21f38a7e23ea5548f960bff21a7b445"
  },
  "run": {
-  "id": "50637176027",
-  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/50637176027",
+  "id": "50639139591",
+  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/50639139591",
   "trigger": "code_change",
   "stage": "live",
-  "state": "warn",
-  "started_at": "2026-12-20T14:25:19Z",
-  "finished_at": "2026-12-20T14:50:58Z"
+  "state": "pass",
+  "started_at": "2026-12-20T14:51:17Z",
+  "finished_at": "2026-12-20T15:15:29Z"
  },
- "overall": "warn",
+ "overall": "pass",
  "components": [
   {
    "id": "core",
    "name": "Core",
-   "status": "warn",
+   "status": "pass",
    "checks": [
     {
      "kind": "signature",
@@ -61,12 +61,10 @@
     },
     {
      "kind": "selftest",
-     "status": "warn",
-     "passed": 128,
+     "status": "pass",
+     "passed": 129,
      "total": 129,
-     "failures": [
-      "vtable CServerSideClient::ProcessRespondCvarValue [40] CServerSideClient vtable 0x7fbc2c887d20 slot[40]=0x7fbc2c3651e0; ok code_bytes \"B8 01 00 00 00 C3\"; slot 35: ok string_ref \"Server::CmdKeyValues\"; slot 39: FAIL code_bytes \"48 8D 05 ..."
-     ]
+     "failures": []
     }
    ]
   },
@@ -164,7 +162,7 @@
   {
    "id": "playersettings",
    "name": "Player settings",
-   "status": "fail",
+   "status": "pass",
    "checks": [
     {
      "kind": "signature",
@@ -203,12 +201,10 @@
     },
     {
      "kind": "selftest",
-     "status": "fail",
-     "passed": 0,
+     "status": "pass",
+     "passed": 1,
      "total": 1,
-     "failures": [
-      "disabled: missing CServerSideClient::ProcessRespondCvarValue after CS2 build ?"
-     ]
+     "failures": []
     }
    ]
   },
@@ -941,5 +937,5 @@
    ]
   }
  ],
- "checked_at": "2026-12-20T14:50:58Z"
+ "checked_at": "2026-12-20T15:15:29Z"
 }
