@@ -21,7 +21,7 @@ _spec.loader.exec_module(cr)
 
 RUN = ["--run-id", "123", "--run-url", "https://example.invalid/run/123", "--trigger", "build_change",
        "--started-at", "2026-09-25T22:00:00Z", "--commit", "7f61b71ee5cecde6a1ec33ac7f9c1f03eff7e038",
-       "--version-file", str(ROOT / "VERSION")]
+       "--version-file", str(ROOT / "core" / "VERSION")]
 ISO = r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$"
 
 

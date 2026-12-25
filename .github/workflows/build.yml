@@ -46,7 +46,7 @@ jobs:
         id: version
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          file_version="$(tr -d ' \t\r\n' < VERSION)"
+          file_version="$(tr -d ' \t\r\n' < core/VERSION)"
           if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
             version="${GITHUB_REF_NAME#v}"
             # Stable X.Y.Z or a pre-release X.Y.Z-beta.N / X.Y.Z-rc.N (release.sh, docs/RELEASING.md).
@@ -55,10 +55,10 @@ jobs:
               exit 1
             fi
             # The tag is the version: a release is just a tag on master (no VERSION bump PR).
-            # The build (CMakeLists.txt, package-release.sh) reads VERSION, so it is written here.
+            # The build (CMakeLists.txt, package-release.sh) reads core/VERSION, so it is written here.
             if [ "$version" != "$file_version" ]; then
               echo "VERSION says $file_version; building $version from the tag"
-              printf '%s\n' "$version" > VERSION
+              printf '%s\n' "$version" > core/VERSION
             fi
           else
             version="${file_version}-dev.$(git rev-parse --short HEAD)"
@@ -331,7 +331,7 @@ jobs:
           path: artifact
 
       - name: shellcheck
-        run: shellcheck install.sh release.sh discord-webhook.sh scripts/package-release.sh scripts/ci/check-bundles.sh scripts/ci/release-notes.sh tests/installer/test_install.sh
+        run: shellcheck install.sh scripts/release.sh scripts/discord-webhook.sh scripts/package-release.sh scripts/ci/check-bundles.sh scripts/ci/release-notes.sh tests/installer/test_install.sh
 
       - name: release notes from the built zips
         run: |
@@ -390,4 +390,4 @@ jobs:
         if: env.DISCORD_WEBHOOK_URL != ''
         # No `|| echo`: a failed post is a red step, not a warning nobody sees (it failed on every
         # release until 0.1.0 because the script was not executable).
-        run: bash ./discord-webhook.sh "${{ needs.build.outputs.version }}"
+        run: bash scripts/discord-webhook.sh "${{ needs.build.outputs.version }}"

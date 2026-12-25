@@ -127,10 +127,10 @@ target_include_directories(readyup_monocypher PUBLIC ${CMAKE_SOURCE_DIR}/third_p
 target_compile_options(readyup_monocypher PRIVATE -w)
 
 # Build/version strings for `ru`.
-# SemVer is sourced from VERSION file, git SHA is appended as build metadata.
+# SemVer is sourced from core/VERSION, git SHA is appended as build metadata.
 set(READYUP_SEMVER "unknown")
-if (EXISTS "${CMAKE_SOURCE_DIR}/VERSION")
-  file(READ "${CMAKE_SOURCE_DIR}/VERSION" READYUP_SEMVER)
+if (EXISTS "${CMAKE_SOURCE_DIR}/core/VERSION")
+  file(READ "${CMAKE_SOURCE_DIR}/core/VERSION" READYUP_SEMVER)
   string(STRIP "${READYUP_SEMVER}" READYUP_SEMVER)
 endif()
 

@@ -2,7 +2,7 @@
 
 Releases are built and published by CI, never from a laptop. The tag is the version: pushing an
 annotated tag `vX.Y.Z[-beta.N|-rc.N]` on master releases it, with no `VERSION` bump PR (master
-is protected). CI writes `VERSION` from the tag before building. `./release.sh` still writes
+is protected). CI writes `core/VERSION` from the tag before building. `scripts/release.sh` still writes
 `VERSION`, commits, tags and pushes where a direct push to master is allowed; the tag push runs
 `.github/workflows/build.yml`.
 
@@ -12,7 +12,7 @@ git tag -a v0.1.0-beta.9 -m "Ready Up v0.1.0-beta.9" origin/master && git push o
 
 ## Versions
 
-`VERSION` holds a SemVer 2.0.0 version, and the tag is `v` + that version:
+`core/VERSION` holds a SemVer 2.0.0 version, and the tag is `v` + that version:
 
 | Kind | Example | GitHub release | Who gets it |
 |---|---|---|---|
@@ -35,16 +35,16 @@ master) carry `VERSION` as it is in the tree plus the commit; their zips are nam
 From a clean, up-to-date `master`:
 
 ```bash
-./release.sh --dry-run 0.1.0-beta.1   # shows the VERSION change, commit, tag, push and release kind
-./release.sh 0.1.0-beta.1             # asks once, then commits "Release v0.1.0-beta.1", tags and pushes
+scripts/release.sh --dry-run 0.1.0-beta.1   # shows the VERSION change, commit, tag, push and release kind
+scripts/release.sh 0.1.0-beta.1             # asks once, then commits "Release v0.1.0-beta.1", tags and pushes
 ```
 
-`./release.sh` forms:
+`scripts/release.sh` forms:
 
-- `./release.sh X.Y.Z`, `X.Y.Z-beta.N`, `X.Y.Z-rc.N` (a leading `v` is fine)
-- `./release.sh patch|minor|major`: bumps a stable `VERSION`. While `VERSION` is a
-  pre-release these are refused; name the version (`./release.sh 0.1.0` finishes `0.1.0-rc.2`).
-- `./release.sh` with no version: tags the current `VERSION` as it is.
+- `scripts/release.sh X.Y.Z`, `X.Y.Z-beta.N`, `X.Y.Z-rc.N` (a leading `v` is fine)
+- `scripts/release.sh patch|minor|major`: bumps a stable `VERSION`. While `VERSION` is a
+  pre-release these are refused; name the version (`scripts/release.sh 0.1.0` finishes `0.1.0-rc.2`).
+- `scripts/release.sh` with no version: tags the current `VERSION` as it is.
 - `--dry-run` (`-n`) changes nothing and needs no GitHub login. `WATCH=0` skips following the run.
 
 It refuses a dirty tree, a malformed version and a tag that already exists locally or on origin.
@@ -66,13 +66,13 @@ It refuses a dirty tree, a malformed version and a tag that already exists local
    uploads the files again and fixes the pre-release / latest flag.
 6. **Discord** announcement when `DISCORD_WEBHOOK_URL` is set.
 
-Release notes go in the GitHub release (edit it after CI publishes to curate the generated notes); the [docs changelog](https://docs.autotournament.gg/reference/changelog/ready-up) is generated from them, and [CHANGELOG.md](../CHANGELOG.md) only links there.
+Release notes go in the GitHub release (edit it after CI publishes to curate the generated notes); the [docs changelog](https://docs.autotournament.gg/reference/changelog/ready-up) is generated from them.
 
 ## After a beta
 
 - Testers install or update with `--channel beta` (newest release including pre-releases) or pin
   one with `--version v0.1.0-beta.1`. A plain `install.sh` (and `--yes` updates) stays on the latest
   stable release; while none exists it stops and points to those two flags.
-- Next beta: `./release.sh 0.1.0-beta.2`. Release candidate: `./release.sh 0.1.0-rc.1`.
-- The final release: `./release.sh 0.1.0`. Its notes list the changes since the previous
+- Next beta: `scripts/release.sh 0.1.0-beta.2`. Release candidate: `scripts/release.sh 0.1.0-rc.1`.
+- The final release: `scripts/release.sh 0.1.0`. Its notes list the changes since the previous
   **stable** tag (a pre-release's notes list the changes since the previous tag of any kind).
