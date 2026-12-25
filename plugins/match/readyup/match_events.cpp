@@ -2,6 +2,7 @@
 // ru_api only: event fields via ev_get_*, controllers via entity_by_index / schema_offset.
 #include "readyup/match_events.h"
 #include "readyup/round_economy.h"
+#include "readyup/round_restore_rules.h"
 #include "readyup/match_recovery.h"
 
 #include "readyup/backup_files.h"
@@ -556,9 +557,9 @@ void OnRoundStartLocked(const PendingRound& ev) {
     bool emitOvertimeStart = false;
     int overtimeNumber = 0;
 
-    // Regulation halftime boundary.
+    // Half starts: regulation, and each overtime's own (a restore counts them the same way).
     const int regHalf = maxRounds / 2;
-    if (sum == regHalf && g_lastHalfStartTotal != sum) emitHalfStart = true;
+    if (restore::IsHalfStart(sum, maxRounds, otEnabled, seg) && g_lastHalfStartTotal != sum) emitHalfStart = true;
 
     // Overtime boundaries. CS2 does not swap sides when an overtime starts (each team keeps the
     // side it ended the previous half on); it swaps at each overtime's own halftime, whatever the
@@ -577,8 +578,6 @@ void OnRoundStartLocked(const PendingRound& ev) {
             emitOvertimeStart = true;
             g_lastOvertimeNumber = overtimeNumber;
           }
-        } else if (offset == seg) {
-          if (g_lastHalfStartTotal != sum) emitHalfStart = true;
         }
       }
     }
@@ -899,6 +898,12 @@ std::optional<int> GameEventsSlotForSteam(uint64_t steamid64) {
   if (!a || steamid64 == 0 || !host::OnGameThread()) return std::nullopt;
   const int s = a->slot_for_steamid(a->self, steamid64);
   return s >= 0 ? std::optional<int>(s) : std::nullopt;
+}
+
+bool MatchEventsTeam1IsCt() {
+  const int map = MatchStateGet().map_number;
+  std::lock_guard<std::recursive_mutex> lk(g_mu);
+  return Team1IsCtWithSwapCount(map <= 0 ? 1 : map, g_swapCount);
 }
 
 MatchEventsState MatchEventsSnapshot() {

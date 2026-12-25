@@ -50,6 +50,18 @@ std::string BackupListLine(const BackupInfo& b, int score1, int score2);
 // False when the model does not have round - 1.
 bool ScoreAtRoundStart(const stats::MapStats& m, int round, int* team1, int* team2);
 
+// ---- sides after a restore ---------------------------------------------------------------------
+
+// Whether the sides swap at the start of the round played after `roundsPlayed` rounds: the
+// regulation halftime and each overtime's own halftime (CS2 does not swap when an overtime starts).
+bool IsHalfStart(int roundsPlayed, int maxRounds, bool overtime, int overtimeHalf);
+
+// Sets the round counter, the side swaps and the halftime / overtime marks of `s` to `round`, its
+// own half start included. A restore that crosses a halftime (or a resume on a fresh server, which
+// has seen no swap) otherwise leaves the teams on the wrong sides: rounds credited to the other
+// team, bots added for the wrong side.
+void RewindHalves(MatchEventsState* s, int round, int maxRounds, bool overtime, int overtimeHalf);
+
 // ---- `.restore <round>` ----------------------------------------------------------------------
 
 // A round number (1..999); -1 with *err otherwise.

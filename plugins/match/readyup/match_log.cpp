@@ -32,7 +32,7 @@ std::recursive_mutex g_mu;
 
 int g_mapNumber = 1;
 int g_roundNumber = 0;
-int g_team1Score = 0;  // best-effort: CT -> team1, T -> team2 (log notices are CT/T based)
+int g_team1Score = 0;  // log notices are CT/T based: mapped through the current sides
 int g_team2Score = 0;
 std::string g_currentMap;
 
@@ -223,8 +223,11 @@ void LifecycleLocked(const std::string& line) {
     }
     int ct = 0, tt = 0;
     if (ParseScorePair(line, "(CT \"", "(T \"", ct, tt)) {
-      g_team1Score = ct;
-      g_team2Score = tt;
+      // The line comes before the next half's swap is counted, so these are the round's own sides.
+      // Without engine events no swap is known: CT -> team1, as the fallback below expects.
+      const bool team1Ct = !GameEventsListenerInstalled() || MatchEventsTeam1IsCt();
+      g_team1Score = team1Ct ? ct : tt;
+      g_team2Score = team1Ct ? tt : ct;
     }
     MatchStateSetScore(g_team1Score, g_team2Score);
     if (GameEventsListenerInstalled()) return;  // scores from logs, round_end from events
