@@ -247,10 +247,59 @@ static void TestPlanRecovery() {
   CHECK(PlanRecovery(&bad, true, bo3, 3, true).kind == RecoveryPlan::Kind::None);
 }
 
+// Side swaps so far when `round` is restored, from a server whose counters say `before` swaps.
+static MatchEventsState Rewound(int round, int maxRounds, bool overtime, int overtimeHalf, int before = 0) {
+  MatchEventsState s;
+  s.roundNumber = 99;
+  s.lastMapNumber = 2;
+  s.swapCount = before;
+  s.lastHalfStartTotal = before ? 12 : -1;
+  s.lastOvertimeNumber = before;
+  RewindHalves(&s, round, maxRounds, overtime, overtimeHalf);
+  return s;
+}
+
+static void TestRewindHalves() {
+  // MR12 + MR3 overtimes: swaps before rounds 13, 28 (12:12 + 3), 34, 40 ...
+  CHECK(IsHalfStart(12, 24, true, 3) && IsHalfStart(27, 24, true, 3) && IsHalfStart(33, 24, true, 3));
+  CHECK(!IsHalfStart(0, 24, true, 3) && !IsHalfStart(24, 24, true, 3) && !IsHalfStart(30, 24, true, 3));
+  CHECK(!IsHalfStart(27, 24, false, 3));  // no overtime
+
+  // Back over halftime: the swap is undone, and halftime is announced again when it comes.
+  MatchEventsState s = Rewound(10, 24, true, 3, 1);
+  CHECK(s.roundNumber == 9 && s.swapCount == 0 && s.lastHalfStartTotal == -1 && s.lastOvertimeNumber == 0);
+  CHECK(s.lastMapNumber == 2);
+  // The first round of the second half is already on the new sides.
+  s = Rewound(13, 24, true, 3, 1);
+  CHECK(s.roundNumber == 12 && s.swapCount == 1 && s.lastHalfStartTotal == 12);
+  s = Rewound(12, 24, true, 3, 1);
+  CHECK(s.swapCount == 0);
+  // Overtime, on a server that has seen no swap (the match moved there): round 26 is one swap in.
+  s = Rewound(26, 24, true, 3);
+  CHECK(s.roundNumber == 25 && s.swapCount == 1 && s.lastHalfStartTotal == 12 && s.lastOvertimeNumber == 1);
+  // Back over an overtime halftime, and into the second overtime.
+  CHECK(Rewound(27, 24, true, 3, 2).swapCount == 1);
+  CHECK(Rewound(28, 24, true, 3, 1).swapCount == 2);
+  s = Rewound(31, 24, true, 3);
+  CHECK(s.swapCount == 2 && s.lastHalfStartTotal == 27 && s.lastOvertimeNumber == 2);
+  // From overtime back into regulation: the overtime is announced again.
+  CHECK(Rewound(24, 24, true, 3, 2).lastOvertimeNumber == 0);
+  // Wingman (MR8, overtime halves of 2).
+  CHECK(Rewound(9, 16, true, 2).swapCount == 1 && Rewound(19, 16, true, 2).swapCount == 2);
+
+  // The same counts as playing the rounds one by one.
+  int swaps = 0;
+  for (int round = 1; round <= 60; ++round) {
+    if (IsHalfStart(round - 1, 24, true, 3)) ++swaps;
+    CHECK(Rewound(round, 24, true, 3, 5).swapCount == swaps);
+  }
+}
+
 int main() {
   TestFileNames();
   TestList();
   TestRestoreCommand();
+  TestRewindHalves();
   TestBackupFlagHint();
   TestPauseAfterRestore();
   TestProgress();

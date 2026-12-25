@@ -35,6 +35,7 @@
 #include "readyup/persisted_settings.h"
 #include "readyup/players.h"
 #include "readyup/round_restore.h"
+#include "readyup/round_restore_rules.h"
 #include "readyup/scrim_flow.h"
 #include "readyup/http_client.h"
 #include "readyup/hud_screens.h"
@@ -1063,7 +1064,11 @@ bool DoRestoreNow(int mapNumber, int round, const std::string& file, const std::
   MatchStateSetRound(round - 1);
   MatchStateSetScore(t1, t2);
   MatchEventsState es = MatchEventsSnapshot();
-  es.roundNumber = round - 1;
+  if (const auto ctx = WebhookGetMatchContext()) {
+    restore::RewindHalves(&es, round, ctx->maxRounds, ctx->overtime_enabled, ctx->overtimeSegments);
+  } else {
+    es.roundNumber = round - 1;
+  }
   MatchEventsRestore(es);
   MatchLogState ls = MatchLogSnapshot();
   ls.roundNumber = round - 1;

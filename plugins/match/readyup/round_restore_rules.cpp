@@ -106,6 +106,28 @@ bool ScoreAtRoundStart(const stats::MapStats& m, int round, int* team1, int* tea
   return false;
 }
 
+bool IsHalfStart(int roundsPlayed, int maxRounds, bool overtime, int overtimeHalf) {
+  maxRounds = std::max(1, maxRounds);
+  overtimeHalf = std::max(1, overtimeHalf);
+  if (roundsPlayed == maxRounds / 2) return true;
+  return overtime && roundsPlayed >= maxRounds && (roundsPlayed - maxRounds) % (2 * overtimeHalf) == overtimeHalf;
+}
+
+void RewindHalves(MatchEventsState* s, int round, int maxRounds, bool overtime, int overtimeHalf) {
+  if (!s) return;
+  const int played = std::max(1, round) - 1;
+  s->roundNumber = played;
+  s->swapCount = 0;
+  s->lastHalfStartTotal = -1;
+  for (int n = 0; n <= played; ++n) {
+    if (!IsHalfStart(n, maxRounds, overtime, overtimeHalf)) continue;
+    ++s->swapCount;
+    s->lastHalfStartTotal = n;
+  }
+  const int past = played - std::max(1, maxRounds);
+  s->lastOvertimeNumber = overtime && past >= 0 ? past / (2 * std::max(1, overtimeHalf)) + 1 : 0;
+}
+
 int ParseRestoreRound(const std::string& arg, std::string* err) {
   if (arg.empty() || arg.size() > 3 || !AllDigits(arg, 0, arg.size()) || std::atoi(arg.c_str()) < 1) {
     if (err) *err = "usage: .restore <round> (the round to play again, 1 = the first; .ru match backups lists them)";
