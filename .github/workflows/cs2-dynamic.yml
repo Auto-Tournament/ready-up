@@ -133,7 +133,7 @@ jobs:
         id: version
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          echo "version=$(tr -d ' \t\r\n' < VERSION)-dev.$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=$(tr -d ' \t\r\n' < core/VERSION)-dev.$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Cache static deps (OpenSSL, libcurl)
         uses: actions/cache@v4

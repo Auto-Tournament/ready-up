@@ -99,7 +99,7 @@ commands, unload). `build/plugins/fleet/fleet_mock_platform --port N` runs the m
 
 Build: needs libcurl with WebSockets. Release builds link the static curl 8.22 from
 `scripts/ci/build-static-deps.sh` (`--enable-websockets`, checked); the dev Docker image builds the
-same curl into `/opt/curl-ws`. A plain `./build.sh` without such a libcurl skips fleet.so (warning)
+same curl into `/opt/curl-ws`. A plain `scripts/build.sh` without such a libcurl skips fleet.so (warning)
 and still builds the unit tests.
 
 **Step 3 (§19.4 item 3, §19.3 items 2-3 and the round-backup part of 5): match state and control

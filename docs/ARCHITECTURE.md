@@ -624,7 +624,7 @@ The top-level CMake builds everything. Each plugin is its own target
 **Build:**
 
 ```bash
-./build.sh                                  # build/libserver.so, build/plugins/hello.so, tests
+scripts/build.sh                            # build/libserver.so, build/plugins/hello.so, tests
 (cd build && ctest --output-on-failure)     # offline plugin host test (load, commands, events, hot reload)
 scripts/docker-build.sh                     # Debian 12 image -> build-docker/
 BUILD_TARGET=readyup_plugin_hello scripts/docker-build.sh   # one plugin only

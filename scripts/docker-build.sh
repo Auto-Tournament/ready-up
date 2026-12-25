@@ -20,7 +20,7 @@ BUILD_TYPE="${BUILD_TYPE:-Release}"
 BUILD_DIR="${BUILD_DIR:-build-docker}"
 BUILD_TARGET="${BUILD_TARGET:-}"
 
-docker build -q -t "$IMAGE" -f "$ROOT_DIR/docker/build.Dockerfile" "$ROOT_DIR/docker" >/dev/null
+docker build -q -t "$IMAGE" -f "$ROOT_DIR/scripts/docker/build.Dockerfile" "$ROOT_DIR/scripts/docker" >/dev/null
 
 # git worktrees keep their .git as a file pointing at the main repo's gitdir;
 # mount that too so `git rev-parse` (version string) works inside the container.
