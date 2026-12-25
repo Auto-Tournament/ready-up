@@ -12,7 +12,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPT = os.path.join(ROOT, "release.sh")
+SCRIPT = os.path.join(ROOT, "scripts", "release.sh")
 
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
@@ -32,7 +32,9 @@ class ReleaseShTest(unittest.TestCase):
         self.git("init", "-q", "--bare", origin, cwd=self.tmp)
         os.makedirs(self.repo)
         self.git("init", "-q")
-        shutil.copy(SCRIPT, os.path.join(self.repo, "release.sh"))
+        os.makedirs(os.path.join(self.repo, "scripts"))
+        os.makedirs(os.path.join(self.repo, "core"))
+        shutil.copy(SCRIPT, os.path.join(self.repo, "scripts", "release.sh"))
         self.write_version("0.1.0")
         self.git("add", "-A")
         self.git("commit", "-qm", "init")
@@ -47,7 +49,7 @@ class ReleaseShTest(unittest.TestCase):
                               dict(os.environ, **GIT_ENV), check=True, capture_output=True, text=True).stdout
 
     def write_version(self, v):
-        with open(os.path.join(self.repo, "VERSION"), "w") as f:
+        with open(os.path.join(self.repo, "core", "VERSION"), "w") as f:
             f.write(v + "\n")
 
     def commit_version(self, v):
@@ -55,12 +57,12 @@ class ReleaseShTest(unittest.TestCase):
         self.git("commit", "-qam", "v" + v)
 
     def run_release(self, *args):
-        return subprocess.run(["bash", "release.sh", *args], cwd=self.repo, env=self.env,
+        return subprocess.run(["bash", "scripts/release.sh", *args], cwd=self.repo, env=self.env,
                               capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60)
 
     def assert_untouched(self, version="0.1.0"):
         self.assertEqual(self.git("tag").strip(), "")
-        with open(os.path.join(self.repo, "VERSION")) as f:
+        with open(os.path.join(self.repo, "core", "VERSION")) as f:
             self.assertEqual(f.read().strip(), version)
         self.assertEqual(self.git("status", "--porcelain").strip(), "")
 
@@ -119,7 +121,7 @@ class ReleaseShTest(unittest.TestCase):
         r = self.run_release("--dry-run", "patch")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("pre-release", r.stderr)
-        self.assertIn("./release.sh 0.1.0", r.stderr)
+        self.assertIn("scripts/release.sh 0.1.0", r.stderr)
         # Finishing the pre-release by name works.
         r = self.run_release("--dry-run", "0.1.0")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -147,7 +149,7 @@ class ReleaseShTest(unittest.TestCase):
         self.assertIn("Remote tag v0.1.0-rc.1 already exists", r.stderr)
 
     def test_dirty_tree_refused(self):
-        with open(os.path.join(self.repo, "release.sh"), "a") as f:
+        with open(os.path.join(self.repo, "scripts", "release.sh"), "a") as f:
             f.write("\n# local change\n")
         r = self.run_release("--dry-run", "0.1.0-beta.1")
         self.assertNotEqual(r.returncode, 0)

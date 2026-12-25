@@ -5,6 +5,7 @@ set -euo pipefail
 # Sends a Discord webhook notification for a Ready Up release.
 # Pre-releases (X.Y.Z-beta.N / X.Y.Z-rc.N) get their own title, an amber embed and the beta install line.
 #
+# Needs DISCORD_WEBHOOK_URL, exported or in a .env file at the repo root.
 # DISCORD_DRY_RUN=1 prints the payload instead of sending it (no webhook URL needed).
 
 RED='\033[0;31m'
@@ -14,7 +15,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="${SCRIPT_DIR}"
+PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 cd "${PROJECT_ROOT}"
 
 # Source .env file if it exists (from project root)
@@ -30,8 +31,8 @@ REPO_OWNER="Auto-Tournament"
 REPO_NAME="ready-up"
 
 read_version_file() {
-  if [ -f "${PROJECT_ROOT}/VERSION" ]; then
-    tr -d ' \t\r\n' <"${PROJECT_ROOT}/VERSION"
+  if [ -f "${PROJECT_ROOT}/core/VERSION" ]; then
+    tr -d ' \t\r\n' <"${PROJECT_ROOT}/core/VERSION"
   else
     echo ""
   fi
@@ -41,8 +42,8 @@ NEW_VERSION="${1:-}"
 if [ -z "$NEW_VERSION" ]; then
   NEW_VERSION="$(read_version_file)"
   if [ -z "$NEW_VERSION" ]; then
-    echo -e "${RED}Error: VERSION file not found and no version provided${NC}"
-    echo "Usage: ./discord-webhook.sh [X.Y.Z[-beta.N]]"
+    echo -e "${RED}Error: core/VERSION not found and no version provided${NC}"
+    echo "Usage: scripts/discord-webhook.sh [X.Y.Z[-beta.N]]"
     exit 1
   fi
 fi

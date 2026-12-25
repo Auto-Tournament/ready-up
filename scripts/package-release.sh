@@ -88,7 +88,7 @@ core_files=(
   "$ROOT_DIR/docs/INSTALL.md:INSTALL.md"
 )
 [[ -f "$ROOT_DIR/LICENSE" ]] && core_files+=("$ROOT_DIR/LICENSE:LICENSE")
-[[ -f "$ROOT_DIR/THIRD_PARTY_NOTICES.txt" ]] && core_files+=("$ROOT_DIR/THIRD_PARTY_NOTICES.txt:THIRD_PARTY_NOTICES.txt")
+[[ -f "$ROOT_DIR/third_party/THIRD_PARTY_NOTICES.txt" ]] && core_files+=("$ROOT_DIR/third_party/THIRD_PARTY_NOTICES.txt:THIRD_PARTY_NOTICES.txt")
 printf '%s\n' "$VERSION" >"$WORK/VERSION"
 {
   echo "version=$VERSION"

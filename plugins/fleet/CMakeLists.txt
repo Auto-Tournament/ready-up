@@ -1,7 +1,7 @@
 # readyup-fleet -> build/plugins/fleet.so (csgo/readyup/plugins/fleet.so): the link to the Auto
 # Tournament platform (docs/FLEET.md). Needs libcurl with WebSocket support plus OpenSSL:
 #   - release (READYUP_DEPS_PREFIX): the static curl 8.22 / OpenSSL from scripts/ci/build-static-deps.sh
-#   - dev Docker image (docker/build.Dockerfile): static curl 8.22 in /opt/curl-ws + system OpenSSL
+#   - dev Docker image (scripts/docker/build.Dockerfile): static curl 8.22 in /opt/curl-ws + system OpenSSL
 #   - otherwise a system libcurl >= 8.11 (WebSockets on by default)
 # Without one the plugin is skipped with a warning; the unit tests and the mock platform still build.
 
@@ -52,7 +52,7 @@ if (READYUP_DEPS_PREFIX)
   set(FLEET_CURL_WHAT "static libcurl from ${READYUP_DEPS_PREFIX}")
 else()
   set(READYUP_FLEET_CURL_PREFIX "/opt/curl-ws" CACHE PATH
-    "Prefix with a static libcurl built with WebSockets (dev builds; see docker/build.Dockerfile)")
+    "Prefix with a static libcurl built with WebSockets (dev builds; see scripts/docker/build.Dockerfile)")
   find_package(OpenSSL QUIET)
   if (EXISTS "${READYUP_FLEET_CURL_PREFIX}/lib/libcurl.a" AND OpenSSL_FOUND)
     set(FLEET_CURL_OK ON)

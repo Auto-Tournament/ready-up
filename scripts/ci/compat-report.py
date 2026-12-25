@@ -1081,7 +1081,7 @@ def add_run_options(p):
     p.add_argument("--trigger", default="manual", choices=TRIGGERS)
     p.add_argument("--started-at", default="")
     p.add_argument("--commit", default=e("GITHUB_SHA", ""))
-    p.add_argument("--version-file", default="VERSION")
+    p.add_argument("--version-file", default="core/VERSION")
     p.add_argument("--buildid", default="", help="used when --build-env has no BUILDID")
     p.add_argument("--patch", default="", help="used when --build-env has no PATCH_VERSION")
     p.add_argument("--build-env", default="", help="cs2-build.env from fetch-cs2-binaries.sh")

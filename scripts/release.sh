@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cut a Ready Up release: bump VERSION, commit, tag vX.Y.Z (or vX.Y.Z-beta.N / vX.Y.Z-rc.N) and push.
 #
-#   ./release.sh [--dry-run] [major|minor|patch|X.Y.Z|X.Y.Z-beta.N|X.Y.Z-rc.N]
+#   scripts/release.sh [--dry-run] [major|minor|patch|X.Y.Z|X.Y.Z-beta.N|X.Y.Z-rc.N]
 #
 #   (no version)     release the current VERSION
 #   major|minor|patch  bump the current stable VERSION (refused while VERSION is a pre-release:
@@ -24,7 +24,7 @@
 # Env: WATCH=0 to not follow the CI run after pushing.
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 REPO="Auto-Tournament/ready-up"
@@ -35,7 +35,7 @@ else
   RED='' GREEN='' YELLOW='' BLUE='' NC=''
 fi
 
-USAGE="Usage: ./release.sh [--dry-run] [major|minor|patch|X.Y.Z|X.Y.Z-beta.N|X.Y.Z-rc.N]"
+USAGE="Usage: scripts/release.sh [--dry-run] [major|minor|patch|X.Y.Z|X.Y.Z-beta.N|X.Y.Z-rc.N]"
 
 die() {
   echo -e "${RED}ERROR:${NC} $*" >&2
@@ -47,8 +47,8 @@ require_cmd() {
 }
 
 read_version_file() {
-  [[ -f "$ROOT_DIR/VERSION" ]] || die "VERSION file not found: $ROOT_DIR/VERSION"
-  tr -d ' \t\r\n' <"$ROOT_DIR/VERSION"
+  [[ -f "$ROOT_DIR/core/VERSION" ]] || die "VERSION file not found: $ROOT_DIR/core/VERSION"
+  tr -d ' \t\r\n' <"$ROOT_DIR/core/VERSION"
 }
 
 # X.Y.Z, optionally -beta.N or -rc.N (N >= 1). No leading zeros (SemVer 2.0.0).
@@ -104,7 +104,7 @@ ARG="${ARG#v}"
 
 if [[ "$ARG" == "major" || "$ARG" == "minor" || "$ARG" == "patch" ]]; then
   if is_prerelease "$CURRENT_VERSION"; then
-    die "VERSION is a pre-release ($CURRENT_VERSION); '$ARG' is ambiguous. Name the version, e.g. ./release.sh ${CURRENT_VERSION%%-*}"
+    die "VERSION is a pre-release ($CURRENT_VERSION); '$ARG' is ambiguous. Name the version, e.g. scripts/release.sh ${CURRENT_VERSION%%-*}"
   fi
   NEW_VERSION="$(bump_version "$CURRENT_VERSION" "$ARG")"
   MODE="$ARG"
@@ -157,7 +157,7 @@ if [[ $DRY_RUN -eq 1 ]]; then
   echo "Would run:"
   if [[ "$NEW_VERSION" != "$CURRENT_VERSION" ]]; then
     echo "  write VERSION: ${CURRENT_VERSION} -> ${NEW_VERSION}"
-    echo "  git add VERSION && git commit -m \"Release ${TAG}\""
+    echo "  git add core/VERSION && git commit -m \"Release ${TAG}\""
   else
     echo "  (VERSION already ${NEW_VERSION}; no commit)"
   fi
@@ -183,8 +183,8 @@ esac
 
 if [[ "$NEW_VERSION" != "$CURRENT_VERSION" ]]; then
   echo -e "${BLUE}Updating VERSION...${NC}"
-  printf '%s\n' "$NEW_VERSION" >"$ROOT_DIR/VERSION"
-  git add VERSION
+  printf '%s\n' "$NEW_VERSION" >"$ROOT_DIR/core/VERSION"
+  git add core/VERSION
   git commit -m "Release ${TAG}"
 fi
 git tag "$TAG"
