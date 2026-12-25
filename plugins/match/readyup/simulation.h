@@ -34,6 +34,11 @@ void SimulationOnMapStart(double now);
 // A round started: host_timescale again while live (a cfg may have reset it).
 void SimulationOnRoundStart();
 
+// A round restore moved the match to a half with the sides the other way around. CS2 moves the
+// humans it saved but leaves bots where they are, so each bot takes a player of the team that now
+// plays its side.
+void SimulationOnSidesRestored();
+
 // Roster SteamID64s a bot plays as right now (the ready gate counts them as connected). Any thread.
 void SimulationAddConnected(std::unordered_set<uint64_t>* connected);
 

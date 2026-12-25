@@ -900,6 +900,12 @@ std::optional<int> GameEventsSlotForSteam(uint64_t steamid64) {
   return s >= 0 ? std::optional<int>(s) : std::nullopt;
 }
 
+bool MatchEventsTeam1IsCt() {
+  const int map = MatchStateGet().map_number;
+  std::lock_guard<std::recursive_mutex> lk(g_mu);
+  return Team1IsCtWithSwapCount(map <= 0 ? 1 : map, g_swapCount);
+}
+
 MatchEventsState MatchEventsSnapshot() {
   std::lock_guard<std::recursive_mutex> lk(g_mu);
   MatchEventsState s;

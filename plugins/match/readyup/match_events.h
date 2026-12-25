@@ -70,6 +70,8 @@ struct MatchEventsState {
   std::vector<Totals> players;
 };
 MatchEventsState MatchEventsSnapshot();
+// team1 plays CT right now: the map's starting side, flipped by every side swap so far.
+bool MatchEventsTeam1IsCt();
 void MatchEventsRestore(const MatchEventsState& s);
 
 }  // namespace readyup

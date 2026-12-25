@@ -153,6 +153,7 @@ struct Data {
   bool setupDone = false;    // SetupCommands sent on this map
   sim::BotFeeder feeder;
   std::map<int, int> assigned;          // bot userid -> ids index
+  bool reassign = false;     // sides changed under the bots (round restore): identities again
   std::map<int, double> assignedAt;     // bot userid -> when it took its identity
   std::set<uint64_t> announced;         // roster ids sent as player_connect (this match)
 };
@@ -230,6 +231,12 @@ void SimulationOnMapStart(double now) {
   s.assignedAt.clear();
   s.feeder.Reset();
   s.timescaleOn = false;  // the map starts in warmup (real time); the engine keeps host_timescale
+}
+
+void SimulationOnSidesRestored() {
+  auto& s = S();
+  std::lock_guard<std::mutex> lk(g_mu);
+  if (s.matchid != 0) s.reassign = true;
 }
 
 void SimulationOnRoundStart() {
@@ -396,6 +403,17 @@ void SimulationTick(double now) {
                   ct, ctWanted, t, tWanted);
           }
 
+          if (s.reassign) {
+            // Through names of their own first: two bots must not share one while they trade.
+            for (auto& b : botList) {
+              const std::string own = "Bot " + std::to_string(b.userid);
+              RosterNamesNameBot(b.name, own);
+              b.name = own;
+            }
+            s.assigned.clear();
+            s.assignedAt.clear();
+            s.reassign = false;
+          }
           const auto next = sim::Assign(s.assigned, bots, s.ids, team1Ct);
           for (const auto& kv : s.assigned) {
             if (next.count(kv.first)) continue;
