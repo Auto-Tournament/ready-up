@@ -291,11 +291,12 @@ jobs:
             # A csm instance runs csm's shared CS2 game version: csm updates it for every
             # instance (csm monitor, csm instance update-game), never this job.
             echo "::notice::CS2 is csm's shared game version of instance $CS2_CI_INSTANCE; csm keeps it updated"
-            # The last run's own layer still holds the instance on the CS2 build it was made for.
-            # Let go of it first, so this reads the build the new layer will run on.
-            "$CI_CSM" instance layer unpin "$CS2_CI_INSTANCE"
-            acf="$($CI_EXEC cat "$CS2_CI_DIR/steamapps/appmanifest_730.acf" 2>/dev/null || true)"
-            inf="$($CI_EXEC cat "$CS2_CI_DIR/game/csgo/steam.inf" 2>/dev/null || true)"
+            # Read the shared version, the one the new layer will run on: the instance itself still
+            # shows the build of the last run's layer. Never unpin it to see the new one: the pin is
+            # what keeps csm from handing the CI server to the platform as a match server.
+            game="$(dirname "$(dirname "$CS2_CI_DIR")")/games/current"
+            acf="$(cat "$game/steamapps/appmanifest_730.acf" 2>/dev/null || $CI_EXEC cat "$CS2_CI_DIR/steamapps/appmanifest_730.acf" 2>/dev/null || true)"
+            inf="$(cat "$game/game/csgo/steam.inf" 2>/dev/null || $CI_EXEC cat "$CS2_CI_DIR/game/csgo/steam.inf" 2>/dev/null || true)"
             buildid="$(printf '%s\n' "$acf" | sed -n 's/.*"buildid"[[:space:]]*"\([0-9]*\)".*/\1/p' | head -1)"
             patch="$(printf '%s\n' "$inf" | sed -n 's/^PatchVersion=//p' | tr -d '\r' | head -1)"
             printf 'BUILDID=%s\nPATCH_VERSION=%s\n' "$buildid" "$patch" > "$OUT/cs2-build.env"

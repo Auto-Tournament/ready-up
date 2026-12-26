@@ -274,8 +274,8 @@ job waits in the queue until one is.
 2. `live` (`runs-on: [self-hosted, readyup-live]`, environment `cs2-dynamic`). The CI server
    is a csm instance (`CS2_CI_INSTANCE` in the runner's `.env`, the default of
    `csm ci setup --instance N`) or a CS2 install of its own (`CS2_CI_DIR` alone):
-   - CS2: on an instance, csm's shared game version (csm keeps it updated; the job lets go of the
-     last run's layer, records the build and warns when it is not the build of the static verdict). On an install of its own,
+   - CS2: on an instance, csm's shared game version (csm keeps it updated; the job records
+     its build, never unpins the instance, and warns when it is not the build of the static verdict). On an install of its own,
      `steamcmd +force_install_dir $CS2_CI_DIR +login anonymous +app_update 730` (a delta when
      current; skipped with a notice when steamcmd is not on the runner and csm keeps it updated);
    - on an instance, `csm instance reset N` (nothing left from the last run) and
