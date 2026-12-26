@@ -106,6 +106,12 @@ class BuildIdTest(unittest.TestCase):
             m.main()
         self.assertEqual(out.call_args_list[-1].args, ("27459479",))
 
+    def test_tries_are_spread_over_data_centers(self):
+        found = [{"endpoint": "a%d:1" % i, "dc": "a"} for i in range(6)]
+        found += [{"endpoint": "b0:1", "dc": "b"}, {"endpoint": "c0:1", "dc": "c"}]
+        self.assertEqual(m.pick(found), ["a0:1", "b0:1", "c0:1", "a1:1", "a2:1"])
+        self.assertEqual(m.pick([{"endpoint": "x:1"}, {"endpoint": "y:1"}]), ["x:1", "y:1"])
+
     def test_no_answer_is_an_error(self):
         with mock.patch.object(m, "servers", return_value=["a:1"]), \
                 mock.patch.object(m, "app_info", side_effect=OSError("down")), mock.patch("builtins.print"):

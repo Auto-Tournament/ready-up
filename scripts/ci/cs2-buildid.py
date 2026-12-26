@@ -243,7 +243,16 @@ def public_buildid(text):
 def servers():
     with urllib.request.urlopen(CM_LIST, timeout=TIMEOUT) as answer:
         found = json.load(answer)["response"]["serverlist"]
-    return [s["endpoint"] for s in found if s.get("type") == "websockets"][:MAX_SERVERS]
+    return pick([s for s in found if s.get("type") == "websockets"])
+
+
+def pick(found):
+    """The best server of each data center first, so one that is down does not use up every try."""
+    seen, first, rest = set(), [], []
+    for server in found:
+        (rest if server.get("dc") in seen else first).append(server["endpoint"])
+        seen.add(server.get("dc"))
+    return (first + rest)[:MAX_SERVERS]
 
 
 def main():
