@@ -111,7 +111,7 @@ jobs:
 
       - name: Current CS2 buildid
         id: cs2
-        run: echo "buildid=$(scripts/ci/cs2-buildid.sh)" >> "$GITHUB_OUTPUT"
+        run: echo "buildid=$(scripts/ci/cs2-buildid.py)" >> "$GITHUB_OUTPUT"
 
       - name: Cache CS2 binaries for this buildid
         id: cs2-cache
