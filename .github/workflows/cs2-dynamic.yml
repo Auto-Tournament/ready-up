@@ -82,6 +82,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           WATCH_RUN_ID: ${{ github.event.workflow_run.id }}
+          WATCH_STARTED: ${{ github.event.workflow_run.run_started_at }}
         run: |
           echo "started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           case "$EVENT" in
@@ -95,6 +96,15 @@ jobs:
             read -r id stage overall < <(python3 -c 'import json; d=json.load(open("compat.json")); print(d["run"]["id"], d["run"]["stage"], d["overall"])')
             echo "cs2-build compat.json: run $id, stage $stage, overall $overall (watch run $WATCH_RUN_ID)"
             if [ "$id" = "$WATCH_RUN_ID" ] && [ "$stage" = static ] && [ "$overall" != fail ]; then run=true; fi
+            # Another dynamic run (a push, the nightly) may have replaced that compat.json while this
+            # one waited its turn. It started before the static verdict, which then stays the newest
+            # run on the page, so the live check still has to run.
+            state="$(git show FETCH_HEAD:state.env 2>/dev/null || true)"
+            updated="$(printf '%s\n' "$state" | sed -n 's/^UPDATED=//p')"
+            status="$(printf '%s\n' "$state" | sed -n 's/^STATUS=//p')"
+            other_started="$(python3 -c 'import json; print(json.load(open("compat.json"))["run"]["started_at"])')"
+            if [ "$id" != "$WATCH_RUN_ID" ] && [ "$status" = pass ] && [[ "$updated" > "$WATCH_STARTED" ]] \
+               && [[ "$other_started" < "$updated" ]]; then run=true; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "dynamic stage: run=$run" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -281,6 +291,9 @@ jobs:
             # A csm instance runs csm's shared CS2 game version: csm updates it for every
             # instance (csm monitor, csm instance update-game), never this job.
             echo "::notice::CS2 is csm's shared game version of instance $CS2_CI_INSTANCE; csm keeps it updated"
+            # The last run's own layer still holds the instance on the CS2 build it was made for.
+            # Let go of it first, so this reads the build the new layer will run on.
+            "$CI_CSM" instance layer unpin "$CS2_CI_INSTANCE"
             acf="$($CI_EXEC cat "$CS2_CI_DIR/steamapps/appmanifest_730.acf" 2>/dev/null || true)"
             inf="$($CI_EXEC cat "$CS2_CI_DIR/game/csgo/steam.inf" 2>/dev/null || true)"
             buildid="$(printf '%s\n' "$acf" | sed -n 's/.*"buildid"[[:space:]]*"\([0-9]*\)".*/\1/p' | head -1)"
