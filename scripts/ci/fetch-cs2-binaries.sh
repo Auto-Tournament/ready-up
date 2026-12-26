@@ -13,7 +13,7 @@
 #   scripts/ci/fetch-cs2-binaries.sh <out-dir>
 #
 # Writes <out-dir>/cs2-build.env with BUILDID, PATCH_VERSION, SERVER_VERSION,
-# SOURCE_REVISION, LIBSERVER_SHA256. The buildid is read from api.steamcmd.net before
+# SOURCE_REVISION, LIBSERVER_SHA256. The buildid is read from Steam before
 # and after the download; if CS2 updated in between, the download is repeated.
 #
 # Env:
@@ -74,11 +74,11 @@ download() {
 }
 
 for _ in 1 2; do
-  before="$("$HERE/cs2-buildid.sh")"
+  before="$("$HERE/cs2-buildid.py")"
   echo "CS2 public buildid: $before (fetching depots $BIN_DEPOT + $COMMON_DEPOT)"
   download "$BIN_DEPOT"
   download "$COMMON_DEPOT"
-  after="$("$HERE/cs2-buildid.sh")"
+  after="$("$HERE/cs2-buildid.py")"
   [[ "$before" == "$after" ]] && break
   echo "CS2 updated during download ($before -> $after); fetching again"
 done

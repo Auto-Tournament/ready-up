@@ -11,7 +11,7 @@ page) and `badge.json` (the README badge), both on the `cs2-build` branch.
 ```
 cs2-poll.sh (every 2-3 min, any box) ─┐ workflow_dispatch
 GitHub cron */15 (fallback, can lag) ─┴─> cs2-update-watch.yml
-    check   : buildid (api.steamcmd.net) or gamedata changed?  ── POST queued
+    check   : buildid (from Steam) or gamedata changed?  ── POST queued
     verify  : fetch 5 CS2 files (DepotDownloader, anonymous)    ── POST checking
               readyup_sigcheck + readyup_hookcheck (base surface + every fragment)
               compat-report.py -> compat.json + badge.json

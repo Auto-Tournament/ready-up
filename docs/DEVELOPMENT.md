@@ -44,8 +44,8 @@ on the test box.
   Tags `v*` (CI writes `core/VERSION` from it) publish the GitHub release: `vX.Y.Z` as latest,
   `vX.Y.Z-beta.N` / `vX.Y.Z-rc.N` as a pre-release. `scripts/release.sh` just bumps, tags and pushes
   (`--dry-run` shows what it would do); see [RELEASING.md](RELEASING.md).
-- `.github/workflows/cs2-update-watch.yml` (every 15 min): polls CS2's public buildid via
-  api.steamcmd.net; on a new build (or a changed engine surface) it downloads only
+- `.github/workflows/cs2-update-watch.yml` (every 15 min): polls CS2's public buildid from
+  Steam (`scripts/ci/cs2-buildid.py`); on a new build (or a changed engine surface) it downloads only
   `libserver.so`, `libengine2.so`, `libtier0.so`, `libschemasystem.so` (depot 2347773) and
   `steam.inf` (depot 2347770) anonymously with DepotDownloader, runs both checks, and
   opens/refreshes a `cs2-update` issue (+ optional Discord post via the

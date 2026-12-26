@@ -2,7 +2,7 @@ name: CS2 update watch
 
 # Every 15 minutes (best effort: GitHub may run it much later), and on workflow_dispatch from
 # scripts/ci/cs2-poll.sh (a poller on any always-on box, every 2-3 minutes; docs/CS2-COMPAT.md):
-# read CS2's public buildid (api.steamcmd.net). When it (or the
+# read CS2's public buildid from Steam (scripts/ci/cs2-buildid.py). When it (or the
 # engine surface on the default branch) changed since the last check, download ONLY the
 # needed Linux server files anonymously (DepotDownloader, depots 2347773 + 2347770, ~18 MB)
 # and verify gamedata/engine-surface.json with readyup_sigcheck + readyup_hookcheck.
@@ -70,7 +70,7 @@ jobs:
           FORCE: ${{ inputs.force || false }}
         run: |
           started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          buildid="$(scripts/ci/cs2-buildid.sh)"
+          buildid="$(scripts/ci/cs2-buildid.py)"
           # engine surface + every plugin's needs (plugins/<name>/needs.json: per-plugin verdicts)
           surface="$(cat gamedata/engine-surface.json gamedata/engine-surface.*.json plugins/*/needs.json | sha256sum | cut -d' ' -f1)"
           state="$(scripts/ci/cs2-watch-state.sh read)"

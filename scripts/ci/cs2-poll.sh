@@ -3,12 +3,12 @@
 #
 # GitHub's `schedule` trigger is best effort and can run hours late, so run this every 2-3
 # minutes on any always-on box (systemd --user timer or cron; docs/CS2-COMPAT.md). It compares
-# CS2's public buildid (cs2-buildid.sh) with the last checked one on the `cs2-build` branch and,
+# CS2's public buildid (cs2-buildid.py) with the last checked one on the `cs2-build` branch and,
 # when they differ, starts the watch workflow with workflow_dispatch. The 15-minute GitHub cron
 # stays as the fallback.
 #
 # Cross-check: Steam's keyless ISteamApps/UpToDateCheck is asked whether the recorded
-# PatchVersion is still current. When Steam already says "outdated" but api.steamcmd.net still
+# PatchVersion is still current. When that already says "outdated" but the app info still
 # has the old buildid, it only logs (the workflow keys its binary cache and state on the
 # buildid, so dispatching before the buildid moves would verify the old build again).
 #
@@ -50,7 +50,7 @@ fi
 auth=()
 [[ -n "$TOKEN" ]] && auth=(-H "Authorization: Bearer $TOKEN")
 
-buildid="$("$HERE/cs2-buildid.sh")" || { log "could not read the public buildid" >&2; exit 1; }
+buildid="$("$HERE/cs2-buildid.py")" || { log "could not read the public buildid" >&2; exit 1; }
 
 # Last checked state, straight from the API (raw.githubusercontent.com is cached for minutes).
 if ! state="$(curl -fsS --max-time 20 "${auth[@]}" -H 'Accept: application/vnd.github.raw' \
@@ -82,7 +82,7 @@ fi
 
 if [[ "$buildid" == "$prev_build" ]]; then
   case "$steam_note" in
-    *OUTDATED*) log "buildid $buildid unchanged, but $steam_note; waiting for api.steamcmd.net to catch up" ;;
+    *OUTDATED*) log "buildid $buildid unchanged, but $steam_note; waiting for the app info to catch up" ;;
     *) log "buildid $buildid unchanged${steam_note:+ ($steam_note)}" ;;
   esac
   exit 0
