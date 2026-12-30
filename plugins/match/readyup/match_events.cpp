@@ -172,7 +172,7 @@ std::optional<int> ControllerOffset(const char* field, std::initializer_list<con
 
 struct Offsets {
   bool looked = false;
-  std::optional<int> steamId, teamNum, playerName, score, mvps;
+  std::optional<int> steamId, teamNum, pawnAlive, playerName, score, mvps;
   // Scoreboard kills / deaths / assists / headshot kills. CS2 keeps them in the controller's
   // action tracking services (CCSPlayerController::m_pActionTrackingServices ->
   // CCSPlayerController_ActionTrackingServices::m_matchStats, a CSMatchStats_t whose base
@@ -187,6 +187,7 @@ Offsets& Off() {
     o.steamId = ControllerOffset("m_steamID", {"CCSPlayerController", "CBasePlayerController"});
     if (!o.steamId) PrintLine("match-events: m_steamID offset not found; event players resolve via the log slot map.");
     o.teamNum = ControllerOffset("m_iTeamNum", {"CCSPlayerController", "CBaseEntity"});
+    o.pawnAlive = ControllerOffset("m_bPawnIsAlive", {"CCSPlayerController"});
     o.playerName = ControllerOffset("m_iszPlayerName", {"CCSPlayerController", "CBasePlayerController"});
     o.score = ControllerOffset("m_iScore", {"CCSPlayerController"});
     o.mvps = ControllerOffset("m_iMVPs", {"CCSPlayerController"});
@@ -876,6 +877,11 @@ std::optional<int> EngineTeamForSlot(int slot) {
   const auto v = ReadAt<uint8_t>(c, *Off().teamNum);
   if (!v || *v > 3) return std::nullopt;
   return static_cast<int>(*v);
+}
+
+bool EnginePawnAlive(int slot) {
+  if (slot < 0 || !host::OnGameThread() || !Off().pawnAlive) return false;
+  return ReadAt<uint8_t>(ControllerForSlot(slot), *Off().pawnAlive).value_or(0) != 0;
 }
 
 std::pair<int, int> GetRosterTeamDamageTotals() {

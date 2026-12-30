@@ -85,10 +85,10 @@ void OnMatchRoundEnded(int map_number, int team1_score, int team2_score, const s
 // round limit differs from the server's), the map ends here with the engine's score.
 void ModesOnEngineGameOver(int ctScore, int tScore);
 
-// A human joined CT or T (engine player_team). In match warmup the round is one long round, so a
-// player who joins (or is moved by the team lock) mid-round stays dead until it ends; the warmup
-// round is restarted shortly after so everyone spawns. Debounced. Game thread.
-void ModesOnHumanJoinedTeam(int team);
+// A human joined CT or T (engine player_team), or the team lock moved them. Match warmup is one long
+// round; mp_join_grace_time spawns them in it. If they are still not alive a few seconds later, the
+// warmup round is restarted so they are (warmup_spawn.h). Game thread.
+void ModesOnHumanJoinedTeam(int team, uint64_t steamid64);
 // A level load (RU_EVENT_MAP_START): the gamemode cfg reset the cvars, so the mode's rules (warmup,
 // idle, practice) are applied again, also when the map is the same one as before.
 void ModesOnMapStart();

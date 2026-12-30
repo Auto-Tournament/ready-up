@@ -28,6 +28,7 @@
 #include "readyup/hud_iface.h"
 #include "readyup/i18n_api.h"
 #include "readyup/match_iface.h"
+#include "readyup/mode_cvars.h"
 #include "readyup/plugin_api.h"
 
 #include <algorithm>
@@ -78,7 +79,8 @@ struct Settings {
   int scrambleAfter = 5;
 } g_set;
 
-// What CS2 needs for retakes; set at every map start while the mode runs.
+// What CS2 needs for retakes; set at every map start while the mode runs. The server's own values
+// come back when it does not run on the next map, and on unload (mode_cvars.h).
 const char* const kCvars[] = {
     // Competitive rules; CS2's own retakes mode (game_mode 5) must not run alongside.
     "game_type 0",                 "game_mode 1",
@@ -653,13 +655,16 @@ void Tick(void* user, const ru_tick_info* tick) {
 
 bool Running() { return g_set.enabled && g.spawnsOk && g.on; }
 
+readyup::ModeCvars g_cvars;
+
 void ApplyCvars() {
-  for (const char* c : kCvars) g_api->server_command(g_api->self, c);
+  for (const char* c : kCvars) g_cvars.Set(g_api, c);
 }
 
 void Start() {
   const ru_match_v1* m = Match();
   if (m && m->set_external_mode && m->set_external_mode("retakes") != 1) {
+    g_cvars.Restore(g_api);
     Log(RU_LOG_INFO, "retakes: waiting (a match or practice is on)");
     return;
   }
@@ -677,6 +682,7 @@ void OnMapStart(void*, const ru_event*) {
   std::string why;
   g.spawnsOk = LoadSpawns(g.map, &why);
   if (!g.spawnsOk) {
+    g_cvars.Restore(g_api);
     Log(RU_LOG_WARN, "retakes: %s: %s", g.map.c_str(), why.c_str());
     ChatAllKey("map.no_spawns", {{"map", g.map}});
     return;
@@ -982,6 +988,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
 
 READYUP_PLUGIN_EXPORT void readyup_plugin_unload(void) {
   if (const ru_hud_v1* h = MenuHud()) h->menu(RU_HUD_ALL, kMenuOwner, "", nullptr, nullptr);
+  g_cvars.Restore(g_api);
   if (g.on)
     if (const ru_match_v1* m = Match(); m && m->set_external_mode) m->set_external_mode("");
   g_api = nullptr;

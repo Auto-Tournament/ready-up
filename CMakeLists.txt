@@ -509,6 +509,12 @@ target_include_directories(readyup_stay_awake_test PRIVATE ${CMAKE_SOURCE_DIR}/c
 target_compile_options(readyup_stay_awake_test PRIVATE -Wall -Wextra)
 add_test(NAME stay_awake COMMAND readyup_stay_awake_test)
 
+# A mode's cvars go back to the server's own values (libs/readyup/mode_cvars.h).
+add_executable(readyup_mode_cvars_test tests/mode_cvars_test.cpp)
+target_include_directories(readyup_mode_cvars_test PRIVATE ${CMAKE_SOURCE_DIR}/libs ${CMAKE_SOURCE_DIR}/core/include)
+target_compile_options(readyup_mode_cvars_test PRIVATE -Wall -Wextra)
+add_test(NAME mode_cvars COMMAND readyup_mode_cvars_test)
+
 # Who is connected, from log lines (core/src/readyup/slot_registry.h).
 add_executable(readyup_slot_registry_test tests/slot_registry_test.cpp core/src/readyup/slot_registry.cpp)
 target_include_directories(readyup_slot_registry_test PRIVATE ${CMAKE_SOURCE_DIR}/core/src)

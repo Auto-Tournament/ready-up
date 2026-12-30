@@ -24,6 +24,9 @@ bool FinishToAll(FinishChat c, bool serverRecord);
 
 // The cvars a mode sets (applied on every map start of that mode).
 std::vector<std::string> ModeCvars(Mode m);
+// CS2's competitive values of the same cvars, for one whose own value could not be read before the
+// mode changed it (readyup/mode_cvars.h).
+std::vector<std::string> DefaultCvars();
 
 // A trigger or button that marks a run's start or end, from its targetname.
 enum class ZoneKind { None, Start, End };

@@ -19,6 +19,9 @@
 // on map start, players are checked against them every tick. Bonus courses (b1_start / b1_end,
 // bonus2_start, ...) are runs of their own with their own records. Off while a match is loaded.
 //
+// The mode's cvars go back to the server's own values (readyup/mode_cvars.h) on a map without a
+// mode, when match.so takes the server, and on unload.
+//
 // Records: csgo/readyup/plugins/movement/records.json (best time per player per map, mode and
 // course). In fleet mode every finished run also goes to the platform (`movement.record`,
 // reliable), which keeps the leaderboards across servers.
@@ -30,6 +33,7 @@
 #include "readyup/fleet_iface.h"
 #include "readyup/json_store.h"
 #include "readyup/match_iface.h"
+#include "readyup/mode_cvars.h"
 #include "readyup/plugin_api.h"
 #include "readyup/i18n.h"
 #include "readyup/i18n_api.h"
@@ -98,6 +102,7 @@ struct State {
   bool autoMode = true;
   Mode mode = Mode::Off;        // this map's
   std::string map;
+  bool modeMap = false;         // a surf, bhop or kz map by its name, whatever `mode` says
   std::vector<Zone> zones;
   double scanAt = 0;            // zones are read a moment after the map starts (entities spawn)
   Run runs[64];
@@ -257,8 +262,16 @@ void SendRecord(const std::string& payload) {
   }
 }
 
+readyup::ModeCvars g_cvars;
+
 void ApplyModeCvars() {
-  for (const auto& c : ModeCvars(g.mode)) (void)g_api->server_command(g_api->self, c.c_str());
+  for (const auto& c : ModeCvars(g.mode)) g_cvars.Set(g_api, c);
+}
+
+void RestoreCvars() {
+  if (!g_cvars.Changed()) return;
+  g_cvars.Restore(g_api, DefaultCvars());
+  ru_logf(g_api, RU_LOG_INFO, "the server's own cvars are back");
 }
 
 void LoadSettings() {
@@ -463,7 +476,14 @@ void OnTick(void*, const ru_tick_info* t) {
   const double now = t->now;
   // A match server (match.so on): movement.so stays out of the way entirely. The full bundle
   // installs it on every server; only the Movement preset (match off) runs it.
-  if (MatchPluginLoaded()) return;
+  if (MatchPluginLoaded()) {
+    // match.so was just switched on, and its tick comes after ours: its rules go in over these.
+    if (g_cvars.Changed()) {
+      RestoreCvars();
+      g.scanAt = now + 1.0;  // match.so off again on this map: the mode's cvars again
+    }
+    return;
+  }
   EnsureMenuProvider();
   MenuFollowLang();
   GoHomeIfEmpty(now);
@@ -533,10 +553,17 @@ void OnMapStart(void*, const ru_event* e) {
   const char* cm = g_api->current_map(g_api->self);
   g.map = cm ? cm : (e && e->map ? e->map : "");
   LoadSettings();
+  const bool wasModeMap = g.modeMap;
+  g.modeMap = readyup::ModeCvars::MapHasPhysics(g.map);
   g.mode = g.autoMode ? ModeForMap(g.map) : g.configured;
   g.zones.clear();
   for (auto& r : g.runs) r = Run{};
   g.scanAt = g.mode != Mode::Off ? Now() + 3.0 : 0;
+  if (g.mode == Mode::Off) {
+    RestoreCvars();
+    // The map before may have set its own physics, also with match.so on and no mode.
+    if (wasModeMap) readyup::ModeCvars::ResetPhysics(g_api);
+  }
 }
 
 // ---- commands -----------------------------------------------------------------------------------
@@ -838,6 +865,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
   LoadSettings();
   const char* cm = api->current_map(api->self);
   g.map = cm ? cm : "";
+  g.modeMap = readyup::ModeCvars::MapHasPhysics(g.map);
   g.mode = g.autoMode ? ModeForMap(g.map) : g.configured;
   g.scanAt = g.mode != Mode::Off ? Now() + 1.0 : 0;
   // match.so loaded first (plugins load by name): a match server. No chat commands, so .restart
@@ -870,6 +898,10 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
 READYUP_PLUGIN_EXPORT void readyup_plugin_unload(void) {
   SaveRecords();
   MenuUninstall();  // hud.so's .menu stops asking us
+  if (g_api) {
+    RestoreCvars();
+    if (g.modeMap && g.mode != Mode::Off) readyup::ModeCvars::ResetPhysics(g_api);  // the map's own
+  }
   if (g_api) ru_logf(g_api, RU_LOG_INFO, "unloaded");
   g_api = nullptr;
 }

@@ -94,6 +94,18 @@ std::vector<std::string> ModeCvars(Mode m) {
   return c;
 }
 
+std::vector<std::string> DefaultCvars() {
+  return {
+      "mp_ignore_round_win_conditions 0", "mp_respawn_on_death_ct 0", "mp_respawn_on_death_t 0",
+      "mp_roundtime 1.92", "mp_roundtime_defuse 1.92", "mp_roundtime_hostage 1.92", "mp_freezetime 15",
+      "sv_falldamage_scale 1", "sv_staminajumpcost 0.08", "sv_staminalandcost 0.05",
+      "sv_staminamax 80", "mp_solid_teammates 1", "mp_friendlyfire 1", "mp_autokick 1",
+      "mp_death_drop_gun 1", "sv_enablebunnyhopping 0", "sv_maxvelocity 3500", "mp_free_armor 0",
+      "mp_buy_anywhere 0", "mp_buytime 20", "bot_quota 0", "mp_join_grace_time 0",
+      "sv_airaccelerate 12", "sv_accelerate 5.5", "sv_friction 5.2", "sv_autobunnyhopping 0",
+  };
+}
+
 namespace {
 
 // "b1_start" / "bonus1_start" / "bonus_start" / "timer_bonus1_startzone": the bonus number and the

@@ -34,9 +34,11 @@
 #include "readyup/persisted_match_state.h"
 #include "readyup/players.h"
 #include "readyup/round_restore.h"
+#include "readyup/mode_cvars.h"
 #include "readyup/simulation.h"
 #include "readyup/team_lock.h"
 #include "readyup/status_snapshot.h"
+#include "readyup/warmup_spawn.h"
 #include "readyup/weapon_cleanup.h"
 #include "readyup/webhook.h"
 #include "readyup/wingman.h"
@@ -126,12 +128,14 @@ struct State {
 
   // Track current map so cfg baselines are re-executed on map changes (MatchZy behavior).
   std::string lastSeenMap;
-
+  std::string mapBefore;  // the same, but a map start does not forget it
 
   // Best-effort warmup rules + transition into live.
   bool warmupRulesApplied = false;
   bool startTriggered = false;
   std::chrono::steady_clock::time_point lastGateCmd{};
+  // Players who joined a team in match warmup and have not been seen alive yet.
+  WarmupSpawns warmupSpawns;
 
   // Boot-time recovery gate (pause + wait for ready) for mid-match restart.
   bool recoveryGate = false;
@@ -1099,6 +1103,8 @@ static void ApplyWarmupRulesLocked(State& st) {
   if (EnqueueServerCommand("mp_freezetime 0")) any = true;
   // Buy for the whole warmup: it is one round that can run for hours (8 h, tested in game).
   if (EnqueueServerCommand("mp_buytime 28800")) any = true;
+  // And players who join it spawn on their own (warmup_spawn.h); going live sets 0.
+  if (EnqueueServerCommand("mp_join_grace_time 28800")) any = true;
   if (EnqueueServerCommand(roundTime.c_str())) any = true;
   if (EnqueueServerCommand(roundTimeDefuse.c_str())) any = true;
   if (EnqueueServerCommand(roundTimeHostage.c_str())) any = true;
@@ -1357,6 +1363,7 @@ static void ApplyLiveRulesAndRestartLocked(State& st, const WebhookMatchContext&
         "mp_respawn_immunitytime 0",
         "mp_buy_during_immunity 0",
         "mp_buytime 20",
+        "mp_join_grace_time 0",
         "sv_infinite_ammo 0",
         "sv_cheats 0",
         // Undo the rest of the emulated warmup (ApplyScrimWarmupRulesLocked): without these a
@@ -1398,6 +1405,7 @@ static bool ResetServerRulesAndRestartLocked(State& st) {
       "mp_respawn_immunitytime 0",
       "mp_buy_during_immunity 0",
       "mp_buytime 20",
+      "mp_join_grace_time 0",
       "sv_infinite_ammo 0",
       "sv_cheats 0",
       "mp_teamname_1 \"\"",
@@ -1495,6 +1503,35 @@ static void MaybeGateMatchLocked(State& st) {
   }
 }
 
+// Match warmup: a player who joined and still did not spawn gets a round restart (warmup_spawn.h).
+static void MaybeRestartWarmupForJoinersLocked(State& st) {
+  // startTriggered: the go-live restart is on its way and spawns everyone. It is also set while a
+  // restored match waits for its players: a restart there would throw the restored round away.
+  if (st.mode != ReadyUpMode::MatchWarmup || st.startTriggered) {
+    st.warmupSpawns.Clear();
+    return;
+  }
+  if (st.warmupSpawns.Empty()) return;
+  using Player = WarmupSpawns::Player;
+  std::unordered_map<uint64_t, Player> players;
+  bool anyAlive = false;
+  for (const auto& h : ListHumans()) {
+    if (h.steamid64 == 0) continue;
+    Player p = Player::Waiting;
+    if (EngineTeamForSlot(h.slot).value_or(h.team) == 1) p = Player::Gone;
+    else if (EnginePawnAlive(h.slot)) p = Player::Alive;
+    anyAlive = anyAlive || p == Player::Alive;
+    players[h.steamid64] = p;
+  }
+  const bool restart = st.warmupSpawns.RestartDue(host::NowSeconds(), anyAlive, [&](uint64_t steamid64) {
+    const auto it = players.find(steamid64);
+    return it == players.end() ? Player::Gone : it->second;
+  });
+  if (!restart) return;
+  (void)EnqueueServerCommand("mp_restartgame 1");
+  DebugLine("modes: warmup round restarted: a joining player did not spawn");
+}
+
 static void ApplyPracticeRulesLocked(State& st) {
   bool any = false;
   if (st.cfgExecEnabled) {
@@ -1559,36 +1596,14 @@ void ModesOnMapStart() {
   // check in Tick() never fired and the warmup ran on competitive defaults (no respawn, 15 s freeze
   // time; 2026-10-14). Forgetting the map makes Tick() treat it as new.
   st.lastSeenMap.clear();
+  st.warmupSpawns.Clear();  // joins on the map before; the level load spawns everyone
 }
 
-void ModesOnHumanJoinedTeam(int team) {
-  if (team != 2 && team != 3) return;
-  static bool s_pending = false;
-  static auto s_last = std::chrono::steady_clock::time_point{};
-  {
-    auto& st = St();
-    std::lock_guard<std::mutex> lk(st.mu);
-    if (st.mode != ReadyUpMode::MatchWarmup) return;
-  }
-  const auto now = std::chrono::steady_clock::now();
-  if (s_pending) return;  // the restart already queued spawns this player too
-  s_pending = true;
-  // 1.5 s: lets a few joins (and a team-lock move) land in the same restart. A join
-  // just after a restart waits for the 4 s gap instead of being dropped: the second
-  // player of a 2v2 joined 2 s after the first and never spawned (2026-10-15).
-  const double sinceLast = std::chrono::duration<double>(now - s_last).count();
-  const double delay = std::max(1.5, 4.0 - sinceLast);
-  ScheduleOnGameThread(delay, []() {
-    s_pending = false;
-    s_last = std::chrono::steady_clock::now();
-    {
-      auto& st = St();
-      std::lock_guard<std::mutex> lk(st.mu);
-      if (st.mode != ReadyUpMode::MatchWarmup) return;
-    }
-    (void)EnqueueServerCommand("mp_restartgame 1");
-    DebugLine("modes: warmup round restarted so a joining player spawns");
-  });
+void ModesOnHumanJoinedTeam(int team, uint64_t steamid64) {
+  if ((team != 2 && team != 3) || steamid64 == 0) return;
+  auto& st = St();
+  std::lock_guard<std::mutex> lk(st.mu);
+  if (st.mode == ReadyUpMode::MatchWarmup) st.warmupSpawns.Joined(steamid64, host::NowSeconds());
 }
 
 void ModesOnEngineGameOver(int ctScore, int tScore) {
@@ -2858,6 +2873,12 @@ void Tick() {
     const auto ms = MatchStateGet();
     if (!ms.current_map.empty() && ms.current_map != st.lastSeenMap) {
       st.lastSeenMap = ms.current_map;
+      // A surf map (an empty server's home map) sets its own physics, and CS2 keeps them on the next
+      // map: the match after it was played with sv_airaccelerate 150 (ready-up #494).
+      if (ModeCvars::MapHasPhysics(st.mapBefore) && !ModeCvars::MapHasPhysics(ms.current_map)) {
+        for (const auto& line : ModeCvars::Physics()) (void)EnqueueServerCommand(line.c_str());
+      }
+      st.mapBefore = ms.current_map;
       // Force re-application of cfg-driven baselines on the new map.
       st.idleCfgExecuted = false;
       st.idleIgnoreWinSent = -1;
@@ -2924,6 +2945,7 @@ void Tick() {
   MaybeAutoPickKnifeSideLocked(st);
   MaybeForceRosterTeamsLocked(st);
   MaybeGateMatchLocked(st);
+  MaybeRestartWarmupForJoinersLocked(st);
   MaybeShowWarmupUiLocked(st);
   EnforceWhitelistLocked(st);
 
@@ -2982,6 +3004,7 @@ status::Json ModesSnapshotJson() {
   j["match_loaded_chat_sent"] = st.matchLoadedChatSent;
   j["last_not_ready_chat"] = Tp(st.lastNotReadyChat);
   j["last_seen_map"] = st.lastSeenMap;
+  j["map_before"] = st.mapBefore;
   j["warmup_rules_applied"] = st.warmupRulesApplied;
   j["start_triggered"] = st.startTriggered;
   j["last_gate_cmd"] = Tp(st.lastGateCmd);
@@ -3059,6 +3082,7 @@ void ModesRestoreJson(const status::Json& j) {
   b(&j, "match_loaded_chat_sent", st.matchLoadedChatSent);
   t(&j, "last_not_ready_chat", st.lastNotReadyChat);
   s(&j, "last_seen_map", st.lastSeenMap);
+  s(&j, "map_before", st.mapBefore);
   b(&j, "warmup_rules_applied", st.warmupRulesApplied);
   b(&j, "start_triggered", st.startTriggered);
   t(&j, "last_gate_cmd", st.lastGateCmd);

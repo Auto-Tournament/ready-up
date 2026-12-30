@@ -99,6 +99,7 @@
 #include "readyup/json_store.h"
 
 #include "readyup/match_iface.h"
+#include "readyup/mode_cvars.h"
 #include "readyup/plugin_api.h"
 #include "readyup/essentials_iface.h"
 #include "readyup/practice_iface.h"
@@ -1648,7 +1649,10 @@ bool AnyHumanOn() {
   return any;
 }
 
-// Settings for the home map (practice.set {home_cvars}), applied once per map load while on it.
+// Settings for the home map (practice.set {home_cvars}), applied once per map load while on it. The
+// server's own values come back on the next map start and on unload (a surf home map's physics
+// stayed on in the next match).
+readyup::ModeCvars g_homeChanged;
 std::vector<std::string> g_homeCvars;
 bool g_homeCvarsRead = false;
 std::string HomeCvarsFile() {
@@ -1680,6 +1684,7 @@ bool StoreHomeCvars(const std::vector<std::string>& lines) {
     std::remove(tmp.c_str());
     return false;
   }
+  g_homeChanged.Restore(g_api);
   g_homeCvars = lines;
   g_homeCvarsRead = true;
   g_homeCvarsApplied = false;
@@ -1688,7 +1693,7 @@ bool StoreHomeCvars(const std::vector<std::string>& lines) {
 
 // On the home map: its settings, once per load (and again after practice's cfg).
 void ApplyHomeCvars() {
-  if (g_homeCvarsApplied || HomeCvars().empty()) return;
+  if (g_homeCvarsApplied || HomeCvars().empty() || MatchBlocksPractice(RuMode())) return;
   const auto* e = static_cast<const ru_essentials_v1*>(
       g_api->get_interface(g_api->self, RU_ESSENTIALS_IFACE_NAME, RU_ESSENTIALS_IFACE_VERSION));
   if (!e || !e->default_map) return;
@@ -1696,7 +1701,7 @@ void ApplyHomeCvars() {
   const char* cur = g_api->current_map(g_api->self);
   if (home.empty() || !AtHome(home, cur)) return;
   g_homeCvarsApplied = true;
-  for (const auto& l : HomeCvars()) Cmd(l);
+  for (const auto& l : HomeCvars()) g_homeChanged.Set(g_api, l);
   Log("practice: home map %s: %zu setting(s) applied", cur, HomeCvars().size());
 }
 
@@ -1980,6 +1985,7 @@ void OnGameEvent(void*, const char* evName, const ru_game_event* ev) {
 void OnMapStart(void*, const ru_event*) {
   ++g_mapStarts;
   g_homeCvarsApplied = false;
+  g_homeChanged.Restore(g_api);
   // Binds a workshop id to the map it loaded (EntryMatchesLoaded for the home map).
   if (const char* cur = g_api->current_map(g_api->self); cur && *cur) readyup::mapnames::NoteMapLoaded(cur);
   // New map: new entities and pawns. A standalone practice server keeps practice on (the map load
@@ -2432,6 +2438,7 @@ READYUP_PLUGIN_EXPORT void readyup_plugin_unload(void) {
   MenuUninstall();  // hud.so's .menu stops asking us
   scenarios::Unload();
   ClearState(/*restorePawns=*/true);
+  g_homeChanged.Restore(g_api);
   if (g_lineupWriter) {  // pending lineup files are written first
     g_lineupWriter->Stop();
     delete g_lineupWriter;

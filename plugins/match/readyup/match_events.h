@@ -37,6 +37,9 @@ std::optional<int> GetCsTeamNumForSlot(int slot);
 // 2 T, 3 CT), read as the byte it is. nullopt off the game thread, without a controller or before
 // the schema is known. Not the core's cached team, which a map load resets to 0 (team_lock.h).
 std::optional<int> EngineTeamForSlot(int slot);
+// The player in this slot is alive right now (the controller's m_bPawnIsAlive). False when it cannot
+// be read. Game thread.
+bool EnginePawnAlive(int slot);
 
 // Total roster-team damage on the current map, {team1, team2} (player_hurt dmg_health).
 std::pair<int, int> GetRosterTeamDamageTotals();

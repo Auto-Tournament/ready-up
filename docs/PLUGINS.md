@@ -144,7 +144,7 @@ Draws the ready-up card, the damage card, the leaderboard and menus (the map vot
 
 <br />
 
-The mode's physics (from the map name, or `mode=` in `movement` section of `readyup/config.json`), a run timer between the map's start and end zones, personal bests and the map's top times. Off while a match is loaded. An empty server on a map with no movement mode goes back to `home_map`.
+The mode's physics (from the map name, or `mode=` in `movement` section of `readyup/config.json`), a run timer between the map's start and end zones, personal bests and the map's top times. Off while a match is loaded. The cvars it changes go back to the server's own values (the physics to CS2's defaults) when the next map has no mode, when the match plugin is switched on, and when the plugin is unloaded. An empty server on a map with no movement mode goes back to `home_map`.
 
 </details>
 

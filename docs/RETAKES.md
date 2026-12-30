@@ -16,7 +16,7 @@ CS2 ships retake spawns for its own retake maps in `pak01_dir.vpk` (`maps/<map>_
 
 - **Instant defuse**: once no T is alive, a CT on the bomb defuses at once, whether they started before or after the last T died. Only if the defuse would have finished before the bomb goes off (kit or not), and not while an HE grenade is in the air or a molotov / incendiary is flying or burning: then it waits and goes instant once the fire is out, if there is still time. CS2 alone would make them wait out the defuse timer.
 
-Bots play like everyone else. The rules cvars go in again every round: a map reload (the addons plugin's, an admin's) runs CS2's gamemode cfg over them. CS2's warmup is ended when it starts.
+Bots play like everyone else. The rules cvars go in again every round: a map reload (the addons plugin's, an admin's) runs CS2's gamemode cfg over them. They go back to the server's own values when retakes does not run on the next map, and when the plugin is unloaded. CS2's warmup is ended when it starts.
 
 ## Loadouts
 
