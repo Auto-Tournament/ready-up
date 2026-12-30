@@ -102,6 +102,7 @@ struct State {
   bool autoMode = true;
   Mode mode = Mode::Off;        // this map's
   std::string map;
+  bool modeMap = false;         // a surf, bhop or kz map by its name, whatever `mode` says
   std::vector<Zone> zones;
   double scanAt = 0;            // zones are read a moment after the map starts (entities spawn)
   Run runs[64];
@@ -552,11 +553,17 @@ void OnMapStart(void*, const ru_event* e) {
   const char* cm = g_api->current_map(g_api->self);
   g.map = cm ? cm : (e && e->map ? e->map : "");
   LoadSettings();
+  const bool wasModeMap = g.modeMap;
+  g.modeMap = readyup::ModeCvars::MapHasPhysics(g.map);
   g.mode = g.autoMode ? ModeForMap(g.map) : g.configured;
   g.zones.clear();
   for (auto& r : g.runs) r = Run{};
   g.scanAt = g.mode != Mode::Off ? Now() + 3.0 : 0;
-  if (g.mode == Mode::Off) RestoreCvars();
+  if (g.mode == Mode::Off) {
+    RestoreCvars();
+    // The map before may have set its own physics, also with match.so on and no mode.
+    if (wasModeMap) readyup::ModeCvars::ResetPhysics(g_api);
+  }
 }
 
 // ---- commands -----------------------------------------------------------------------------------
@@ -858,6 +865,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
   LoadSettings();
   const char* cm = api->current_map(api->self);
   g.map = cm ? cm : "";
+  g.modeMap = readyup::ModeCvars::MapHasPhysics(g.map);
   g.mode = g.autoMode ? ModeForMap(g.map) : g.configured;
   g.scanAt = g.mode != Mode::Off ? Now() + 1.0 : 0;
   // match.so loaded first (plugins load by name): a match server. No chat commands, so .restart
@@ -890,7 +898,10 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
 READYUP_PLUGIN_EXPORT void readyup_plugin_unload(void) {
   SaveRecords();
   MenuUninstall();  // hud.so's .menu stops asking us
-  if (g_api) RestoreCvars();
+  if (g_api) {
+    RestoreCvars();
+    if (g.modeMap && g.mode != Mode::Off) readyup::ModeCvars::ResetPhysics(g_api);  // the map's own
+  }
   if (g_api) ru_logf(g_api, RU_LOG_INFO, "unloaded");
   g_api = nullptr;
 }

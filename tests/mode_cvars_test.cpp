@@ -76,8 +76,8 @@ static void RunEngine() {
 int main() {
   const ru_api api = FakeApi();
   const std::map<std::string, std::string> server = {
-      {"sv_airaccelerate", "12"}, {"sv_enablebunnyhopping", "false"}, {"mp_t_default_primary", ""}};
-  const std::vector<std::string> surf = {"sv_airaccelerate 150", "sv_enablebunnyhopping 1",
+      {"mp_roundtime", "12"}, {"mp_buy_anywhere", "false"}, {"mp_t_default_primary", ""}};
+  const std::vector<std::string> surf = {"mp_roundtime 150", "mp_buy_anywhere 1",
                                          "mp_t_default_primary weapon_ak47", "mp_warmup_end"};
 
   // Read before the change, put back after it: numbers, bools as CS2 prints them, empty strings.
@@ -87,7 +87,7 @@ int main() {
   for (const auto& l : surf) mode.Set(&api, l);
   RunEngine();
   CHECK(mode.Changed() && g_reads == 3);  // mp_warmup_end is no cvar
-  CHECK(g_cvars["sv_airaccelerate"] == "150" && g_cvars["sv_enablebunnyhopping"] == "1");
+  CHECK(g_cvars["mp_roundtime"] == "150" && g_cvars["mp_buy_anywhere"] == "1");
   // The next map sets them again: the first values stay the server's.
   for (const auto& l : surf) mode.Set(&api, l);
   RunEngine();
@@ -106,7 +106,7 @@ int main() {
     before.Restore(&api);
     for (const auto& l : surf) after.Set(&api, l);
     RunEngine();
-    CHECK(g_cvars["sv_airaccelerate"] == "150");
+    CHECK(g_cvars["mp_roundtime"] == "150");
     after.Restore(&api);
     RunEngine();
     CHECK(g_cvars == server);
@@ -114,32 +114,49 @@ int main() {
 
   // Restored before the answer came: the default, or left alone without one. The late answer is
   // not taken for a new value.
-  mode.Set(&api, "sv_airaccelerate 150");
-  mode.Set(&api, "sv_enablebunnyhopping 1");
-  mode.Restore(&api, {"sv_airaccelerate 12", "sv_accelerate 5.5"});
+  mode.Set(&api, "mp_roundtime 150");
+  mode.Set(&api, "mp_buy_anywhere 1");
+  mode.Restore(&api, {"mp_roundtime 12", "mp_buytime 5.5"});
   RunEngine();
-  CHECK(g_cvars["sv_airaccelerate"] == "12" && g_cvars["sv_enablebunnyhopping"] == "1");
-  CHECK(g_cvars.count("sv_accelerate") == 0 && !mode.Changed());
+  CHECK(g_cvars["mp_roundtime"] == "12" && g_cvars["mp_buy_anywhere"] == "1");
+  CHECK(g_cvars.count("mp_buytime") == 0 && !mode.Changed());
 
   // No command buffer yet: nothing was changed, and the next Set reads the value.
   g_cvars = server;
   g_haveBuffer = false;
-  mode.Set(&api, "sv_airaccelerate 150");
+  mode.Set(&api, "mp_roundtime 150");
   CHECK(!mode.Changed());
   g_haveBuffer = true;
-  mode.Set(&api, "sv_airaccelerate 150");
+  mode.Set(&api, "mp_roundtime 150");
   RunEngine();
   mode.Restore(&api);
   RunEngine();
-  CHECK(g_cvars["sv_airaccelerate"] == "12");
+  CHECK(g_cvars["mp_roundtime"] == "12");
 
   // A core without cvar_query (before 1.11): the defaults.
   ru_api old = api;
   old.struct_size = static_cast<uint32_t>(offsetof(ru_api, cvar_query));
-  mode.Set(&old, "sv_airaccelerate 150");
-  mode.Restore(&old, {"sv_airaccelerate 12"});
+  mode.Set(&old, "mp_roundtime 150");
+  mode.Restore(&old, {"mp_roundtime 12"});
   RunEngine();
-  CHECK(g_cvars["sv_airaccelerate"] == "12");
+  CHECK(g_cvars["mp_roundtime"] == "12");
+
+  // Physics: the map set them before the mode did, so they are not read; back to CS2's defaults.
+  g_cvars = {{"sv_airaccelerate", "150"}, {"sv_gravity", "400"}, {"mp_roundtime", "5"}};
+  g_reads = 0;
+  mode.Set(&api, "sv_airaccelerate 1000");
+  mode.Set(&api, "mp_roundtime 60");
+  RunEngine();
+  CHECK(g_reads == 1);
+  mode.Restore(&api);
+  RunEngine();
+  CHECK(g_cvars["sv_airaccelerate"] == "12" && g_cvars["mp_roundtime"] == "5" && g_cvars["sv_gravity"] == "400");
+  CHECK(ModeCvars::MapHasPhysics("surf_utopia_njv") && ModeCvars::MapHasPhysics("workshop/123/KZ_x"));
+  CHECK(!ModeCvars::MapHasPhysics("de_dust2") && !ModeCvars::MapHasPhysics("") && !ModeCvars::MapHasPhysics("de_surf_"));
+  // What only the map changed.
+  ModeCvars::ResetPhysics(&api);
+  RunEngine();
+  CHECK(g_cvars["sv_gravity"] == "800" && g_cvars["mp_roundtime"] == "5");
 
   if (g_failures) std::fprintf(stderr, "%d failure(s)\n", g_failures);
   else std::printf("mode_cvars: ok\n");

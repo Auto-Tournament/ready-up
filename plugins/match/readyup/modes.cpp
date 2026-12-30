@@ -34,6 +34,7 @@
 #include "readyup/persisted_match_state.h"
 #include "readyup/players.h"
 #include "readyup/round_restore.h"
+#include "readyup/mode_cvars.h"
 #include "readyup/simulation.h"
 #include "readyup/team_lock.h"
 #include "readyup/status_snapshot.h"
@@ -127,7 +128,7 @@ struct State {
 
   // Track current map so cfg baselines are re-executed on map changes (MatchZy behavior).
   std::string lastSeenMap;
-
+  std::string mapBefore;  // the same, but a map start does not forget it
 
   // Best-effort warmup rules + transition into live.
   bool warmupRulesApplied = false;
@@ -2872,6 +2873,12 @@ void Tick() {
     const auto ms = MatchStateGet();
     if (!ms.current_map.empty() && ms.current_map != st.lastSeenMap) {
       st.lastSeenMap = ms.current_map;
+      // A surf map (an empty server's home map) sets its own physics, and CS2 keeps them on the next
+      // map: the match after it was played with sv_airaccelerate 150 (ready-up #494).
+      if (ModeCvars::MapHasPhysics(st.mapBefore) && !ModeCvars::MapHasPhysics(ms.current_map)) {
+        for (const auto& line : ModeCvars::Physics()) (void)EnqueueServerCommand(line.c_str());
+      }
+      st.mapBefore = ms.current_map;
       // Force re-application of cfg-driven baselines on the new map.
       st.idleCfgExecuted = false;
       st.idleIgnoreWinSent = -1;
@@ -2997,6 +3004,7 @@ status::Json ModesSnapshotJson() {
   j["match_loaded_chat_sent"] = st.matchLoadedChatSent;
   j["last_not_ready_chat"] = Tp(st.lastNotReadyChat);
   j["last_seen_map"] = st.lastSeenMap;
+  j["map_before"] = st.mapBefore;
   j["warmup_rules_applied"] = st.warmupRulesApplied;
   j["start_triggered"] = st.startTriggered;
   j["last_gate_cmd"] = Tp(st.lastGateCmd);
@@ -3074,6 +3082,7 @@ void ModesRestoreJson(const status::Json& j) {
   b(&j, "match_loaded_chat_sent", st.matchLoadedChatSent);
   t(&j, "last_not_ready_chat", st.lastNotReadyChat);
   s(&j, "last_seen_map", st.lastSeenMap);
+  s(&j, "map_before", st.mapBefore);
   b(&j, "warmup_rules_applied", st.warmupRulesApplied);
   b(&j, "start_triggered", st.startTriggered);
   t(&j, "last_gate_cmd", st.lastGateCmd);
