@@ -2,6 +2,7 @@
 #include "movement_rules.h"
 
 #include <cstdio>
+#include <string>
 
 using namespace movement;
 
@@ -25,6 +26,17 @@ int main() {
   CHECK(ParseMode("KZ", &ok) == Mode::Kz && ok);
   CHECK(ParseMode("nope", &ok) == Mode::Off && !ok);
   CHECK(!ModeCvars(Mode::Surf).empty() && ModeCvars(Mode::Off).empty());
+  // Every cvar a mode sets has one default to go back to.
+  for (Mode m : {Mode::Surf, Mode::Bhop, Mode::Kz}) {
+    for (const std::string& line : ModeCvars(m)) {
+      const size_t sp = line.find(' ');
+      if (sp == std::string::npos) continue;  // mp_warmup_end, bot_kick
+      int n = 0;
+      for (const std::string& d : DefaultCvars()) n += d.compare(0, sp + 1, line, 0, sp + 1) == 0 ? 1 : 0;
+      if (n != 1) std::fprintf(stderr, "%d defaults for `%s`\n", n, line.c_str());
+      CHECK(n == 1);
+    }
+  }
 
   CHECK(ClassifyZone("map_start") == ZoneKind::Start);
   CHECK(ClassifyZone("Timer_EndZone") == ZoneKind::End);
