@@ -45,7 +45,6 @@
 #include <fstream>
 #include <functional>
 #include <map>
-#include <unordered_map>
 #include <mutex>
 #include <set>
 #include <string>
@@ -86,6 +85,12 @@ struct Engine {
 // Sizes of the two element types, from their field offsets (checked in Resolve).
 constexpr size_t kHasClassSize = 8;   // u16 panel, u16 class, int status
 constexpr size_t kDialogVarSize = 32; // vtable, u16 panel, u16 var, (pad), CUtlString, bool, (pad)
+// What one layout may hold before nothing is added any more (Layout::bytes).
+constexpr size_t kMaxLayoutBytes = 95000;
+// The inventory's tiles stop earlier, so many open inventories never take the room of a ready card.
+constexpr size_t kMaxTileBytes = 72000;
+// Layout::bytes counts about what CS2 sends: a class entry, a text entry (its text comes on top), a string.
+constexpr size_t kClassBytes = 6, kTextBytes = 10, kStringBytes = 2;
 
 std::string Fmt(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 std::string Fmt(const char* fmt, ...) {
@@ -186,6 +191,12 @@ struct Layout {
   uint32_t handle = kNoHandle;
   std::map<int, SlotState> slots;  // RU_HUD_ALL (-1) = global
   bool changed = false;            // entity needs entity_mark_changed this frame
+  // What is on the entity (writing the entity, below). Forgotten when it is made anew.
+  StringTable panels, classes, vars;
+  std::map<const void*, EntryTable> entries;  // by vector
+  size_t bytes = 0;                           // what we put there: strings and entries
+  bool saidFull = false;
+  unsigned sent = 0;  // times it was marked changed (`ru hudkit info`)
   std::string lastError;
 };
 
@@ -267,95 +278,157 @@ void* StateOf(void* e, int slot, std::string* why) {
   return st;
 }
 
-// Index caches in front of the linear scans of the entity's vectors. Every write looked its panel,
-// variable / class name up in the entity's string lists and then its (panel, name) entry in the
-// player's state list, all linearly: the inventory's first draw (~1500 writes over lists that long)
-// took a 32 ms frame (server 2, 2026-11-27). A cached index is only used after checking it against
-// the vector (in range, the same string / the same entry); otherwise the old scan runs and refills it,
-// so a recreated entity or a reused address costs one scan, never a wrong write.
-std::unordered_map<const void*, std::unordered_map<std::string, int>> g_stringIndex;  // by vector
-std::unordered_map<const void*, std::unordered_map<uint32_t, int>> g_entryIndex;      // by vector
+// ---- writing the entity ----------------------------------------------------------------------------
+//
+// CS2 encodes the whole entity again on every tick, and dies when it no longer
+// fits ("EncodeField overflowed CCSCustomHudLayout m_vecPanelIds"). A screen says "off" or "" for
+// everything it does not use: one inventory alone wrote ~2000 entries for its viewer, so the fourth
+// viewer took the server down, and a 5v5's ready cards cost 10 ms of every tick (ready-up #491, #492).
+// So only what is on goes to the entity:
+//  - off / "" for something the entity has no entry for is nothing (what a layout starts as);
+//    `Pinned` has the exceptions, and a text's "" is there once for everyone (BlankForAll);
+//  - an entry that has been off for a few seconds is given to the next new key (EntryTable);
+//  - entries at the end of a list that are off that long are removed (DropUnused): CS2 packs the
+//    entity on every tick, changed or not, so a closed inventory would cost time until the round ends;
+//  - past kMaxLayoutBytes nothing is added any more: a tile missing, never a dead server.
 
-int CachedStringIndex(RawVec* v, const std::string& s, std::string* why) {
-  auto& c = g_stringIndex[v];
-  const auto it = c.find(s);
-  if (it != c.end() && it->second >= 0 && it->second < v->size) {
-    const char* at = *static_cast<char**>(VecAt(v, it->second, sizeof(char*)));
-    if (at && s == at) return it->second;
+enum class Wrote { Failed, Same, Changed };
+
+// Classes some panels of the layouts have to begin with (at_kit.xml, at_ui.xml): off means something.
+bool BakedClass(const std::string& c) { return c == "cur" || c == "old" || c == "empty" || c == "sharp"; }
+
+// Everyone's value for `k` is on / has text: a slot's own off / "" must stay on the entity.
+bool Pinned(const Layout& l, int slot, const Key& k, bool isText) {
+  if (!isText && BakedClass(k.second)) return true;
+  if (slot == RU_HUD_ALL) return isText;  // the "" every slot falls back to (BlankForAll)
+  const auto all = l.slots.find(RU_HUD_ALL);
+  if (all == l.slots.end()) return false;
+  if (isText) {
+    const auto t = all->second.texts.find(k);
+    return t != all->second.texts.end() && !t->second.empty();
   }
-  const int i = StringIndexOrAdd(v, s.c_str(), g_eng.a, why);
-  if (i >= 0) c[s] = i;
-  return i;
+  const auto c = all->second.classes.find(k);
+  return c != all->second.classes.end() && c->second;
 }
 
-// The element of state list `v` (elements of `size` bytes) whose two uint16 at offA / offB are a and b,
-// or nullptr.
-uint8_t* FindEntry(RawVec* v, size_t size, int offA, int offB, int a, int b) {
-  auto match = [&](int i) {
-    auto* c = static_cast<uint8_t*>(VecAt(v, i, size));
-    return *reinterpret_cast<uint16_t*>(c + offA) == a && *reinterpret_cast<uint16_t*>(c + offB) == b ? c : nullptr;
-  };
-  auto& c = g_entryIndex[v];
-  const uint32_t key = (static_cast<uint32_t>(a) << 16) | static_cast<uint32_t>(b);
-  const auto it = c.find(key);
-  if (it != c.end() && it->second >= 0 && it->second < v->size) {
-    if (uint8_t* el = match(it->second)) return el;
-  }
-  for (int i = 0; i < v->size; ++i) {
-    if (uint8_t* el = match(i)) {
-      c[key] = i;
-      return el;
-    }
-  }
-  return nullptr;
-}
-
-bool WriteText(void* e, void* st, const Key& k, const std::string& value, std::string* why) {
+EntryTable& EntriesOf(Layout& l, const RawVec* v, bool isText) {
+  const auto it = l.entries.find(v);
+  if (it != l.entries.end()) return it->second;
   const Offsets& o = g_eng.o;
-  const int panel = CachedStringIndex(VecAtOff(e, o.panelIds), k.first, why);
-  const int var = CachedStringIndex(VecAtOff(e, o.varNames), k.second, why);
-  if (panel < 0 || var < 0) return false;
+  return l.entries.emplace(v, EntryTable(isText ? EntryLayout{kDialogVarSize, o.dvPanel, o.dvVar} : EntryLayout{kHasClassSize, o.hcPanel, o.hcClass}))
+      .first->second;
+}
+
+// The entry of `k` on the entity, made when missing. nullptr: failed.
+uint8_t* EntryFor(Layout& l, void* e, RawVec* v, const Key& k, bool isText, bool* reused, std::string* why) {
+  const Offsets& o = g_eng.o;
+  RawVec* panels = VecAtOff(e, o.panelIds);
+  RawVec* names = VecAtOff(e, isText ? o.varNames : o.classNames);
+  const bool tile = k.first.compare(0, 8, "ui_inv_b") == 0;
+  const bool room = l.bytes < (tile ? kMaxTileBytes : kMaxLayoutBytes);
+  const int hadPanels = panels->size, hadNames = names->size;
+  const int panel = room ? l.panels.FindOrAdd(panels, k.first, g_eng.a, why) : l.panels.Find(panels, k.first);
+  StringTable& nt = isText ? l.vars : l.classes;
+  const int name = room ? nt.FindOrAdd(names, k.second, g_eng.a, why) : nt.Find(names, k.second);
+  if (panels->size > hadPanels) l.bytes += k.first.size() + kStringBytes;
+  if (names->size > hadNames) l.bytes += k.second.size() + kStringBytes;
+  uint8_t* el = nullptr;
+  if (panel >= 0 && name >= 0) {
+    const int had = v->size;
+    el = EntriesOf(l, v, isText).Add(v, panel, name, g_now, room, g_eng.a, reused, why);
+    if (v->size > had) l.bytes += isText ? kTextBytes : kClassBytes;
+  }
+  if (!el && !room) {
+    if (why) *why = "full: " + std::to_string(l.bytes) + " bytes";
+    if (!l.saidFull) ru_logf(g_api, RU_LOG_WARN, "%s is full (%zu bytes): what does not fit is not shown", l.path.c_str(), l.bytes);
+    l.saidFull = true;
+  }
+  return el;
+}
+
+// The entry `k` already has on the entity, or nullptr.
+uint8_t* EntryAt(Layout& l, void* e, const RawVec* v, const Key& k, bool isText) {
+  const Offsets& o = g_eng.o;
+  const int panel = l.panels.Find(VecAtOff(e, o.panelIds), k.first);
+  if (panel < 0) return nullptr;
+  const int name = (isText ? l.vars : l.classes).Find(VecAtOff(e, isText ? o.varNames : o.classNames), k.second);
+  return name < 0 ? nullptr : EntriesOf(l, v, isText).Find(v, panel, name);
+}
+
+Wrote WriteText(Layout& l, void* e, void* st, int slot, const Key& k, const std::string& value, std::string* why);
+
+// A label whose text nobody ever set may show its "{s:text}" on the client. One "" for everyone, once a
+// label, instead of one for each player.
+void BlankForAll(Layout& l, void* e, const Key& k) {
+  void* st = StateOf(e, RU_HUD_ALL, nullptr);
+  RawVec* v = VecAtOff(st, g_eng.o.stTexts);
+  if (!VecLooksValid(v, nullptr) || EntryAt(l, e, v, k, true)) return;
+  if (WriteText(l, e, st, RU_HUD_ALL, k, "", nullptr) == Wrote::Changed) l.changed = true;
+}
+
+Wrote WriteText(Layout& l, void* e, void* st, int slot, const Key& k, const std::string& value, std::string* why) {
+  const Offsets& o = g_eng.o;
   RawVec* v = VecAtOff(st, o.stTexts);
-  if (!VecLooksValid(v, why)) return false;
-  uint8_t* el = FindEntry(v, kDialogVarSize, o.dvPanel, o.dvVar, panel, var);
+  if (!VecLooksValid(v, why)) return Wrote::Failed;
+  const bool may = value.empty() && !Pinned(l, slot, k, true);  // "" that may go
+  if (may) BlankForAll(l, e, k);
+  uint8_t* el = EntryAt(l, e, v, k, true);
   if (!el) {
-    el = static_cast<uint8_t*>(VecAppend(v, kDialogVarSize, g_eng.a, why));
-    if (!el) return false;
+    if (may) return Wrote::Same;
+    bool reused = false;
+    el = EntryFor(l, e, v, k, true, &reused, why);
+    if (!el) return Wrote::Failed;
     *reinterpret_cast<const void**>(el) = g_eng.dvVtable;
-    *reinterpret_cast<uint16_t*>(el + o.dvPanel) = static_cast<uint16_t>(panel);
-    *reinterpret_cast<uint16_t*>(el + o.dvVar) = static_cast<uint16_t>(var);
-    g_entryIndex[v][(static_cast<uint32_t>(panel) << 16) | static_cast<uint32_t>(var)] = v->size - 1;
+    *reinterpret_cast<bool*>(el + o.dvSet) = false;
   }
-  if (!SetCUtlString(reinterpret_cast<char**>(el + o.dvValue), value.c_str(), g_eng.a)) {
-    if (why) *why = "strdup failed";
-    return false;
+  const char* cur = *reinterpret_cast<char**>(el + o.dvValue);
+  bool* set = reinterpret_cast<bool*>(el + o.dvSet);
+  const bool same = *set && cur && value == cur;
+  if (!same) {
+    const size_t had = cur ? std::strlen(cur) : 0;
+    if (!SetCUtlString(reinterpret_cast<char**>(el + o.dvValue), value.c_str(), g_eng.a)) {
+      if (why) *why = "strdup failed";
+      return Wrote::Failed;
+    }
+    *set = true;
+    l.bytes = l.bytes + value.size() - std::min(had, l.bytes);
   }
-  *reinterpret_cast<bool*>(el + o.dvSet) = true;
-  return true;
+  EntryTable& t = EntriesOf(l, v, true);
+  if (may) t.SetOff(v, el, g_now);
+  else t.SetOn(v, el);
+  return same ? Wrote::Same : Wrote::Changed;
 }
 
-bool WriteClass(void* e, void* st, const Key& k, bool on, std::string* why) {
+Wrote WriteClass(Layout& l, void* e, void* st, int slot, const Key& k, bool on, std::string* why) {
   const Offsets& o = g_eng.o;
-  const int panel = CachedStringIndex(VecAtOff(e, o.panelIds), k.first, why);
-  const int cls = CachedStringIndex(VecAtOff(e, o.classNames), k.second, why);
-  if (panel < 0 || cls < 0) return false;
   RawVec* v = VecAtOff(st, o.stClasses);
-  if (!VecLooksValid(v, why)) return false;
-  uint8_t* el = FindEntry(v, kHasClassSize, o.hcPanel, o.hcClass, panel, cls);
+  if (!VecLooksValid(v, why)) return Wrote::Failed;
+  const bool may = !on && !Pinned(l, slot, k, false);
+  uint8_t* el = EntryAt(l, e, v, k, false);
+  bool fresh = false;
   if (!el) {
-    el = static_cast<uint8_t*>(VecAppend(v, kHasClassSize, g_eng.a, why));
-    if (!el) return false;
-    *reinterpret_cast<uint16_t*>(el + o.hcPanel) = static_cast<uint16_t>(panel);
-    *reinterpret_cast<uint16_t*>(el + o.hcClass) = static_cast<uint16_t>(cls);
-    g_entryIndex[v][(static_cast<uint32_t>(panel) << 16) | static_cast<uint32_t>(cls)] = v->size - 1;
+    if (may) return Wrote::Same;
+    el = EntryFor(l, e, v, k, false, nullptr, why);
+    if (!el) return Wrote::Failed;
+    fresh = true;
   }
-  *reinterpret_cast<int32_t*>(el + o.hcStatus) = on ? 1 : 0;
-  return true;
+  auto* status = reinterpret_cast<int32_t*>(el + o.hcStatus);
+  const bool same = !fresh && *status == (on ? 1 : 0);
+  *status = on ? 1 : 0;
+  EntryTable& t = EntriesOf(l, v, false);
+  if (may) t.SetOff(v, el, g_now);
+  else t.SetOn(v, el);
+  return same ? Wrote::Same : Wrote::Changed;
 }
 
-// Writes everything wanted for `slot` (or every slot) onto the entity.
-bool Push(Layout& l, void* e, int onlySlot) {
+// Writes everything wanted for `slot` (or every slot) onto the entity. The entity is sent again only
+// when that changed something, or with `resend` (a player who just joined).
+bool Push(Layout& l, void* e, int onlySlot, bool resend = true) {
   bool all = true;
+  auto note = [&](Wrote w) {
+    if (w == Wrote::Changed) l.changed = true;
+    all &= w != Wrote::Failed;
+  };
   for (auto& [slot, s] : l.slots) {
     if (onlySlot != -2 && slot != onlySlot) continue;
     std::string why;
@@ -365,11 +438,37 @@ bool Push(Layout& l, void* e, int onlySlot) {
       all = false;
       continue;
     }
-    for (const auto& [k, v] : s.texts) all &= WriteText(e, st, k, v, &l.lastError);
-    for (const auto& [k, on] : s.classes) all &= WriteClass(e, st, k, on, &l.lastError);
+    for (const auto& [k, v] : s.texts) note(WriteText(l, e, st, slot, k, v, &l.lastError));
+    for (const auto& [k, on] : s.classes) note(WriteClass(l, e, st, slot, k, on, &l.lastError));
   }
-  l.changed = true;
+  if (resend) l.changed = true;
   return all;
+}
+
+// Removes the entries at the end of the lists that nothing has used for a while.
+void DropUnused(Layout& l, void* e) {
+  const Offsets& o = g_eng.o;
+  for (const auto& [slot, s] : l.slots) {
+    void* st = StateOf(e, slot, nullptr);
+    if (!st) continue;
+    for (const bool isText : {true, false}) {
+      RawVec* v = VecAtOff(st, isText ? o.stTexts : o.stClasses);
+      size_t freed = 0;
+      const int n = EntriesOf(l, v, isText).DropTail(v, g_now, [&](uint8_t* el) {
+        freed += isText ? kTextBytes : kClassBytes;
+        if (!isText) return;
+        char*& value = *reinterpret_cast<char**>(el + o.dvValue);
+        if (value) {
+          freed += std::strlen(value);
+          g_eng.a.free(value);
+        }
+      });
+      if (!n) continue;
+      l.bytes -= std::min(freed, l.bytes);
+      l.saidFull = false;
+      l.changed = true;
+    }
+  }
 }
 
 // The entity for `l`, created (and filled) when missing. nullptr while it cannot exist yet.
@@ -396,6 +495,12 @@ void* Ensure(Layout& l) {
     return nullptr;
   }
   l.handle = g_api->entity_handle_of(g_api->self, e);
+  l.panels.Reset();
+  l.classes.Reset();
+  l.vars.Reset();
+  l.entries.clear();
+  l.bytes = 0;
+  l.saidFull = false;
   ru_logf(g_api, RU_LOG_INFO, "%s for %s created", kClass, l.path.c_str());
   Push(l, e, -2);
   return e;
@@ -491,11 +596,12 @@ int IfSetText(int hud, int slot, const char* panel, const char* var, const char*
   if (!e) return 1;  // kept; pushed when the entity exists
   std::string why;
   void* st = StateOf(e, slot, &why);
-  if (!st || !WriteText(e, st, k, cur, &why)) {
+  const Wrote w = st ? WriteText(*l, e, st, slot, k, cur, &why) : Wrote::Failed;
+  if (w == Wrote::Failed) {
     l->lastError = why;
     return 0;
   }
-  l->changed = true;
+  if (w == Wrote::Changed) l->changed = true;
   return 1;
 }
 
@@ -517,11 +623,12 @@ int IfSetClass(int hud, int slot, const char* panel, const char* cls, int on) {
   if (!e) return 1;
   std::string why;
   void* st = StateOf(e, slot, &why);
-  if (!st || !WriteClass(e, st, k, on != 0, &why)) {
+  const Wrote w = st ? WriteClass(*l, e, st, slot, k, on != 0, &why) : Wrote::Failed;
+  if (w == Wrote::Failed) {
     l->lastError = why;
     return 0;
   }
-  l->changed = true;
+  if (w == Wrote::Changed) l->changed = true;
   return 1;
 }
 
@@ -535,7 +642,9 @@ int IfClearSlot(int hud, int slot) {
   for (const auto& [k, on] : it->second.classes) off.classes[k] = false;
   for (const auto& [k, v] : it->second.texts) off.texts[k] = "";
   it->second = off;
-  if (void* e = EntityOf(*l)) Push(*l, e, slot);
+  void* e = EntityOf(*l);
+  if (!e && Paused()) return 1;  // it may outlive the pause: turned off by the push after it
+  if (e) Push(*l, e, slot);
   l->slots.erase(slot);
   return 1;
 }
@@ -760,6 +869,43 @@ void LeftDefaults(int slot, Screen& s) {
   if (s.mouse == Mouse::On) s.mouse = Mouse::B;
 }
 
+// The inventory left: once it is out of sight its 120 tiles are emptied, so their entries go
+// (DropUnused). The other panels are small and stay as they are.
+void ClearWhenHidden(int slot, const std::string& panel, double in = 1.0) {
+  if (panel != "ui_inv") return;
+  g_later.emplace_back(g_now + in, [slot, panel] {
+    const auto it = g_screens.find(slot);
+    if (it != g_screens.end() && it->second.shown && PanelOf(it->second.cur) == panel) return;  // back again
+    Layout* l = LayoutOf(IfOpen(kUiLayout));
+    if (!l) return;
+    if (Paused()) {
+      ClearWhenHidden(slot, panel);
+      return;
+    }
+    void* e = EntityOf(*l);
+    void* st = e ? StateOf(e, slot, nullptr) : nullptr;
+    const std::string part = panel + "_";
+    const auto ours = [&](const Key& k) { return k.first == panel || k.first.compare(0, part.size(), part) == 0; };
+    SlotState& s = l->slots[slot];
+    for (auto t = s.texts.begin(); t != s.texts.end();) {
+      if (!ours(t->first)) {
+        ++t;
+        continue;
+      }
+      if (st && WriteText(*l, e, st, slot, t->first, "", nullptr) == Wrote::Changed) l->changed = true;
+      t = s.texts.erase(t);
+    }
+    for (auto c = s.classes.begin(); c != s.classes.end();) {
+      if (!ours(c->first)) {
+        ++c;
+        continue;
+      }
+      if (st && WriteClass(*l, e, st, slot, c->first, false, nullptr) == Wrote::Changed) l->changed = true;
+      c = s.classes.erase(c);
+    }
+  });
+}
+
 void DrawScreen(int slot, ScreenSlot& ss) {
   const int h = IfOpen(kUiLayout);
   if (ss.cur.where == "chip") {
@@ -880,6 +1026,7 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
     IfSetClass(h, slot, old.c_str(), ExitOf(ss.cur, old).c_str(), 1);
     IfSetClass(h, slot, old.c_str(), "leaving", 1);
     IfSetClass(h, slot, old.c_str(), "on", 0);
+    ClearWhenHidden(slot, old);
   }
   ss.shown = false;
   ss.clicked = false;
@@ -918,6 +1065,7 @@ bool ScreenClick(int slot, const std::string& button) {
     if (cmd.empty()) {  // a plain close: hide until the caller shows another id
       ss.dismissed = true;
       IfSetClass(IfOpen(kUiLayout), slot, panel.c_str(), "on", 0);
+      ClearWhenHidden(slot, panel);
       ss.shown = false;
     }
   } else if (index == kDrawerClose) {
@@ -1401,8 +1549,12 @@ void OnTick(void*, const ru_tick_info* t) {
     for (auto& l : g_layouts)
       if (void* e = EntityOf(l)) Push(l, e, -2);  // it survived the restart: catch up
   }
+  static double nextDrop = 0;
+  const bool drop = g_now >= nextDrop || nextDrop > g_now + 2.0;  // the clock starts over with a map
+  if (drop) nextDrop = g_now + 1.0;
   for (auto& l : g_layouts) {
     void* e = EntityOf(l);
+    if (e && drop) DropUnused(l, e);
     // Recreate after a map change. at_ui always exists: an entity created after a player's first
     // full update, followed by CS2's BeginMatch round restart, crashes the server
     // ("WriteEnterPVS: GetEntServerClass failed").
@@ -1410,6 +1562,7 @@ void OnTick(void*, const ru_tick_info* t) {
     if (e && l.changed) {
       g_api->entity_mark_changed(g_api->self, e);
       l.changed = false;
+      ++l.sent;
     }
   }
   std::lock_guard<std::mutex> lk(g_statusMu);
@@ -1540,6 +1693,17 @@ void Info(const ru_command_ctx* ctx) {
     vec("classNames", o.classNames);
     vec("varNames", o.varNames);
     vec("playerStates", o.playerStates);
+    size_t texts = 0, classes = 0;
+    for (const auto& [slot, s] : l.slots) {
+      std::string why;
+      void* st = StateOf(e, slot, &why);
+      if (!st) continue;
+      const int t = VecAtOff(st, o.stTexts)->size, c = VecAtOff(st, o.stClasses)->size;
+      texts += static_cast<size_t>(t);
+      classes += static_cast<size_t>(c);
+      if (t || c) Reply(ctx, Fmt("  slot %d: %d texts, %d classes", slot, t, c));
+    }
+    Reply(ctx, Fmt("  in all %zu texts, %zu classes, %zu bytes; sent %u times", texts, classes, l.bytes, l.sent));
     Reply(ctx, "  global state bytes:\n" + HexDump(b + o.globalState, 64));
     const RawVec* ps = VecAtOff(e, o.playerStates);
     if (ps->size > 0 && ps->mem) Reply(ctx, "  player state[0..1] bytes:\n" + HexDump(ps->mem, 192));
@@ -2592,6 +2756,17 @@ void OnRu(void*, const ru_command_ctx* ctx) {
     g_demos[slot] = Demo{0, 0, g_now + every, every};
     TourStep(slot, g_demos[slot]);
     Reply(ctx, Fmt("tour: %zu screens, %.0f s each (.ru hudkit tour pause / next / back / stop)", DemoScreens().size() - 1, every));
+  } else if (sub == "fill") {  // ru hudkit fill <players> [tiles] [page]: full inventories, the heaviest screen there is; 0 tiles closes them
+    const int players = std::clamp(ctx->argc > 3 ? std::atoi(ctx->argv[3]) : 10, 0, 64);
+    const int tiles = std::clamp(ctx->argc > 4 ? std::atoi(ctx->argv[4]) : kMaxTiles, 0, kMaxTiles);
+    const int page = ctx->argc > 5 ? std::atoi(ctx->argv[5]) : 0;
+    for (int slot = 0; slot < players; ++slot) {
+      std::string spec = Fmt("id=fill%d\nwhere=inv\ntitle=Inventory\nclose=Close|", page);
+      for (int i = 0; i < tiles; ++i)
+        spec += Fmt("\nbtn=Asiimov %d|ghost||#pick %d|AK-47|pic-%d-%d|r-covert ct|FT 0.%02d", i, i, page, slot * 7 + i, i % 100);
+      IfScreen(slot, tiles ? spec.c_str() : "", &OnDemoClick, nullptr);
+    }
+    Reply(ctx, Fmt("filled %d player(s) with %d tiles", players, tiles));
   } else if (sub == "screen" && ctx->argc >= 5) {  // ru hudkit screen <slot> <spec, lines split by ;>
     std::string spec = Join(ctx, 4);
     for (char& ch : spec)
