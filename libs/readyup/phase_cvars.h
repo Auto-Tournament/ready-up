@@ -70,6 +70,7 @@ inline constexpr const char* kIdle[] = {
     "mp_warmup_end",
     "log on",
     "mp_give_player_c4 0",
+    "mp_join_grace_time 0",
 };
 
 inline constexpr const char* kWarmup[] = {
@@ -129,6 +130,8 @@ inline constexpr const char* kWarmup[] = {
     "mp_warmup_pausetimer 0",
     "mp_warmup_end",
     "log on",
+    // Joining players spawn on their own for the whole warmup (warmup_spawn.h); 0 in every other phase.
+    "mp_join_grace_time 28800",
 };
 
 inline constexpr const char* kKnife[] = {
@@ -153,6 +156,7 @@ inline constexpr const char* kKnife[] = {
     "mp_restartgame 1",
     "mp_warmup_end",
     "mp_solid_teammates 1",
+    "mp_join_grace_time 0",
 };
 
 inline constexpr const char* kPrac[] = {
@@ -202,6 +206,7 @@ inline constexpr const char* kPrac[] = {
     "buddha 1",
     "buddha_ignore_bots 1",
     "buddha_reset_hp 100",
+    "mp_join_grace_time 0",
 };
 
 inline constexpr const char* kLive[] = {
@@ -331,6 +336,7 @@ inline constexpr const char* kLive[] = {
     "mp_halftime_pausematch 0",
     "mp_warmup_end",
     "log on",
+    "mp_join_grace_time 0",
 };
 
 inline constexpr const char* kLiveWingman[] = {
@@ -460,6 +466,7 @@ inline constexpr const char* kLiveWingman[] = {
     "mp_halftime_pausematch 0",
     "mp_warmup_end",
     "log on",
+    "mp_join_grace_time 0",
 };
 
 inline constexpr const char* kEsportsLive[] = {
@@ -544,6 +551,7 @@ inline constexpr const char* kEsportsLive[] = {
     "mp_match_end_restart 0",
     "mp_team_intro_time 0",
     "mp_warmup_end",
+    "mp_join_grace_time 0",
 };
 
 inline constexpr Phase kIdlePhase{"idle", kIdle, sizeof(kIdle) / sizeof(kIdle[0])};

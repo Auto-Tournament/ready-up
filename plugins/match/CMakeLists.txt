@@ -281,6 +281,13 @@ target_include_directories(match_chat_forward_test PRIVATE ${CMAKE_CURRENT_SOURC
 target_compile_options(match_chat_forward_test PRIVATE -Wall -Wextra)
 add_test(NAME match_chat_forward COMMAND match_chat_forward_test)
 
+# Players who join during match warmup: spawned by the grace time or by a round restart, and the
+# phases' mp_join_grace_time (readyup/warmup_spawn.h, phase_cvars.h; ctest `match_warmup_spawn`).
+add_executable(match_warmup_spawn_test tests/warmup_spawn_test.cpp)
+target_include_directories(match_warmup_spawn_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/libs)
+target_compile_options(match_warmup_spawn_test PRIVATE -Wall -Wextra)
+add_test(NAME match_warmup_spawn COMMAND match_warmup_spawn_test)
+
 # Kills to the platform (readyup/kill_forward.h: log line parser, event.kill data) (ctest `match_kill_forward`).
 add_executable(match_kill_forward_test tests/kill_forward_test.cpp readyup/kill_forward.cpp readyup/admin_call_logic.cpp
   ${CMAKE_SOURCE_DIR}/libs/readyup/status_snapshot.cpp ${CMAKE_SOURCE_DIR}/libs/readyup/steamid.cpp)

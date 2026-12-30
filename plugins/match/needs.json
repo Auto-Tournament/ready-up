@@ -63,6 +63,7 @@
     "CCSGameRules.m_bMatchWaitingForResume",
     "CCSGameRules.m_bWarmupPeriod",
     "CCSGameRulesProxy.m_pGameRules",
+    "CCSPlayerController.m_bPawnIsAlive",
     "CCSPlayerController.m_hPlayerPawn",
     "CCSPlayerController.m_iCoachingTeam",
     "CCSPlayerController.m_iMVPs",

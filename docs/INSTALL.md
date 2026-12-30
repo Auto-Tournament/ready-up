@@ -376,6 +376,9 @@ chat_prefix="<Green>[PUG #1]<Default>"
   bomb handed out before warmup started once it is dropped). `ru config set
   warmup_weapon_cleanup 0` turns the removal off. Going live puts CS2's defaults back
   (the live or esports_live rules, or the short code rules without cfg exec).
+- Players who join during match warmup spawn on their own (`mp_join_grace_time 28800`; 0 in the
+  knife round and live, so nobody spawns late there). The warmup round restarts only for a player
+  who is still not alive 4 seconds after joining, or 1.5 seconds when nobody is.
 
 ### Knife round
 
