@@ -528,7 +528,7 @@ Json AssignToMatConfig(const std::string& matchId, const Json& config, std::vect
     for (const auto& kv : c->Members()) {
       const std::string& k = kv.first;
       const bool engine = k.rfind("mp_", 0) == 0 || k.rfind("sv_", 0) == 0 || k.rfind("tv_", 0) == 0 ||
-                          k.rfind("bot_", 0) == 0;
+                          k.rfind("bot_", 0) == 0 || k.rfind("ff_damage_", 0) == 0;
       bool safeName = !k.empty() && k.size() <= 64;
       for (unsigned char ch : k) {
         if (!(std::islower(ch) || std::isdigit(ch) || ch == '_')) safeName = false;

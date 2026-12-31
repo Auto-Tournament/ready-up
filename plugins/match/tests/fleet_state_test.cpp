@@ -185,7 +185,8 @@ static const char* kAssign = R"({
                         "technical_seconds": 120, "technical_budget_seconds": 90, "unpause": "caller_team"},
               "forfeit": {"team_absent_seconds": 0},
               "knife": {"side_pick_seconds": 45}, "clinch_series": false, "whitelist": true},
-    "cvars": {"mp_freezetime": 12, "sv_cheats": 1, "ru_hack": "1", "tv_delay": "90", "sv_password": "x",
+    "cvars": {"mp_freezetime": 12, "ff_damage_reduction_other": "0.4", "ff_hack": 1, "sv_cheats": 1, "ru_hack": "1",
+              "tv_delay": "90", "sv_password": "x",
               "mp_bad;cmd": "1", "mp_quote": "a\"b"}
   }
 })";
@@ -198,7 +199,7 @@ static void TestAssign() {
 
   std::vector<std::string> dropped;
   const Json mat = fs::AssignToMatConfig("ko-r1-m3", *p.Find("config"), &dropped);
-  CHECK(dropped.size() == 5);  // sv_cheats, ru_hack, sv_password, mp_bad;cmd, mp_quote
+  CHECK(dropped.size() == 6);  // ff_hack, sv_cheats, ru_hack, sv_password, mp_bad;cmd, mp_quote
   auto ctx = ParseWebhookMatchContextFromJson(mat.Dump(), &err);
   CHECK(ctx.has_value());
   if (!ctx) {
@@ -225,6 +226,8 @@ static void TestAssign() {
   CHECK(!ctx->clinch_series);
   CHECK(ctx->cvars.count("mp_freezetime") && ctx->cvars["mp_freezetime"] == "12");
   CHECK(ctx->cvars["tv_delay"] == "90");
+  // Friendly fire damage is an engine cvar too, sent as written.
+  CHECK(ctx->cvars["ff_damage_reduction_other"] == "0.4" && ctx->cvars.count("ff_hack") == 0);
   CHECK(ctx->cvars["mp_maxrounds"] == "24");
   CHECK(ctx->cvars["mp_overtime_maxrounds"] == "6");
   CHECK(ctx->cvars.count("sv_cheats") == 0 && ctx->cvars.count("ru_hack") == 0 && ctx->cvars.count("sv_password") == 0);
