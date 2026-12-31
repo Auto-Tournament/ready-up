@@ -40,6 +40,7 @@ add_library(server_shim SHARED
   core/src/readyup/license_keys.cpp
   core/src/readyup/license_status.cpp
   core/src/readyup/game_frame_hook.cpp
+  core/src/readyup/transmit_guard.cpp
   core/src/readyup/game_time.cpp
   core/src/readyup/game_events.cpp
   core/src/readyup/host_say_hook.cpp
@@ -578,6 +579,11 @@ add_executable(skins_look_change_test plugins/skins/tests/look_change_test.cpp)
 target_include_directories(skins_look_change_test PRIVATE ${CMAKE_SOURCE_DIR}/plugins/skins)
 target_compile_options(skins_look_change_test PRIVATE -Wall -Wextra)
 add_test(NAME skins_look_change COMMAND skins_look_change_test)
+
+add_executable(transmit_bits_test tests/transmit_bits_test.cpp)
+target_include_directories(transmit_bits_test PRIVATE ${CMAKE_SOURCE_DIR}/core/src)
+target_compile_options(transmit_bits_test PRIVATE -Wall -Wextra)
+add_test(NAME transmit_bits COMMAND transmit_bits_test)
 add_test(NAME plugin_state COMMAND readyup_plugin_state_test)
 add_test(NAME plugin_needs COMMAND readyup_plugin_needs_test)
 add_test(NAME ru_help COMMAND readyup_ru_help_test)

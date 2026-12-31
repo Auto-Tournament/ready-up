@@ -19,6 +19,7 @@
 #include "readyup/round_termination_hook.h"
 #include "readyup/schema.h"
 #include "readyup/steam_ugc.h"
+#include "readyup/transmit_guard.h"
 #include "readyup/entity.h"
 #include "readyup/version.h"
 
@@ -261,6 +262,7 @@ void AddRuntime(Report& r) {
               all ? "" : "; falls back to `say`", one ? "yes" : "no"));
   // Workshop download progress (plugin API 1.4): Steam's flat C API, not the engine surface.
   r.Check("INFO", "steam ugc", steam_ugc::Status());
+  r.Check("INFO", "transmit", TransmitGuardStatus());
 }
 
 // Runtime equivalent of readyup_hookcheck: every "hook": "funchook" function must be detoured
