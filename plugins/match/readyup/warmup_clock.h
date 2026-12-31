@@ -16,6 +16,17 @@ inline std::optional<int> RoundTimeUntilRestart(double elapsed, int roundTime, i
   return static_cast<int>(std::ceil(elapsed)) + keepSeconds;
 }
 
+// The notice before the auto-start ("Going live in 30s"): milliseconds left, or -1 for none.
+// waitsForTeam: a team is short and its timer runs, so the platform will not start the match yet.
+inline long long AutoStartNoticeMs(long long startAtMs, long long nowMs, bool waitsForTeam) {
+  constexpr long long kNoticeMs = 30'000;
+  constexpr long long kLateMs = 2'000;  // the start is on its way: the notice stays until it is here
+  if (startAtMs <= 0 || waitsForTeam) return -1;
+  const long long left = startAtMs - nowMs;
+  if (left > kNoticeMs || left < -kLateMs) return -1;
+  return left > 0 ? left : 1;
+}
+
 class WarmupClock {
  public:
   // Past the start by this much: the platform waits for something (a short team's own timer), so

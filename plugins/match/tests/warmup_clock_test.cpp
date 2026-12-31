@@ -54,6 +54,15 @@ int main() {
     CHECK(!RoundTimeUntilRestart(40.0, 3600, 4));
     CHECK(!RoundTimeUntilRestart(NAN, 110, 4));
   }
+  {  // The notice: the last 30 seconds, and until the start arrives.
+    using readyup::AutoStartNoticeMs;
+    CHECK(AutoStartNoticeMs(0, kNow, false) == -1);
+    CHECK(AutoStartNoticeMs(kNow + 30'001, kNow, false) == -1);
+    CHECK(AutoStartNoticeMs(kNow + 30'000, kNow, false) == 30'000);
+    CHECK(AutoStartNoticeMs(kNow, kNow, false) == 1);
+    CHECK(AutoStartNoticeMs(kNow - 2'001, kNow, false) == -1);
+    CHECK(AutoStartNoticeMs(kNow + 10'000, kNow, true) == -1);  // a team is short: it waits
+  }
   {  // Game time not known.
     WarmupClock c;
     CHECK(!c.Next(true, kNow + 10'000, kNow, NAN, 3600));

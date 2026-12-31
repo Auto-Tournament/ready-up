@@ -2385,6 +2385,11 @@ void ModesFinishSeriesResetToIdle() {
   ResetToIdleAfterSeriesLocked(st);
 }
 
+bool KnifeForCurrentMap(const WebhookMatchContext& ctx) {
+  const auto ms = MatchStateGet();
+  return IsKnifeForMap(ctx, ms.map_number <= 0 ? 1 : ms.map_number);
+}
+
 bool StartKnifeRound() {
   auto ctxOpt = WebhookGetMatchContext();
   if (!ctxOpt) return false;

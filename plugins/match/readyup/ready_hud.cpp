@@ -23,6 +23,7 @@
 #include "readyup/webhook.h"
 #include "readyup/votes.h"
 #include "readyup/walkover.h"
+#include "readyup/warmup_clock.h"
 #include "readyup/welcome.h"
 
 #include <algorithm>
@@ -73,10 +74,16 @@ struct Board {
   bool tallied = false;  // ready/total set per team (match); else counted from entries (scrim)
   bool scrim = false;
   std::string noteKey;  // hud.note_* (empty when none)
+  long long autoStartMs = -1;   // the last 30 s before the auto-start (warmup_clock.h), else -1
+  bool autoStartKnife = false;  // it starts with the knife round
 };
 
 Clock::time_point g_lastRun{};
 std::atomic<bool> g_showing{false};
+
+static long long UnixMs() {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
 
 static std::string NameOf(uint64_t sid, const std::unordered_map<uint64_t, std::string>& names) {
   auto it = names.find(sid);
@@ -176,6 +183,11 @@ static Board BuildBoard(ReadyUpMode mode, const std::optional<WebhookMatchContex
       }
     }
   }
+  if (ctx && mode == ReadyUpMode::MatchWarmup && ctx->auto_start_at_ms > 0) {
+    const bool full = b.teamView && b.teams[0].st.allHere && b.teams[1].st.allHere;
+    b.autoStartMs = AutoStartNoticeMs(ctx->auto_start_at_ms, UnixMs(), !full && FullTeamSecondsLeft(*ctx) >= 0);
+    b.autoStartKnife = KnifeForCurrentMap(*ctx);
+  }
   std::sort(b.entries.begin(), b.entries.end(),
             [](const Entry& x, const Entry& y) { return x.name < y.name; });
   if (!b.tallied) {
@@ -199,14 +211,16 @@ static std::string L(const char* k, const std::string& v) { return std::string(k
 
 // Warmup: the card (left, above the chat) with Ready / Unready; the countdown in the centre.
 static std::string ReadySpec(const Board& b, uint64_t viewer, const std::string& name, bool welcome, const std::string& lang) {
-  const long long ms = b.scrim ? ScrimCountdownMsLeft() : -1;
+  const long long scrimMs = b.scrim ? ScrimCountdownMsLeft() : -1;
+  const bool autoStart = scrimMs < 0 && b.autoStartMs >= 0;  // the match starts, ready or not
+  const long long ms = autoStart ? b.autoStartMs : scrimMs;
   if (ms >= 0) {
-    const bool knife = settings::Bool("knife_enabled_default");
+    const bool knife = autoStart ? b.autoStartKnife : settings::Bool("knife_enabled_default");
     // Whole seconds, then tenths for the last 5 (Sivert, 2026-12-11): "5.0" down to "0.1", written
     // the viewer's way ("4,9" in German). The HUD writes only changes, so that is 10 a second.
     const std::string secs = ms <= 5000 ? i18n::Tenths(static_cast<int>((ms + 99) / 100), lang)
                                         : N(static_cast<int>((ms + 999) / 1000));
-    return L("id", "countdown") + L("color", "live") + L("kind", T(lang, "spec.everyone_ready")) +
+    return L("id", "countdown") + L("color", "live") + L("kind", T(lang, autoStart ? "spec.kind_warmup" : "spec.everyone_ready")) +
            L("title", T(lang, knife ? "spec.knife_in" : "spec.live_in", {{"seconds", secs}}));
   }
   const Entry* me = nullptr;

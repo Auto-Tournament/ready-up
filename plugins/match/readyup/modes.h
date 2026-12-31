@@ -122,6 +122,8 @@ enum class KnifePhase { None = 0, Starting, Running, Picking };
 
 // Starts the knife round now (from match_warmup with a match context loaded).
 bool StartKnifeRound();
+// The current map plays a knife round for sides (and the knife feature works).
+bool KnifeForCurrentMap(const WebhookMatchContext& ctx);
 KnifePhase GetKnifePhase();
 // "starting" | "running" | "pick" | nullptr (no knife round in progress).
 const char* KnifePhaseString();
