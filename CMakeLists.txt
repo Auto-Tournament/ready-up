@@ -75,6 +75,7 @@ add_library(server_shim SHARED
   core/src/readyup/slot_registry.cpp
   libs/readyup/steamid.cpp
   core/src/readyup/entity.cpp
+  core/src/readyup/entity_log.cpp
   core/src/readyup/grenades.cpp
   core/src/readyup/practice_engine.cpp
   core/src/readyup/plugin_loader.cpp

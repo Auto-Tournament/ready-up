@@ -2,6 +2,7 @@
 
 #include "readyup/config.h"
 #include "readyup/engine_surface.h"
+#include "readyup/entity_log.h"
 #include "readyup/features.h"
 #include "readyup/logging.h"
 #include "readyup/schema.h"
@@ -290,6 +291,7 @@ bool ChangeSubclass(void* entity, const char* subclass) {
   ResolveEngine();
   if (!g_changeSubclass.addr || !entity || !subclass || !*subclass) return false;
   using Fn = void (*)(void*, const char*);
+  entity_log::Call("subclass", entity, subclass);
   reinterpret_cast<Fn>(g_changeSubclass.addr)(entity, subclass);
   return true;
 }
@@ -323,6 +325,7 @@ bool RemoveEntity(void* entity) {
   if (static_cast<int>(h & kIndexMask) <= 64) return false;  // world, player controllers
   // Signature: 48 89 FE (mov rsi, rdi) | 48 85 FF (test rdi, rdi): one argument, the entity.
   using Fn = void (*)(void*);
+  entity_log::Call("remove", entity);
   reinterpret_cast<Fn>(g_utilRemove.addr)(entity);
   return true;
 }
@@ -342,6 +345,7 @@ bool FireInput(void* entity, const char* input) {
   // no value (FIELD_VOID). The sixth argument is not read; 0 is passed. The size is generous.
   alignas(16) unsigned char value[64] = {};
   using Fn = int (*)(void*, const char*, void*, void*, const void*, int);
+  entity_log::Call("input", entity, input);
   reinterpret_cast<Fn>(g_acceptInput.addr)(entity, input, nullptr, nullptr, value, 0);
   return true;
 }
@@ -350,6 +354,7 @@ bool SetModel(void* entity, const char* model) {
   ResolveEngine();
   if (!g_setModel.addr || !entity || !model || !*model) return false;
   using Fn = void (*)(void*, const char*);
+  entity_log::Call("model", entity, model);
   reinterpret_cast<Fn>(g_setModel.addr)(entity, model);
   return true;
 }
@@ -395,6 +400,7 @@ bool MarkEntityFullyChanged(void* entity) {
   // implementation reads nothing else from the data). Zeroed and oversized on purpose.
   alignas(16) unsigned char data[0x80] = {};
   using Fn = void (*)(void*, void*);
+  entity_log::Call("mark", entity);
   reinterpret_cast<Fn>(vt[g_vtStateChanged])(entity, data);
   return true;
 }

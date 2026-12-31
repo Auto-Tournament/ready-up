@@ -1,6 +1,7 @@
 #include "readyup/game_frame_hook.h"
 
 #include "readyup/entity.h"
+#include "readyup/entity_log.h"
 
 #include "readyup/config.h"
 #include "readyup/engine_surface.h"
@@ -54,6 +55,7 @@ static bool PatchVtable(void** vtable, int index, void* replacement, void** outO
 
 static void Hook_GameFrame(void* thisptr, bool simulating, bool bFirstTick, bool bLastTick) {
   if (g_orig) g_orig(thisptr, simulating, bFirstTick, bLastTick);
+  readyup::entity_log::Scan("engine");
 
   // Our logic is best-effort. Every feature below gates itself on its engine-surface
   // dependencies (features.cpp; one log line when one is disabled).
@@ -104,6 +106,7 @@ static void Hook_GameFrame(void* thisptr, bool simulating, bool bFirstTick, bool
   // Local status endpoint: rebuild the snapshot (at most every 250 ms) and hand it to the
   // HTTP thread with a pointer swap (status_feed.h). Last, so it sees this frame's state.
   readyup::status_feed::FrameTick(/*simulating=*/true);
+  readyup::entity_log::Scan("readyup");
 }
 
 }  // namespace
