@@ -143,6 +143,9 @@ class Client {
 
   // Drop the current connection (if any) and connect again now, without backoff.
   void RequestReconnect();
+  // A plugin added a capability after this session's hello went out: the platform does not know
+  // it, and sends the server nothing that needs it (skins), until the next hello.
+  bool HelloOutdated() const;
   // Enroll now with a code (RUE-...) or key (rfk_...); `url` empty keeps the configured one.
   // insecure: `ru fleet enroll ... --insecure`; allows plain http/ws and is kept in credentials.json.
   void RequestEnroll(const std::string& url, const std::string& secret, bool insecure = false);
@@ -230,6 +233,7 @@ class Client {
   ClientStatus status_;
   Credentials creds_;
   HelloInfo hello_;
+  std::vector<std::string> helloCaps_;  // the capabilities the last hello carried
   std::deque<Out> outbox_;
   std::deque<Out> bulk_;  // SendBulk
   size_t bulkBytes_ = 0;

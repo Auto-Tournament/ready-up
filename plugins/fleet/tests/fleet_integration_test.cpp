@@ -500,6 +500,32 @@ TEST(TestGameThreadStall) {
   p.Stop();
 }
 
+// A plugin that registers after the link is up: the next hello carries its capability.
+TEST(TestLateCapability) {
+  mock::Platform p;
+  CHECK(p.Start());
+  ClientConfig cfg = BaseConfig(p, TempDir());
+  cfg.enrollCode = "RUE-AAAA-BBBB-CCCC";
+  Client c(cfg);
+  HelloInfo h = Hello();
+  c.SetHelloInfo(h);
+  std::string err;
+  CHECK(c.Start(&err));
+  CHECK(WaitState(c, LinkState::Online, 5000));
+  CHECK(!c.HelloOutdated());
+  h.capabilities.push_back("skins.v1");
+  c.SetHelloInfo(h);
+  CHECK(c.HelloOutdated());
+  c.RequestReconnect();
+  CHECK(p.WaitFor([&] { return p.MessagesOfType("hello").size() == 2; }, 3000));
+  CHECK(WaitState(c, LinkState::Online, 3000));
+  CHECK(!c.HelloOutdated());
+  const auto hello = p.MessagesOfType("hello").at(1);
+  CHECK_EQ(hello.payload()->Get("capabilities")->a.at(1).AsStr(), std::string("skins.v1"));
+  c.Stop();
+  p.Stop();
+}
+
 // 4401 -> rejected; a refused one-time code stops retrying; a bad token never connects.
 TEST(TestRejections) {
   {
@@ -759,6 +785,7 @@ int main() {
   RUN(TestOfflineSpoolThenConnect);
   RUN(TestHeartbeatTimeout);
   RUN(TestGameThreadStall);
+  RUN(TestLateCapability);
   RUN(TestRejections);
   RUN(TestTokenRotation);
   RUN(TestBulkLanePriority);
