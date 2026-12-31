@@ -66,7 +66,9 @@ typedef struct ru_hud_v1 {
   int (*menu)(int slot, const char* owner, const char* spec, ru_hud_click_fn on_click, void* user);
   /* v1.2: what `.menu` opens. `.menu` (registered by hud.so) asks every provider, highest
    * `priority` first, whether its menu fits this player now (`active`) and opens the first that
-   * does (`open`). Priorities in use: match 0, mapvote 10, movement 20, practice 30. Registering an
+   * does (`open`). Typed again it closes the open menu: one from `menu` that has a close button gets
+   * the click "#close" first; one drawn with `screen` is the provider's to close in `open`.
+   * Priorities in use: match 0, mapvote 10, movement 20, practice 30. Registering an
    * owner again replaces it; active or open NULL unregisters it and closes its menus (call that on
    * unload). 1 = done. */
   int (*register_menu)(const char* owner, int priority, ru_hud_menu_active_fn active, ru_hud_menu_open_fn open, void* user);

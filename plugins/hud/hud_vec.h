@@ -69,10 +69,10 @@ class StringTable {
   int known_ = 0;
 };
 
-// The same for one list of (panel, name) entries, plus which of them are off and since when: an entry
-// that has been off for a while is given to the next new key, so the list stops growing at what was
-// ever on at the same time. DropTail takes the ones at the end off again. Nothing is ever moved: clients
-// only see an entry change, or the list get shorter.
+// The same for one list of (panel, name) entries, plus which of them may go and since when: DropTail
+// takes the ones at the end off again. Nothing is ever moved, and an entry keeps its key: a client
+// takes a changed entry field by field, so the "off" of a closed menu given to another panel's class
+// turned that menu on again (a menu stuck on screen, 2026-12-31). Only a full list hands one out.
 struct EntryLayout {
   size_t stride;
   int offA, offB;  // the two uint16 that make the key
@@ -83,8 +83,8 @@ class EntryTable {
   static constexpr double kReuseAfter = 5.0;  // long enough for every client to have seen it off
   // The entry of (a, b), or nullptr.
   uint8_t* Find(const RawVec* v, int a, int b);
-  // A new entry for (a, b): one that is off since kReuseAfter (*reused = true; its other fields are
-  // still the old ones), else one appended (zeroed) unless `mayGrow` is false. nullptr: none.
+  // A new entry for (a, b): one appended (zeroed), or when `mayGrow` is false one that is off since
+  // kReuseAfter (*reused = true; its other fields are still the old ones). nullptr: none.
   uint8_t* Add(RawVec* v, int a, int b, double now, bool mayGrow, const Allocator& al, bool* reused, std::string* why);
   void SetOff(const RawVec* v, const uint8_t* el, double now);  // may be reused later
   void SetOn(const RawVec* v, const uint8_t* el);
@@ -103,6 +103,11 @@ class EntryTable {
   std::deque<std::pair<int, double>> off_;      // (index, since), oldest first; stale when offSince_ differs
   int known_ = 0;
 };
+
+// Whether the entry of (panel, name) may be removed once it is off: the inventory's parts, which are
+// many (120 tiles) and unseen while it is closed. Not its own `on`, nor anything of another panel:
+// those stay, off, for as long as the layout lives.
+bool MayGo(const std::string& panel, const std::string& name);
 
 // Hex dump of n bytes, 16 per line (for `ru hudkit info`).
 std::string HexDump(const void* p, size_t n);

@@ -61,6 +61,7 @@ readyup::i18n::Catalog g_text;  // player-facing text (plugins/hud/locales)
 
 const ru_api* g_api = nullptr;
 constexpr const char* kClass = "custom_hud_layout";
+const char* kUiLayout = "panorama/layout/custom_game/at_ui.xml";
 constexpr uint32_t kNoHandle = 0xFFFFFFFFu;
 
 // ---- engine access ---------------------------------------------------------------------------
@@ -287,9 +288,10 @@ void* StateOf(void* e, int slot, std::string* why) {
 // So only what is on goes to the entity:
 //  - off / "" for something the entity has no entry for is nothing (what a layout starts as);
 //    `Pinned` has the exceptions, and a text's "" is there once for everyone (BlankForAll);
-//  - an entry that has been off for a few seconds is given to the next new key (EntryTable);
-//  - entries at the end of a list that are off that long are removed (DropUnused): CS2 packs the
-//    entity on every tick, changed or not, so a closed inventory would cost time until the round ends;
+//  - an entry that was on once stays, off, with its key (EntryTable: a client mixes up a changed one);
+//  - except the inventory's (MayGo): the ones at the end of a list that are off for a few seconds are
+//    removed (DropUnused). CS2 packs the entity on every tick, changed or not, so a closed inventory
+//    would cost time until the map ends;
 //  - past kMaxLayoutBytes nothing is added any more: a tile missing, never a dead server.
 
 enum class Wrote { Failed, Same, Changed };
@@ -394,7 +396,7 @@ Wrote WriteText(Layout& l, void* e, void* st, int slot, const Key& k, const std:
     l.bytes = l.bytes + value.size() - std::min(had, l.bytes);
   }
   EntryTable& t = EntriesOf(l, v, true);
-  if (may) t.SetOff(v, el, g_now);
+  if (may && MayGo(k.first, k.second)) t.SetOff(v, el, g_now);
   else t.SetOn(v, el);
   return same ? Wrote::Same : Wrote::Changed;
 }
@@ -416,9 +418,24 @@ Wrote WriteClass(Layout& l, void* e, void* st, int slot, const Key& k, bool on, 
   const bool same = !fresh && *status == (on ? 1 : 0);
   *status = on ? 1 : 0;
   EntryTable& t = EntriesOf(l, v, false);
-  if (may) t.SetOff(v, el, g_now);
+  if (may && MayGo(k.first, k.second)) t.SetOff(v, el, g_now);
   else t.SetOn(v, el);
   return same ? Wrote::Same : Wrote::Changed;
+}
+
+// An entry for a class that is still off, so it comes before what is written next. The inventory's
+// `on` stays for good; behind the tiles it would keep them from being removed.
+void ReserveClass(int slot, const char* panel, const char* cls) {
+  for (Layout& l : g_layouts) {
+    if (l.path != kUiLayout) continue;
+    void* e = EntityOf(l);
+    void* st = e ? StateOf(e, slot, nullptr) : nullptr;
+    RawVec* v = st ? VecAtOff(st, g_eng.o.stClasses) : nullptr;
+    const Key k{panel, cls};
+    if (!v || !VecLooksValid(v, nullptr) || EntryAt(l, e, v, k, false)) return;
+    if (EntryFor(l, e, v, k, false, nullptr, nullptr)) l.changed = true;  // zeroed: off
+    return;
+  }
 }
 
 // Writes everything wanted for `slot` (or every slot) onto the entity. The entity is sent again only
@@ -778,7 +795,6 @@ int IfSetCapture(int hud, int slot, int on) {
 // live here and nowhere else: mouse=on captures at once, mouse=b only while the buy menu is open
 // (B), chips=1 never; a click, a new id, a hide or a disconnect gives the cursor back.
 
-const char* kUiLayout = "panorama/layout/custom_game/at_ui.xml";
 constexpr double kLeaveSeconds = 0.3;
 
 struct ScreenSlot {
@@ -922,6 +938,7 @@ void DrawScreen(int slot, ScreenSlot& ss) {
     IfSetClass(h, slot, p.c_str(), "leaving", 0);
     for (const auto& c : ExitClasses()) IfSetClass(h, slot, p.c_str(), c.c_str(), 0);
   }
+  if (p == "ui_inv") ReserveClass(slot, "ui_inv", "on");
   for (const Write& w : RenderScreen(ss.cur, p)) {
     if (w.isText) IfSetText(h, slot, w.panel.c_str(), w.name.c_str(), w.value.c_str());
     else IfSetClass(h, slot, w.panel.c_str(), w.name.c_str(), w.on ? 1 : 0);
@@ -2194,6 +2211,17 @@ int IfMenu(int slot, const char* ownerIn, const char* specIn, ru_hud_click_fn on
   return 1;
 }
 
+// Closes the menu on top, from whichever page it is on. False when there is none (a banner without a
+// close button is no menu).
+bool CloseTopMenu(int slot) {
+  if (!HasMenu(slot)) return false;
+  const MenuEntry top = g_menus[slot].back();
+  if (!top.onClick || top.spec.find("\nclose=") == std::string::npos) return false;
+  top.onClick(top.user, slot, "#close");              // the plugin forgets its page
+  IfMenu(slot, top.owner.c_str(), "", nullptr, nullptr);  // and it goes, whatever that did
+  return true;
+}
+
 // `.menu` opens the menu that fits the server right now: the highest-priority provider that says
 // it is active (practice over movement over map vote over the match).
 struct MenuProvider {
@@ -2554,6 +2582,7 @@ void OnMenuChat(void*, const ru_command_ctx* ctx) {
     g_api->chat_to_slot(g_api->self, ctx->slot, g_text.Tr(readyup::i18n::LanguageOf(g_api, ctx->slot), "menu.chat_help").c_str());
     return;
   }
+  if (CloseTopMenu(ctx->slot)) return;  // typed again: closes it
   for (const auto& p : g_providers) {
     if (p.active(p.user, ctx->slot)) {
       p.open(p.user, ctx->slot, ctx->steamid64);
