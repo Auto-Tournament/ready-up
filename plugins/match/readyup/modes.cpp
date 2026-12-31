@@ -38,6 +38,7 @@
 #include "readyup/simulation.h"
 #include "readyup/team_lock.h"
 #include "readyup/status_snapshot.h"
+#include "readyup/warmup_clock.h"
 #include "readyup/warmup_spawn.h"
 #include "readyup/weapon_cleanup.h"
 #include "readyup/webhook.h"
@@ -2951,6 +2952,14 @@ void Tick() {
 
   bool suppressRoundEnd =
       (!st.cfgExecEnabled) && ((st.mode == ReadyUpMode::Practice) || (st.mode == ReadyUpMode::MatchWarmup));
+  static double s_lastMatchWarmupAt = 0;
+  if (st.mode == ReadyUpMode::MatchWarmup) {
+    s_lastMatchWarmupAt = host::NowSeconds();
+  } else if (st.mode == ReadyUpMode::MatchKnife || st.mode == ReadyUpMode::MatchLive) {
+    if (HoldRoundEndAfterWarmup(host::NowSeconds(), s_lastMatchWarmupAt, g_lastRoundStartAt)) suppressRoundEnd = true;
+  } else {
+    s_lastMatchWarmupAt = 0;
+  }
   const bool practiceMode = st.mode == ReadyUpMode::Practice;
   if (DebugEnabled()) {
     const int cur = suppressRoundEnd ? 1 : 0;

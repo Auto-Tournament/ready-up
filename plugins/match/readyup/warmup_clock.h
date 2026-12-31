@@ -8,6 +8,13 @@
 
 namespace readyup {
 
+// Warmup is over (seconds, one clock): no round may end until the go-live restart has started the new
+// one. With the clock at 0:00 CS2 would otherwise end the old round first, as won by the CTs on time.
+inline bool HoldRoundEndAfterWarmup(double now, double lastWarmupAt, double lastRoundStartAt) {
+  constexpr double kRestartSeconds = 3.0;  // mp_restartgame 1 takes 1 to 2; never hold for longer
+  return lastWarmupAt > 0 && now - lastWarmupAt < kRestartSeconds && lastRoundStartAt <= lastWarmupAt;
+}
+
 class WarmupClock {
  public:
   // Past the start by this much: the platform waits for something (a short team's own timer), so

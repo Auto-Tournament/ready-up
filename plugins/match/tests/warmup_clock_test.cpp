@@ -46,6 +46,14 @@ int main() {
     CHECK(!c.Next(false, kNow + 10'000, kNow + 5'000, 1, 115));
     CHECK(!c.Next(true, 0, kNow + 6'000, 2, 115));
   }
+  {  // Going live at 0:00: the old round cannot end; the new one can.
+    using readyup::HoldRoundEndAfterWarmup;
+    CHECK(HoldRoundEndAfterWarmup(100.1, 100, 40));
+    CHECK(HoldRoundEndAfterWarmup(101.4, 100, 40));
+    CHECK(!HoldRoundEndAfterWarmup(101.5, 100, 101.45));  // the restart's round started
+    CHECK(!HoldRoundEndAfterWarmup(103.0, 100, 40));      // no restart came
+    CHECK(!HoldRoundEndAfterWarmup(5, 0, 0));             // no warmup before it
+  }
   {  // Game time not known.
     WarmupClock c;
     CHECK(!c.Next(true, kNow + 10'000, kNow, NAN, 3600));
