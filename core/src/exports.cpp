@@ -19,6 +19,7 @@
 #include "readyup/host_say_hook.h"
 #include "readyup/sigtest.h"
 #include "readyup/status_feed.h"
+#include "readyup/transmit_guard.h"
 
 #include <dlfcn.h>
 
@@ -215,6 +216,8 @@ __attribute__((constructor)) static void readyup_ctor() {
 
   // Proactively hook server GameFrame so we can tick on server thread.
   readyup::InstallGameFrameHookAuto();
+  // A player's own weapons are always sent to them (a weapon that blinks out crashes their game).
+  readyup::InstallTransmitGuard();
 
   readyup::InstallHostSayHook();
 
