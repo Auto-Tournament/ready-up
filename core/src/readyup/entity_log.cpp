@@ -140,4 +140,22 @@ void Call(const char* what, void* entity, const char* value) {
   Flush();
 }
 
+void Stale(int slot, const uint32_t* sent, const uint32_t* listed) {
+  bool wrote = false;
+  for (int i = 0; i < 16384; ++i) {
+    if (!(sent[i >> 5] & ~listed[i >> 5])) {
+      i |= 31;
+      continue;
+    }
+    if (!((sent[i >> 5] & ~listed[i >> 5]) >> (i & 31) & 1u)) continue;
+    void* ent = entity::EntityByIndex(i);
+    const char* name = ent ? entity::EntityDesignerName(ent) : nullptr;
+    char buf[160];
+    std::snprintf(buf, sizeof buf, "stale slot %d %d %s", slot, i, name ? name : "(gone)");
+    Line(buf);
+    wrote = true;
+  }
+  if (wrote) Flush();
+}
+
 }  // namespace readyup::entity_log

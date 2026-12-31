@@ -1,6 +1,7 @@
 #include "readyup/transmit_guard.h"
 
 #include "readyup/engine_surface.h"
+#include "readyup/entity_log.h"
 #include "readyup/logging.h"
 #include "readyup/real_server.h"
 #include "readyup/transmit_bits.h"
@@ -36,6 +37,7 @@ void Hook_CheckTransmit(void* self, Info** infos, int count, uint32_t* all, uint
   for (int i = 0; i < entities; ++i) transmit::Set(listed, indices[i]);
   int dropped = 0;
   for (int i = 0; i < count; ++i) {
+    if (infos[i] && infos[i]->sent) entity_log::Stale(*reinterpret_cast<int*>(reinterpret_cast<char*>(infos[i]) + 0x240), infos[i]->sent, listed);
     if (infos[i] && infos[i]->sent) dropped += transmit::KeepListed(infos[i]->sent, listed);
   }
   if (all) transmit::KeepListed(all, listed);
