@@ -22,6 +22,7 @@
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <mutex>
 #include <set>
 #include <string>
@@ -211,19 +212,24 @@ void CountSides(int* ct, int* t) {
 }
 
 std::mutex g_leftMu;
-std::set<uint64_t> g_left;  // rostered players who left a live map, for the "back" line
+std::set<uint64_t> g_left;  // rostered players who left a knife round or a live map, for the "back" line
+// Who left during the knife round or the side pick, with their name: paused for in the first live
+// round's freeze time when they are not back on a side by then (KnifeLeaversTick).
+std::map<uint64_t, std::string> g_leftInKnife;
 
-// Every player a disconnect pause waits for is connected and on T or CT.
-bool WaitedForAreBack() {
-  if (g_waitFor.empty()) return true;
+// How many of these players are connected and on T or CT.
+size_t CountOnASide(const std::set<uint64_t>& ids) {
   size_t back = 0;
   for (const auto& h : ListHumans()) {
-    if (!g_waitFor.count(h.steamid64)) continue;
+    if (!ids.count(h.steamid64)) continue;
     const int team = h.slot >= 0 ? EngineTeamForSlot(h.slot).value_or(h.team) : h.team;
     if (team == 2 || team == 3) ++back;
   }
-  return back >= g_waitFor.size();
+  return back;
 }
+
+// Every player a disconnect pause waits for is back.
+bool WaitedForAreBack() { return g_waitFor.empty() || CountOnASide(g_waitFor) >= g_waitFor.size(); }
 
 // CS2 counts only people, so a seat a bot fills keeps this pause on for good (bot fill, restore).
 // Lifts it for the rest of the map when bots sit on the short side `side` (2 T, 3 CT).
@@ -266,6 +272,57 @@ bool MaybeMarkAuto5v5Pause() {
 constexpr double kGoLiveWindowDelay = 1.0, kGoLiveWindowSeconds = 10.0;
 
 bool Playing(ReadyUpMode m) { return m == ReadyUpMode::MatchKnife || m == ReadyUpMode::MatchLive; }
+
+// Pauses the match until this rostered player is back (or the wait is over). One more player gone
+// joins the wait. Game thread.
+void PauseForLeaver(const WebhookMatchContext& ctx, uint64_t steamid64, const std::string& who, WebhookTeam team) {
+  // Bot fill and simulated matches put a bot in the seat instead.
+  if (ctx.bot_fill || ctx.simulation || SimulationActive()) return;
+  const int maxSeconds = EffectiveRules().disconnect_pause_max_seconds;
+  const PauseSnapshot ps = PauseStateGet();
+  if (ps.paused) {
+    if (ps.type == "auto_5v5" && !g_waitFor.empty()) g_waitFor.insert(steamid64);
+    return;
+  }
+  if (!EnqueueServerCommand("mp_pause_match")) return;
+  g_waitFor = {steamid64};
+  PauseStateOnPaused("auto_5v5", "server", team);
+  WebhookEmitMatchPaused(MatchStateGet().map_number, WebhookPlayer{0, "server", team}, /*is_tactical=*/false,
+                         /*is_admin=*/false, /*pause_time=*/maxSeconds);
+  Print("pause: %s (%llu) left: paused (%s) until they are back, at most %ds\n", who.c_str(),
+        static_cast<unsigned long long>(steamid64), g_inFreeze.load() ? "now" : "from the next freeze time", maxSeconds);
+}
+
+// Someone left during the knife round or the side pick: the match went live without them. It is held
+// in the first live round's freeze time, once the go-live's own restart (a second) has happened.
+void KnifeLeaversTick(double now) {
+  static double liveAt = 0;  // 0: not live
+  const ReadyUpMode mode = GetMode();
+  if (!Playing(mode)) {
+    liveAt = 0;
+    std::lock_guard<std::mutex> lk(g_leftMu);
+    g_leftInKnife.clear();
+    return;
+  }
+  if (mode != ReadyUpMode::MatchLive) {
+    liveAt = 0;
+    return;
+  }
+  if (liveAt == 0) liveAt = now;
+  if (now - liveAt < 2.0 || !g_inFreeze.load()) return;
+  std::map<uint64_t, std::string> left;
+  {
+    std::lock_guard<std::mutex> lk(g_leftMu);
+    left.swap(g_leftInKnife);
+  }
+  if (left.empty()) return;
+  const auto ctx = WebhookGetMatchContext();
+  if (!ctx) return;
+  for (const auto& [id, who] : left) {
+    const auto it = ctx->roster_team.find(id);
+    if (it != ctx->roster_team.end() && !CountOnASide({id})) PauseForLeaver(*ctx, id, who, it->second);
+  }
+}
 
 // An engine pause Ready Up did not start (match_rules.h DecideEnginePause): the map-load
 // auto_5v5 pause cleared at go-live, else recorded so the platform shows it and `.up` works.
@@ -658,6 +715,7 @@ void MatchFeaturesTick() {
     if (MaybeMarkAuto5v5Pause()) g_auto5v5Pending = false;
   }
   EnginePauseTick(now);
+  KnifeLeaversTick(now);
   const PauseSnapshot ps = PauseStateGet();
   const auto ctx = WebhookGetMatchContext();
   const MatchRules rules = EffectiveRules();
@@ -799,36 +857,23 @@ void MatchFeaturesAdminUnpausing() {
 
 void MatchFeaturesOnPlayerLeft(uint64_t steamid64, const std::string& name) {
   const auto ctx = WebhookGetMatchContext();
-  if (!ctx || !steamid64 || !LiveMap() || ctx->slug == "scrim") return;
+  const bool knife = GetMode() == ReadyUpMode::MatchKnife;
+  if (!ctx || !steamid64 || (!LiveMap() && !knife) || ctx->slug == "scrim") return;
   const auto it = ctx->roster_team.find(steamid64);
   if (it == ctx->roster_team.end()) return;
+  const std::string who = name.empty() ? "A player" : name;
   {
     std::lock_guard<std::mutex> lk(g_leftMu);
     if (!g_left.insert(steamid64).second) return;
+    if (knife) g_leftInKnife[steamid64] = who;
   }
-  const std::string who = name.empty() ? "A player" : name;
   // Ready Up pauses for every ruleset and team size (CS2's sv_matchpause_auto_5v5 counts to 5 and
   // looks only at round starts, so a player who crashed in freeze time left their team a man down
   // for the round; Sivert, 2026-12-03). In freeze time it holds at once, mid-round from the next
-  // freeze time. Bot fill and simulated matches put a bot in the seat instead.
+  // freeze time, and in the knife round from the first live one.
   const bool pauses = !ctx->bot_fill && !ctx->simulation && !SimulationActive();
   const MatchRules rules = EffectiveRules();
-  if (pauses) {
-    const PauseSnapshot ps = PauseStateGet();
-    if (!ps.paused) {
-      if (EnqueueServerCommand("mp_pause_match")) {
-        g_waitFor = {steamid64};
-        PauseStateOnPaused("auto_5v5", "server", it->second);
-        WebhookEmitMatchPaused(MatchStateGet().map_number, WebhookPlayer{0, "server", it->second},
-                               /*is_tactical=*/false, /*is_admin=*/false, /*pause_time=*/rules.disconnect_pause_max_seconds);
-        Print("pause: %s (%llu) left a live map: paused (%s) until they are back, at most %ds\n", who.c_str(),
-              static_cast<unsigned long long>(steamid64), g_inFreeze.load() ? "now" : "from the next freeze time",
-              rules.disconnect_pause_max_seconds);
-      }
-    } else if (ps.type == "auto_5v5" && !g_waitFor.empty()) {
-      g_waitFor.insert(steamid64);  // a second player gone: wait for them too
-    }
-  }
+  if (pauses && !knife) PauseForLeaver(*ctx, steamid64, who, it->second);
   const text::Msg m = PlayerLeftChatLine(who, TeamName(*ctx, it->second), pauses, rules.disconnect_pause_max_seconds);
   text::ChatAll(m.key, m.args);
 }
@@ -838,7 +883,7 @@ void MatchFeaturesOnPlayerBack(uint64_t steamid64, const std::string& name) {
     std::lock_guard<std::mutex> lk(g_leftMu);
     if (!g_left.erase(steamid64)) return;
   }
-  if (!LiveMap()) return;
+  if (!Playing(GetMode())) return;
   text::ChatAll(name.empty() ? "player.someone_back" : "player.back", {{"name", name}});
 }
 
