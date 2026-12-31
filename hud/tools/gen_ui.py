@@ -146,7 +146,7 @@ def block_inv():
         + panel(f"{p}_dcd", "ui-dcd", panel(f"{p}_dcdfill", "ui-dcdfill"))
         + label(f"{p}_dlabel", "ui-dhint ui-dlabel") + label(f"{p}_dhint", "ui-dhint")))
     drawer = panel(cls="ui-drawer", children=dcol + close, hit=True)
-    return panel(p, "ui-panel ui-inv", panel(cls="ui-invrow", children=side + main + drawer), hit=True)
+    return panel(p, "ui-panel ui-inv", panel(cls="ui-back") + panel(cls="ui-invrow", children=side + main + drawer), hit=True)
 
 
 def block_invd():
