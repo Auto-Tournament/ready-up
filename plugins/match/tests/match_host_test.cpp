@@ -865,6 +865,48 @@ int main(int argc, char** argv) {
     Check(!Logged("match is already paused") && Sent("mp_pause_match"), "pause: the next match starts unpaused");
     rp::TryDispatchRu(true, 0, "Console", "ru match end");
     rp::Frame(true);
+
+    // A restore asked for mid-round waits for the next round start. It belongs to its match too.
+    std::puts("-- a waiting round restore does not outlive its match");
+    const auto event = [](const char* name) {
+      int ev = 0;
+      rp::DispatchGameEvent(name, &ev);
+      rp::Frame(true);
+    };
+    const auto askRestore = [&] {
+      const std::string file = "readyup_backup_" + std::to_string(id) + "_map1_round00.txt";
+      std::ofstream(csgo + "/readyup/" + file) << "backup";
+      rp::TryDispatchRu(true, 0, "Console", "ru match start force");
+      rp::Frame(true);
+      event("round_start");
+      event("round_freeze_end");
+      ClearLog();
+      ClearCmds();
+      rp::TryDispatchRu(true, 0, "Console", "ru match restore 1");
+      rp::Frame(true);
+      Check(Logged("waits for this round to end") && CountPrefix("mp_backup_restore_load_file") == 0,
+            "restore: asked mid-round, it waits");
+      return file;
+    };
+    Check(loadMatch(++id), "restore: match loaded");
+    const std::string own = askRestore();
+    event("round_end");
+    event("round_start");
+    Check(Sent("mp_backup_restore_load_file " + own), "restore: runs at its match's next round start");
+    rp::TryDispatchRu(true, 0, "Console", "ru match end");
+    rp::Frame(true);
+    Check(loadMatch(++id), "restore: second match loaded");
+    (void)askRestore();
+    rp::TryDispatchRu(true, 0, "Console", "ru match end");
+    rp::Frame(true);
+    Check(loadMatch(++id), "restore: the next match loaded");
+    rp::TryDispatchRu(true, 0, "Console", "ru match start force");
+    rp::Frame(true);
+    event("round_end");
+    event("round_start");
+    Check(CountPrefix("mp_backup_restore_load_file") == 0, "restore: the old match's round is not loaded into the next match");
+    rp::TryDispatchRu(true, 0, "Console", "ru match end");
+    rp::Frame(true);
     rp::TryDispatchRu(true, 0, "Console", "ru mode idle");
     rp::Frame(true);
   }

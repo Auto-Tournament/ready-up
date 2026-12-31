@@ -763,12 +763,21 @@ class Test:
                   f"round events before match_restored: {early}")
         # Everyone readied up to get here: the resume goes live by itself 3 s after the restore.
         up = self.wait_frame("event.pause", mr_i, lambda f: f["payload"]["data"]["action"] == "unpaused", timeout=15)
+        umark = len(self.lines)
         nxt = self.wait_frame("event.round_start", mr_i, timeout=30)
         self.step("resume unpauses by itself -> next round is the backup's",
                   bool(up) and bool(nxt) and nxt["payload"]["data"]["round"] == rnd and nxt["payload"]["map_number"] == 2,
                   f"unpaused by {up and up['payload']['data'].get('by')}; next round_start "
                   f"{nxt and nxt['payload']['data']['round']} map {nxt and nxt['payload']['map_number']} "
                   f"(want round {rnd} map 2)")
+        # A restore asked mid-round waits for the next round start; the match goes away just before it.
+        self.wait_line('World triggered "Round_Start"', umark, 10)  # logged when freeze time ends
+        time.sleep(2.0)
+        wmark = len(self.lines)
+        self.cmd("restore_round", {"map_number": 2, "round": rnd, "backup": backup})
+        waits = self.wait_line("waits for this round to end", wmark, 10)
+        self.step("restore asked mid-round waits", bool(waits), waits or "no `waits for this round to end` line")
+        ended = self.wait_line('World triggered "Round_End"', wmark, a.round_timeout)
         res = self.cmd("end_match", {"reason": "livetest-resume"})
         self.step("cmd end_match after the resume", self.result_ok(res), self.err_code(res) or "ok")
         since = len(self.frames)
@@ -776,6 +785,10 @@ class Test:
                              self.epoch)
         res = self.wait_frame("cmd.result", since, lambda f: f.get("ref") == uid)
         self.step("match.unassign after the resume", self.result_ok(res), self.err_code(res) or "ok")
+        ran = self.wait_line("Loaded server checkpoint", wmark, 25)
+        started = self.wait_line('World triggered "Round_Start"', wmark, 1)
+        self.step("the waiting restore ended with its match", bool(waits and ended and started) and not ran,
+                  ran or ("nothing loaded" if ended and started else "no round end and start seen"))
 
     # ---- checks over everything received -----------------------------------------------------
     def verify_stream(self) -> None:
