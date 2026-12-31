@@ -244,7 +244,7 @@ std::string VoteSpec(int slot, uint64_t steamid64, int csTeam, const std::string
 
 // hud.so owns `.menu` and asks each plugin whose menu fits (ru_hud_v1 register_menu). Ours fits
 // whenever this plugin runs the server (not practice, not an external flow); between rounds it opens
-// the admin menu for admins, the help menu for everyone else.
+// the admin menu for admins, the help menu for everyone else. While ours is open it closes it.
 const ru_hud_v1* g_menuHud = nullptr;
 
 int MenuActive(void*, int) {
@@ -253,6 +253,7 @@ int MenuActive(void*, int) {
 }
 
 void MenuOpen(void*, int slot, uint64_t steamid64) {
+  if (g_menus.erase(slot)) return;  // `.menu` typed again closes it, whatever page it is on
   if (HudScreensOpenMenu(slot, steamid64, IsReadyUpAdmin(steamid64) ? "admin" : "help")) return;
   if (slot >= 0) text::ChatSlot(slot, "reply.menu_between_rounds");
 }

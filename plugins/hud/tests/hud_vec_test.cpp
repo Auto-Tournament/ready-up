@@ -144,52 +144,39 @@ void TestEntryTable() {
   for (int i = 0; i < 100; ++i) CHECK(add(i, 7, 0, true, &reused) && !reused);
   CHECK(v.size == 100 && at(42, 7) && at(42, 7)->panel == 42);
 
-  // Off, but not for long enough: a new entry.
+  // Off for however long: a new key gets a new entry, and the old one keeps its key and its place. A
+  // client takes a changed entry field by field, and turned the closed menu it had been on again.
   off(3, 7, 10);
   CHECK(add(200, 8, 12, true, &reused) && !reused && v.size == 101);
-  // Long enough: its place is taken, and the old key is gone.
-  CHECK(add(201, 8, 15, true, &reused) && reused && v.size == 101);
-  CHECK(at(3, 7) == nullptr && at(201, 8) && at(201, 8)->status == 1);
+  CHECK(add(201, 8, 1000, true, &reused) && !reused && v.size == 102);
+  CHECK(at(3, 7) && at(3, 7)->status == 0 && at(3, 7)->panel == 3);
 
-  // Off and on again: still in use, never handed out.
-  off(4, 7, 20);
-  at(4, 7)->status = 1;
-  t.SetOn(&v, t.Find(&v, 4, 7));
-  CHECK(add(202, 8, 100, true, &reused) && !reused && at(4, 7));
-  // Off, on, off: the time counts from the last off.
-  off(5, 7, 100);
+  // Full: only an entry that is off for long enough, else nothing.
+  off(4, 7, 1000);
+  t.SetOn(&v, t.Find(&v, 4, 7));  // on again: still in use, never handed out
+  off(5, 7, 1000);
   t.SetOn(&v, t.Find(&v, 5, 7));
-  off(5, 7, 104);
-  CHECK(add(203, 8, 106, true, &reused) && !reused && at(5, 7));
-  CHECK(add(204, 8, 109, true, &reused) && reused && !at(5, 7));
+  off(5, 7, 1004);  // the time counts from the last off
+  CHECK(add(300, 9, 1006, false, &reused) && reused && !at(3, 7) && at(300, 9)->status == 1);
+  CHECK(add(301, 9, 1006, false, &reused) == nullptr && at(5, 7));
+  CHECK(add(301, 9, 1009, false, &reused) && reused && !at(5, 7) && at(4, 7));
+  CHECK(v.size == 102);
 
-  // Full: only an entry that is free, else nothing.
-  CHECK(add(300, 9, 200, false, &reused) == nullptr);
-  off(6, 7, 200);
-  CHECK(add(300, 9, 205, false, &reused) && reused);
-
-  // Many menus in a row stay at the size of one.
+  // An inventory closed: its entries go once they have been off for long enough, the rest stays.
   const int before = v.size;
-  for (int menu = 0; menu < 50; ++menu) {
-    const double now = 1000 + menu * 10;
-    for (int i = 0; i < 120; ++i) CHECK(add(1000 + i, 1000 + menu, now, true, &reused));
-    for (int i = 0; i < 120; ++i) off(1000 + i, 1000 + menu, now + 1);
-  }
-  CHECK(v.size == before + 120);
-
-  // The last menu closed: its entries go once they have been off for long enough, the rest stays.
+  for (int i = 0; i < 120; ++i) CHECK(add(1000 + i, 1000, 2000, true, &reused) && !reused);
+  for (int i = 0; i < 120; ++i) off(1000 + i, 1000, 2001);
   int gone = 0;
   auto drop = [&](double now) { return t.DropTail(&v, now, [&](uint8_t*) { ++gone; }); };
-  CHECK(drop(1000 + 49 * 10 + 3) == 0 && v.size == before + 120);
+  CHECK(drop(2003) == 0 && v.size == before + 120);
   CHECK(drop(3000) == 120 && gone == 120 && v.size == before);
-  CHECK(drop(3000) == 0 && at(42, 7) && at(300, 9) && !at(1000, 1049));
+  CHECK(drop(3000) == 0 && at(42, 7) && at(300, 9) && !at(1000, 1000));
   // The places they left in the queue are not handed out, and the list grows again as before.
   CHECK(add(400, 1, 3001, true, &reused) && !reused && v.size == before + 1);
-  off(400, 1, 3002);
-  CHECK(add(401, 1, 3008, true, &reused) && reused && v.size == before + 1 && !at(400, 1));
+  CHECK(add(401, 1, 3002, false, &reused) == nullptr);
   // One that is on at the end keeps what is before it.
   CHECK(add(402, 1, 3009, true, &reused));
-  off(401, 1, 3010);
+  off(400, 1, 3010);
   CHECK(drop(3020) == 0 && v.size == before + 2);
 
   // A new entity: nothing of the old one is remembered.
@@ -201,6 +188,13 @@ void TestEntryTable() {
   std::free(v.mem);
 }
 
+// Only the inventory's parts may be removed: a card, a menu or the inventory itself stays off.
+void TestMayGo() {
+  CHECK(hud::MayGo("ui_inv_b17", "on") && hud::MayGo("ui_inv_d0", "sel") && hud::MayGo("ui_inv", "leaving"));
+  CHECK(!hud::MayGo("ui_inv", "on"));
+  CHECK(!hud::MayGo("ui_left", "on") && !hud::MayGo("ui_card", "mini") && !hud::MayGo("ui_invd", "on"));
+}
+
 }  // namespace
 
 int main() {
@@ -210,6 +204,7 @@ int main() {
   TestElements();
   TestStringTable();
   TestEntryTable();
+  TestMayGo();
   if (g_fail) {
     std::fprintf(stderr, "hud_vec: %d failure(s)\n", g_fail);
     return 1;

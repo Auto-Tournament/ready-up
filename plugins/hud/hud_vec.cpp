@@ -157,7 +157,7 @@ uint8_t* EntryTable::Add(RawVec* v, int a, int b, double now, bool mayGrow, cons
   const uint32_t key = (static_cast<uint32_t>(a) << 16) | static_cast<uint32_t>(b);
   uint8_t* el = nullptr;
   int i = -1;
-  while (!off_.empty()) {
+  while (!mayGrow && !off_.empty()) {
     const auto [at, since] = off_.front();
     if (static_cast<size_t>(at) >= offSince_.size()) {  // dropped since
       off_.pop_front();
@@ -220,6 +220,11 @@ int EntryTable::DropTail(RawVec* v, double now, const std::function<void(uint8_t
   known_ = v->size;
   offSince_.resize(static_cast<size_t>(known_));
   return dropped;
+}
+
+bool MayGo(const std::string& panel, const std::string& name) {
+  if (panel == "ui_inv") return name != "on";
+  return panel.compare(0, 7, "ui_inv_") == 0;
 }
 
 std::string HexDump(const void* p, size_t n) {
