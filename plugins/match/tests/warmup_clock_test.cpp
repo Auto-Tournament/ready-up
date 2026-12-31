@@ -35,6 +35,11 @@ int main() {
     CHECK(c.Next(true, kNow + 10'000, kNow + 26'000, 126, 110) == 3600);
     CHECK(!c.Next(true, kNow + 10'000, kNow + 27'000, 127, 3600));
   }
+  {  // The first round after a map load had a normal round's time: back to the warmup's all the same.
+    WarmupClock c;
+    CHECK(c.Next(true, kNow + 30'000, kNow, 3, 115) == 33);
+    CHECK(c.Next(true, kNow + 30'000, kNow + 46'000, 49, 33) == 3600);
+  }
   {  // Live: never touched, and nothing put back later.
     WarmupClock c;
     CHECK(c.Next(true, kNow + 10'000, kNow, 100, 3600) == 110);
