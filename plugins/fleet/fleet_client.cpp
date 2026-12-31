@@ -192,6 +192,11 @@ void Client::RequestReconnect() {
   Wake();
 }
 
+bool Client::HelloOutdated() const {
+  std::lock_guard<std::mutex> lk(mu_);
+  return status_.state == LinkState::Online && hello_.capabilities != helloCaps_;
+}
+
 void Client::RequestEnroll(const std::string& url, const std::string& secret, bool insecure) {
   if (insecure) insecure_ = true;
   {
@@ -682,6 +687,7 @@ std::string Client::BuildHello() {
   {
     std::lock_guard<std::mutex> lk(mu_);
     h = hello_;
+    helloCaps_ = h.capabilities;
     cr = creds_;
   }
   json::Value p = json::Value::Object();
