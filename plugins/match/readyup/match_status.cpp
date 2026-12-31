@@ -4,6 +4,7 @@
 #include "readyup/match_status.h"
 
 #include "readyup/host.h"
+#include "readyup/logging.h"
 #include "readyup/map_names.h"
 #include "readyup/demo_recorder.h"
 #include "readyup/esports.h"
