@@ -106,47 +106,47 @@ def block(p):
 
 
 def inventory_tile(p, n):
-    """A tile of the inventory grid: picture, rarity line, weapon (sub), name (label), wear (note) and
-    the CT / T chips (marks). Paging buttons use the same slots without a picture: a small pill."""
-    chips = panel(cls="ui-btnmarks", children=(
+    """A tile of the inventory grid: picture, weapon (sub), name (label), and a CT / T tag in the
+    corner for each side it is equipped on (marks)."""
+    tags = panel(cls="ui-btnmarks", children=(
         panel(cls="ui-mk ui-mk-ct", children=label(cls="ui-mkt", text="CT"))
         + panel(cls="ui-mk ui-mk-t", children=label(cls="ui-mkt", text="T"))))
     return button(f"{p}_b{n}", "ui-btn ui-tile", (
-        panel(f"{p}_b{n}_img", "ui-btnimg") + panel(cls="ui-btnbar")
-        + panel(cls="ui-tiletext", children=(
-            label(f"{p}_b{n}_s", "ui-btnsub") + label(f"{p}_b{n}_l", "ui-btnlabel")
-            + panel(cls="ui-tilerow", children=label(f"{p}_b{n}_n", "ui-tilenote") + chips)))))
+        panel(f"{p}_b{n}_img", "ui-btnimg")
+        + panel(cls="ui-tiletext", children=label(f"{p}_b{n}_s", "ui-btnsub") + label(f"{p}_b{n}_l", "ui-btnlabel"))
+        + tags))
 
 
 def block_inv():
-    """The inventory (`.skins`, where=inv): a column of tabs under INVENTORY (kind), the title over a
-    3-column grid of tiles with a footer (counter left, hint right), and the item panel on the right
-    with the close (×) in its top bar."""
+    """The inventory (`.skins`, where=inv): the tabs under its name (kind), a grid of tiles, and the
+    item panel on the right with the close (×) in its corner (Sivert, 2026-12-31: calm, one tone)."""
     p = "ui_inv"
     tabs = panel(f"{p}_tabs", "ui-tabs", children="".join(
-        button(f"{p}_g{n}", "ui-tab", label(f"{p}_g{n}_l", "ui-tablabel") + label(f"{p}_g{n}_c", "ui-tabcount"))
-        for n in range(10)))
+        button(f"{p}_g{n}", "ui-tab", label(f"{p}_g{n}_l", "ui-tablabel")) for n in range(10)))
     side = panel(cls="ui-invside", children=label(f"{p}_kind", "ui-kind") + tabs)
-    top = panel(cls="ui-invtop", children=label(f"{p}_title", "ui-title") + label(f"{p}_sub", "ui-sub"))
-    # One scrolling grid (Sivert, 2026-11-26: no pages): up to 120 tiles (hud_screen.h kMaxTiles).
+    # sub: an empty tab, or loading. One scrolling grid (Sivert, 2026-11-26: no pages): up to 120
+    # tiles (hud_screen.h kMaxTiles).
     grid = panel(f"{p}_buttons", "ui-buttons", children="".join(inventory_tile(p, n) for n in range(120)), hit=True)
-    foot = panel(cls="ui-invfoot", children=label(f"{p}_counter", "ui-counter") + label(f"{p}_hint", "ui-hint"))
-    main = panel(cls="ui-invmain", children=top + grid + foot)
-    # The item panel (drawer.*), always beside the grid (Sivert, 2026-11-26): a top bar with the
-    # weapon (kind) and the close, the picture, name, facts, EQUIP ON over the side toggles, a note.
-    close = button(f"{p}_close", "ui-close", panel(cls="ui-xbar a") + panel(cls="ui-xbar b") + label(f"{p}_close_l", "ui-closelabel"))
+    main = panel(cls="ui-invmain", children=label(f"{p}_sub", "ui-sub") + grid)
+    # The item panel (drawer.*), always beside the grid (Sivert, 2026-11-26): the picture, the weapon
+    # (kind) with its rarity, name, facts, a row per side (label, what is there, what a click does),
+    # one button for both sides, and the notes (label, hint).
+    close = button(f"{p}_close", "ui-close", panel(cls="ui-xbar a") + panel(cls="ui-xbar b"))
     drows = "".join(panel(f"{p}_dn{n}", "ui-row", label(f"{p}_dn{n}_k", "ui-rowk") + label(f"{p}_dn{n}_v", "ui-rowv"))
                     for n in range(3))
     dbuttons = panel(cls="ui-dbuttons", children="".join(
-        button(f"{p}_d{n}", "ui-btn ui-dbtn", label(f"{p}_d{n}_l", "ui-btnlabel")) for n in range(6))
+        button(f"{p}_d{n}", "ui-btn ui-dbtn", (
+            label(f"{p}_d{n}_l", "ui-btnlabel") + label(f"{p}_d{n}_s", "ui-dstate") + label(f"{p}_d{n}_n", "ui-dact")))
+        for n in range(6))
         + button(f"{p}_dclose", "ui-btn ui-dclose", label(f"{p}_dclose_l", "ui-btnlabel")))
-    dtop = panel(cls="ui-dtop", children=label(f"{p}_dkind", "ui-dkind") + close)
-    drawer = panel(cls="ui-drawer", hit=True, children=(
-        dtop + panel(f"{p}_dimg", "ui-dimg") + label(f"{p}_dtitle", "ui-dtitle")
-        + label(f"{p}_dsub", "ui-dsub") + panel(cls="ui-dlines", children=drows) + label(f"{p}_dlabel", "ui-dlabel")
-        + dbuttons + panel(f"{p}_dcd", "ui-dcd", panel(f"{p}_dcdfill", "ui-dcdfill"))
-        + label(f"{p}_dhint", "ui-dhint")))
-    return panel(p, "ui-panel ui-inv", panel(cls="ui-back") + panel(cls="ui-invrow", children=side + main + drawer), hit=True)
+    dkind = panel(f"{p}_dbar", "ui-dkindrow", panel(cls="ui-btnbar") + label(f"{p}_dkind", "ui-dkind"))
+    dcol = panel(cls="ui-dcol", children=(
+        panel(f"{p}_dimg", "ui-dimg") + dkind + label(f"{p}_dtitle", "ui-dtitle") + label(f"{p}_dsub", "ui-dsub")
+        + panel(cls="ui-dlines", children=drows) + dbuttons
+        + panel(f"{p}_dcd", "ui-dcd", panel(f"{p}_dcdfill", "ui-dcdfill"))
+        + label(f"{p}_dlabel", "ui-dhint ui-dlabel") + label(f"{p}_dhint", "ui-dhint")))
+    drawer = panel(cls="ui-drawer", children=dcol + close, hit=True)
+    return panel(p, "ui-panel ui-inv", panel(cls="ui-invrow", children=side + main + drawer), hit=True)
 
 
 def block_invd():

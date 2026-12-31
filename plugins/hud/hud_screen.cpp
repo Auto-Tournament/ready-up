@@ -127,6 +127,7 @@ Screen ParseScreen(const std::string& spec) {
       else if (dk == "sub") d.sub = v;
       else if (dk == "label") d.label = v;
       else if (dk == "hint") d.hint = v;
+      else if (dk == "marks") d.marks = v;
       else if (dk == "cd") {
         const int n = std::atoi(v.c_str());
         d.cd = n >= 1 && n <= 10 ? n : 0;
@@ -137,7 +138,7 @@ Screen ParseScreen(const std::string& spec) {
       } else if (dk == "btn") {
         const auto p = SplitBar(v);
         if (d.buttons.size() < static_cast<size_t>(kMaxDrawerButtons))
-          d.buttons.push_back(Button{At(p, 0), At(p, 1), At(p, 2), At(p, 3), At(p, 4), "", "", ""});
+          d.buttons.push_back(Button{At(p, 0), At(p, 1), At(p, 2), At(p, 3), At(p, 4), "", "", At(p, 7)});
       } else if (dk == "close") {
         const auto p = SplitBar(v);
         d.closeLabel = At(p, 0);
@@ -283,7 +284,7 @@ std::vector<Write> RenderScreen(const Screen& s, const std::string& p) {
     const Button* btn = i < nb ? &s.buttons[i] : nullptr;
     text(b + "_l", btn ? btn->label : std::string());
     text(b + "_s", btn ? btn->sub : std::string());
-    text(b + "_n", btn ? btn->note : std::string());
+    if (p != "ui_inv") text(b + "_n", btn ? btn->note : std::string());
     cls(b, "show", btn != nullptr);
     cls(b, "has-sub", btn && !btn->sub.empty());
     const std::string tone = btn ? "t-" + btn->tone : std::string();
@@ -314,7 +315,9 @@ std::vector<Write> RenderScreen(const Screen& s, const std::string& p) {
   text(p + "_dtitle", d.title);
   text(p + "_dsub", d.sub);
   text(p + "_dlabel", d.label);
+  cls(p + "_dlabel", "gone", d.label.empty());
   text(p + "_dhint", d.hint);
+  for (const char* m : kMarks) cls(p + "_dbar", std::string("mk-") + m, d.on() && HasMark(d.marks, m));
   // The cooldown bar: shown and draining while drawer.cd comes; full again once it stops.
   cls(p + "_dcd", "show", d.on() && d.cd > 0);
   cls(p + "_dcdfill", "run", d.on() && d.cd > 0);
@@ -331,7 +334,10 @@ std::vector<Write> RenderScreen(const Screen& s, const std::string& p) {
     const std::string b = p + "_d" + std::to_string(i);
     const Button* btn = i < d.buttons.size() ? &d.buttons[i] : nullptr;
     text(b + "_l", btn ? btn->label : std::string());
+    text(b + "_s", btn ? btn->sub : std::string());   // addon version 25 on
+    text(b + "_n", btn ? btn->note : std::string());
     cls(b, "show", btn != nullptr);
+    cls(b, "has-note", btn && !btn->note.empty());
     const std::string tone = btn ? "t-" + btn->tone : std::string();
     for (const char* t : kTones) cls(b, t, btn && btn->state != "off" && tone == t);
     cls(b, "picked", btn && btn->state == "picked");
@@ -387,7 +393,8 @@ std::string EnterOf(const Screen& s, const std::string& p) {
   const bool decision = s.mouse == Mouse::On && !s.buttons.empty() && !s.hasClose;
   if (s.mini) return "fx-pop";
   if (p == "ui_left") return "fx-fade";  // the menu sits under the crosshair: it rises in
-  if (p == "ui_inv" || p == "ui_invd") return "fx-none";  // the inventory: at once, no scale
+  if (p == "ui_inv") return "fx-fade";  // the inventory: fades in and out where it stands (at_ui.css)
+  if (p == "ui_invd") return "fx-none";
   if (p == "ui_card") return s.color == "ban" ? "fx-alert" : "fx-slide";
   return decision ? "fx-flip" : s.color == "ban" ? "fx-alert" : "fx-open";
 }

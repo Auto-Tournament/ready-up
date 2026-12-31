@@ -51,6 +51,8 @@
 //   drawer.title=AWP | Asiimov   a drawer over the panel's right side (ui_inv): the panel stays, dimmed,
 //                                behind it. drawer.img= drawer.kind= drawer.sub= drawer.label= drawer.hint=
 //                                drawer.line=k|v (up to 3), drawer.btn= (up to 6, as btn), drawer.close=label|cmd,
+//                                (a button with a note is a row: label, sub, and the note at its right end)
+//                                drawer.marks=r-covert: the rarity beside the kind (as btn marks)
 //                                drawer.cd=5: a bar under the buttons, drained over 5 s on the client
 //                                (1-10; send it on every redraw of the cooldown, leave it out after).
 //                                Clicks: <panel>_d0.. -> index kDrawerIndex + n, <panel>_dclose -> kDrawerClose
@@ -90,7 +92,7 @@ struct Button {
   std::string label, tone, state, cmd, sub, img, marks, note;
 };
 struct Drawer {
-  std::string img, kind, title, sub, label, hint, closeLabel, closeCmd;
+  std::string img, kind, title, sub, label, hint, closeLabel, closeCmd, marks;
   int cd = 0;  // drawer.cd: a cooldown bar draining over this many seconds (0 = none)
   std::vector<std::pair<std::string, std::string>> lines;
   std::vector<Button> buttons;

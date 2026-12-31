@@ -35,7 +35,6 @@ struct View {
   bool pending = false;   // an equip sent, its answer not back
   int64_t queueSkin = 0;  // the skin of the steps still to send (a side click's second step)
   int cdShown = 0;        // the cooldown seconds last drawn (a redraw when it changes)
-  int cdBar = 0;          // drawer.cd of the cooldown being drawn (0 = none)
   std::vector<inv::EquipStep> queue;
   double sentAt = 0;
 };
@@ -116,10 +115,8 @@ void Draw(int slot) {
     }
     spec = inv::GridSpec(inv->second, v.tab, v.page, tr, item ? item->id : 0);
     const int cd = CooldownLeft(v.steamid64);
-    if (cd > 0 && v.cdBar == 0) v.cdBar = cd;  // the bar drains from here over what is left
-    if (cd == 0) v.cdBar = 0;
     v.cdShown = cd;
-    spec += item ? inv::DetailSpec(*item, v.pending, tr, cd, v.cdBar) : inv::EmptyDetailSpec(inv->second, tr);
+    spec += item ? inv::DetailSpec(inv->second, *item, v.pending || cd > 0, tr) : inv::EmptyDetailSpec(inv->second, tr);
   }
   h->menu(slot, kMenuOwner, spec.c_str(), &OnClick, nullptr);
 }
@@ -177,21 +174,23 @@ void OnClick(void*, int slot, const char* command) {
   } else if (c.rfind("#pick ", 0) == 0) {
     v.picked = std::atoll(arg(0).c_str());
   } else if (c.rfind("#side ", 0) == 0) {
-    // A side's toggle: on, or off again (Sivert, 2026-11-26). Ignored while a change is on its way,
-    // and in the cooldown after one.
+    // A side, or both (team 0): on, or off again (Sivert, 2026-11-26). Ignored while a change is on
+    // its way, and in the cooldown after one.
     if (v.pending || CooldownLeft(v.steamid64) > 0) return;
     auto inv = g_inventory.find(v.steamid64);
     if (inv == g_inventory.end()) return;
     const int64_t skin = std::atoll(arg(0).c_str());
+    const int team = std::atoi(arg(1).c_str());
     const inv::Item* item = nullptr;
     for (const auto& i : inv->second.items)
       if (i.id == skin) item = &i;
     if (!item) return;
-    const std::vector<inv::EquipStep> steps = inv::SideClick(*item, std::atoi(arg(1).c_str()));
+    const std::vector<inv::EquipStep> steps = inv::SideClick(*item, team);
     if (steps.empty() || !SendStep(v, skin, steps.front())) return;
     v.queue.assign(steps.begin() + 1, steps.end());
     v.queueSkin = skin;
     g_equipCooldownUntil[v.steamid64] = g_now + kEquipCooldownSeconds;
+    inv::ApplyClick(&inv->second, skin, team);  // drawn at once; the answer replaces it
   } else {
     return;
   }
@@ -214,7 +213,11 @@ void InventoryFleetMessage(void*, const ru_fleet_msg* m) {
     if (!sid) return;
     Log(RU_LOG_INFO, "inventory: %zu item(s) for %llu%s%s", got.items.size(), static_cast<unsigned long long>(sid),
         got.enabled ? "" : " (off: ", got.enabled ? "" : (got.error + ")").c_str());
-    g_inventory[sid] = std::move(got);
+    // Between the two steps of a click the platform has the item on neither side: our copy already
+    // shows where it ends up, so that answer is not drawn.
+    bool halfway = false;
+    for (const auto& [slot, v] : g_views) halfway |= v.steamid64 == sid && !v.queue.empty();
+    if (!halfway || !got.enabled) g_inventory[sid] = std::move(got);
     for (auto& [slot, v] : g_views) {
       if (v.steamid64 != sid) continue;
       v.waiting = false;
@@ -278,7 +281,7 @@ void InventoryTick(double now) {
     }
     ++it;
     View& v = g_views[slot];
-    // The cooldown's countdown (and the toggles back on when it ends): a redraw when its second changes.
+    // The cooldown's end (the hint): a redraw when its second changes.
     if (!v.waiting && CooldownLeft(v.steamid64) != v.cdShown) Draw(slot);
     if ((v.waiting || v.pending) && now - v.sentAt > 6.0) {  // no answer: ask again
       v.pending = false;

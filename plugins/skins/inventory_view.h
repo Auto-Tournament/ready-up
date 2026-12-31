@@ -33,7 +33,11 @@ bool ParseInventory(const std::string& json, Inventory* out);
 // The HUD class of a game picture name (at_skins.css, hud/tools/gen_skins.py): "sk-" + FNV-1a 32.
 std::string PictureClass(const std::string& image);
 
-// Tabs, in order. TabOf: the tab an item belongs to ("all" is every item).
+// The item is equipped on this side (2 T, 3 CT). A weapon one side buys is only ever on that side.
+bool OnSide(const Item& it, int team);
+
+// Tabs, in order. TabOf: the tab an item belongs to ("equipped" is what the player wears, "all" is
+// every item).
 const std::vector<std::string>& Tabs();
 std::string TabOf(const Item& it);
 
@@ -57,21 +61,23 @@ int64_t FirstItem(const Inventory& inv);
 // as "#tab <id>", "#pick <id>", "#close". `page` is unused (no pages). `picked` marks its tile.
 std::string GridSpec(const Inventory& inv, const std::string& tab, int page, const Text& tr, int64_t picked = 0);
 // The item panel beside the grid (drawer.*, appended to GridSpec; always shown): the picture, its
-// facts and a toggle per side: CT and T, or the one side that buys it. Clicks: "#side <id> <team>".
-// cooldown: whole seconds left before the next change (0 = none): the toggles are off and the hint
-// counts down. cooldownBar: drawer.cd for the bar (the cooldown's seconds when the panel first drew
-// it, kept for its whole run so the client's drain is not restarted).
-std::string DetailSpec(const Item& it, bool pending, const Text& tr, int cooldown = 0, int cooldownBar = 0);
+// facts and a row per side: what that side has now (this item, or the one it would replace) and what
+// a click does. Under them one button for both sides; a weapon one side buys has that side alone.
+// Clicks: "#side <id> <team>" (0 = both). saving: a change is on its way (the hint says so).
+std::string DetailSpec(const Inventory& inv, const Item& it, bool saving, const Text& tr);
 // The item panel with nothing to show: no items, or skins off.
 std::string EmptyDetailSpec(const Inventory& inv, const Text& tr);
 
-// What a click on a side's toggle sends to the platform (skins.equip), in order: one step, or two
-// when an item on both sides comes off one of them (off both, then on the other side again).
+// What a click on a side (or on both, team 0) sends to the platform (skins.equip), in order: one
+// step, or two when an item on both sides comes off one of them (off both, then on the other again).
 struct EquipStep {
   int team = 0;  // 0 both, 2 T, 3 CT
   bool unequip = false;
 };
 std::vector<EquipStep> SideClick(const Item& it, int team);
+// The same click on our own copy, drawn at once: the item on or off, and off the other items of its
+// slot on those sides. The platform's answer replaces the copy.
+void ApplyClick(Inventory* inv, int64_t id, int team);
 // While the platform answers.
 std::string LoadingSpec(const Text& tr);
 

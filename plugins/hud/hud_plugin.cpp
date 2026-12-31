@@ -922,6 +922,16 @@ void ClearWhenHidden(int slot, const std::string& panel, double in = 1.0) {
   });
 }
 
+// The screen on show leaves with its exit: the exit pose plus `leaving`, then `on` goes.
+void LeaveScreen(int slot, const ScreenSlot& ss) {
+  const int h = IfOpen(kUiLayout);
+  const std::string p = PanelOf(ss.cur);
+  IfSetClass(h, slot, p.c_str(), ExitOf(ss.cur, p).c_str(), 1);
+  IfSetClass(h, slot, p.c_str(), "leaving", 1);
+  IfSetClass(h, slot, p.c_str(), "on", 0);
+  ClearWhenHidden(slot, p);
+}
+
 void DrawScreen(int slot, ScreenSlot& ss) {
   const int h = IfOpen(kUiLayout);
   if (ss.cur.where == "chip") {
@@ -962,7 +972,7 @@ void DrawScreen(int slot, ScreenSlot& ss) {
     const std::string panel = p;
     // The menu list gets longer: it is laid out for the first time when it opens, and with 0.06 s
     // the client took the enter pose and `on` in one go, so it appeared without sliding (2026-11-24).
-    const double delay = p == "ui_left" ? 0.15 : 0.06;
+    const double delay = p == "ui_left" || p == "ui_inv" ? 0.15 : 0.06;
     g_later.emplace_back(g_now + delay, [slot, gen, panel] {
       auto it = g_screens.find(slot);
       if (it != g_screens.end() && it->second.gen == gen && it->second.shown) {
@@ -1037,14 +1047,7 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
   }
   // A new screen (or none): the old one leaves and gives the cursor back.
   const bool wasShown = ss.shown;
-  if (wasShown) {
-    // Leave with the screen's exit: the exit pose plus leaving, then drop on.
-    const std::string old = PanelOf(ss.cur);
-    IfSetClass(h, slot, old.c_str(), ExitOf(ss.cur, old).c_str(), 1);
-    IfSetClass(h, slot, old.c_str(), "leaving", 1);
-    IfSetClass(h, slot, old.c_str(), "on", 0);
-    ClearWhenHidden(slot, old);
-  }
+  if (wasShown) LeaveScreen(slot, ss);
   ss.shown = false;
   ss.clicked = false;
   ss.dismissed = false;
@@ -1081,8 +1084,7 @@ bool ScreenClick(int slot, const std::string& button) {
     cmd = ss.cur.closeCmd;
     if (cmd.empty()) {  // a plain close: hide until the caller shows another id
       ss.dismissed = true;
-      IfSetClass(IfOpen(kUiLayout), slot, panel.c_str(), "on", 0);
-      ClearWhenHidden(slot, panel);
+      LeaveScreen(slot, ss);
       ss.shown = false;
     }
   } else if (index == kDrawerClose) {

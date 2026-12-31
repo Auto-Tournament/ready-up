@@ -47,23 +47,32 @@ int main() {
   const std::string grid = GridSpec(inv, "all", 0, tr);
   CHECK(Has(grid, "id=skins-grid\n"));
   CHECK(Has(grid, "where=inv\n"));
-  CHECK(Has(grid, "tab=[inv.tab.all]|3|#tab all|1\n"));
-  CHECK(Has(grid, "tab=[inv.tab.rifles]|2|#tab rifles|0\n"));
+  CHECK(Has(grid, "tab=[inv.tab.all]||#tab all|1\n"));
+  CHECK(Has(grid, "tab=[inv.tab.rifles]||#tab rifles|0\n"));
   CHECK(!Has(grid, "inv.tab.pistols"));
-  // label | tone | state | cmd | weapon (sub) | picture | marks | wear (note)
-  CHECK(Has(grid, "btn=Asiimov|ghost||#pick 412|AWP|" + PictureClass("weapon_awp_cu_awp_asimov_medium_png") + "|ct t eq r-covert|FT 0.27\n"));
-  CHECK(Has(grid, "btn=Redline|ghost||#pick 77|AK-47|"));
-  CHECK(Has(grid, "btn=Redline|ghost||#pick 77|AK-47|" + PictureClass("weapon_ak47_cu_ak47_cobra_medium_png") + "|r-classified|"));  // not equipped: no eq
-  CHECK(Has(grid, "|sk-none|ct eq r-covert|FN 0.01\n"));  // the knife: on CT only, no picture
+  CHECK(grid.find("#tab equipped|") < grid.find("#tab all|"));  // what is equipped first
+  // label | tone | state | cmd | weapon (sub) | picture | marks: a tag per side it is on, the rarity
+  CHECK(Has(grid, "btn=Asiimov|ghost||#pick 412|AWP|" + PictureClass("weapon_awp_cu_awp_asimov_medium_png") + "|ct t r-covert\n"));
+  CHECK(Has(grid, "btn=Redline|ghost||#pick 77|AK-47|" + PictureClass("weapon_ak47_cu_ak47_cobra_medium_png") + "|r-classified\n"));
+  CHECK(Has(grid, "|sk-none|ct r-covert\n"));  // the knife: on CT only, no picture
   CHECK(Has(grid, "close=\xC3\x97|#close\n"));
-  CHECK(Has(grid, "counter=[inv.count]\n") && Has(grid, "hint=[inv.close_hint]\n"));  // the footer
+  CHECK(!Has(grid, "counter=") && !Has(grid, "hint=") && !Has(grid, "title="));  // kept bare
 
   // Rarest first: the covert AWP and knife before the classified AK, then by weapon (AWP < M9).
   CHECK(grid.find("#pick 412|") < grid.find("#pick 5|") && grid.find("#pick 5|") < grid.find("#pick 77|"));
 
   // Tab filter and paging.
-  CHECK(Has(GridSpec(inv, "knives", 0, tr), "title=[inv.tab.knives]\n"));
+  CHECK(Has(GridSpec(inv, "knives", 0, tr), "#tab knives|1\n"));
   CHECK(!Has(GridSpec(inv, "knives", 0, tr), "#pick 412"));
+  // Equipped: what is worn on any side. The tab stays when nothing is, and says so.
+  const std::string worn = GridSpec(inv, "equipped", 0, tr);
+  CHECK(Has(worn, "#pick 412|") && Has(worn, "#pick 5|") && !Has(worn, "#pick 77|"));
+  Inventory bare = inv;
+  for (Item& i : bare.items) i.on[0] = i.on[2] = i.on[3] = false;
+  CHECK(Has(GridSpec(bare, "all", 0, tr), "tab=[inv.tab.equipped]||#tab equipped|0\n"));
+  CHECK(Has(GridSpec(bare, "equipped", 0, tr), "sub=[inv.empty_tab]\n"));
+  // Loading is the same screen, so the items replace it in place.
+  CHECK(Has(LoadingSpec(tr), "id=skins-grid\n") && Has(LoadingSpec(tr), "sub=[inv.loading]\n"));
   Inventory many;
   many.enabled = true;
   for (int i = 1; i <= 30; ++i) {
@@ -83,29 +92,45 @@ int main() {
   CHECK(FirstItem(inv) == 412);
   CHECK(FirstItem(Inventory{}) == 0);
 
-  // The item panel: both sides buy the AWP, on both: CT and T lit, toggles (no Both, Unequip, Back).
-  const std::string awp = DetailSpec(inv.items[0], false, tr);
+  // The item panel. The AWP is on both sides: a lit row each, and one button to take it off both.
+  const std::string awp = DetailSpec(inv, inv.items[0], false, tr);
   CHECK(Has(awp, "drawer.img=" + PictureClass("weapon_awp_cu_awp_asimov_medium_png") + "\n"));
-  CHECK(Has(awp, "drawer.kind=AWP\n") && Has(awp, "drawer.title=Asiimov\n"));
-  CHECK(Has(awp, "drawer.btn=CT|ct|picked|#side 412 3\n"));
-  CHECK(Has(awp, "drawer.btn=T|t|picked|#side 412 2\n"));
-  CHECK(!Has(awp, "inv.both") && !Has(awp, "unequip") && !Has(awp, "drawer.close"));
-  CHECK(!Has(awp, "where=") && !Has(awp, "id=") && Has(awp, "drawer.label=[inv.equip_on]\n"));
+  CHECK(Has(awp, "drawer.kind=AWP\n") && Has(awp, "drawer.title=Asiimov\n") && Has(awp, "drawer.marks=r-covert\n"));
+  CHECK(Has(awp, "drawer.btn=CT|ct|picked|#side 412 3|[inv.side_on]|||[inv.side_off]\n"));
+  CHECK(Has(awp, "drawer.btn=T|t|picked|#side 412 2|[inv.side_on]|||[inv.side_off]\n"));
+  CHECK(Has(awp, "drawer.btn=[inv.both_off]|||#side 412 0\n") && !Has(awp, "[inv.both]"));
+  CHECK(!Has(awp, "where=") && !Has(awp, "id=") && !Has(awp, "drawer.label="));
   CHECK(Has(awp, "drawer.line=[inv.from]|t50 MVP\n"));
-  CHECK(Has(awp, "drawer.hint=[inv.toggle_hint] [inv.saved_hint]\n"));
-  CHECK(!Has(awp, "drawer.cd="));
-  // In the cooldown after a change: the toggles are off, the hint counts down, the bar keeps the
-  // seconds it started with (drawer.cd), and none of it without a cooldown.
-  const std::string cooling = DetailSpec(inv.items[0], false, tr, 3, 5);
-  CHECK(Has(cooling, "drawer.btn=CT|ct|off|#side 412 3\n") && Has(cooling, "drawer.btn=T|t|off|#side 412 2\n"));
-  CHECK(Has(cooling, "drawer.cd=5\n") && Has(cooling, "drawer.hint=[inv.cooldown]\n"));
-  CHECK(!Has(cooling, "picked") && !Has(cooling, "[inv.toggle_hint]"));
-  // Only T buys the AK-47: its one toggle (off), and why.
-  const std::string ak = DetailSpec(inv.items[1], true, tr);
-  CHECK(Has(ak, "drawer.btn=T|t||#side 77 2\n"));
-  CHECK(!Has(ak, "drawer.btn=CT|"));
-  CHECK(Has(ak, "drawer.line=[inv.one_side]|\n"));
-  CHECK(Has(ak, "drawer.hint=[inv.saving]\n"));
+  CHECK(Has(awp, "drawer.hint=[inv.saved_hint]\n"));
+  // While a change is saved the rows keep what they show (nothing greys out); the hint says it.
+  const std::string saving = DetailSpec(inv, inv.items[0], true, tr);
+  CHECK(Has(saving, "drawer.btn=CT|ct|picked|") && !Has(saving, "|off|") && Has(saving, "drawer.hint=[inv.saving]\n"));
+  // Only T buys the AK-47: its one row, and why. No button for both.
+  const std::string ak = DetailSpec(inv, inv.items[1], false, tr);
+  CHECK(Has(ak, "drawer.btn=T|t||#side 77 2|[inv.side_none]|||[inv.side_equip]\n"));
+  CHECK(!Has(ak, "drawer.btn=CT|") && !Has(ak, "inv.both"));
+  CHECK(Has(ak, "drawer.label=[inv.one_side]\n"));
+  // The other side's row names what it has now: a knife with its model, a gun by its skin.
+  Inventory two = inv;
+  Item k2 = inv.items[2];
+  k2.id = 6;
+  k2.weaponName = "Karambit";
+  k2.name = "Fade";
+  k2.on[3] = false;
+  two.items.push_back(k2);
+  const std::string kara = DetailSpec(two, two.items[3], false, tr);
+  CHECK(Has(kara, "drawer.btn=CT|ct||#side 6 3|M9 Bayonet Gamma Doppler|||[inv.side_equip]\n"));
+  CHECK(Has(kara, "drawer.btn=T|t||#side 6 2|[inv.side_none]|||[inv.side_equip]\n"));
+  CHECK(Has(kara, "drawer.btn=[inv.both]|||#side 6 0\n"));
+  // Our copy after a click, before the platform answers: on both, so the M9 is off CT.
+  ApplyClick(&two, 6, 0);
+  CHECK(two.items[3].on[0] && !OnSide(two.items[2], 3) && !OnSide(two.items[2], 2));
+  ApplyClick(&two, 6, 3);  // off CT, still on T
+  CHECK(!OnSide(two.items[3], 3) && OnSide(two.items[3], 2) && !two.items[3].on[0]);
+  ApplyClick(&two, 5, 2);  // the M9 on T: the Karambit is off
+  CHECK(OnSide(two.items[2], 2) && !OnSide(two.items[3], 2));
+  ApplyClick(&two, 77, 2);  // one side: kept as both, on that side only
+  CHECK(two.items[1].on[0] && OnSide(two.items[1], 2) && !OnSide(two.items[1], 3));
 
   // What a toggle sends. On both, CT off: off both, then back on T.
   auto steps = SideClick(inv.items[0], 3);
@@ -124,7 +149,17 @@ int main() {
   ak2.on[0] = true;
   steps = SideClick(ak2, 2);  // on: off
   CHECK(steps.size() == 1 && steps[0].team == 0 && steps[0].unequip);
-  CHECK(SideClick(k, 0).empty());
+  steps = SideClick(k, 0);  // both, from neither
+  CHECK(steps.size() == 1 && steps[0].team == 0 && !steps[0].unequip);
+  k.on[3] = true;
+  steps = SideClick(k, 0);  // both, from CT only
+  CHECK(steps.size() == 1 && steps[0].team == 0 && !steps[0].unequip);
+  steps = SideClick(inv.items[0], 0);  // on both: off both
+  CHECK(steps.size() == 1 && steps[0].team == 0 && steps[0].unequip);
+  k.on[2] = true;
+  steps = SideClick(k, 0);  // on both, kept per side: off each
+  CHECK(steps.size() == 2 && steps[0].unequip && steps[1].unequip && steps[0].team != steps[1].team);
+  CHECK(SideClick(k, 1).empty());
 
   // No items, or skins off: the panel says so; the grid has no sub.
   Inventory none;

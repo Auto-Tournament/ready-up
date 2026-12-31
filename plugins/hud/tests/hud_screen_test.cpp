@@ -168,6 +168,17 @@ void TestButtonIds() {
   CHECK(hud::ParseScreen("id=h\nhold=0\n").noHold && !hud::ParseScreen("id=h\nhold=0\n").hold);
   CHECK(!hud::ParseScreen("id=h\n").noHold);
   CHECK(hud::EnterOf(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), "ui_left") == "fx-fade");
+  // The inventory fades in and out.
+  const auto inv = hud::ParseScreen(
+      "where=inv\nkind=x\ndrawer.title=AWP\ndrawer.marks=r-covert\ndrawer.btn=CT|ct|picked|#a|Equipped|||Take off\n"
+      "drawer.btn=Both|||#b\n");
+  CHECK(hud::EnterOf(inv, "ui_inv") == "fx-fade" && hud::ExitOf(inv, "ui_inv") == "out-fade");
+  // A drawer button with a note is a row: label, sub, note.
+  const auto dw = hud::RenderScreen(inv, "ui_inv");
+  CHECK(Text(dw, "ui_inv_d0_l") == "CT" && Text(dw, "ui_inv_d0_s") == "Equipped" && Text(dw, "ui_inv_d0_n") == "Take off");
+  CHECK(On(dw, "ui_inv_d0", "has-note") && On(dw, "ui_inv_d0", "picked") && On(dw, "ui_inv_d0", "t-ct"));
+  CHECK(On(dw, "ui_inv_d1", "show") && !On(dw, "ui_inv_d1", "has-note"));
+  CHECK(On(dw, "ui_inv_dbar", "mk-r-covert") && On(dw, "ui_inv_dlabel", "gone"));
   CHECK(!hud::ParseButtonId("ui_mid_b24", &p, &i));
   CHECK(!hud::ParseButtonId("ui_mid_b", &p, &i));
   CHECK(!hud::ParseButtonId("at_btn_ct", &p, &i));
