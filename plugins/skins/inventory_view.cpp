@@ -64,9 +64,8 @@ int RarityRank(const std::string& r) {
 
 std::string Marks(const Item& it) {
   std::string m;
-  if (it.on[0] || it.on[3]) m += "ct ";
-  if (it.on[0] || it.on[2]) m += "t ";
-  if (it.on[0] || it.on[2] || it.on[3]) m += "eq ";  // equipped: the tile's border in the accent
+  if (OnSide(it, 3)) m += "ct ";
+  if (OnSide(it, 2)) m += "t ";
   m += RarityMark(it.rarity);
   return m;
 }
@@ -77,7 +76,28 @@ std::string Fmt(const char* f, double v) {
   return b;
 }
 
+bool Worn(const Item& it) { return it.on[0] || it.on[2] || it.on[3]; }
+
+// The other item of this slot on that side, which equipping `it` there would replace.
+const Item* Holder(const Inventory& inv, const Item& it, int team) {
+  for (const Item& o : inv.items)
+    if (o.id != it.id && o.slot == it.slot && OnSide(o, team)) return &o;
+  return nullptr;
+}
+
+// An item in a few words. A knife, gloves or an agent needs its model too; a gun's slot says it.
+std::string ShortName(const Item& it) {
+  if (it.name.empty()) return it.weaponName;
+  const std::string tab = TabOf(it);
+  return tab == "knives" || tab == "gloves" ? it.weaponName + " " + it.name : it.name;
+}
+
 }  // namespace
+
+bool OnSide(const Item& it, int team) {
+  if (it.side != 0) return it.side == team && Worn(it);
+  return it.on[0] || it.on[team];
+}
 
 bool ParseInventory(const std::string& json, Inventory* out) {
   Json p;
@@ -129,7 +149,7 @@ std::string PictureClass(const std::string& image) {
 }
 
 const std::vector<std::string>& Tabs() {
-  static const std::vector<std::string> k = {"all", "knives", "gloves", "pistols", "rifles", "smgs", "heavy", "agents", "other"};
+  static const std::vector<std::string> k = {"equipped", "all", "knives", "gloves", "pistols", "rifles", "smgs", "heavy", "agents", "other"};
   return k;
 }
 
@@ -167,7 +187,7 @@ std::string WearShort(double f) {
 std::vector<const Item*> Shown(const Inventory& inv, const std::string& tab) {
   std::vector<const Item*> shown;
   for (const Item& it : inv.items)
-    if (tab == "all" || TabOf(it) == tab) shown.push_back(&it);
+    if (tab == "all" || (tab == "equipped" ? Worn(it) : TabOf(it) == tab)) shown.push_back(&it);
   // Rarest first (Sivert, 2026-11-26), then by weapon and name; the platform's order (newest) breaks ties.
   std::stable_sort(shown.begin(), shown.end(), [](const Item* a, const Item* b) {
     const int ra = RarityRank(a->rarity), rb = RarityRank(b->rarity);
@@ -184,8 +204,8 @@ int64_t FirstItem(const Inventory& inv) {
 }
 
 std::string GridSpec(const Inventory& inv, const std::string& tab, int page, const Text& tr, int64_t picked) {
-  // The inventory's own panel (at_ui ui_inv): kind = INVENTORY over the tabs, the title over the
-  // grid, counter and how to close in the footer; the item panel (drawer.*) beside it.
+  // The inventory's own panel (at_ui ui_inv): the tabs under its name (kind), the grid, and the item
+  // panel (drawer.*) beside it. Kept bare on purpose (Sivert, 2026-12-31: "not enough calm areas").
   std::string s = "id=skins-grid\nwhere=inv\nmouse=on\n";
   s += "kind=" + Clean(tr("inv.kind", {})) + "\n";
   const std::vector<const Item*> shown = Shown(inv, tab);
@@ -194,42 +214,39 @@ std::string GridSpec(const Inventory& inv, const std::string& tab, int page, con
   for (const Item& it : inv.items) {
     const std::string t = TabOf(it);
     for (size_t i = 0; i < tabs.size(); ++i)
-      if (tabs[i] == "all" || tabs[i] == t) ++counts[i];
+      if (tabs[i] == "all" || tabs[i] == t || (tabs[i] == "equipped" && Worn(it))) ++counts[i];
   }
   for (size_t i = 0; i < tabs.size(); ++i) {
-    if (counts[i] == 0 && tabs[i] != "all" && tabs[i] != tab) continue;  // only tabs with items
-    s += "tab=" + Clean(tr("inv.tab." + tabs[i], {})) + "|" + std::to_string(counts[i]) + "|#tab " + tabs[i] + "|" +
+    // Only tabs with items, but always what is equipped and everything.
+    if (counts[i] == 0 && tabs[i] != "all" && tabs[i] != "equipped" && tabs[i] != tab) continue;
+    s += "tab=" + Clean(tr("inv.tab." + tabs[i], {})) + "||#tab " + tabs[i] + "|" +
          (tabs[i] == tab ? "1" : "0") + "\n";
   }
-  s += "title=" + Clean(tr("inv.tab." + tab, {})) + "\n";
   // An empty tab says so; no items at all (or skins off) is the item panel's to say (EmptyDetailSpec).
   if (inv.enabled && shown.empty() && !inv.items.empty()) s += "sub=" + Clean(tr("inv.empty_tab", {})) + "\n";
   // One grid that scrolls (Sivert, 2026-11-26: no pages): the tab's items, up to kMaxShown.
   (void)page;
   for (size_t i = 0; i < shown.size() && i < static_cast<size_t>(kMaxShown); ++i) {
-    // A tile: weapon (sub) over the name (label), the wear (note) beside the CT / T chips (marks).
+    // A tile: weapon (sub) over the name (label), and a bar per side it is on (marks).
     const Item& it = *shown[i];
-    const std::string wear = it.wear >= 0 ? WearShort(it.wear) + " " + Fmt("%.2f", it.wear) : std::string();
     // No picture class still makes a tile (has-img): an empty picture box, as for an item the game has none of.
     const std::string img = it.image.empty() ? "sk-none" : PictureClass(it.image);
     s += "btn=" + Clean(it.name.empty() ? it.weaponName : it.name) + "|ghost|" + (it.id == picked ? "picked" : "") +
          "|#pick " + std::to_string(it.id) + "|" +
-         Clean(it.weaponName) + "|" + img + "|" + Marks(it) + "|" + Clean(wear) + "\n";
+         Clean(it.weaponName) + "|" + img + "|" + Marks(it) + "\n";
   }
-  // The footer, as drafted: how many items this tab has, and how to close.
-  s += "counter=" + Clean(tr("inv.count", {{"n", std::to_string(shown.size())}})) + "\n";
-  s += "hint=" + Clean(tr("inv.close_hint", {})) + "\n";
   s += "close=\xC3\x97|#close\n";  // × (drawn by the addon; the label is only the button's name)
   return s;
 }
 
-std::string DetailSpec(const Item& it, bool pending, const Text& tr, int cooldown, int cooldownBar) {
-  // The item panel right of the grid (drawer.*), always there (Sivert, 2026-11-26): the weapon (kind)
-  // with the close beside it, the picture, the name (title), wear / pattern / StatTrak (sub), where it
-  // came from (line), EQUIP ON (label) over a toggle per side: lit = this item is on that side, a
-  // click takes it off again. A note under them (hint).
+std::string DetailSpec(const Inventory& inv, const Item& it, bool saving, const Text& tr) {
+  // The item panel right of the grid (drawer.*), always there (Sivert, 2026-11-26): the weapon (kind),
+  // the picture, its rarity (marks), the name (title), wear / pattern / StatTrak (sub), where it came
+  // from (line), then a row per side (Sivert, 2026-12-31: "super ultra clear what side you have
+  // equipped skins on") and one button for both. label: why a one-side weapon has a single row.
   std::string s;
   if (!it.image.empty()) s += "drawer.img=" + PictureClass(it.image) + "\n";
+  if (const std::string r = RarityMark(it.rarity); !r.empty()) s += "drawer.marks=" + r + "\n";
   s += "drawer.kind=" + Clean(it.weaponName) + "\n";
   s += "drawer.title=" + Line(it.name.empty() ? it.weaponName : it.name) + "\n";
   std::string sub;
@@ -240,28 +257,27 @@ std::string DetailSpec(const Item& it, bool pending, const Text& tr, int cooldow
   if (!sub.empty()) s += "drawer.sub=" + Clean(sub) + "\n";
   if (!it.source.empty()) s += "drawer.line=" + Clean(tr("inv.from", {})) + "|" + Clean(it.source) + "\n";
   const std::string id = std::to_string(it.id);
-  s += "drawer.label=" + Clean(tr("inv.equip_on", {})) + "\n";
-  // In the cooldown after a change the toggles are off (dimmed, and clicks are ignored).
-  auto state = [&](bool on) { return std::string(cooldown > 0 ? "off" : on ? "picked" : ""); };
+  // label | tone | state | command | what the side has now | (picture) | (marks) | what a click does
+  auto button = [&](int team) {
+    const bool on = OnSide(it, team);
+    const Item* now = on ? nullptr : Holder(inv, it, team);
+    s += std::string("drawer.btn=") + (team == 3 ? "CT|ct|" : "T|t|") + (on ? "picked" : "") + "|#side " + id + " " +
+         std::to_string(team) + "|" +
+         Clean(on ? tr("inv.side_on", {}) : now ? ShortName(*now) : tr("inv.side_none", {})) + "|||" +
+         Clean(tr(on ? "inv.side_off" : "inv.side_equip", {})) + "\n";
+  };
   if (it.side == 0) {
-    // Both sides buy it: CT and T, each lit while this item is on it ("both" lights both).
-    s += "drawer.btn=CT|ct|" + state(it.on[0] || it.on[3]) + "|#side " + id + " 3\n";
-    s += "drawer.btn=T|t|" + state(it.on[0] || it.on[2]) + "|#side " + id + " 2\n";
+    button(3);
+    button(2);
+    const bool both = OnSide(it, 3) && OnSide(it, 2);
+    s += "drawer.btn=" + Clean(tr(both ? "inv.both_off" : "inv.both", {})) + "|||#side " + id + " 0\n";
   } else {
-    // One side buys it: that side's toggle alone, and why there is only one.
-    const bool any = it.on[0] || it.on[2] || it.on[3];
-    const char* side = it.side == 3 ? "CT" : "T";
-    s += std::string("drawer.btn=") + side + "|" + (it.side == 3 ? "ct" : "t") + "|" + state(any) +
-         "|#side " + id + " " + std::to_string(it.side) + "\n";
-    s += "drawer.line=" + Clean(tr("inv.one_side", {{"side", side}, {"weapon", it.weaponName}})) + "|\n";
+    // One side buys it: that side alone, and why there is only one.
+    button(it.side);
+    s += "drawer.label=" + Clean(tr("inv.one_side", {{"side", it.side == 3 ? "CT" : "T"}, {"weapon", it.weaponName}})) + "\n";
   }
-  if (cooldown > 0) {
-    // A bar under the toggles drains on the client (drawer.cd), the hint counts the seconds.
-    if (cooldownBar > 0) s += "drawer.cd=" + std::to_string(cooldownBar) + "\n";
-    s += "drawer.hint=" + Clean(tr("inv.cooldown", {{"s", std::to_string(cooldown)}})) + "\n";
-    return s;
-  }
-  s += "drawer.hint=" + Clean(pending ? tr("inv.saving", {}) : tr("inv.toggle_hint", {}) + " " + tr("inv.saved_hint", {})) + "\n";
+  // While a change is on its way, and in the short cooldown after it, clicks are ignored.
+  s += "drawer.hint=" + Clean(tr(saving ? "inv.saving" : "inv.saved_hint", {})) + "\n";
   return s;
 }
 
@@ -274,10 +290,15 @@ std::string EmptyDetailSpec(const Inventory& inv, const Text& tr) {
 }
 
 std::vector<EquipStep> SideClick(const Item& it, int team) {
-  if (team != 2 && team != 3) return {};
+  if (team != 0 && team != 2 && team != 3) return {};
   if (it.side != 0) {
     // One side buys it: the platform keeps it as "both"; on, or off from wherever it is.
-    if (it.on[0] || it.on[2] || it.on[3]) return {{it.on[0] ? 0 : it.on[3] ? 3 : 2, true}};
+    if (Worn(it)) return {{it.on[0] ? 0 : it.on[3] ? 3 : 2, true}};
+    return {{0, false}};
+  }
+  if (team == 0) {
+    if (it.on[0]) return {{0, true}};
+    if (it.on[2] && it.on[3]) return {{3, true}, {2, true}};
     return {{0, false}};
   }
   const int other = team == 3 ? 2 : 3;
@@ -287,8 +308,34 @@ std::vector<EquipStep> SideClick(const Item& it, int team) {
   return {{team, false}};
 }
 
+void ApplyClick(Inventory* inv, int64_t id, int team) {
+  if (team != 0 && team != 2 && team != 3) return;
+  Item* it = nullptr;
+  for (Item& i : inv->items)
+    if (i.id == id) it = &i;
+  if (!it) return;
+  auto put = [](Item* i, bool t, bool ct) {
+    i->on[0] = i->side ? t || ct : t && ct;
+    i->on[2] = !i->on[0] && t;
+    i->on[3] = !i->on[0] && ct;
+  };
+  bool t = OnSide(*it, 2), ct = OnSide(*it, 3);
+  if (it->side != 0) {
+    t = ct = !Worn(*it);
+  } else if (team == 0) {
+    t = ct = !(t && ct);
+  } else {
+    bool& side = team == 3 ? ct : t;
+    side = !side;
+  }
+  put(it, t, ct);
+  for (Item& o : inv->items)
+    if (o.id != id && o.slot == it->slot) put(&o, OnSide(o, 2) && !t, OnSide(o, 3) && !ct);
+}
+
 std::string LoadingSpec(const Text& tr) {
-  return "id=skins-loading\nwhere=inv\nmouse=on\nkind=" + Clean(tr("inv.kind", {})) + "\ntitle=" +
+  // The grid's id: the items replace this in place, without the panel fading out and in again.
+  return "id=skins-grid\nwhere=inv\nmouse=on\nkind=" + Clean(tr("inv.kind", {})) + "\nsub=" +
          Clean(tr("inv.loading", {})) + "\nclose=\xC3\x97|#close\n";
 }
 
