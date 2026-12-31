@@ -44,6 +44,7 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -721,9 +722,45 @@ def cmd_dynamic(args):
 # Document assembly
 # ---------------------------------------------------------------------------------------------
 
+def version_from_tags(ls_remote, commit):
+    """The version of `commit` from `git ls-remote --tags` output; "" without a release tag.
+
+    A released commit is that release (0.2.67). Any other one is a build after the newest stable
+    release: 0.2.67-dev.7f61b71. core/VERSION is not bumped for a release (docs/RELEASING.md).
+    """
+    commits = {}
+    for line in ls_remote.splitlines():
+        m = re.match(r"([0-9a-f]{40})\s+refs/tags/v(\d+\.\d+\.\d+)(\^\{\})?$", line.strip())
+        if m and (m.group(3) or m.group(2) not in commits):  # ^{}: the commit of an annotated tag
+            commits[m.group(2)] = m.group(1)
+    if not commits:
+        return ""
+
+    def key(version):
+        return tuple(int(n) for n in version.split("."))
+
+    released = [v for v, sha in commits.items() if sha == commit]
+    if released:
+        return max(released, key=key)
+    newest = max(commits, key=key)
+    return "%s-dev.%s" % (newest, commit[:7]) if commit else newest
+
+
 def readyup_version(version_file, commit):
-    version = read_text(version_file).strip()
+    """From the release tags; from `version_file` when one is given, or core/VERSION without tags."""
     ref_type = os.environ.get("GITHUB_REF_TYPE", "")
+    if not version_file:
+        try:
+            tags = subprocess.run(["git", "-C", ROOT, "ls-remote", "--tags", "origin", "v*"],
+                                  capture_output=True, text=True, timeout=30, check=True).stdout
+        except (OSError, subprocess.SubprocessError) as e:
+            print("compat: no release tags (%s), using core/VERSION" % type(e).__name__, file=sys.stderr)
+            tags = ""
+        version = version_from_tags(tags, commit or "")
+        if version:
+            return version
+        version_file = os.path.join(ROOT, "core", "VERSION")
+    version = read_text(version_file).strip()
     if version and commit and ref_type != "tag":
         version = "%s-dev.%s" % (version, commit[:7])
     return version
@@ -1081,7 +1118,7 @@ def add_run_options(p):
     p.add_argument("--trigger", default="manual", choices=TRIGGERS)
     p.add_argument("--started-at", default="")
     p.add_argument("--commit", default=e("GITHUB_SHA", ""))
-    p.add_argument("--version-file", default="core/VERSION")
+    p.add_argument("--version-file", default="", help="read the version here, not from the release tags")
     p.add_argument("--buildid", default="", help="used when --build-env has no BUILDID")
     p.add_argument("--patch", default="", help="used when --build-env has no PATCH_VERSION")
     p.add_argument("--build-env", default="", help="cs2-build.env from fetch-cs2-binaries.sh")
