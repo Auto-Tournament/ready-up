@@ -294,6 +294,12 @@ static void TestAssign() {
     CHECK(!fs::ValidateAssign(mixedAssign, &err));
     auto mc = ParseWebhookMatchContextFromJson(fs::AssignToMatConfig("mixed", mixed, nullptr).Dump(), &err);
     CHECK(mc && mc->bot_fill && mc->players_per_team == 2 && !mc->simulation && mc->simulation_timescale == 1.0);
+    // rules.auto_start (warmup_clock.h): absent or 0 = the match waits for everyone.
+    CHECK(c6 && c6->auto_start_at_ms == 0);
+    Json timed = plain;
+    CHECK(fs::ApplyUpdateOps(&timed, J(R"([{"op":"set_rules","rules":{"auto_start":{"at_ms":1800000000000}}}])"), &err, nullptr));
+    auto tc = ParseWebhookMatchContextFromJson(fs::AssignToMatConfig("x", timed, nullptr).Dump(), &err);
+    CHECK(tc && tc->auto_start_at_ms == 1800000000000LL && tc->maxRounds == 24);
     // rules.demo (demo_recorder.h): absent = the server's settings (-1).
     CHECK(c6 && c6->demo_record == -1 && c6->demo_upload == -1);
     CHECK(!fs::AssignToMatConfig("x", plain, nullptr).Find("config")->Find("demo_record"));

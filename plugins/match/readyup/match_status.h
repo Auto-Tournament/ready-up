@@ -20,6 +20,9 @@ void MatchStatusInstall();
 // waiting to pause, 0 not, -1 unknown (off the game thread, no game rules yet, schema missing).
 // Game thread; a cached handle and two byte reads.
 int EngineMatchPaused();
+// Match warmup: the round clock counts down to the auto-start, if the match has one
+// (warmup_clock.h). gameTime: ru_tick_info::game_time. Game thread, on_tick.
+void WarmupClockTick(double gameTime);
 
 // readyup.match.v1 get_status (game thread).
 int MatchStatusGet(ru_match_status* out);

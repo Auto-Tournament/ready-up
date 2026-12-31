@@ -172,6 +172,9 @@ struct WebhookMatchContext {
   WebhookTeam walkover_short = WebhookTeam::Unknown;
   long long walkover_expires_ms = 0;
   std::unordered_set<uint64_t> walkover_choosers;
+  // `auto_start` (fleet rules.auto_start): the platform starts the match at this time (unix ms),
+  // ready or not. 0 = it waits for everyone. The warmup clock shows it (warmup_clock.h).
+  long long auto_start_at_ms = 0;
   bool simulation = false;
   double simulation_timescale = 1.0;
 };

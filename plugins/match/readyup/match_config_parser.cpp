@@ -241,6 +241,7 @@ std::optional<WebhookMatchContext> ParseWebhookMatchContextFromJson(const std::s
     }
   }
   if (auto fill = parseBool(cfg->get("bot_fill"))) ctx.bot_fill = *fill;
+  if (auto a = AsInt(cfg->get("auto_start_at_ms")); a && *a > 0) ctx.auto_start_at_ms = *a;
   // The full-team timer and the walkover choice (walkover.h).
   if (auto d = AsInt(cfg->get("full_team_deadline_ms")); d && *d > 0) ctx.full_team_deadline_ms = *d;
   if (auto s = AsString(cfg->get("walkover_short"))) {

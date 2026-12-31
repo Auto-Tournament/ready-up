@@ -17,6 +17,7 @@
 #include "readyup/player_registry.h"
 #include "readyup/players.h"
 #include "readyup/scrim_flow.h"
+#include "readyup/warmup_clock.h"
 #include "readyup/webhook.h"
 
 #include <algorithm>
@@ -156,6 +157,8 @@ int g_offWarmup = -2;    // CCSGameRules.m_bWarmupPeriod
 int g_offFreeze = -2;    // CCSGameRules.m_bFreezePeriod
 int g_offWaitResume = -2;  // CCSGameRules.m_bMatchWaitingForResume (mp_pause_match, auto 5v5)
 int g_offGamePaused = -2;  // CCSGameRules.m_bGamePaused
+int g_offRoundTime = -2;   // CCSGameRules.m_iRoundTime (seconds)
+int g_offRoundStart = -2;  // CCSGameRules.m_fRoundStartTime
 uint32_t g_rulesProxy = 0xFFFFFFFFu;
 long long g_rulesScanAtMs = 0;
 // When each roster player was first seen connected (unix ms); dropped when they leave.
@@ -184,22 +187,24 @@ struct GameFlags {
   int paused = -1;  // 1 while the match is paused or waits to pause (m_bMatchWaitingForResume / m_bGamePaused)
 };
 
-GameFlags ReadGameFlags(long long nowMs) {
-  GameFlags out;
+// CS2's game rules, or null; *proxyOut: the entity that networks them.
+unsigned char* GameRules(long long nowMs, void** proxyOut = nullptr) {
   const ru_api* a = host::Api();
-  if (!a || a->entity_system_status(a->self) != RU_ENTSYS_OK) return out;
+  if (!a || a->entity_system_status(a->self) != RU_ENTSYS_OK) return nullptr;
   if (g_offRulesPtr == -2) {
     g_offRulesPtr = a->schema_offset(a->self, "CCSGameRulesProxy", "m_pGameRules");
     g_offWarmup = a->schema_offset(a->self, "CCSGameRules", "m_bWarmupPeriod");
     g_offFreeze = a->schema_offset(a->self, "CCSGameRules", "m_bFreezePeriod");
     g_offWaitResume = a->schema_offset(a->self, "CCSGameRules", "m_bMatchWaitingForResume");
     g_offGamePaused = a->schema_offset(a->self, "CCSGameRules", "m_bGamePaused");
+    g_offRoundTime = a->schema_offset(a->self, "CCSGameRules", "m_iRoundTime");
+    g_offRoundStart = a->schema_offset(a->self, "CCSGameRules", "m_fRoundStartTime");
   }
-  if (g_offRulesPtr < 0) return out;
+  if (g_offRulesPtr < 0) return nullptr;
   void* proxy = g_rulesProxy != 0xFFFFFFFFu ? a->entity_from_handle(a->self, g_rulesProxy) : nullptr;
   if (!proxy) {
     g_rulesProxy = 0xFFFFFFFFu;
-    if (nowMs - g_rulesScanAtMs < 10000) return out;
+    if (nowMs - g_rulesScanAtMs < 10000) return nullptr;
     g_rulesScanAtMs = nowMs;
     for (int i = 65; i < 4096 && !proxy; ++i) {
       void* e = a->entity_by_index(a->self, i);
@@ -210,15 +215,22 @@ GameFlags ReadGameFlags(long long nowMs) {
         g_rulesProxy = a->entity_handle_of(a->self, e);
       }
     }
-    if (!proxy) return out;
+    if (!proxy) return nullptr;
   }
-  void* rules = nullptr;
+  unsigned char* rules = nullptr;
   std::memcpy(&rules, static_cast<unsigned char*>(proxy) + g_offRulesPtr, sizeof(rules));
+  if (proxyOut) *proxyOut = proxy;
+  return rules;
+}
+
+GameFlags ReadGameFlags(long long nowMs) {
+  GameFlags out;
+  const unsigned char* rules = GameRules(nowMs);
   if (!rules) return out;
   auto flag = [&](int off) {
     if (off < 0) return -1;
     bool v = false;
-    std::memcpy(&v, static_cast<unsigned char*>(rules) + off, sizeof(v));
+    std::memcpy(&v, rules + off, sizeof(v));
     return v ? 1 : 0;
   };
   out.warmup = flag(g_offWarmup);
@@ -655,6 +667,32 @@ void MatchStatusRestoreJson(const Json& j) {
 int EngineMatchPaused() {
   if (!host::OnGameThread()) return -1;
   return ReadGameFlags(UnixMs()).paused;
+}
+
+void WarmupClockTick(double gameTime) {
+  static WarmupClock clock;
+  const long long nowMs = UnixMs();
+  const bool warmup = GetMode() == ReadyUpMode::MatchWarmup;
+  long long startAtMs = 0;
+  if (warmup) {
+    if (const auto ctx = WebhookGetMatchContext()) startAtMs = ctx->auto_start_at_ms;
+  }
+  void* proxy = nullptr;
+  unsigned char* rules = warmup ? GameRules(nowMs, &proxy) : nullptr;
+  if (!rules || g_offRoundTime < 0 || g_offRoundStart < 0) {
+    if (!warmup) (void)clock.Next(false, 0, nowMs, 0, 0);
+    return;
+  }
+  int32_t roundTime = 0;
+  float roundStart = 0;
+  std::memcpy(&roundTime, rules + g_offRoundTime, sizeof(roundTime));
+  std::memcpy(&roundStart, rules + g_offRoundStart, sizeof(roundStart));
+  const auto next = clock.Next(true, startAtMs, nowMs, gameTime - roundStart, roundTime);
+  if (!next) return;
+  const int32_t v = *next;
+  std::memcpy(rules + g_offRoundTime, &v, sizeof(v));
+  host::Api()->entity_mark_changed(host::Api()->self, proxy);
+  Debug("warmup clock: round time %d -> %d s\n", roundTime, v);
 }
 
 }  // namespace readyup
