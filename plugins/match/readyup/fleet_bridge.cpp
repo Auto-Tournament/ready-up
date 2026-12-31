@@ -148,7 +148,7 @@ fs::ResumePlan g_resume;
 bool g_resumeActive = false;           // from the assign until the backup was restored
 double g_resumeRestoreAt = -1;         // restore time (1 s after the go-live)
 bool g_resumeRestored = false;         // RunResumeRestore ran
-double g_resumeUnpauseAt = -1;         // rules.pause.pause_after_restore = false
+double g_resumeUnpauseAt = -1;         // 3 s after its backup was restored: the match goes live
 bool g_resumeSnapshotPending = false;  // state.snapshot (restored) after match_restored went out
 
 // Sent backup files as "name|size|mtime" (worker thread + game thread): CS2 rewrites a round's
@@ -977,6 +977,7 @@ bool DoRestoreNow(int mapNumber, int round, const std::string& file, const std::
 struct DeferredRestore {
   bool active = false;
   bool needRoundEnd = false;  // an admin restore asked mid-round: first the round ends
+  uint64_t matchid = 0;       // the match it was asked for
   int mapNumber = 0, round = 0, scoreT1 = -1, scoreT2 = -1;
   std::string file, sha, by, reason;
   Json extra;
@@ -985,6 +986,17 @@ DeferredRestore g_deferredRestore;
 
 void RunDeferredRestore() {
   if (!g_deferredRestore.active) return;
+  // The match ended, was taken away or went to its next map while the restore waited. It used to run
+  // at the next round start all the same: an old round loaded and paused on an idle server (after a
+  // crash, 2026-11-14), or in the next match.
+  const auto ctx = WebhookGetMatchContext();
+  if (!ctx || ctx->matchid != g_deferredRestore.matchid ||
+      std::max(1, MatchStateGet().map_number) != g_deferredRestore.mapNumber) {
+    Print("fleet: dropped the restore of map %d round %d: its match is not on this map any more\n",
+          g_deferredRestore.mapNumber, g_deferredRestore.round);
+    g_deferredRestore = DeferredRestore{};
+    return;
+  }
   if (g_deferredRestore.needRoundEnd) {
     if (MatchFeaturesRoundOver()) g_deferredRestore.needRoundEnd = false;
     return;
@@ -1007,19 +1019,23 @@ void RunDeferredRestore() {
 
 bool DoRestore(int mapNumber, int round, const std::string& file, const std::string& sha, const std::string& by,
                const std::string& reason, const Json& extra, int scoreT1 = -1, int scoreT2 = -1) {
+  const auto ctx = WebhookGetMatchContext();
+  const uint64_t matchid = ctx ? ctx->matchid : 0;
   // An admin restore during a live round (past freeze time) gives money back but not weapons,
   // armor or utility: CS2 applies the backup's per-player Items only when the restore lands at a
   // round start (live test; a failover resume, restored 1 s into a fresh round, got them all).
   // So it waits for this round to end and runs at the next round start, like a resume.
   if (reason != "resume" && !MatchFeaturesRoundOver() && !MatchFeaturesInFreeze()) {
-    g_deferredRestore = DeferredRestore{true, true, mapNumber, round, scoreT1, scoreT2, file, sha, by, reason, extra};
+    g_deferredRestore = DeferredRestore{true, true, matchid, mapNumber, round, scoreT1, scoreT2,
+                                        file, sha, by, reason, extra};
     Print("fleet: restore of map %d round %d waits for this round to end (weapons come back at a round start)\n",
           mapNumber, round);
     text::ChatAll("admin.restore_next_round", {{"round", std::to_string(round)}});
     return false;
   }
   if (MatchFeaturesRoundOver()) {
-    g_deferredRestore = DeferredRestore{true, false, mapNumber, round, scoreT1, scoreT2, file, sha, by, reason, extra};
+    g_deferredRestore = DeferredRestore{true, false, matchid, mapNumber, round, scoreT1, scoreT2,
+                                        file, sha, by, reason, extra};
     Print("fleet: restore of map %d round %d waits for the next round start (round over)\n", mapNumber, round);
     text::ChatAll("admin.restore_round_start", {{"round", std::to_string(round)}});
     return false;
@@ -1095,6 +1111,11 @@ bool DoRestoreNow(int mapNumber, int round, const std::string& file, const std::
   }
   Print("fleet: restored map %d round %d from %s (sha256 %s, %s)\n", mapNumber, round, file.c_str(), sha.c_str(),
         reason.c_str());
+  // Everyone readied up in warmup to get here, so a failover resume goes live by itself: `.r` is
+  // the confirmation, no `.unpause` after it (live test). Counted from the restore itself, which may
+  // have waited for a round start: counted from the go-live, the unpause came before the pause and
+  // the match stayed paused.
+  if (reason == "resume") g_resumeUnpauseAt = g_now + 3.0;
   return round_restore::AfterRestore(mapNumber, round, file, reason);
 }
 
@@ -1168,6 +1189,7 @@ void ClearAssignment() {
   g_resume = fs::ResumePlan{};
   g_resumeActive = g_resumeSnapshotPending = g_resumeRestored = false;
   g_resumeRestoreAt = g_resumeUnpauseAt = -1;
+  g_deferredRestore = DeferredRestore{};
   g_backupScanAt = -1;
   signals::SetEnabled(false);
   {
@@ -1571,15 +1593,7 @@ void RunResumeRestore() {
   DoRestore(g_resume.map_number, g_resume.round, g_resume.file, g_resume.sha256, "platform:resume", "resume", extra,
             g_resume.score_team1, g_resume.score_team2);
   g_phaseReason = "resume";
-  // Everyone readied up in warmup to get here, so the resume goes live by itself: `.r` is the
-  // confirmation, no `.unpause` after it (live test). pause_after_restore still holds an admin
-  // restore_round (a restore pause both teams lift).
-  if (true) {
-    g_resumeUnpauseAt = g_now + 3.0;
-    text::ChatAll("admin.moved_live", {{"round", std::to_string(g_resume.round)}});
-  } else {
-    text::ChatAll("admin.moved_wait", {{"round", std::to_string(g_resume.round)}});
-  }
+  text::ChatAll("admin.moved_live", {{"round", std::to_string(g_resume.round)}});
 }
 
 Result CmdEnd(const Json& args) {
