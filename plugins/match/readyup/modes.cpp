@@ -28,6 +28,7 @@
 #include "readyup/fleet_bridge.h"
 #include "readyup/match_settings.h"
 #include "readyup/match_state.h"
+#include "readyup/match_status.h"
 #include "readyup/pause_state.h"
 #include "readyup/admin_check.h"
 #include "readyup/mat_admins.h"
@@ -356,6 +357,7 @@ static bool AnyHumanOnCtOrT() {
 
 static void ApplyKnifeRulesLocked(State& st) {
   bool any = false;
+  KeepRoundOpenUntilRestart(1);
   if (ApplyPhase(phase_cvars::kKnifePhase, /*matchValueForOwned=*/true)) any = true;
   // Dev flags (dev_bots_ready / dev_bots_scrim) or a simulated match with nobody human on CT/T:
   // bots do not knife each other, so the round would run knife.cfg's full 1:55 to a time-out.
@@ -1348,6 +1350,7 @@ static void ClearMapStats() {
 
 static void ApplyLiveRulesAndRestartLocked(State& st, const WebhookMatchContext& ctx) {
   bool any = false;
+  KeepRoundOpenUntilRestart(1);
   ApplyMatchCvarsLocked(ctx);
   // The valve ruleset is its cfg: it runs even with ru_cfg_exec_enable 0 (esports.h).
   if (st.cfgExecEnabled || LiveCfgRequired()) {
@@ -1765,6 +1768,7 @@ bool ScrimGoLive(int restartSeconds) {
   if (EnqueueServerCommand("mp_warmup_pausetimer 0")) any = true;
   if (EnqueueServerCommand("mp_warmup_end")) any = true;
   round_restore::EnableRoundBackups(ctxOpt->matchid, std::max(1, MatchStateGet().map_number));
+  KeepRoundOpenUntilRestart(restartSeconds);
   const std::string restart = "mp_restartgame " + std::to_string(restartSeconds);
   if (EnqueueServerCommand(restart.c_str())) any = true;
   if (any) {
@@ -1943,6 +1947,19 @@ bool ForceStartMatch(bool force) {
   // Knife flow is irrelevant once we're forcing live.
   ResetKnifeStateForMapLocked(st, /*mapNumber=*/0);
   return true;
+}
+
+bool StartMatchKnifeFirst(bool force) {
+  const auto ctxOpt = WebhookGetMatchContext();
+  if (!ctxOpt) return false;
+  if (!EsportsGoLiveAllowed(force)) return false;
+  {
+    auto& st = St();
+    std::lock_guard<std::mutex> lk(st.mu);
+    const auto ms = MatchStateGet();
+    if (IsKnifeForMap(*ctxOpt, ms.map_number <= 0 ? 1 : ms.map_number) && StartKnifeLocked(st, *ctxOpt)) return true;
+  }
+  return ForceStartMatch(force);
 }
 
 bool RestartMatch() {

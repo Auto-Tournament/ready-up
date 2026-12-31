@@ -771,7 +771,7 @@ only disables `match` or sends `practice.set {always}` to a server that has it.
 | `pause` | `{ type: "admin" \| "technical" }` | admin pause is only unpaused by an admin or the platform |
 | `unpause` | `{}` | also clears an offline auto-pause |
 | `force_ready` | `{ team?: "team1" \| "team2" }` | both teams if omitted |
-| `start` | `{ force?: boolean }` | skip ready. Under the valve ruleset a map without GOTV is `rejected gotv_off` unless `force` (the map then has no demo; docs/ESPORTS-MODE.md) |
+| `start` | `{ force?: boolean, knife?: boolean }` | skip ready. `knife`: a map set to knife for sides plays its knife round first; without it the map goes live. Under the valve ruleset a map without GOTV is `rejected gotv_off` unless `force` (the map then has no demo; docs/ESPORTS-MODE.md) |
 | `restore_round` | `{ map_number, round, backup?: InlineBackup }` | the admin picked this backup from the platform's list (D8). `backup` is sent when the server does not have the file locally |
 | `restart_map` | `{}` | back to warmup on the same map; that map's stats are voided |
 | `end_match` | `{ reason: string, winner?: "team1" \| "team2" }` | with `winner` = forfeit/admin result |

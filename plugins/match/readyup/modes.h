@@ -170,6 +170,9 @@ const char* KnifeWinnerTeamString();
 // - EndMatchResetServer: resets server rules + restarts game; intended to be used
 //   alongside WebhookEmitSeriesEnd + WebhookClearMatchContext by the caller.
 bool ForceStartMatch(bool force = false);
+// - StartMatchKnifeFirst: the same without waiting for ready, but a map whose sides are played for
+//   starts with its knife round (the platform's auto-start). Any other map goes live.
+bool StartMatchKnifeFirst(bool force = false);
 bool RestartMatch();
 bool EndMatchResetServer();
 // The team lock: true when a roster player of the loaded match may not `jointeam <team>` now

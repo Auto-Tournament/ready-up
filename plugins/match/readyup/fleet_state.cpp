@@ -461,6 +461,8 @@ Json AssignToMatConfig(const std::string& matchId, const Json& config, std::vect
       cfg["simulation_timescale"] = ts->type() == Json::Type::Int ? static_cast<double>(ts->AsInt()) : ts->AsDouble();
     }
   }
+  // When the platform starts the match, ready or not (warmup_clock.h).
+  if (const Json* as = Obj(r, "auto_start")) cfg["auto_start_at_ms"] = Int(*as, "at_ms", 0);
   // The platform's full-team timer and walkover choice (walkover.h).
   if (const Json* ft = Obj(r, "full_team")) {
     cfg["full_team_deadline_ms"] = Int(*ft, "deadline_ms", 0);
