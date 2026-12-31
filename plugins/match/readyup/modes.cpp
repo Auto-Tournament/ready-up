@@ -1946,6 +1946,19 @@ bool ForceStartMatch(bool force) {
   return true;
 }
 
+bool StartMatchKnifeFirst(bool force) {
+  const auto ctxOpt = WebhookGetMatchContext();
+  if (!ctxOpt) return false;
+  if (!EsportsGoLiveAllowed(force)) return false;
+  {
+    auto& st = St();
+    std::lock_guard<std::mutex> lk(st.mu);
+    const auto ms = MatchStateGet();
+    if (IsKnifeForMap(*ctxOpt, ms.map_number <= 0 ? 1 : ms.map_number) && StartKnifeLocked(st, *ctxOpt)) return true;
+  }
+  return ForceStartMatch(force);
+}
+
 bool RestartMatch() {
   auto ctxOpt = WebhookGetMatchContext();
   if (!ctxOpt) return false;

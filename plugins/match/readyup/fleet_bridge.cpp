@@ -1842,6 +1842,7 @@ void OnCmd(const ru_fleet_msg* m) {
     r = CmdForceReady(args);
   } else if (name == "start") {
     // args.force: also under the valve ruleset without GOTV (esports.h).
+    // args.knife: a map set to knife for sides plays it first (the auto-start).
     const bool force = Bool(args, "force");
     if (GetMode() == ReadyUpMode::MatchLive) {
       // Live, but CS2 can still be in its own warmup (it starts one when players join an empty
@@ -1850,7 +1851,7 @@ void OnCmd(const ru_fleet_msg* m) {
       r = queued ? Ok() : Failed("engine", "could not queue mp_warmup_end");
       Print("fleet: start on a live map: CS2 warmup ended (%s)\n", queued ? "queued" : "not queued");
     } else if (!IsWarmupMode()) r = Rejected("bad_phase", "start works in warmup only");
-    else if (ForceStartMatch(force)) r = Ok();
+    else if (Bool(args, "knife") ? StartMatchKnifeFirst(force) : ForceStartMatch(force)) r = Ok();
     else if (!force && LiveCfgRequired() && EsportsGotvState() == GotvState::Down)
       r = Rejected("gotv_off", "GOTV is off on this map (valve ruleset): reload the map, or start with {\"force\": true}");
     else r = Failed("engine", "force start failed");

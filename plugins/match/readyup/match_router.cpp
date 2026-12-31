@@ -789,8 +789,10 @@ void MatchRuCommand(uint64_t steamid64, const std::string& playerName, const std
   }
   if (sub == "start") {
     // `force`: also under the valve ruleset without GOTV (no demo for this map).
+    // `knife`: a map set to knife for sides plays it first, as the platform's auto-start does.
     const bool force = !args.empty() && Lower(args[0]) == "force";
-    if (!ForceStartMatch(force)) {
+    const bool knife = !args.empty() && Lower(args[0]) == "knife";
+    if (!(knife ? StartMatchKnifeFirst() : ForceStartMatch(force))) {
       replyKey("reply.start_needs_gotv");
       return;
     }
