@@ -1131,9 +1131,14 @@
    keeps its own look) and the layout has it on the hold chip. The label is mono caps on a solid
    block in the screen's colour, CT blue / T gold are the sides (orange is never a team), a 3 px bar
    in the colour at the bottom. at_kit (leaderboard, damage card) has the same palette baked in. */
-/* No outline: the grey hairline around the black cards is gone (Sivert, 2027-01-01). */
-.ui-root .ui-panel.sharp { background-color: #000000e6; border: 0px solid #00000000; border-radius: 0px; }
-.ui-root .ui-panel.sharp .ui-back { background-color: #000000e6; }
+/* No outline: the grey hairline around the black cards is gone (Sivert, 2027-01-01).
+   One background everywhere, #0c0908f5 in ONE layer: every sharp card, the menu list, the hold chip,
+   and in at_kit the side card, the centre panel and the leaderboard. CS2 mixes in linear light, so
+   96 % lets the game through a little (it looks like about 80 %). Two layers of plain black looked
+   solid over dark ground and see-through over bright; the skins menu's near-black evens that out.
+   Only the skins menu itself is solid. */
+.ui-root .ui-panel.sharp { background-color: #0c0908f5; border: 0px solid #00000000; border-radius: 0px; }
+.ui-root .ui-panel.sharp .ui-back { background-color: #00000000; }
 .ui-root .ui-panel.sharp .ui-flow { padding: 16px 22px 18px 22px; }
 /* The label pill: Noto Sans bold 15, not mono 13. Black mono on a colour drew thin and hard to read in
    game (Sivert, 2026-12-11). */
@@ -1177,8 +1182,8 @@
 .ui-root .ui-card.mini.sharp.c-ban .ui-kind { color: #f2645f; }
 .ui-root .ui-card.mini.sharp .ui-line { visibility: visible; }
 /* The menu list. */
-#ui_left.sharp { border: 0px solid #00000000; border-radius: 0px; background-color: #000000e6; border-top: 3px solid #ff6a3d; }
-#ui_left.sharp .ui-back { background-color: #000000e6; }
+#ui_left.sharp { border: 0px solid #00000000; border-radius: 0px; background-color: #0c0908f5; border-top: 3px solid #ff6a3d; }
+#ui_left.sharp .ui-back { background-color: #00000000; }
 #ui_left.sharp .ui-kind { padding: 0px; background-color: #00000000; color: #ff6a3d; font-size: 13px; letter-spacing: 2px; }
 #ui_left.sharp .ui-title { color: #ffffff; font-size: 24px; }
 #ui_left.sharp .ui-sub { color: #a3a3a3; }
@@ -1200,7 +1205,7 @@
 #ui_left.sharp .ui-closelabel { color: #a3a3a3; font-size: 18px; }
 /* The hold chip, square, the key on an orange block. */
 .ui-hold.sharp { border-radius: 0px; }
-.ui-hold.sharp .ui-holdbg { border-radius: 0px; background-color: #000000e6; border: 1px solid #ff6a3d; }
+.ui-hold.sharp .ui-holdbg { border-radius: 0px; background-color: #0c0908f5; border: 1px solid #ff6a3d; }
 .ui-hold.sharp.on .ui-holdbg { animation-name: none; }
 .ui-hold.sharp .ui-holdfill { border-radius: 0px; background-color: #ff6a3d59; }
 .ui-hold.sharp .ui-kc { border-radius: 0px; background-color: #ff6a3d; }
@@ -1208,7 +1213,7 @@
 .ui-hold.sharp .ui-kcbr { visibility: collapse; }
 .ui-hold.sharp .ui-holdt { text-transform: uppercase; letter-spacing: 0.5px; color: #ffffff; }
 /* The chip in its card's colour: green once ready, gold for pauses, red for a surrender vote. */
-.ui-hold.sharp.c-live .ui-holdbg { border: 1px solid #3fc168; background-color: #000000e6; }
+.ui-hold.sharp.c-live .ui-holdbg { border: 1px solid #3fc168; background-color: #0c0908f5; }
 .ui-hold.sharp.c-live .ui-holdfill { background-color: #3fc16840; }
 .ui-hold.sharp.c-live .ui-kc { background-color: #3fc168; }
 .ui-hold.sharp.c-warn .ui-holdbg { border: 1px solid #f0b43c; }
@@ -1327,6 +1332,7 @@
 .ui-ver.check.v-25 { visibility: collapse; }
 .ui-ver.check.v-26 { visibility: collapse; }
 .ui-ver.check.v-27 { visibility: collapse; }
+.ui-ver.check.v-28 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================
