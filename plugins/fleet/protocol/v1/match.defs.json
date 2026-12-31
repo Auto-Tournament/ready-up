@@ -590,7 +590,7 @@
           "additionalProperties": {
             "type": ["string", "number", "boolean"]
           },
-          "description": "engine cvars only (mp_*, sv_*, tv_*, bot_*, ff_damage_*). Ready Up drops ru_*, sv_password, rcon_password, sv_cheats and anything else (logged)."
+          "description": "engine cvars only (mp_*, sv_*, tv_*, bot_*). Ready Up drops ru_*, sv_password, rcon_password, sv_cheats and anything else (logged)."
         }
       }
     },
