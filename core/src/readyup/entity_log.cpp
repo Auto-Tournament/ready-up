@@ -140,4 +140,64 @@ void Call(const char* what, void* entity, const char* value) {
   Flush();
 }
 
+void Sent(int slot, const uint32_t* sent, const uint32_t* listed, const uint32_t* weapons, int count) {
+  if (slot < 0 || slot >= 64) return;
+  struct Seen {
+    uint32_t handle = kNone;
+    long last = -1;  // the last check it was sent in
+  };
+  static std::vector<Seen> seen(64 * kSlots);
+  static long checks[64] = {};
+  const long now = ++checks[slot];
+  char buf[320];
+  bool wrote = false;
+  for (int i = 0; i < kSlots; ++i) {
+    if (!(sent[i >> 5] >> (i & 31) & 1u)) continue;
+    Seen& s = seen[static_cast<size_t>(slot) * kSlots + static_cast<size_t>(i)];
+    void* ent = entity::EntityByIndex(i);
+    const uint32_t h = ent ? entity::EntityHandleOf(ent) : kNone;
+    if (h != kNone && s.handle == h && s.last > 0 && now - s.last > 1 && now - s.last <= 32) {
+      const char* name = entity::EntityDesignerName(ent);
+      std::snprintf(buf, sizeof buf, "blink slot %d %d:%u %s owner %d gone %ld tick(s)", slot, i, Serial(h),
+                    name ? name : "?", Index(OwnerOf(ent)), now - s.last - 1);
+      Line(buf);
+      wrote = true;
+    }
+    s.handle = h;
+    s.last = now;
+  }
+  // Own weapons: sent or not, with what CS2 decides it on.
+  static const auto effects = SchemaFindOffset("server", "CBaseEntity", "m_fEffects");
+  static const auto body = SchemaFindOffset("server", "CBaseEntity", "m_CBodyComponent");
+  static const auto node = SchemaFindOffset("server", "CBodyComponent", "m_pSceneNode");
+  static const auto parent = SchemaFindOffset("server", "CGameSceneNode", "m_pParent");
+  static const auto state = SchemaFindOffset("server", "CCSWeaponBase", "m_iState");
+  static std::string last[64];
+  std::string line;
+  auto rd = [](const void* p, int off, auto v) {
+    std::memcpy(&v, static_cast<const unsigned char*>(p) + off, sizeof v);
+    return v;
+  };
+  for (int k = 0; k < count; ++k) {
+    void* w = entity::EntityFromHandle(weapons[k]);
+    if (!w) continue;
+    const int i = Index(weapons[k]);
+    void* bc = body ? rd(w, *body, static_cast<void*>(nullptr)) : nullptr;
+    void* sn = bc && node ? rd(bc, *node, static_cast<void*>(nullptr)) : nullptr;
+    void* pp = sn && parent ? rd(sn, *parent, static_cast<void*>(nullptr)) : nullptr;
+    const char* name = entity::EntityDesignerName(w);
+    std::snprintf(buf, sizeof buf, " [%d %s sent=%d listed=%d flags=%x fx=%x state=%d parent=%d]", i, name ? name : "?",
+                  static_cast<int>(sent[i >> 5] >> (i & 31) & 1u), static_cast<int>(listed[i >> 5] >> (i & 31) & 1u),
+                  rd(w, 0x310, 0u) & 0x1Cu, effects ? rd(w, *effects, 0u) : 0u, state ? rd(w, *state, 0) : -1,
+                  pp ? 1 : 0);
+    line += buf;
+  }
+  if (line != last[slot]) {
+    last[slot] = line;
+    Line(("own slot " + std::to_string(slot) + line).c_str());
+    wrote = true;
+  }
+  if (wrote) Flush();
+}
+
 }  // namespace readyup::entity_log

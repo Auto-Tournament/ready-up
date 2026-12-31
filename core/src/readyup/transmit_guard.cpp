@@ -2,6 +2,7 @@
 
 #include "readyup/engine_surface.h"
 #include "readyup/entity.h"
+#include "readyup/entity_log.h"
 #include "readyup/logging.h"
 #include "readyup/real_server.h"
 #include "readyup/schema.h"
@@ -71,6 +72,7 @@ void KeepOwnWeapons(Info* info, const uint32_t* listed, uint32_t* all) {
   const int n = Read<int>(services, o.weapons);  // CNetworkUtlVector<CHandle>: count, then the elements
   const auto* handles = Read<const uint32_t*>(services, o.weapons + 8);
   if (!handles || n <= 0 || n > kMaxWeapons) return;
+  entity_log::Sent(slot, info->sent, listed, handles, n);
   for (int i = 0; i < n; ++i) {
     if (!entity::EntityFromHandle(handles[i])) continue;
     if (transmit::Send(static_cast<int>(handles[i] & 0x7FFF), listed, info->sent, info->held, info->outOfView, all)) {
