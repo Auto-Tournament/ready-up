@@ -216,10 +216,8 @@ static std::string ReadySpec(const Board& b, uint64_t viewer, const std::string&
   const long long ms = autoStart ? b.autoStartMs : scrimMs;
   if (ms >= 0) {
     const bool knife = autoStart ? b.autoStartKnife : settings::Bool("knife_enabled_default");
-    // Whole seconds, then tenths for the last 5 (Sivert, 2026-12-11): "5.0" down to "0.1", written
-    // the viewer's way ("4,9" in German). The HUD writes only changes, so that is 10 a second.
-    const std::string secs = ms <= 5000 ? i18n::Tenths(static_cast<int>((ms + 99) / 100), lang)
-                                        : N(static_cast<int>((ms + 999) / 1000));
+    // Whole seconds all the way (Sivert, 2027-01-01; the last 5 had tenths before).
+    const std::string secs = N(static_cast<int>((ms + 999) / 1000));
     return L("id", "countdown") + L("color", "live") + L("kind", T(lang, autoStart ? "spec.kind_warmup" : "spec.everyone_ready")) +
            L("title", T(lang, knife ? "spec.knife_in" : "spec.live_in", {{"seconds", secs}}));
   }
