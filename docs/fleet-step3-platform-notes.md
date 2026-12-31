@@ -74,7 +74,7 @@ Table `match_live_state (match_id, epoch, server_id, live_rev, config_rev, state
   {steamid64 (string), name, role: player|sub|coach}}`, `spectators[]`, `admins[]`,
   `password` (generate one per match: printable ASCII, no space, quotes, `\` or `;`, ≤ 64),
   `rules` (§7.1, typed; replaces `maxRounds`, `overtimeMode`, `knifeDecisionSeconds`, `at_*`),
-  `cvars` (engine cvars only: `mp_*`, `sv_*`, `tv_*`, `bot_*`; Ready Up drops anything else,
+  `cvars` (engine cvars only: `mp_*`, `sv_*`, `tv_*`, `bot_*`, `ff_damage_*`; Ready Up drops anything else,
   plus `sv_password`, `rcon_password`, `sv_cheats`).
   Coaches are whitelisted as spectators (not ready-gated). `ready.min_per_team` is reported in
   `MatchState.ready.required_per_team`; the pause / forfeit / gg-vote rules are carried in

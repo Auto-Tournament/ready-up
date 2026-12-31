@@ -106,7 +106,7 @@ unsigned long long NumericMatchId(const std::string& matchId);
 // store take, built from match.assign.config: matchid, num_maps, maplist, map_sides, team1/2
 // {name, tag, players{steamid64: name}, captain_steamid64}, spectators, admins, maxRounds,
 // overtimeMode / overtimeSegments / maxOvertimes, damageTiebreak*, knifeDecisionSeconds,
-// clinch_series and cvars (engine cvars only: mp_*, sv_*, tv_*, bot_*; never sv_password, which
+// clinch_series and cvars (engine cvars only: mp_*, sv_*, tv_*, bot_*, ff_damage_*; never sv_password, which
 // the link sets itself, or ru_*; dropped names go to *dropped), demo_record / demo_upload
 // (rules.demo.record / .upload; absent = the server's demo settings). slug = match_id.
 Json AssignToMatConfig(const std::string& matchId, const Json& config, std::vector<std::string>* dropped);
