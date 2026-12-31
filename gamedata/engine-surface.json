@@ -160,6 +160,14 @@
         { "type": "mov_disp", "disp": 1080, "window": 96 },
         { "type": "mov_disp", "disp": 1088, "window": 96 }
       ]
+    },
+    "ISource2GameEntities::CheckTransmit": {
+      "linux": 13,
+      "class": "CSource2GameEntities",
+      "note": "11 IAppSystem slots + 2. Patched (transmit_guard.cpp: players are only sent what is in the snapshot). CheckTransmit(CCheckTransmitInfo** infos, int count, all sent, all out of view, Entity2Networkable_t**, const uint16* indices, int entities). Each info starts with the player's sent bits; the anchor is the player's slot at [info+0x240].",
+      "anchors": [
+        { "type": "mov_disp", "disp": 576, "window": 512 }
+      ]
     }
   },
   "rtti": {
@@ -168,6 +176,7 @@
     "CSchemaSystem": { "typeinfo_name": "13CSchemaSystem", "module": "schemasystem", "note": "SchemaSystem_001; checked before FindTypeScopeForModule (vtbl 13)." },
     "CSchemaSystemTypeScope": { "typeinfo_name": "22CSchemaSystemTypeScope", "module": "schemasystem", "note": "libserver.so type scope; checked before FindDeclaredClass (vtbl 2)." },
     "CServerSideClient_GameEventLegacyProxy": { "typeinfo_name": "N33CSource1LegacyGameEventGameSystem38CServerSideClient_GameEventLegacyProxyE", "note": "Per-client listener returned by LegacyGameEventListener; checked before FireGameEvent." },
+    "CSource2GameEntities": { "typeinfo_name": "20CSource2GameEntities", "note": "Source2GameEntities001; its vptr must equal this vtable before CheckTransmit is patched." },
     "CSource2GameClients": { "typeinfo_name": "19CSource2GameClients", "note": "Source2GameClients001; its vptr must equal this vtable before ClientCommand is patched." },
     "CSource2Server": { "typeinfo_name": "14CSource2Server", "note": "Source2Server001; its vptr must equal this vtable before GameFrame is patched." }
   },

@@ -1626,6 +1626,7 @@
 </Panel>
 </Panel>
 <Panel id="ui_inv" class="ui-panel ui-inv" hittest="true">
+<Panel class="ui-back" hittest="false" />
 <Panel class="ui-invrow" hittest="false">
 <Panel class="ui-invside" hittest="false">
 <Label id="ui_inv_kind" class="ui-kind" text="{s:text}" hittest="false" />
