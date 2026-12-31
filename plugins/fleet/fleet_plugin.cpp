@@ -1760,6 +1760,14 @@ void OnTick(void*, const ru_tick_info* t) {
     }
     c->UpdateHealth(CountPlayers(), p99, ConnectedSteamIds());
     MaybeQueryAddr(t->now);
+    // The link can be online before the other plugins' first tick: say hello again once they are in
+    // (no new capability for a second). Skins never reached such a server (2026-12-31).
+    static size_t s_capsSeen = 0;
+    if (g_caps.size() == s_capsSeen && c->HelloOutdated()) {
+      Log(RU_LOG_INFO, "fleet: plugins registered after the link was up; connecting again to tell the platform");
+      c->RequestReconnect();
+    }
+    s_capsSeen = g_caps.size();
     if (t->now - g_lastSelftestPoll >= 5.0) {
       g_lastSelftestPoll = t->now;
       PollSelftest(*c);
