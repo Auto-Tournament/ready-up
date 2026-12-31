@@ -116,10 +116,13 @@ Served from `https://raw.githubusercontent.com/Auto-Tournament/ready-up/cs2-buil
 and POSTed as progress events (below). Keep this contract stable; bump `schema` on breaking
 changes.
 
+`readyup.version` comes from the release tags: `0.2.67` when the checked commit is that release,
+`0.2.67-dev.<sha>` for a commit after the newest release.
+
 ```json
 {"schema":1,
  "cs2":{"buildid":"25537370","patch":"1.41.8.5"},
- "readyup":{"version":"0.1.0-dev.7f61b71","commit":"<sha>"},
+ "readyup":{"version":"0.2.67|0.2.67-dev.7f61b71","commit":"<sha>"},
  "run":{"id":"<github run id>","url":"<run url>","trigger":"build_change|surface_change|code_change|nightly|release|manual",
         "stage":"static|selftest|live","state":"queued|checking|pass|warn|fail|no_verdict",
         "started_at":"ISO8601Z","finished_at":"ISO8601Z|null"},

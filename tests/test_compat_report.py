@@ -566,6 +566,30 @@ class CompatReportTest(unittest.TestCase):
         self.assertEqual(doc["overall"], "fail")
 
 
+class VersionTest(unittest.TestCase):
+    A, B, C, TAG = ("a" * 40, "b" * 40, "c" * 40, "d" * 40)
+    # Annotated tags (the ^{} line is the commit), a light one, and a pre-release.
+    TAGS = "\n".join((
+        "%s\trefs/tags/v0.2.10" % TAG, "%s\trefs/tags/v0.2.10^{}" % B,
+        "%s\trefs/tags/v0.2.9" % A,
+        "%s\trefs/tags/v0.3.0-beta.1" % C))
+
+    def test_from_tags(self):
+        self.assertEqual(cr.version_from_tags(self.TAGS, self.B), "0.2.10")
+        self.assertEqual(cr.version_from_tags(self.TAGS, self.A), "0.2.9")
+        self.assertEqual(cr.version_from_tags(self.TAGS, self.C), "0.2.10-dev.ccccccc")
+        self.assertEqual(cr.version_from_tags("", self.A), "")
+
+    def test_tags_first_then_the_file(self):
+        with mock.patch.object(cr.subprocess, "run") as run:
+            run.return_value.stdout = self.TAGS
+            self.assertEqual(cr.readyup_version("", self.C), "0.2.10-dev.ccccccc")
+            run.side_effect = OSError()
+            version = (ROOT / "core" / "VERSION").read_text().strip()
+            with mock.patch.dict(os.environ, {"GITHUB_REF_TYPE": "branch"}), mock.patch("sys.stderr"):
+                self.assertEqual(cr.readyup_version("", self.C), version + "-dev.ccccccc")
+
+
 class _Handler(http.server.BaseHTTPRequestHandler):
     received = []
 
