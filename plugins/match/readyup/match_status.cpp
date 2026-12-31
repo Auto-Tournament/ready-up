@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <map>
@@ -670,7 +671,29 @@ int EngineMatchPaused() {
   return ReadGameFlags(UnixMs()).paused;
 }
 
+namespace {
+double g_gameTime = std::nan("");  // the last tick's
+}
+
+void KeepRoundOpenUntilRestart(int restartSeconds) {
+  host::RunOnGameThread([restartSeconds] {
+    unsigned char* rules = GameRules(UnixMs());
+    if (!rules || g_offRoundTime < 0 || g_offRoundStart < 0) return;
+    int32_t roundTime = 0;
+    float roundStart = 0;
+    std::memcpy(&roundTime, rules + g_offRoundTime, sizeof(roundTime));
+    std::memcpy(&roundStart, rules + g_offRoundStart, sizeof(roundStart));
+    // Three seconds on top: the commands and the restart itself take one to two.
+    const auto next = RoundTimeUntilRestart(g_gameTime - roundStart, roundTime, restartSeconds + 3);
+    if (!next) return;
+    const int32_t v = *next;
+    std::memcpy(rules + g_offRoundTime, &v, sizeof(v));  // not marked as changed: the clock on screen stays at 0:00
+    Debug("warmup clock: round kept open for the restart (%d -> %d s)\n", roundTime, v);
+  });
+}
+
 void WarmupClockTick(double gameTime) {
+  g_gameTime = gameTime;
   static WarmupClock clock;
   const long long nowMs = UnixMs();
   const bool warmup = GetMode() == ReadyUpMode::MatchWarmup;

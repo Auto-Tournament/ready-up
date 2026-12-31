@@ -8,11 +8,12 @@
 
 namespace readyup {
 
-// Warmup is over (seconds, one clock): no round may end until the go-live restart has started the new
-// one. With the clock at 0:00 CS2 would otherwise end the old round first, as won by the CTs on time.
-inline bool HoldRoundEndAfterWarmup(double now, double lastWarmupAt, double lastRoundStartAt) {
-  constexpr double kRestartSeconds = 3.0;  // mp_restartgame 1 takes 1 to 2; never hold for longer
-  return lastWarmupAt > 0 && now - lastWarmupAt < kRestartSeconds && lastRoundStartAt <= lastWarmupAt;
+// The round that is about to be replaced by the go-live restart, with the clock at (or near) 0:00: CS2
+// would give it to the CTs on time first. The round time (seconds) that keeps it open for
+// `keepSeconds` more, or nothing when it has that long already.
+inline std::optional<int> RoundTimeUntilRestart(double elapsed, int roundTime, int keepSeconds) {
+  if (!std::isfinite(elapsed) || elapsed < 0 || roundTime - elapsed >= keepSeconds) return std::nullopt;
+  return static_cast<int>(std::ceil(elapsed)) + keepSeconds;
 }
 
 class WarmupClock {

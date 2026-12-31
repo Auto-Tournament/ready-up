@@ -23,6 +23,9 @@ int EngineMatchPaused();
 // Match warmup: the round clock counts down to the auto-start, if the match has one
 // (warmup_clock.h). gameTime: ru_tick_info::game_time. Game thread, on_tick.
 void WarmupClockTick(double gameTime);
+// Before the live / knife rules and their mp_restartgame <restartSeconds>: the round that is replaced
+// does not run out first, which gave the CTs a round (warmup_clock.h). Players keep seeing 0:00.
+void KeepRoundOpenUntilRestart(int restartSeconds);
 
 // readyup.match.v1 get_status (game thread).
 int MatchStatusGet(ru_match_status* out);
