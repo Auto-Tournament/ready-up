@@ -220,7 +220,7 @@
 {
 	horizontal-align: center; vertical-align: top; margin-top: 600px;
 	width: 640px; height: fit-children; overflow: clip;
-	background-color: #000000f7; border: 1px solid #262626; border-radius: 0px;
+	background-color: #000000f7; border: 0px solid #00000000; border-radius: 0px;
 	opacity: 0; transform: translateY( 28px );
 	transition-property: opacity, transform; transition-duration: 0.2s;
 	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
@@ -307,7 +307,7 @@
 	   Opaque: CS2 drew #000000f7 at about 80 % (2026-10-27). */
 	horizontal-align: center; vertical-align: center;
 	width: 1330px; height: fit-children; overflow: clip;
-	background-color: #000000; border: 1px solid #262626; border-radius: 0px;
+	background-color: #000000; border: 0px solid #00000000; border-radius: 0px;
 	/* Out: it sinks and shrinks a little, quickly. In: it rises from further down and settles. */
 	transform: translate3d( 0px, 40px, 0px ) scale3d( 0.94, 0.94, 1 ); transition-property: transform; transition-duration: 0.32s;
 	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );

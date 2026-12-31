@@ -1131,7 +1131,8 @@
    keeps its own look) and the layout has it on the hold chip. The label is mono caps on a solid
    block in the screen's colour, CT blue / T gold are the sides (orange is never a team), a 3 px bar
    in the colour at the bottom. at_kit (leaderboard, damage card) has the same palette baked in. */
-.ui-root .ui-panel.sharp { background-color: #000000e6; border: 1px solid #ffffff1f; border-radius: 0px; }
+/* No outline: the grey hairline around the black cards is gone (Sivert, 2027-01-01). */
+.ui-root .ui-panel.sharp { background-color: #000000e6; border: 0px solid #00000000; border-radius: 0px; }
 .ui-root .ui-panel.sharp .ui-back { background-color: #000000e6; }
 .ui-root .ui-panel.sharp .ui-flow { padding: 16px 22px 18px 22px; }
 /* The label pill: Noto Sans bold 15, not mono 13. Black mono on a colour drew thin and hard to read in
@@ -1176,7 +1177,7 @@
 .ui-root .ui-card.mini.sharp.c-ban .ui-kind { color: #f2645f; }
 .ui-root .ui-card.mini.sharp .ui-line { visibility: visible; }
 /* The menu list. */
-#ui_left.sharp { border: 1px solid #ffffff1f; border-radius: 0px; background-color: #000000e6; border-top: 3px solid #ff6a3d; }
+#ui_left.sharp { border: 0px solid #00000000; border-radius: 0px; background-color: #000000e6; border-top: 3px solid #ff6a3d; }
 #ui_left.sharp .ui-back { background-color: #000000e6; }
 #ui_left.sharp .ui-kind { padding: 0px; background-color: #00000000; color: #ff6a3d; font-size: 13px; letter-spacing: 2px; }
 #ui_left.sharp .ui-title { color: #ffffff; font-size: 24px; }
@@ -1325,6 +1326,7 @@
 .ui-ver.check.v-24 { visibility: collapse; }
 .ui-ver.check.v-25 { visibility: collapse; }
 .ui-ver.check.v-26 { visibility: collapse; }
+.ui-ver.check.v-27 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================
