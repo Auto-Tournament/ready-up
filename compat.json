@@ -9,15 +9,15 @@
   "commit": "b7e885e260100ba35baee8bd468ee3bfc9a91d50"
  },
  "run": {
-  "id": "53079390524",
-  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/53079390524",
-  "trigger": "build_change",
+  "id": "53134335452",
+  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/53134335452",
+  "trigger": "nightly",
   "stage": "live",
-  "state": "warn",
-  "started_at": "2027-01-01T03:01:03Z",
-  "finished_at": "2027-01-01T03:27:08Z"
+  "state": "pass",
+  "started_at": "2027-01-01T11:50:06Z",
+  "finished_at": "2027-01-01T12:16:53Z"
  },
- "overall": "warn",
+ "overall": "pass",
  "components": [
   {
    "id": "core",
@@ -929,15 +929,13 @@
     },
     {
      "kind": "livetest",
-     "status": "pending",
-     "passed": 0,
-     "total": 0,
-     "failures": [
-      "fleet: failed (exit 1); advisory (not required yet), see the run"
-     ]
+     "status": "pass",
+     "passed": 1,
+     "total": 1,
+     "failures": []
     }
    ]
   }
  ],
- "checked_at": "2027-01-01T03:27:08Z"
+ "checked_at": "2027-01-01T12:16:53Z"
 }
