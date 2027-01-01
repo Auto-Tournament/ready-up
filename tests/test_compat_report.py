@@ -344,7 +344,7 @@ class CompatReportTest(unittest.TestCase):
         self.assertEqual(self.check(match, "hook_site")["total"], 1)
         self.assertEqual(self.check(match, "vtable")["passed"], 2)
         self.assertEqual(self.check(match, "schema")["status"], "pending")
-        self.assertEqual(self.check(match, "schema")["total"], 33)  # +7 optional: the round economy (round_economy.cpp); +6: ping, game rules warmup/freeze/pause (match_status.cpp); +1: alive (warmup joins); +2: the warmup clock
+        self.assertEqual(self.check(match, "schema")["total"], 34)  # +7 optional: the round economy (round_economy.cpp); +6: ping, game rules warmup/freeze/pause (match_status.cpp); +1: alive (warmup joins); +2: the warmup clock; +1: halftime (half_talk.h)
         self.assertEqual(self.check(match, "event")["status"], "pending")
         self.assertEqual(self.check(match, "livetest")["status"], "pending")
         # whitelist needs no Host_Say (no chat commands)
