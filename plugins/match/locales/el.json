@@ -329,6 +329,7 @@
   "menu.swap_teams": "Αλλαγή ομάδων",
   "menu.force_ready": "Αναγκαστικά έτοιμοι",
   "menu.restart_map": "Επανεκκίνηση χάρτη",
+  "menu.restart_sub": "Πίσω στην προθέρμανση. Όλα τα σκορ γυρίζουν στο 0.",
   "menu.end_match": "Λήξη αγώνα",
   "menu.pick_map": "Διάλεξε χάρτη",
   "menu.which_round": "Σε ποιον γύρο επιστροφή;",

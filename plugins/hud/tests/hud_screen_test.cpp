@@ -51,6 +51,11 @@ void TestParse() {
 }
 
 void TestRender() {
+  // confirm: the two words come with the spec, in the player's language; without them the English ones.
+  const auto c = hud::RenderScreen(hud::ParseScreen("confirm=A|1|B|0|BEREIT|NICHT BEREIT\n"), "ui_mid");
+  CHECK(Text(c, "ui_mid_c0_state") == "BEREIT" && Text(c, "ui_mid_c1_state") == "NICHT BEREIT");
+  const auto e = hud::RenderScreen(hud::ParseScreen("confirm=A|1|B|0\n"), "ui_mid");
+  CHECK(Text(e, "ui_mid_c0_state") == "READY" && Text(e, "ui_mid_c1_state") == "WAITING");
   const auto s = hud::ParseScreen("title=Pick\ncolor=warn\nbtn=Unpause|warn||.up\nbtn=Wait|ghost|off|\ncols=1\nclose=Close|\n");
   const auto w = hud::RenderScreen(s, "ui_mid");
   CHECK(Text(w, "ui_mid_title") == "Pick");

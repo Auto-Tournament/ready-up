@@ -329,6 +329,7 @@
   "menu.swap_teams": "Teams wisselen",
   "menu.force_ready": "Klaar forceren",
   "menu.restart_map": "Map herstarten",
+  "menu.restart_sub": "Terug naar de warming-up. Alle scores gaan terug naar 0.",
   "menu.end_match": "Match beëindigen",
   "menu.pick_map": "Kies een map",
   "menu.which_round": "Terug naar welke ronde?",

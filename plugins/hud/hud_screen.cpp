@@ -98,6 +98,8 @@ Screen ParseScreen(const std::string& spec) {
         s.confirmName[t] = At(p, t * 2);
         s.confirmReady[t] = IntAt(p, t * 2 + 1, 0) != 0;
       }
+      if (!At(p, 4).empty()) s.confirmWord[1] = At(p, 4);
+      if (!At(p, 5).empty()) s.confirmWord[0] = At(p, 5);
     } else if (k == "vs") {
       const auto p = SplitBar(v);
       s.hasVs = true;
@@ -324,7 +326,7 @@ std::vector<Write> RenderScreen(const Screen& s, const std::string& p) {
   for (int t = 0; t < 2; ++t) {
     const std::string c = p + "_c" + std::to_string(t);
     text(c + "_team", s.confirmName[t]);
-    text(c + "_state", s.confirmReady[t] ? "READY" : "WAITING");
+    text(c + "_state", s.confirmWord[s.confirmReady[t] ? 1 : 0]);
     cls(c, "ready", s.confirmReady[t]);
   }
 

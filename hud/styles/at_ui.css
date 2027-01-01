@@ -56,7 +56,7 @@
 	background-image: url( "s2r://panorama/images/custom_game/at_logo.vtex" );
 	background-size: contain; background-position: 50% 50%; background-repeat: no-repeat;
 }
-.ui-brandname { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 2px; color: #938a87; }
+.ui-brandname { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 2px; color: #b8b3b0; }
 
 /* Optional parts: has-kind, has-sub, has-teams, has-confirm, has-cmds, has-buttons, has-close,
    has-hint, has-timer, has-counter on the panel. */
@@ -64,16 +64,16 @@
 .ui-title { horizontal-align: center; text-align: center; font-size: 30px; font-weight: bold; color: #f4edeb; }
 .ui-card .ui-title { font-size: 26px; }
 .ui-sub { visibility: collapse; horizontal-align: center; text-align: center; margin-top: 6px; font-size: 16px; color: #c4bcb9; }
-.ui-hint { visibility: collapse; horizontal-align: center; margin-top: 12px; font-size: 13px; color: #938a87; }
+.ui-hint { visibility: collapse; horizontal-align: center; margin-top: 12px; font-size: 13px; color: #b8b3b0; }
 .ui-timer { visibility: collapse; horizontal-align: right; margin: 14px 18px 0px 0px; font-size: 22px; font-weight: bold; color: #ff6a3d; }
-.ui-counter { visibility: collapse; horizontal-align: right; vertical-align: bottom; margin: 0px 16px 12px 0px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #938a87; }
+.ui-counter { visibility: collapse; horizontal-align: right; vertical-align: bottom; margin: 0px 16px 12px 0px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #b8b3b0; }
 .has-kind .ui-kind { visibility: visible; }
 .has-sub .ui-sub { visibility: visible; }
 /* Two team names around "vs", each in its side's colour (tc-ct / tc-t, set by the server). */
 .ui-vs { visibility: collapse; flow-children: right; horizontal-align: center; margin-top: 6px; }
 .has-vs .ui-vs { visibility: visible; }
 .ui-vsname { font-size: 16px; font-weight: bold; color: #c4bcb9; }
-.ui-vsmid { font-size: 16px; color: #938a87; margin: 0px 8px; }
+.ui-vsmid { font-size: 16px; color: #b8b3b0; margin: 0px 8px; }
 .ui-card.mini .ui-vs, .ui-mid.mini .ui-vs { visibility: collapse; }
 .has-hint .ui-hint { visibility: visible; }
 .has-timer .ui-timer { visibility: visible; }
@@ -95,7 +95,7 @@
 .c-live .ui-kind { color: #3fc168; }
 .c-warn .ui-kind { color: #e6b33c; }
 .c-ban .ui-kind { color: #f2645f; }
-.c-muted .ui-kind { color: #938a87; }
+.c-muted .ui-kind { color: #b8b3b0; }
 .c-live .ui-timer { color: #3fc168; }
 .c-warn .ui-timer { color: #e6b33c; }
 .c-ban .ui-timer { color: #f2645f; }
@@ -118,7 +118,7 @@
 .has-confirm .ui-confirm { visibility: visible; }
 .ui-chipbox { flow-children: right; height: 32px; margin: 0px 5px; padding: 0px 12px; border-radius: 16px; background-color: #211815; }
 .ui-chipteam { vertical-align: center; margin-right: 10px; font-size: 14px; color: #f4edeb; }
-.ui-chipstate { vertical-align: center; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #938a87; transition-property: color; transition-duration: 0.3s; }
+.ui-chipstate { vertical-align: center; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #b8b3b0; transition-property: color; transition-duration: 0.3s; }
 .ui-chipbox.ready .ui-chipstate { color: #3fc168; }
 
 /* Typed commands (mid-round, when buttons can't be clicked) */
@@ -138,7 +138,7 @@
 .has-lines .ui-lines { visibility: visible; }
 .ui-row { flow-children: right; width: 100%; margin-top: 6px; }
 .ui-row.gone { visibility: collapse; }
-.ui-rowk { width: fill-parent-flow( 1.0 ); vertical-align: center; margin-right: 24px; font-size: 15px; color: #938a87; }
+.ui-rowk { width: fill-parent-flow( 1.0 ); vertical-align: center; margin-right: 24px; font-size: 15px; color: #b8b3b0; }
 .ui-rowv { vertical-align: center; font-size: 15px; font-weight: bold; color: #f4edeb; }
 .ui-rowv.cmd { font-family: "Noto Mono"; padding: 2px 8px; border-radius: 5px; background-color: #211815; border: 1px solid #736966; }
 
@@ -179,7 +179,7 @@
 .t-danger .ui-btnsub { color: #140e0c; }
 .ui-btn.picked { transform: scale3d( 1.06, 1.06, 1 ); border: 2px solid #f4edeb; }
 .ui-btn.off { background-color: #1a1210; border: 2px solid #322926; }
-.ui-btn.off .ui-btnlabel { color: #938a87; }
+.ui-btn.off .ui-btnlabel { color: #b8b3b0; }
 .ui-btn.off:hover { transform: scale3d( 1, 1, 1 ); border: 2px solid #322926; }
 
 /* ==== Tiles, tabs and the large picture (addon 9: the in-game inventory, `.skins`) ================
@@ -198,7 +198,7 @@
 .ui-tab.on { background-color: #211815; border-left: 3px solid #ff6a3d; }
 .ui-tablabel { horizontal-align: left; vertical-align: center; margin-left: 12px; font-size: 15px; color: #c4bcb9; }
 .ui-tab.on .ui-tablabel { color: #f4edeb; font-weight: bold; }
-.ui-tabcount { horizontal-align: right; vertical-align: center; margin-right: 10px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #938a87; }
+.ui-tabcount { horizontal-align: right; vertical-align: center; margin-right: 10px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #b8b3b0; }
 
 .ui-btn.has-img { width: 180px; height: 158px; border-radius: 6px; border: 1px solid #322926; background-color: #211815; }
 .ui-btn.has-img:hover { transform: scale3d( 1.03, 1.03, 1 ); border: 1px solid #c4bcb9; }
@@ -576,7 +576,7 @@
 .ui-root .ui-panel .right { horizontal-align: right; text-align: right; }
 .ui-root .ui-panel .tc-ink { color: #f4edeb; }
 .ui-root .ui-panel .tc-dim { color: #c4bcb9; }
-.ui-root .ui-panel .tc-faint { color: #938a87; }
+.ui-root .ui-panel .tc-faint { color: #b8b3b0; }
 .ui-root .ui-panel .tc-acc { color: #ff6a3d; }
 .ui-root .ui-panel .tc-live { color: #3fc168; }
 .ui-root .ui-panel .tc-warn { color: #e6b33c; }
@@ -923,9 +923,9 @@
 .ui-ver.check { visibility: visible; }
 /* The command reminders (#ui_mhint): .menu .skins / .pause .help .admin boxed in a row above the radar, in the
    24 px between the screen top and the radar's circle (x 25-275, y 25-275 at 1080p), 5 px from the top and
-   the left alike (Sivert, 2026-12-03). Quiet: a little see-through, smaller than a card's command box. */
-.ui-mhint { horizontal-align: left; vertical-align: top; margin: 5px 0px 0px 5px; flow-children: right; opacity: 0.85; }
-.ui-mhintk { height: 19px; padding: 0px 5px; margin: 0px 6px 0px 0px; background-color: #140e0cd9; }
+   the left alike (Sivert, 2026-12-03). The cards' background, smaller than a card's command box. */
+.ui-mhint { horizontal-align: left; vertical-align: top; margin: 5px 0px 0px 5px; flow-children: right; }
+.ui-mhintk { height: 19px; padding: 0px 5px; margin: 0px 6px 0px 0px; background-color: #0c0908f5; }
 /* match.so's `match` (knife, live): .pause in place of .skins. Everything else (warmup, practice, surf,
    deathmatch, a server without match.so): .skins. */
 .ui-mhint .ui-mhintk.k-pause { visibility: collapse; }
@@ -1108,7 +1108,7 @@
 	width: 3px; height: 18px; border-radius: 2px; background-color: #00000000;
 }
 #ui_left .ui-btnlabel { horizontal-align: left; text-align: left; width: fit-children; margin-left: 24px; padding-left: 0px; font-size: 19px; font-weight: normal; color: #f4edeb; }
-#ui_left .ui-btnsub { visibility: visible; margin-right: 16px; font-weight: normal; color: #938a87; }
+#ui_left .ui-btnsub { visibility: visible; margin-right: 16px; font-weight: normal; color: #b8b3b0; }
 #ui_left .ui-btn.sel { background-color: #ff6a3d2e; }
 #ui_left .ui-btn.sel .ui-rowmark { background-color: #ff6a3d; }
 #ui_left .ui-btn.sel .ui-btnlabel { font-weight: bold; color: #ffffff; }
@@ -1195,7 +1195,7 @@
 .ui-snd.snd-open { sound: "UIPanorama.sidemenu_slidein"; }
 .ui-snd.snd-close { sound: "UIPanorama.sidemenu_slideout"; }
 .ui-snd.snd-start { sound: "UIPanorama.popup_accept_match_confirmed"; }  /* the match is live */
-.ui-root .ui-panel.sharp .ui-sub { margin-top: 4px; font-size: 14px; color: #a3a3a3; }
+.ui-root .ui-panel.sharp .ui-sub { margin-top: 4px; font-size: 14px; color: #b8b3b0; }
 .ui-root .ui-panel.sharp .ui-line { height: 3px; background-color: #ff6a3d; }
 .ui-root .ui-panel.sharp.c-live .ui-line { background-color: #3fc168; }
 .ui-root .ui-panel.sharp.c-warn .ui-line { background-color: #f0b43c; }
@@ -1203,16 +1203,17 @@
 .ui-root .ui-panel.sharp.c-muted .ui-line { background-color: #a3a3a3; }
 .ui-root .ui-panel.sharp.c-ct .ui-line { background-color: #5b9bff; }
 .ui-root .ui-panel.sharp.c-t .ui-line { background-color: #f0b43c; }
-.ui-root .ui-panel.sharp .ui-dot { border-radius: 0px; background-color: #262626; }
-.ui-root .ui-panel.sharp .ui-dot.on { background-color: #ffffff; }
-.ui-root .ui-panel.sharp .ui-teamname { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #a3a3a3; }
+/* Not ready is an outline: a dark square could not be seen over bright ground (contrast 1.3, now 3.3). */
+.ui-root .ui-panel.sharp .ui-dot { border-radius: 0px; background-color: #00000000; border: 1px solid #8f8986; }
+.ui-root .ui-panel.sharp .ui-dot.on { background-color: #ffffff; border: 1px solid #ffffff; }
+.ui-root .ui-panel.sharp .ui-teamname { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #b8b3b0; }
 /* cls.teams=sides: the first team is CT, the second T, in their colours. */
-.ui-root .ui-panel.sharp .ui-team-a .ui-teamname { color: #5b9bff; }
+.ui-root .ui-panel.sharp .ui-team-a .ui-teamname { color: #7fb2ff; }
 .ui-root .ui-panel.sharp .ui-team-b .ui-teamname { color: #f0b43c; }
-.ui-root .ui-panel.sharp .ui-team-a .ui-dot.on { background-color: #5b9bff; }
-.ui-root .ui-panel.sharp .ui-team-b .ui-dot.on { background-color: #f0b43c; }
+.ui-root .ui-panel.sharp .ui-team-a .ui-dot.on { background-color: #5b9bff; border: 1px solid #5b9bff; }
+.ui-root .ui-panel.sharp .ui-team-b .ui-dot.on { background-color: #f0b43c; border: 1px solid #f0b43c; }
 .ui-root .ui-panel.sharp .ui-row { margin-top: 0px; padding: 6px 0px; border-top: 1px solid #ffffff14; }
-.ui-root .ui-panel.sharp .ui-rowk { font-size: 14px; color: #a3a3a3; }
+.ui-root .ui-panel.sharp .ui-rowk { font-size: 14px; color: #b8b3b0; }
 .ui-root .ui-panel.sharp .ui-rowv { font-family: "Noto Sans"; font-size: 15px; color: #ffffff; }
 /* Only typed commands are mono (".menu", ".r"); a value like "Best of 3" or a score is plain text. */
 .ui-root .ui-panel.sharp .ui-rowv.cmd { font-family: "Noto Mono"; font-size: 14px; }
@@ -1229,23 +1230,27 @@
 #ui_left.sharp .ui-back { background-color: #00000000; }
 #ui_left.sharp .ui-kind { padding: 0px; background-color: #00000000; color: #ff6a3d; font-size: 13px; letter-spacing: 2px; }
 #ui_left.sharp .ui-title { color: #ffffff; font-size: 24px; }
-#ui_left.sharp .ui-sub { color: #a3a3a3; }
-#ui_left.sharp .ui-hint { color: #a3a3a3; font-size: 14px; }
+#ui_left.sharp .ui-sub { color: #b8b3b0; }
+#ui_left.sharp .ui-hint { color: #b8b3b0; font-size: 14px; }
 #ui_left.sharp .ui-rowmark { width: 8px; height: 8px; border-radius: 0px; }
 #ui_left.sharp .t-ct .ui-rowmark { background-color: #5b9bff; }
 #ui_left.sharp .t-t .ui-rowmark { background-color: #f0b43c; }
 #ui_left.sharp .ui-btnlabel { color: #ffffff; font-size: 18px; }
+#ui_left.sharp .ui-btn.off .ui-btnlabel { color: #8f8986; }
+/* What cannot be undone (End match) is red, until it is the chosen row. */
+#ui_left.sharp .ui-btn.t-danger .ui-btnlabel { color: #ff8f8a; }
+#ui_left.sharp .ui-btn.t-danger .ui-rowmark { background-color: #ff8f8a; }
 #ui_left.sharp .ui-btn.picked .ui-btnlabel { color: #ff6a3d; font-weight: bold; }
 #ui_left.sharp .ui-btn.sel { background-color: #ff6a3d; }
-#ui_left.sharp .ui-btn.sel .ui-rowmark { background-color: #000000; }
-#ui_left.sharp .ui-btn.sel .ui-btnlabel { color: #000000; font-weight: bold; }
+#ui_left.sharp .ui-btn.sel .ui-rowmark, #ui_left.sharp .ui-btn.sel.t-danger .ui-rowmark { background-color: #000000; }
+#ui_left.sharp .ui-btn.sel .ui-btnlabel, #ui_left.sharp .ui-btn.sel.t-danger .ui-btnlabel { color: #000000; font-weight: bold; }
 #ui_left.sharp .ui-btn.sel .ui-btnsub { color: #000000; }
 #ui_left.sharp .ui-btn:hover { background-color: #ff6a3d33; }
 #ui_left.sharp .ui-btnfill { background-color: #ffffff59; }
 #ui_left.sharp .ui-close.sel { background-color: #ff6a3d; }
 #ui_left.sharp .ui-close.sel .ui-rowmark { background-color: #000000; }
 #ui_left.sharp .ui-close.sel .ui-closelabel { color: #000000; font-weight: bold; }
-#ui_left.sharp .ui-closelabel { color: #a3a3a3; font-size: 18px; }
+#ui_left.sharp .ui-closelabel { color: #b8b3b0; font-size: 18px; }
 /* The hold chip, square, the key on an orange block. */
 .ui-hold.sharp { border-radius: 0px; }
 .ui-hold.sharp .ui-holdbg { border-radius: 0px; background-color: #0c0908f5; border: 1px solid #ff6a3d; }
@@ -1299,23 +1304,23 @@
 #ui_left.sharp .ui-rowmark { margin-left: 16px; }
 #ui_left.sharp .ui-btnlabel { margin-left: 36px; }
 #ui_left.sharp .ui-closelabel { margin-left: 36px; }
-#ui_left.sharp .ui-btnsub { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #a3a3a3; }
+#ui_left.sharp .ui-btnsub { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #b8b3b0; }
 #ui_left.sharp .ui-btn.sel .ui-btnsub { color: #000000; }
 #ui_left.sharp .ui-hint { margin: 12px 16px 0px 16px; }
 /* Tags and labels on team rows (.t, .ct). The generic .t-t / .t-ct rules (white tag, normal weight)
    won over the list's own in CS2, so the selected T row's ".t" was thin white on orange (Sivert,
    2026-12-11: "not visible at all"). These name the team class too, so they win either way. */
-#ui_left.sharp .ui-btn.t-t .ui-btnsub, #ui_left.sharp .ui-btn.t-ct .ui-btnsub { font-size: 14px; font-weight: bold; color: #a3a3a3; }
+#ui_left.sharp .ui-btn.t-t .ui-btnsub, #ui_left.sharp .ui-btn.t-ct .ui-btnsub { font-size: 14px; font-weight: bold; color: #b8b3b0; }
 #ui_left.sharp .ui-btn.t-t .ui-btnlabel, #ui_left.sharp .ui-btn.t-ct .ui-btnlabel { color: #ffffff; }
 #ui_left.sharp .ui-btn.sel .ui-btnsub, #ui_left.sharp .ui-btn.sel.t-t .ui-btnsub, #ui_left.sharp .ui-btn.sel.t-ct .ui-btnsub { font-size: 14px; font-weight: bold; color: #000000; }
 #ui_left.sharp .ui-btn.sel.t-t .ui-btnlabel, #ui_left.sharp .ui-btn.sel.t-ct .ui-btnlabel { font-weight: bold; color: #000000; }
 /* The chip: the key 6 in, label and count apart (ui_hold_c, addon 21), the count grey or the tone's. */
 .ui-hold.sharp .ui-holdbody { padding: 0px 16px 0px 6px; }
-.ui-holdc { vertical-align: center; margin-left: 10px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #a3a3a3; white-space: nowrap; }
+.ui-holdc { vertical-align: center; margin-left: 10px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #b8b3b0; white-space: nowrap; }
 .ui-hold.sharp.c-live .ui-holdc { color: #3fc168; }
 .ui-hold.sharp.c-warn .ui-holdc { color: #f0b43c; }
 .ui-hold.sharp.c-ban .ui-holdc { color: #f2645f; }
-.ui-root .ui-panel.sharp .ui-brandname { color: #8a8a8a; }
+.ui-root .ui-panel.sharp .ui-brandname { color: #b8b3b0; }
 /* Moments and cards as one-line pills (size=mini) are square too. */
 .ui-root .ui-mid.mini.sharp { border-radius: 0px; }
 .ui-root .ui-panel.sharp.mini .ui-dot { border-radius: 0px; }
@@ -1334,17 +1339,17 @@
 .ui-root .ui-panel.sharp .ui-btn.btn-s { border-radius: 0px; }
 .ui-root .ui-panel.sharp .ui-btn.btn-l { border-radius: 0px; }
 .ui-root .ui-panel.sharp .ui-close { border-radius: 0px; background-color: #6b65630a; border: 1px solid #ffffff33; }
-.ui-root .ui-panel.sharp .ui-closelabel { color: #a3a3a3; }
+.ui-root .ui-panel.sharp .ui-closelabel { color: #b8b3b0; }
 /* Typed commands, pause chips, tabs: square boxes on black (row values are plain mono, as drawn). */
 .ui-root .ui-panel.sharp .ui-kbd { border-radius: 0px; background-color: #1a1a1a; border: 1px solid #6b6b6b; }
 .ui-root .ui-panel.sharp .ui-cmdlabel { color: #c4c4c4; }
 .ui-root .ui-panel.sharp .ui-chipbox { border-radius: 0px; background-color: #6b65631a; }
-.ui-root .ui-panel.sharp .ui-chipstate { color: #8a8a8a; }
+.ui-root .ui-panel.sharp .ui-chipstate { color: #b8b3b0; }
 .ui-root .ui-panel.sharp .ui-chipbox.ready .ui-chipstate { color: #3fc168; }
 .ui-root .ui-panel.sharp .ui-tab { border-radius: 0px; }
 .ui-root .ui-panel.sharp .ui-mk { border-radius: 0px; }
-.ui-root .ui-panel.sharp .ui-hint { color: #a3a3a3; }
-.ui-root .ui-panel.sharp .ui-counter { color: #8a8a8a; }
+.ui-root .ui-panel.sharp .ui-hint { color: #b8b3b0; }
+.ui-root .ui-panel.sharp .ui-counter { color: #b8b3b0; }
 .ui-root .ui-panel.sharp.c-warn .ui-timer { color: #f0b43c; }
 /* A second line that must be seen (the pause time left): large, in the card's colour (`cls.sub=text-l tc-warn`). */
 .ui-root .ui-panel.sharp .ui-sub.text-l { font-size: 22px; margin-top: 8px; }
@@ -1386,6 +1391,7 @@
 .ui-ver.check.v-33 { visibility: collapse; }
 .ui-ver.check.v-34 { visibility: collapse; }
 .ui-ver.check.v-35 { visibility: collapse; }
+.ui-ver.check.v-36 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================
@@ -1393,7 +1399,7 @@
    areas"). One dark tone; the skins bring the colour. Orange is only the picked tile. A tile is CT blue
    or T gold all over when that side has the skin on, split when both do (Sivert, 2027-01-01). 1400 wide fits a 4:3 screen (1440); 500 high, from
    just under the scoreboard: it ends near y 600, so your knife shows below it.
-   Tones: #0c0908f5 panel, #6b65630a tile, #6b65631a hover / chosen, #393432 line, #9d9795 quiet text,
+   Tones: #0c0908f5 panel, #6b65630a tile, #6b65631a hover / chosen, #393432 line, #b8b3b0 quiet text (the same on the cards: 4.5:1 even with white ground behind),
    #f1eeeb text, #243954 CT (hover #2e4665), #4d3d1b T (hover #5c4a24).
    It fades in and out where it stands. fx-fade is on it from just before it shows until hud.so
    empties it after the fade, and it is only laid out in that time. */
@@ -1416,13 +1422,14 @@
 .ui-inv .ui-tab { height: 36px; margin: 0px; border-radius: 0px; border-left: 0px solid #00000000; }
 #ui_inv #ui_inv_g0 { margin-bottom: 12px; }
 .ui-inv .ui-tab:hover { background-color: #6b65630a; }
-.ui-inv .ui-tab.on { background-color: #6b65631a; border-left: 0px solid #00000000; }
-.ui-inv .ui-tablabel { margin-left: 24px; font-size: 16px; color: #9d9795; }
+.ui-inv .ui-tab.on { background-color: #6b65631a; border-left: 3px solid #ff6a3d; }
+.ui-inv .ui-tablabel { margin-left: 24px; font-size: 16px; color: #b8b3b0; }
+.ui-inv .ui-tab.on .ui-tablabel { margin-left: 21px; }
 .ui-inv .ui-tab:hover .ui-tablabel, .ui-inv .ui-tab.on .ui-tablabel { color: #f1eeeb; }
 
 /* The grid: 4 x (156 + 12) = 672 of 692, the rest for the scrollbar. The wheel scrolls it. */
 .ui-invmain { flow-children: down; width: 716px; height: 100%; padding: 24px 0px 24px 24px; }
-.ui-inv .ui-sub { visibility: collapse; horizontal-align: left; margin: 0px 0px 14px 0px; font-size: 16px; color: #9d9795; text-align: left; }
+.ui-inv .ui-sub { visibility: collapse; horizontal-align: left; margin: 0px 0px 14px 0px; font-size: 16px; color: #b8b3b0; text-align: left; }
 .ui-inv.has-sub .ui-sub { visibility: visible; }
 .ui-inv .ui-buttons { visibility: visible; flow-children: right-wrap; width: 692px; height: fill-parent-flow( 1 ); margin: 0px; horizontal-align: left; overflow: squish scroll; }
 /* A tile: the picture, the weapon over the name. */
@@ -1441,13 +1448,19 @@
 .ui-inv .ui-tile.has-img.picked, .ui-inv .ui-tile.has-img.picked:hover { transform: none; border: 2px solid #ff6a3d; }
 .ui-inv .ui-btnimg { visibility: visible; width: 124px; height: 76px; margin: 14px 0px 0px 0px; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
 .ui-tiletext { flow-children: down; width: 100%; margin-top: 96px; padding: 0px 12px; }
-.ui-inv .ui-tile.has-img .ui-btnsub { visibility: visible; width: 100%; horizontal-align: left; vertical-align: top; margin: 0px; font-size: 13px; font-weight: normal; color: #9d9795; text-overflow: ellipsis; white-space: nowrap; }
+.ui-inv .ui-tile.has-img .ui-btnsub { visibility: visible; width: 100%; horizontal-align: left; vertical-align: top; margin: 0px; font-size: 13px; font-weight: normal; color: #b8b3b0; text-overflow: ellipsis; white-space: nowrap; }
 .ui-inv .ui-tile.has-img .ui-btnlabel { width: 100%; horizontal-align: left; vertical-align: top; margin: 0px; text-align: left; font-size: 14px; font-weight: bold; color: #f1eeeb; text-overflow: ellipsis; white-space: nowrap; }
 .ui-inv .ui-tile.has-img.mk-ct .ui-btnsub, .ui-inv .ui-tile.has-img.mk-t .ui-btnsub { color: #f1eeeb; }
-/* The marks' box: no tags here, only a dark line inside the orange one on a picked tile with a colour. */
-.ui-inv .ui-btnmarks { visibility: collapse; width: 100%; height: 100%; margin: 0px; border: 2px solid #0c0908; }
-.ui-inv .ui-btnmarks .ui-mk { visibility: collapse; }
-.ui-inv .ui-tile.picked.mk-ct .ui-btnmarks, .ui-inv .ui-tile.picked.mk-t .ui-btnmarks { visibility: visible; }
+/* The marks' box: CT left and T right in the corners of a worn tile (the colours alone say nothing to a
+   colour-blind player), and a dark line inside the orange one on a picked tile with a colour. */
+.ui-inv .ui-btnmarks { visibility: collapse; flow-children: none; width: 100%; height: 100%; margin: 0px; border: 2px solid #00000000; }
+.ui-inv .ui-btnmarks .ui-mk { visibility: collapse; width: fit-children; height: fit-children; margin: 6px 8px; padding: 0px; vertical-align: top; background-color: #00000000; }
+.ui-inv .ui-btnmarks .ui-mk-ct { horizontal-align: left; }
+.ui-inv .ui-btnmarks .ui-mk-t { horizontal-align: right; }
+.ui-inv .ui-btnmarks .ui-mk .ui-mkt { font-size: 14px; color: #f1eeeb; }
+.ui-inv .ui-tile.mk-ct .ui-btnmarks, .ui-inv .ui-tile.mk-t .ui-btnmarks { visibility: visible; }
+.ui-inv .ui-tile.mk-ct .ui-btnmarks .ui-mk-ct, .ui-inv .ui-tile.mk-t .ui-btnmarks .ui-mk-t { visibility: visible; }
+.ui-inv .ui-tile.picked.mk-ct .ui-btnmarks, .ui-inv .ui-tile.picked.mk-t .ui-btnmarks { border: 2px solid #0c0908; }
 
 /* The close, right in the corner: 44px, its x drawn (two bars). */
 .ui-inv .ui-close
@@ -1480,17 +1493,18 @@
 .ui-help .ui-tab { visibility: collapse; flow-children: right; width: 100%; height: 34px; margin: 0px; padding: 0px 16px 0px 24px; border-radius: 0px; border-left: 0px solid #00000000; background-color: #00000000; }
 .ui-help .ui-tab.show { visibility: visible; }
 .ui-help .ui-tab:hover { background-color: #6b65630a; }
-.ui-help .ui-tab.on { background-color: #6b65631a; border-left: 0px solid #00000000; }
-.ui-help .ui-tablabel { width: fill-parent-flow( 1 ); margin: 0px; vertical-align: center; font-size: 16px; color: #9d9795; white-space: nowrap; text-overflow: ellipsis; }
+.ui-help .ui-tab.on { background-color: #6b65631a; border-left: 3px solid #ff6a3d; }
+.ui-help .ui-tablabel { width: fill-parent-flow( 1 ); margin: 0px; vertical-align: center; font-size: 16px; color: #b8b3b0; white-space: nowrap; text-overflow: ellipsis; }
 .ui-help .ui-tab:hover .ui-tablabel, .ui-help .ui-tab.on .ui-tablabel { color: #f1eeeb; }
 /* What is happening in the match: a line of its own under the topic's name, so long languages fit. */
 .ui-help .ui-tab.now { flow-children: down; height: 58px; padding: 6px 16px 0px 24px; }
 .ui-help .ui-tab.now .ui-tablabel { width: 100%; vertical-align: top; color: #f1eeeb; }
-.ui-help .ui-tabcount { visibility: collapse; width: 100%; horizontal-align: left; margin: 1px 0px 0px 0px; text-align: left; font-size: 13px; color: #ff6a3d; }
+.ui-help .ui-tabcount { visibility: collapse; width: 100%; horizontal-align: left; margin: 1px 0px 0px 0px; text-align: left; font-size: 13px; color: #ff8a66; }
 .ui-help .ui-tab.now .ui-tabcount { visibility: visible; }
+.ui-help .ui-tab.on { padding-left: 21px; }
 /* A heading between the topics: not a choice. */
 .ui-help .ui-tab.head, .ui-help .ui-tab.head:hover { height: 24px; margin: 10px 0px 2px 0px; background-color: #00000000; }
-.ui-help .ui-tab.head .ui-tablabel, .ui-help .ui-tab.head:hover .ui-tablabel { font-size: 13px; color: #9d9795; }
+.ui-help .ui-tab.head .ui-tablabel, .ui-help .ui-tab.head:hover .ui-tablabel { font-size: 13px; color: #b8b3b0; }
 /* The page. */
 .ui-helppage { flow-children: down; width: 815px; height: 100%; padding: 26px 56px 24px 40px; overflow: squish scroll; }
 .ui-help .ui-title { visibility: visible; width: 100%; horizontal-align: left; margin: 0px 0px 10px 0px; text-align: left; font-size: 28px; font-weight: bold; letter-spacing: 0px; text-transform: none; color: #f1eeeb; }
@@ -1499,12 +1513,12 @@
 .ui-helprows { flow-children: down; width: 700px; margin: 8px 0px 0px 0px; }
 #ui_help .ui-row { visibility: collapse; flow-children: right; width: 100%; min-height: 42px; margin: 0px; padding: 8px 0px; border-top: 1px solid #393432; }
 #ui_help .ui-row.show { visibility: visible; }
-#ui_help .ui-rowk { width: fill-parent-flow( 1 ); vertical-align: center; margin: 0px 16px 0px 0px; text-align: left; font-size: 17px; color: #9d9795; white-space: normal; }
+#ui_help .ui-rowk { width: fill-parent-flow( 1 ); vertical-align: center; margin: 0px 16px 0px 0px; text-align: left; font-size: 17px; color: #b8b3b0; white-space: normal; }
 #ui_help .ui-rowv { width: fit-children; vertical-align: center; margin: 0px; text-align: right; font-size: 17px; font-weight: normal; color: #f1eeeb; }
 #ui_help .ui-rowv.cmd { padding: 2px 8px; border: 1px solid #9d9795; border-radius: 0px; background-color: #6b65631a; font-family: "Noto Mono"; font-size: 15px; }
 /* A word and what it means. */
 #ui_help.words .ui-rowk { width: 150px; vertical-align: top; color: #f1eeeb; font-weight: bold; }
-#ui_help .ui-rowv.quiet { color: #9d9795; }
+#ui_help .ui-rowv.quiet { color: #b8b3b0; }
 #ui_help.words .ui-rowv { width: 534px; vertical-align: top; text-align: left; color: #d9d4d0; white-space: normal; }
 .ui-help .ui-close
 {
@@ -1528,9 +1542,9 @@
 .ui-invd .ui-lines { visibility: visible; width: 100%; margin: 6px 0px 0px 0px; }
 #ui_invd .ui-row { flow-children: right; width: fit-children; horizontal-align: left; margin: 0px; }
 #ui_invd .ui-row.gone { visibility: collapse; }
-#ui_invd .ui-rowk { width: fit-children; horizontal-align: left; margin: 0px 8px 0px 0px; font-size: 17px; color: #938a87; }
-#ui_invd .ui-rowv { width: fit-children; horizontal-align: left; margin: 0px; text-align: left; font-size: 17px; font-weight: normal; color: #938a87; }
-.ui-invd .ui-counter { visibility: visible; horizontal-align: left; margin: 22px 0px 11px 0px; font-family: "Noto Sans"; font-size: 17px; font-weight: bold; letter-spacing: 1.4px; color: #938a87; text-transform: uppercase; }
+#ui_invd .ui-rowk { width: fit-children; horizontal-align: left; margin: 0px 8px 0px 0px; font-size: 17px; color: #b8b3b0; }
+#ui_invd .ui-rowv { width: fit-children; horizontal-align: left; margin: 0px; text-align: left; font-size: 17px; font-weight: normal; color: #b8b3b0; }
+.ui-invd .ui-counter { visibility: visible; horizontal-align: left; margin: 22px 0px 11px 0px; font-family: "Noto Sans"; font-size: 17px; font-weight: bold; letter-spacing: 1.4px; color: #b8b3b0; text-transform: uppercase; }
 /* CT / T / Both a row of thirds; then Unequip and Back side by side (Back is the close, in this row). */
 .ui-invd .ui-buttons { visibility: visible; flow-children: right-wrap; width: 100%; margin: 0px; horizontal-align: left; }
 .ui-invd .ui-btn { width: 151px; height: 62px; margin: 0px 11px 11px 0px; border-radius: 6px; transform: none; }
@@ -1559,14 +1573,14 @@
 .ui-inv .ui-dkindrow .ui-btnbar { visibility: collapse; width: 8px; height: 8px; margin: 0px 8px 0px 0px; vertical-align: center; }
 .ui-inv .mk-r-consumer .ui-btnbar, .ui-inv .mk-r-industrial .ui-btnbar, .ui-inv .mk-r-milspec .ui-btnbar, .ui-inv .mk-r-restricted .ui-btnbar,
 .ui-inv .mk-r-classified .ui-btnbar, .ui-inv .mk-r-covert .ui-btnbar, .ui-inv .mk-r-gold .ui-btnbar { visibility: visible; }
-.ui-dkind { vertical-align: center; font-size: 15px; color: #9d9795; }
+.ui-dkind { vertical-align: center; font-size: 15px; color: #b8b3b0; }
 .ui-dtitle { width: 100%; horizontal-align: left; font-size: 26px; font-weight: bold; color: #f1eeeb; text-overflow: ellipsis; white-space: nowrap; }
-.ui-dsub { width: 100%; horizontal-align: left; margin-top: 2px; font-size: 15px; color: #9d9795; }
+.ui-dsub { width: 100%; horizontal-align: left; margin-top: 2px; font-size: 15px; color: #b8b3b0; }
 .ui-dlines { flow-children: down; width: 100%; }
 #ui_inv .ui-dlines .ui-row { flow-children: right; width: fit-children; horizontal-align: left; margin: 0px; }
 #ui_inv .ui-dlines .ui-row.gone { visibility: collapse; }
-#ui_inv .ui-dlines .ui-rowk { width: fit-children; margin: 0px 8px 0px 0px; font-size: 15px; color: #9d9795; }
-#ui_inv .ui-dlines .ui-rowv { width: fit-children; margin: 0px; text-align: left; font-size: 15px; font-weight: normal; color: #9d9795; }
+#ui_inv .ui-dlines .ui-rowk { width: fit-children; margin: 0px 8px 0px 0px; font-size: 15px; color: #b8b3b0; }
+#ui_inv .ui-dlines .ui-rowv { width: fit-children; margin: 0px; text-align: left; font-size: 15px; font-weight: normal; color: #b8b3b0; }
 .ui-dbuttons { flow-children: down; width: 100%; margin-top: 16px; }
 /* A button without a note (Equip on both): outlined, its label centred. */
 #ui_inv .ui-dbtn { visibility: collapse; width: 100%; height: 44px; margin: 8px 0px 0px 0px; border-radius: 0px; transform: none; background-color: #00000000; border: 1px solid #393432; }
@@ -1577,8 +1591,8 @@
 /* With a note it is a side's row. */
 #ui_inv .ui-dbtn.has-note { flow-children: right; height: 48px; margin: 0px 0px 4px 0px; padding: 0px 16px; }
 #ui_inv .ui-dbtn.has-note:hover { background-color: #00000000; border: 1px solid #9d9795; }
-#ui_inv .ui-dbtn.has-note .ui-btnlabel { width: 46px; font-size: 20px; text-align: left; color: #9d9795; }
-.has-note .ui-dstate { visibility: visible; width: fill-parent-flow( 1 ); color: #9d9795; text-overflow: ellipsis; white-space: nowrap; }
+#ui_inv .ui-dbtn.has-note .ui-btnlabel { width: 46px; font-size: 20px; text-align: left; color: #b8b3b0; }
+.has-note .ui-dstate { visibility: visible; width: fill-parent-flow( 1 ); color: #b8b3b0; text-overflow: ellipsis; white-space: nowrap; }
 .has-note .ui-dact { visibility: visible; margin-left: 12px; color: #f1eeeb; }
 /* This skin is on that side. */
 #ui_inv .ui-dbtn.has-note.picked { transform: none; }
@@ -1590,7 +1604,7 @@
 .picked .ui-dstate { font-weight: bold; color: #f1eeeb; }
 .picked .ui-dact { color: #f1eeeb; }
 #ui_inv .ui-dclose { visibility: collapse; }
-.ui-dhint { width: 100%; horizontal-align: left; margin-top: 10px; font-size: 15px; color: #9d9795; }
+.ui-dhint { width: 100%; horizontal-align: left; margin-top: 10px; font-size: 15px; color: #b8b3b0; }
 .ui-dlabel.gone { visibility: collapse; }
 
 /* The drawer's cooldown bar (drawer.cd=N): full, then drained on the client over N seconds (a

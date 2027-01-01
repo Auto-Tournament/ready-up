@@ -329,6 +329,7 @@
   "menu.swap_teams": "Takımları değiştir",
   "menu.force_ready": "Hazır yap",
   "menu.restart_map": "Haritayı yeniden başlat",
+  "menu.restart_sub": "Isınmaya dönülür. Tüm skorlar 0 olur.",
   "menu.end_match": "Maçı bitir",
   "menu.pick_map": "Bir harita seç",
   "menu.which_round": "Hangi raunda dönülsün?",

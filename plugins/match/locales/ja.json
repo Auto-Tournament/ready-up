@@ -321,6 +321,7 @@
   "menu.swap_teams": "チーム入れ替え",
   "menu.force_ready": "強制準備完了",
   "menu.restart_map": "マップを再起動",
+  "menu.restart_sub": "ウォームアップに戻ります。スコアはすべて0になります。",
   "menu.end_match": "試合を終了",
   "menu.pick_map": "マップを選択",
   "menu.which_round": "どのラウンドに戻りますか?",

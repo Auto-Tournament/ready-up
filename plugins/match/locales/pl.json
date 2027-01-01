@@ -342,6 +342,7 @@
   "menu.swap_teams": "Zamień drużyny",
   "menu.force_ready": "Wymuś gotowość",
   "menu.restart_map": "Restartuj mapę",
+  "menu.restart_sub": "Powrót do rozgrzewki. Wszystkie wyniki wracają do 0.",
   "menu.end_match": "Zakończ mecz",
   "menu.pick_map": "Wybierz mapę",
   "menu.which_round": "Do której rundy wrócić?",

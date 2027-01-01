@@ -321,6 +321,7 @@
   "menu.swap_teams": "สลับทีม",
   "menu.force_ready": "บังคับพร้อม",
   "menu.restart_map": "เริ่มแผนที่ใหม่",
+  "menu.restart_sub": "กลับไปวอร์มอัป คะแนนทั้งหมดจะกลับเป็น 0",
   "menu.end_match": "จบแมตช์",
   "menu.pick_map": "เลือกแผนที่",
   "menu.which_round": "กลับไปรอบไหน?",

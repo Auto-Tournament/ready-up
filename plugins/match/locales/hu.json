@@ -329,6 +329,7 @@
   "menu.swap_teams": "Csapatcsere",
   "menu.force_ready": "Kész kényszerítése",
   "menu.restart_map": "Pálya újraindítása",
+  "menu.restart_sub": "Vissza a bemelegítéshez. Minden állás visszaáll 0-ra.",
   "menu.end_match": "Meccs lezárása",
   "menu.pick_map": "Válassz pályát",
   "menu.which_round": "Melyik körre menjünk vissza?",

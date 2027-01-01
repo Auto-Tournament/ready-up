@@ -329,6 +329,7 @@
   "menu.swap_teams": "Byt lag",
   "menu.force_ready": "Tvinga redo",
   "menu.restart_map": "Starta om kartan",
+  "menu.restart_sub": "Tillbaka till uppvärmning. Alla resultat går tillbaka till 0.",
   "menu.end_match": "Avsluta matchen",
   "menu.pick_map": "Välj en karta",
   "menu.which_round": "Tillbaka till vilken runda?",

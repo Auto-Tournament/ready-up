@@ -329,6 +329,7 @@
   "menu.swap_teams": "Vaihda joukkueet",
   "menu.force_ready": "Pakota valmis",
   "menu.restart_map": "Käynnistä kartta uudelleen",
+  "menu.restart_sub": "Takaisin lämmittelyyn. Kaikki tulokset palaavat nollaan.",
   "menu.end_match": "Lopeta ottelu",
   "menu.pick_map": "Valitse kartta",
   "menu.which_round": "Mihin erään palataan?",

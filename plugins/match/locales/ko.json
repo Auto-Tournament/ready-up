@@ -321,6 +321,7 @@
   "menu.swap_teams": "팀 교체",
   "menu.force_ready": "강제 준비",
   "menu.restart_map": "맵 재시작",
+  "menu.restart_sub": "워밍업으로 돌아갑니다. 모든 점수가 0이 됩니다.",
   "menu.end_match": "경기 종료",
   "menu.pick_map": "맵 선택",
   "menu.which_round": "어느 라운드로 돌아갈까요?",

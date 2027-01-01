@@ -342,6 +342,7 @@
   "menu.swap_teams": "Prohodit týmy",
   "menu.force_ready": "Vynutit připravenost",
   "menu.restart_map": "Restartovat mapu",
+  "menu.restart_sub": "Zpět na rozehřívání. Všechna skóre budou zase 0.",
   "menu.end_match": "Ukončit zápas",
   "menu.pick_map": "Vyber mapu",
   "menu.which_round": "Ke kterému kolu se vrátit?",

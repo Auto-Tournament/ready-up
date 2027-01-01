@@ -321,6 +321,7 @@
   "menu.swap_teams": "Tukar tim",
   "menu.force_ready": "Paksa siap",
   "menu.restart_map": "Mulai ulang peta",
+  "menu.restart_sub": "Kembali ke pemanasan. Semua skor kembali ke 0.",
   "menu.end_match": "Akhiri pertandingan",
   "menu.pick_map": "Pilih peta",
   "menu.which_round": "Kembali ke ronde berapa?",

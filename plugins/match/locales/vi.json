@@ -321,6 +321,7 @@
   "menu.swap_teams": "Đổi đội",
   "menu.force_ready": "Ép sẵn sàng",
   "menu.restart_map": "Khởi động lại bản đồ",
+  "menu.restart_sub": "Quay về khởi động. Mọi tỉ số trở về 0.",
   "menu.end_match": "Kết thúc trận",
   "menu.pick_map": "Chọn bản đồ",
   "menu.which_round": "Quay lại hiệp nào?",

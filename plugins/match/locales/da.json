@@ -329,6 +329,7 @@
   "menu.swap_teams": "Byt hold",
   "menu.force_ready": "Tving klar",
   "menu.restart_map": "Genstart mappet",
+  "menu.restart_sub": "Tilbage til opvarmning. Alle resultater går tilbage til 0.",
   "menu.end_match": "Afslut kampen",
   "menu.pick_map": "Vælg et map",
   "menu.which_round": "Tilbage til hvilken runde?",

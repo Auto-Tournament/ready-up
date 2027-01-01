@@ -329,6 +329,7 @@
   "menu.swap_teams": "Размени отборите",
   "menu.force_ready": "Принудително готови",
   "menu.restart_map": "Рестартирай картата",
+  "menu.restart_sub": "Обратно към загрявката. Всички резултати стават 0.",
   "menu.end_match": "Приключи мача",
   "menu.pick_map": "Избери карта",
   "menu.which_round": "Към кой рунд да се върнем?",

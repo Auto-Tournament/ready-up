@@ -342,6 +342,7 @@
   "menu.swap_teams": "Schimbă echipele",
   "menu.force_ready": "Forțează gata",
   "menu.restart_map": "Repornește harta",
+  "menu.restart_sub": "Înapoi la încălzire. Toate scorurile revin la 0.",
   "menu.end_match": "Încheie meciul",
   "menu.pick_map": "Alege o hartă",
   "menu.which_round": "Înapoi la ce rundă?",

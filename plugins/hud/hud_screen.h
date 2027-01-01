@@ -18,7 +18,7 @@
 //   counter=1 / 3 used           bottom right
 //   hint=Press B to click        small grey line at the bottom
 //   teams=CT|3|5|T|2|5           two teams: name | ready | dots (0-5)
-//   confirm=Team A|1|Team B|0    two chips: name | READY (1) or WAITING (0)
+//   confirm=Team A|1|Team B|0|READY|NOT READY   two chips: name | 1 or 0, then what those two say
 //   vs=Team A|ct|Team B|t        two team names around "vs", each in its side's colour (ct | t | none)
 //   cmd=Timeout|.tac             a typed command chip, up to 3
 //   line=Format|Best of 3        an info row, up to 5: label | value (a value starting with . is boxed)
@@ -122,6 +122,7 @@ struct Screen {
   int teamReady[2] = {0, 0}, teamDots[2] = {5, 5};
   bool hasConfirm = false;
   std::string confirmName[2];
+  std::string confirmWord[2] = {"WAITING", "READY"};  // not yet, done
   bool hasVs = false;
   std::string vsName[2], vsSide[2];  // vsSide: "ct", "t" or empty
   bool confirmReady[2] = {false, false};

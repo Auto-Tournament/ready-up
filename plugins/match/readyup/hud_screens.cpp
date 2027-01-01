@@ -228,12 +228,17 @@ std::string MenuSpec(const Menu& m, int csTeam, const std::string& lang) {
     }
     if (mode == ReadyUpMode::MatchLive) {
       s += PauseStateGet().paused ? Btn(T("menu.unpause"), "warn", "", ".fup") : Btn(T("menu.pause"), "ghost", "", ".fp");
-      s += Btn(T("menu.replay_a_round"), "ghost", "", "#menu rounds") + Btn(T("menu.restart_map"), "ghost", "", ".restart");
+      s += Btn(T("menu.replay_a_round"), "ghost", "", "#menu rounds") + Btn(T("menu.restart_map"), "danger", "", "#menu restart");
     }
     s += Btn(T("menu.change_map"), "ghost", "", "#menu maps");
     if (WebhookGetMatchContext()) s += Btn(T("menu.end_match"), "danger", "", "#menu endwho");
     if (SkinsHere()) s += Btn(T("menu.skins"), "ghost", "", ".skins");
     s += Btn(T("menu.help"), "ghost", "", ".help");
+  } else if (m.which == "restart" && admin) {
+    s = Line("id", "restart") + Line("color", "ban") + Line("kind", T("menu.match_controls")) + Line("title", T("menu.restart_map")) +
+        Line("sub", T("menu.restart_sub"));
+    s += Btn(T("menu.restart_map"), "danger", "", ".restart") + Btn(T("menu.cancel"), "ghost", "", "#menu admin");
+    return s + Line("bw", "m") + Line("mouse", "on");
   } else if (m.which == "maps" && admin) {
     s = Line("id", "maps") + Line("kind", T("menu.change_map_lc")) + Line("title", T("menu.pick_map"));
     for (const char* map : {"mirage", "inferno", "nuke", "ancient", "anubis", "dust2", "train", "overpass"}) {

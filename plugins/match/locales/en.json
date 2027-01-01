@@ -329,6 +329,7 @@
   "menu.swap_teams": "Swap teams",
   "menu.force_ready": "Force ready",
   "menu.restart_map": "Restart map",
+  "menu.restart_sub": "Back to warmup. All scores go back to 0.",
   "menu.end_match": "End match",
   "menu.pick_map": "Pick a map",
   "menu.which_round": "Back to which round?",

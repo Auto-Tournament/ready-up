@@ -371,7 +371,8 @@ static std::string LiveSpec(const LiveHudInfo& l, int viewerSide, const std::str
   const std::string t2 = HudSpecText(l.team2.empty() ? T(lang, "spec.team2") : l.team2);
   const std::string paused = T(lang, "spec.paused");
   auto confirmAndButton = [&](bool onlyPausing) {
-    std::string s = "confirm=" + t1 + "|" + (l.team1Confirmed ? "1" : "0") + "|" + t2 + "|" + (l.team2Confirmed ? "1" : "0") + "\n";
+    std::string s = "confirm=" + t1 + "|" + (l.team1Confirmed ? "1" : "0") + "|" + t2 + "|" + (l.team2Confirmed ? "1" : "0") + "|" +
+                    HudSpecText(T(lang, "hud.side_ready")) + "|" + HudSpecText(T(lang, "hud.side_not_ready")) + "\n";
     if (mine == WebhookTeam::Unknown) return s;
     const std::string myName = mine == WebhookTeam::Team1 ? l.team1 : l.team2;
     if (onlyPausing && !l.byTeam.empty() && myName != l.byTeam) return s;

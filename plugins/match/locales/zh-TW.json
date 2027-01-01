@@ -321,6 +321,7 @@
   "menu.swap_teams": "交換隊伍",
   "menu.force_ready": "強制準備",
   "menu.restart_map": "重啟地圖",
+  "menu.restart_sub": "回到熱身，所有比分歸零。",
   "menu.end_match": "結束比賽",
   "menu.pick_map": "選擇地圖",
   "menu.which_round": "回到哪個回合？",

@@ -321,6 +321,7 @@
   "menu.swap_teams": "交换队伍",
   "menu.force_ready": "强制准备",
   "menu.restart_map": "重启地图",
+  "menu.restart_sub": "回到热身，所有比分归零。",
   "menu.end_match": "结束比赛",
   "menu.pick_map": "选择地图",
   "menu.which_round": "回到哪个回合？",

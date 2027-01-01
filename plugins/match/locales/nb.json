@@ -329,6 +329,7 @@
   "menu.swap_teams": "Bytt lag",
   "menu.force_ready": "Tving klar",
   "menu.restart_map": "Start kartet på nytt",
+  "menu.restart_sub": "Tilbake til oppvarming. Alle resultater går tilbake til 0.",
   "menu.end_match": "Avslutt kampen",
   "menu.pick_map": "Velg et kart",
   "menu.which_round": "Tilbake til hvilken runde?",
