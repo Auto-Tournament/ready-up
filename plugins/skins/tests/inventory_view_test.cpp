@@ -43,6 +43,15 @@ int main() {
 
   const Text tr = [](const std::string& key, const std::vector<std::pair<std::string, std::string>>&) { return "[" + key + "]"; };
 
+  // A knife without a finish: its own picture, named once.
+  Inventory plain;
+  CHECK(ParseInventory(R"({"enabled":true,"items":[{"id":9,"weapon":"weapon_knife_butterfly","weapon_name":"Butterfly Knife",
+    "name":"","rarity":"ancient","slot":"knife","float":null,"pattern":null,"equipped":[3],"image":""}]})", &plain));
+  CHECK(Has(GridSpec(plain, "all", 0, tr), "btn=Butterfly Knife|ghost||#pick 9||" + PictureClass("weapon_knife_butterfly_png") + "|ct r-covert\n"));
+  const std::string plainDetail = DetailSpec(plain, plain.items[0], false, tr);
+  CHECK(Has(plainDetail, "drawer.title=Butterfly Knife\n") && !Has(plainDetail, "drawer.kind="));
+  CHECK(Has(plainDetail, "drawer.img=" + PictureClass("weapon_knife_butterfly_png") + "\n"));
+
   // Grid: tabs only where there are items, a tile per item with picture and marks, close.
   const std::string grid = GridSpec(inv, "all", 0, tr);
   CHECK(Has(grid, "id=skins-grid\n"));
