@@ -13,7 +13,7 @@
 namespace hud {
 
 constexpr size_t kSosProtoAt = 0x30;        // the protobuf message inside the CNetMessagePB
-constexpr size_t kSosProtoVtableAt = 0x50;  // its vptr: the CNetMessagePB vtable + 0x50
+constexpr size_t kSosProtoVtableAt = 0x48;  // its vptr: the CNetMessagePB vtable + 0x48
 constexpr size_t kSosHasBits = 0x10;
 constexpr size_t kStartParams = 0x18, kStartGuid = 0x20, kStartHash = 0x24, kStartSource = 0x30;  // bits 1, 2, 4, 0x20
 constexpr size_t kStopGuid = 0x18;                                                                 // bit 1

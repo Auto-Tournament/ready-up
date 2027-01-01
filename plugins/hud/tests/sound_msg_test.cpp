@@ -30,7 +30,7 @@ int main() {
   Check(BuildSosStart(start, vtable, 77, 0x8066a26eu), "start builds");
   Check(At<uintptr_t>(start.bytes, 0) == vt, "start: CNetMessagePB vptr");
   const uint8_t* p = start.bytes + 0x30;
-  Check(At<uintptr_t>(p, 0) == vt + 0x50, "start: protobuf vptr");
+  Check(At<uintptr_t>(p, 0) == vt + 0x48, "start: protobuf vptr");
   Check(At<uint64_t>(p, 8) == 0, "start: no arena, no unknown fields");
   Check(At<uint32_t>(p, 0x10) == 6, "start: has guid and hash");
   Check(At<int32_t>(p, 0x20) == 77 && At<uint32_t>(p, 0x24) == 0x8066a26eu, "start: guid and hash");
@@ -41,7 +41,7 @@ int main() {
   SosStopMessage stop;
   Check(BuildSosStop(stop, vtable, 77), "stop builds");
   const uint8_t* q = stop.bytes + 0x30;
-  Check(At<uintptr_t>(stop.bytes, 0) == vt && At<uintptr_t>(q, 0) == vt + 0x50, "stop: both vptrs");
+  Check(At<uintptr_t>(stop.bytes, 0) == vt && At<uintptr_t>(q, 0) == vt + 0x48, "stop: both vptrs");
   Check(At<uint32_t>(q, 0x10) == 1 && At<int32_t>(q, 0x18) == 77, "stop: the same guid");
 
   Check(!BuildSosStart(start, nullptr, 1, 1) && !BuildSosStop(stop, nullptr, 1), "no vtable, no message");
