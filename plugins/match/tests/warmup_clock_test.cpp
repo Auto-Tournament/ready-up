@@ -63,6 +63,15 @@ int main() {
     CHECK(AutoStartNoticeMs(kNow - 2'001, kNow, false) == -1);
     CHECK(AutoStartNoticeMs(kNow + 10'000, kNow, true) == -1);  // a team is short: it waits
   }
+  {  // The seconds of a countdown title, with their unit.
+    using readyup::SecondsPart;
+    CHECK(SecondsPart("Going live in 5s", "5") == "5s");
+    CHECK(SecondsPart("Live in 30 s", "30") == "30 s");
+    CHECK(SecondsPart("5 sn sonra", "5") == "5 sn");
+    CHECK(SecondsPart("5 \xE7\xA7\x92\xE5\x90\x8E", "5") == "5 \xE7\xA7\x92");
+    CHECK(SecondsPart("5", "5") == "5");
+    CHECK(SecondsPart("Live", "5").empty() && SecondsPart("Live", "").empty());
+  }
   {  // Game time not known.
     WarmupClock c;
     CHECK(!c.Next(true, kNow + 10'000, kNow, NAN, 3600));

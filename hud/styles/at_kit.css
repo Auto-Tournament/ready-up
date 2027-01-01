@@ -169,7 +169,7 @@
 #at_ds1 .at-dsv { color: #f2645f; }
 #at_ds2 .at-dsv { color: #f4e7b0; }
 .at-dstat.zero .at-dsv { color: #8a8a8a; }
-.at-drow { flow-children: right; width: 100%; height: 28px; margin-bottom: 5px; padding: 0px 9px; border-radius: 0px; background-color: #1a1a1a; }
+.at-drow { flow-children: right; width: 100%; height: 28px; margin-bottom: 5px; padding: 0px 9px; border-radius: 0px; background-color: #6b65630a; }
 .at-drow.gone { visibility: collapse; }
 .at-drow.at-dhead { height: 16px; background-color: #00000000; }
 /* Grey unless you hit them: white names are the players you damaged (2026-11-03). */
@@ -369,7 +369,7 @@
 .at-eteams { flow-children: right; horizontal-align: center; width: fit-children; padding-top: 14px; border-top: 1px solid #262626; overflow: noclip; }
 .at-eteam { flow-children: down; width: fit-children; overflow: noclip; }
 #at_eta { margin-right: 32px; }
-.at-erow { flow-children: right; width: fit-children; height: 32px; margin-bottom: 3px; padding: 0px 12px; border-radius: 0px; background-color: #0d0d0d; border: 1px solid #1a1a1a; }
+.at-erow { flow-children: right; width: fit-children; height: 32px; margin-bottom: 3px; padding: 0px 12px; border-radius: 0px; background-color: #00000000; border: 1px solid #6b656314; }
 .at-erow.at-ehead { overflow: noclip noclip; z-index: 5; height: 18px; background-color: #00000000; border: 0px solid #00000000; }
 .at-enbox { flow-children: right; width: 170px; vertical-align: center; }
 .at-en { vertical-align: center; font-size: 14px; color: #ffffff; }
@@ -394,7 +394,7 @@
 .at-tipv { margin-top: 3px; font-size: 13px; color: #c4c4c4; }
 
 /* What is next: the last line of the card, where people look for it. */
-.at-efoot { flow-children: right; width: 100%; margin-top: 6px; padding: 12px 32px 15px 32px; background-color: #0d0d0d; border-top: 1px solid #262626; }
+.at-efoot { flow-children: right; width: 100%; margin-top: 6px; padding: 12px 32px 15px 32px; background-color: #00000000; border-top: 1px solid #262626; }
 .at-ewhere { font-family: "Noto Sans"; width: fill-parent-flow( 1.0 ); vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; color: #8a8a8a; }
 .at-enext { vertical-align: center; font-size: 17px; font-weight: bold; color: #ffffff; }
 /* Close: a round X over the card's top right, in last; hover needs the cursor match.so holds
@@ -447,7 +447,7 @@
 .at-end .fill-ct { background-color: #5b9bff; color: #ffffff; }
 .at-end .fill-t { background-color: #f0b43c; color: #000000; }
 
-.at-end .tint-none { background-color: #0d0d0d; border: 1px solid #1a1a1a; }
+.at-end .tint-none { background-color: #00000000; border: 1px solid #6b656314; }
 .at-end .tint-acc { background-color: #ff6a3d1f; border: 1px solid #ff6a3d99; }
 .at-end .tint-ink { background-color: #ffffff12; border: 1px solid #ffffff66; }
 .at-end .tint-ban { background-color: #f2645f1f; border: 1px solid #f2645f99; }

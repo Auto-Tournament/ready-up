@@ -807,12 +807,46 @@ struct ScreenSlot {
   bool captured = false;
   int sel = 0;               // ui_left: the chosen row (0..buttons-1, then the close row), W S move it
   std::string selId;         // the row that has `sel` now
+  std::string ticked;        // tick=1: the seconds that flashed last
+  bool tickB = false;        // the flash alternates tk-a / tk-b: the same class twice would not run again
   unsigned gen = 0;          // bumps on every new id, so a stale delayed enter does nothing
   ru_hud_click_fn onClick = nullptr;
   void* user = nullptr;
 };
 std::map<int, ScreenSlot> g_screens;
 std::set<int> g_buyOpen;  // slots whose buy menu is open (open_buymenu .. close_buymenu)
+
+// ---- sounds: CS2's own, for this player only ----------------------------------------------------
+// A panel plays a `sound` when a class that has one lands on it (at_ui.css `.snd-<name>`): ui_s0..ui_s3
+// take turns, and the class goes again, so the same sound can follow itself and a new entity (map
+// change) does not play old ones. Hover sounds are plain CSS.
+//   tick move press pick ready on off deny open close
+constexpr int kSoundParts = 4;
+struct SoundSlot {
+  int next = 0;
+  std::string on[kSoundParts];
+};
+std::map<int, SoundSlot> g_sounds;
+
+void Sound(int slot, const char* name) {
+  if (slot < 0 || slot > 63 || SlotOff(slot)) return;
+  SoundSlot& s = g_sounds[slot];
+  const int part = s.next;
+  if (!s.on[part].empty()) return;  // all four still playing
+  s.next = (part + 1) % kSoundParts;
+  s.on[part] = std::string("snd-") + name;
+  const std::string panel = "ui_s" + std::to_string(part);
+  IfSetClass(IfOpen(kUiLayout), slot, panel.c_str(), s.on[part].c_str(), 1);
+  g_later.emplace_back(g_now + 0.35, [slot, part, panel] {
+    const auto it = g_sounds.find(slot);
+    if (it == g_sounds.end() || it->second.on[part].empty()) return;
+    IfSetClass(IfOpen(kUiLayout), slot, panel.c_str(), it->second.on[part].c_str(), 0);
+    it->second.on[part].clear();
+  });
+}
+
+// The panels a player opens and closes (they slide in and out with a sound); cards come and go quietly.
+bool IsMenuPanel(const std::string& p) { return p == "ui_left" || p == "ui_inv"; }
 
 std::string PanelOf(const Screen& s) {
   if (s.where == "card" || s.where == "left" || s.where == "inv" || s.where == "invd") return "ui_" + s.where;
@@ -986,6 +1020,13 @@ void DrawScreen(int slot, ScreenSlot& ss) {
   }
   UpdateCapture(slot);
   if (p == "ui_left") NavDraw(slot, ss);
+  if (show && p == "ui_mid" && ss.cur.tick && !ss.cur.secs.empty() && ss.cur.secs != ss.ticked) {
+    ss.ticked = ss.cur.secs;
+    ss.tickB = !ss.tickB;
+    IfSetClass(h, slot, "ui_mid_secs", "tk-a", ss.tickB ? 0 : 1);
+    IfSetClass(h, slot, "ui_mid_secs", "tk-b", ss.tickB ? 1 : 0);
+    Sound(slot, "tick");
+  }
 }
 
 std::string ButtonsKey(const Screen& s) {
@@ -1047,6 +1088,9 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
   }
   // A new screen (or none): the old one leaves and gives the cursor back.
   const bool wasShown = ss.shown;
+  const bool wasMenu = wasShown && IsMenuPanel(PanelOf(ss.cur));
+  const bool isMenu = !next.empty() && IsMenuPanel(PanelOf(next));
+  if (wasMenu != isMenu) Sound(slot, isMenu ? "open" : "close");
   if (wasShown) LeaveScreen(slot, ss);
   ss.shown = false;
   ss.clicked = false;
@@ -1054,6 +1098,7 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
   if (!ss.selId.empty()) IfSetClass(h, slot, ss.selId.c_str(), "sel", 0);
   ss.sel = 0;
   ss.selId.clear();
+  ss.ticked.clear();
   ss.cur = std::move(next);
   UpdateCapture(slot);
   if (ss.cur.empty()) return 1;
@@ -1082,29 +1127,38 @@ bool ScreenClick(int slot, const std::string& button) {
   std::string cmd;
   if (index < 0) {
     cmd = ss.cur.closeCmd;
+    Sound(slot, "press");
     if (cmd.empty()) {  // a plain close: hide until the caller shows another id
       ss.dismissed = true;
+      if (IsMenuPanel(panel)) Sound(slot, "close");
       LeaveScreen(slot, ss);
       ss.shown = false;
     }
   } else if (index == kDrawerClose) {
     cmd = ss.cur.drawer.closeCmd;
+    Sound(slot, "press");
   } else if (index >= kDrawerIndex) {
     const size_t n = static_cast<size_t>(index - kDrawerIndex);
     if (n >= ss.cur.drawer.buttons.size()) return true;
     const Button& b = ss.cur.drawer.buttons[n];
-    if (b.state == "off" || b.cmd.empty()) return true;
+    if (b.state == "off" || b.cmd.empty()) {
+      Sound(slot, "deny");
+      return true;
+    }
     cmd = b.cmd;
+    Sound(slot, ss.cur.drawer.cd > 0 ? "deny" : b.state == "picked" ? "off" : "on");
   } else if (index >= kTabIndex) {
     const size_t t = static_cast<size_t>(index - kTabIndex);
     if (t >= ss.cur.tabs.size() || ss.cur.tabs[t].cmd.empty()) return true;
     cmd = ss.cur.tabs[t].cmd;
+    Sound(slot, "pick");
   } else {
     if (static_cast<size_t>(index) >= ss.cur.buttons.size()) return true;
     const Button& b = ss.cur.buttons[static_cast<size_t>(index)];
     if (b.state == "off" || b.cmd.empty()) return true;  // a label, not a choice
     cmd = b.cmd;
     IfSetClass(IfOpen(kUiLayout), slot, button.c_str(), "picked", 1);  // feedback until the caller redraws
+    Sound(slot, panel == "ui_inv" ? "pick" : b.tone == "green" ? "ready" : "press");  // green: Ready, Accept
   }
   // A click gives the cursor back until the buttons change, except in the inventory, which stays
   // open and clickable (tabs, tiles, its drawer) until it is closed.
@@ -1124,6 +1178,7 @@ int IfRegisterMenu(const char* owner, int priority, ru_hud_menu_active_fn active
 
 void ScreenForget(int slot) {
   g_screens.erase(slot);
+  g_sounds.erase(slot);
   DemoForget(slot);
   MenuForget(slot);
   g_buyOpen.erase(slot);
@@ -2276,6 +2331,7 @@ struct HoldSlot {
   std::string label;     // what #ui_hold says now ("" = hidden)
   std::string button;    // the card button that has `holdable` ("" = none)
   bool holdClass = false;
+  int ticks = 0;         // clicks played during this hold
   uint64_t prev = 0;     // last tick's buttons: W S move the menu row on the press, not while held
   bool frozen = false;   // we stopped the pawn moving while the menu panel is up (FreezeFor)
   std::string tone;      // the chip's c-* colour class ("" = orange)
@@ -2519,6 +2575,7 @@ void NavTick(int slot, HoldSlot& hs, bool gotButtons, uint64_t held) {
     if (step) {
       it->second.sel += step;
       NavDraw(slot, it->second);
+      Sound(slot, "move");
       hs.down = false;  // a hold on the old row does not carry over
     }
   }
@@ -2552,6 +2609,7 @@ void HoldTick() {
     } else if (has && !hs.down && !hs.fired) {
       hs.down = true;
       hs.since = g_now;
+      hs.ticks = 0;
     }
     if (!has) hs.down = false;
     if (hs.down && !hs.fired && g_now - hs.since >= kHoldSeconds) {
@@ -2574,6 +2632,12 @@ void HoldTick() {
       continue;
     }
     HoldShow(slot, hs, t, has, hs.down);
+    // Quick clicks while the bar fills. Not on a tap, and not where E would only open .menu: that is
+    // every door and dropped gun.
+    if (hs.down && !hs.fired && !t.action.empty() && hs.ticks < 3 && g_now - hs.since >= 0.15 * (hs.ticks + 1)) {
+      ++hs.ticks;
+      Sound(slot, "move");
+    }
   }
 }
 

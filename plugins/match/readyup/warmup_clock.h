@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <optional>
+#include <string>
 
 namespace readyup {
 
@@ -25,6 +26,19 @@ inline long long AutoStartNoticeMs(long long startAtMs, long long nowMs, bool wa
   const long long left = startAtMs - nowMs;
   if (left > kNoticeMs || left < -kLateMs) return -1;
   return left > 0 ? left : 1;
+}
+
+// The seconds in a countdown title with their unit ("Going live in 5s" -> "5s", "Live in 5 s" -> "5 s",
+// "5 秒后开始" -> "5 秒"): the part the HUD colours and flashes. Empty when `seconds` is not in it.
+inline std::string SecondsPart(const std::string& title, const std::string& seconds) {
+  const size_t at = seconds.empty() ? std::string::npos : title.find(seconds);
+  if (at == std::string::npos) return {};
+  const size_t digits = at + seconds.size();
+  const size_t unit = digits < title.size() && title[digits] == ' ' ? digits + 1 : digits;
+  static const std::string kCjk = "\xE7\xA7\x92";  // 秒: no space after it
+  if (title.compare(unit, kCjk.size(), kCjk) == 0) return title.substr(at, unit + kCjk.size() - at);
+  const size_t end = title.find(' ', unit);
+  return title.substr(at, end == std::string::npos ? std::string::npos : end - at);
 }
 
 class WarmupClock {

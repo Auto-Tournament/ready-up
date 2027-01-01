@@ -72,6 +72,10 @@ void TestRender() {
 void TestChips() {
   {
     // vs: two names in their side's colour, a missing side left plain.
+    const auto c = hud::RenderScreen(hud::ParseScreen("title=Going live in 5s\nsecs=5s\ntick=1\n"), "ui_mid");
+    CHECK(Text(c, "ui_mid_title") == "Going live in 5s" && Text(c, "ui_mid_t0") == "Going live in");
+    CHECK(Text(c, "ui_mid_sec") == "5s" && Text(c, "ui_mid_secw") == "5s" && Text(c, "ui_mid_t1").empty());
+    CHECK(hud::ParseScreen("title=x\ntick=1\n").tick && !hud::ParseScreen("title=x\n").tick);
     const auto v = hud::RenderScreen(hud::ParseScreen("title=Live\nvs=Simpert|ct|Bots|x\n"), "ui_mid");
     CHECK(On(v, "ui_mid", "has-vs"));
     CHECK(Text(v, "ui_mid_vsA") == "Simpert" && On(v, "ui_mid_vsA", "tc-ct") && !On(v, "ui_mid_vsA", "tc-t"));

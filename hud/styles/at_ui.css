@@ -325,8 +325,8 @@
 /* open: unfolds sideways from its middle, a white flash fades off, the title settles (round win panel) */
 .ui-root .ui-panel.fx-open { transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 0, 1, 1 ); }
 .ui-root .ui-panel.fx-open.on { transition-duration: 0.25s; transition-timing-function: ease-in; }
-.ui-root .ui-panel.fx-open .ui-title { transform: scale3d( 1.5, 1.5, 1 ); }
-.ui-root .ui-panel.fx-open.on .ui-title
+.ui-root .ui-panel.fx-open .ui-title, .ui-root .ui-panel.fx-open .ui-trow { transform: scale3d( 1.5, 1.5, 1 ); }
+.ui-root .ui-panel.fx-open.on .ui-title, .ui-root .ui-panel.fx-open.on .ui-trow
 {
 	transform: scale3d( 1, 1, 1 );
 	transition-property: transform; transition-duration: 0.35s; transition-delay: 0.15s; transition-timing-function: ease-out;
@@ -915,7 +915,7 @@
 {
 	horizontal-align: center; vertical-align: top; margin-top: 110px;
 	width: fit-children; height: fit-children; padding: 6px 16px;
-	background-color: #140e0cf2; border: 1px solid #e6b33c; border-radius: 14px;
+	background-color: #0c0908f5; border: 1px solid #e6b33c; border-radius: 14px;
 	visibility: collapse;
 }
 .ui-ver.check { visibility: visible; }
@@ -1136,7 +1136,9 @@
    and in at_kit the side card, the centre panel and the leaderboard. CS2 mixes in linear light, so
    96 % lets the game through a little (it looks like about 80 %). Two layers of plain black looked
    solid over dark ground and see-through over bright; the skins menu's near-black evens that out.
-   Only the skins menu itself is solid. */
+   The skins menu has it too. What lies on it (tiles, rows, buttons) is a light tint, #6b65630a, hover
+   or chosen #6b65631a: a solid dark tile would look like a hole over bright ground. Only the logo's
+   circle is solid, to cover CS2's own team emblem. */
 .ui-root .ui-panel.sharp { background-color: #0c0908f5; border: 0px solid #00000000; border-radius: 0px; }
 .ui-root .ui-panel.sharp .ui-back { background-color: #00000000; }
 .ui-root .ui-panel.sharp .ui-flow { padding: 16px 22px 18px 22px; }
@@ -1152,6 +1154,39 @@
 .ui-root .ui-panel.sharp.c-t .ui-kind { background-color: #f0b43c; }
 .ui-root .ui-panel.sharp .ui-title { font-size: 28px; color: #ffffff; letter-spacing: -0.4px; }
 .ui-root .ui-card.sharp .ui-title { font-size: 20px; }
+/* A countdown's title (secs=): only the seconds have the card's colour, and on a tick a white copy on
+   top of them fades off. Two keyframes, the same: an animation runs again only under another name. */
+.ui-trow { visibility: collapse; flow-children: right; horizontal-align: center; }
+.ui-root .ui-panel.has-secs .ui-trow { visibility: visible; }
+.ui-root .ui-panel.has-secs .ui-title { visibility: collapse; }
+.ui-tpart { font-size: 28px; font-weight: bold; color: #ffffff; letter-spacing: -0.4px; }
+.ui-secs.gap-l { margin-left: 8px; }
+.ui-secs.gap-r { margin-right: 8px; }
+.ui-sec { color: #ff6a3d; }
+.c-live .ui-sec { color: #3fc168; }
+.c-warn .ui-sec, .c-t .ui-sec { color: #f0b43c; }
+.c-ban .ui-sec { color: #f2645f; }
+.c-ct .ui-sec { color: #5b9bff; }
+.ui-secw { color: #ffffff; opacity: 0; }
+@keyframes 'at-tick-a' { 0% { opacity: 1; } 20% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes 'at-tick-b' { 0% { opacity: 1; } 20% { opacity: 1; } 100% { opacity: 0; } }
+.ui-secs.tk-a .ui-secw { animation-name: at-tick-a; animation-duration: 0.7s; animation-timing-function: ease-out; animation-iteration-count: 1; }
+.ui-secs.tk-b .ui-secw { animation-name: at-tick-b; animation-duration: 0.7s; animation-timing-function: ease-out; animation-iteration-count: 1; }
+
+/* ---- sounds: CS2's own (Sivert, 2027-01-01) ------------------------------------------------------
+   hud.so puts snd-<name> on ui_s0..ui_s3 for a moment; hover is plain CSS. UI.ContractType is ten
+   typewriter keys, a random one each time. No looping sounds: nothing here could stop one. */
+.ui-snd { width: 1px; height: 1px; opacity: 0; }
+.ui-snd.snd-tick, .ui-snd.snd-move { sound: "UI.ContractType"; }
+.ui-snd.snd-press { sound: "UIPanorama.generic_button_press"; }
+.ui-snd.snd-pick { sound: "UIPanorama.loadout_sector_select"; }
+.ui-snd.snd-ready { sound: "UIPanorama.popup_accept_match_person"; }
+.ui-snd.snd-on { sound: "UIPanorama.inventory_item_equip"; }
+.ui-snd.snd-off { sound: "UIPanorama.inventory_item_notequipped"; }
+.ui-snd.snd-deny { sound: "UIPanorama.buymenu_failure"; }
+.ui-snd.snd-open { sound: "UIPanorama.sidemenu_slidein"; }
+.ui-snd.snd-close { sound: "UIPanorama.sidemenu_slideout"; }
+.ui-btn.show:not(.off):hover, .ui-tab.show:hover, .ui-close:hover { sound: "UI.ContractType"; }
 .ui-root .ui-panel.sharp .ui-sub { margin-top: 4px; font-size: 14px; color: #a3a3a3; }
 .ui-root .ui-panel.sharp .ui-line { height: 3px; background-color: #ff6a3d; }
 .ui-root .ui-panel.sharp.c-live .ui-line { background-color: #3fc168; }
@@ -1277,7 +1312,7 @@
 .ui-root .ui-mid.mini.sharp { border-radius: 0px; }
 .ui-root .ui-panel.sharp.mini .ui-dot { border-radius: 0px; }
 /* Buttons on a card or moment (mouse screens, the dev panel): square, black, a grey line. */
-.ui-root .ui-panel.sharp .ui-btn { border-radius: 0px; background-color: #0d0d0d; border: 1px solid #ffffff33; }
+.ui-root .ui-panel.sharp .ui-btn { border-radius: 0px; background-color: #6b65630a; border: 1px solid #ffffff33; }
 .ui-root .ui-panel.sharp .ui-btn:hover { border: 1px solid #ff6a3d; }
 .ui-root .ui-panel.sharp .ui-btn.t-green { background-color: #3fc168; border: 1px solid #3fc168; }
 .ui-root .ui-panel.sharp .ui-btn.t-green .ui-btnlabel { color: #000000; }
@@ -1287,15 +1322,15 @@
 .ui-root .ui-panel.sharp .ui-btn.t-t .ui-btnlabel { color: #000000; }
 .ui-root .ui-panel.sharp .ui-btnglow { border-radius: 0px; }
 .ui-root .ui-panel.sharp .ui-btnfill { border-radius: 0px; }
-.ui-root .ui-panel.sharp .ui-btn.has-img { border-radius: 0px; border: 1px solid #ffffff1f; background-color: #0d0d0d; }
+.ui-root .ui-panel.sharp .ui-btn.has-img { border-radius: 0px; border: 1px solid #ffffff1f; background-color: #6b65630a; }
 .ui-root .ui-panel.sharp .ui-btn.btn-s { border-radius: 0px; }
 .ui-root .ui-panel.sharp .ui-btn.btn-l { border-radius: 0px; }
-.ui-root .ui-panel.sharp .ui-close { border-radius: 0px; background-color: #0d0d0d; border: 1px solid #ffffff33; }
+.ui-root .ui-panel.sharp .ui-close { border-radius: 0px; background-color: #6b65630a; border: 1px solid #ffffff33; }
 .ui-root .ui-panel.sharp .ui-closelabel { color: #a3a3a3; }
 /* Typed commands, pause chips, tabs: square boxes on black (row values are plain mono, as drawn). */
 .ui-root .ui-panel.sharp .ui-kbd { border-radius: 0px; background-color: #1a1a1a; border: 1px solid #6b6b6b; }
 .ui-root .ui-panel.sharp .ui-cmdlabel { color: #c4c4c4; }
-.ui-root .ui-panel.sharp .ui-chipbox { border-radius: 0px; background-color: #1a1a1a; }
+.ui-root .ui-panel.sharp .ui-chipbox { border-radius: 0px; background-color: #6b65631a; }
 .ui-root .ui-panel.sharp .ui-chipstate { color: #8a8a8a; }
 .ui-root .ui-panel.sharp .ui-chipbox.ready .ui-chipstate { color: #3fc168; }
 .ui-root .ui-panel.sharp .ui-tab { border-radius: 0px; }
@@ -1334,6 +1369,7 @@
 .ui-ver.check.v-27 { visibility: collapse; }
 .ui-ver.check.v-28 { visibility: collapse; }
 .ui-ver.check.v-29 { visibility: collapse; }
+.ui-ver.check.v-30 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================
@@ -1341,21 +1377,20 @@
    areas"). One dark tone; the skins bring the colour. Orange is only the picked tile. CT blue and
    T gold only show on a side that has the skin. 1400 wide fits a 4:3 screen (1440); 500 high, from
    just under the scoreboard: it ends near y 600, so your knife shows below it.
-   Tones: #0c0908 panel, #161210 tile, #25201f hover / chosen, #393432 line, #9d9795 quiet text,
+   Tones: #0c0908f5 panel, #6b65630a tile, #6b65631a hover / chosen, #25201f side tags, #393432 line, #9d9795 quiet text,
    #f1eeeb text, #8ab4ea CT, #e2bf76 T.
    It fades in and out where it stands. fx-fade is on it from just before it shows until hud.so
    empties it after the fade, and it is only laid out in that time. */
 .ui-root .ui-panel.ui-inv, .ui-root .ui-panel.ui-invd
 {
 	visibility: collapse; horizontal-align: center; vertical-align: top; margin-top: 100px; width: 1400px; height: 500px;
-	border: 0px solid #00000000; border-radius: 0px; background-color: #0c0908;
+	border: 0px solid #00000000; border-radius: 0px; background-color: #0c0908f5;
 }
 .ui-root .ui-panel.ui-inv.fx-fade, .ui-root .ui-panel.ui-inv.on, .ui-root .ui-panel.ui-invd.on { visibility: visible; }
 .ui-root .ui-panel.ui-inv.fx-fade, .ui-root .ui-panel.ui-inv.leaving.out-fade { transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
 .ui-root .ui-panel.ui-inv.on { transition-duration: 0.18s; }
 .ui-root .ui-panel.ui-inv.leaving { transition-duration: 0.18s; transition-timing-function: linear; }
-/* Solid, twice: CS2 shows the game through a background with any alpha, far more than the alpha says. */
-#ui_inv .ui-back, .ui-invd .ui-back { width: 100%; height: 100%; background-color: #0c0908; }
+#ui_inv .ui-back, .ui-invd .ui-back { width: 100%; height: 100%; background-color: #00000000; }
 .ui-invrow { flow-children: right; width: 100%; height: 100%; }
 
 /* The tabs, the first (what is equipped) a little apart. */
@@ -1364,8 +1399,8 @@
 .ui-inv .ui-tabs { visibility: visible; width: 100%; margin: 0px; }
 .ui-inv .ui-tab { height: 36px; margin: 0px; border-radius: 0px; border-left: 0px solid #00000000; }
 #ui_inv #ui_inv_g0 { margin-bottom: 12px; }
-.ui-inv .ui-tab:hover { background-color: #161210; }
-.ui-inv .ui-tab.on { background-color: #25201f; border-left: 0px solid #00000000; }
+.ui-inv .ui-tab:hover { background-color: #6b65630a; }
+.ui-inv .ui-tab.on { background-color: #6b65631a; border-left: 0px solid #00000000; }
 .ui-inv .ui-tablabel { margin-left: 24px; font-size: 16px; color: #9d9795; }
 .ui-inv .ui-tab:hover .ui-tablabel, .ui-inv .ui-tab.on .ui-tablabel { color: #f1eeeb; }
 
@@ -1377,9 +1412,9 @@
 /* A tile: the picture, the weapon over the name, and in the corner a tag per side that wears it. */
 .ui-inv .ui-tile, .ui-inv .ui-tile.has-img
 {
-	width: 156px; height: 142px; margin: 0px 12px 12px 0px; border-radius: 0px; border: 2px solid #00000000; background-color: #161210; transform: none;
+	width: 156px; height: 142px; margin: 0px 12px 12px 0px; border-radius: 0px; border: 2px solid #00000000; background-color: #6b65630a; transform: none;
 }
-.ui-inv .ui-tile.has-img:hover { transform: none; border: 2px solid #00000000; background-color: #25201f; }
+.ui-inv .ui-tile.has-img:hover { transform: none; border: 2px solid #00000000; background-color: #6b65631a; }
 .ui-inv .ui-tile.has-img.picked, .ui-inv .ui-tile.has-img.picked:hover { transform: none; border: 2px solid #ff6a3d; }
 .ui-inv .ui-btnimg { visibility: visible; width: 124px; height: 76px; margin: 14px 0px 0px 0px; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
 .ui-tiletext { flow-children: down; width: 100%; margin-top: 96px; padding: 0px 12px; }
@@ -1398,7 +1433,7 @@
 	visibility: visible; horizontal-align: right; vertical-align: top; width: 44px; height: 44px; margin: 0px; padding: 0px;
 	border-radius: 0px; border: 0px solid #00000000; background-color: #00000000;
 }
-.ui-inv .ui-close:hover { background-color: #25201f; }
+.ui-inv .ui-close:hover { background-color: #6b65631a; }
 .ui-xbar { visibility: collapse; }
 .ui-inv .ui-xbar { visibility: visible; horizontal-align: center; vertical-align: center; width: 20px; height: 2px; background-color: #c3bcba; }
 .ui-inv .ui-close:hover .ui-xbar { background-color: #f1eeeb; }
@@ -1461,7 +1496,7 @@
 /* A button without a note (Equip on both): outlined, its label centred. */
 #ui_inv .ui-dbtn { visibility: collapse; width: 100%; height: 44px; margin: 8px 0px 0px 0px; border-radius: 0px; transform: none; background-color: #00000000; border: 1px solid #393432; }
 #ui_inv .ui-dbtn.show { visibility: visible; }
-#ui_inv .ui-dbtn:hover { transform: none; background-color: #25201f; border: 1px solid #393432; }
+#ui_inv .ui-dbtn:hover { transform: none; background-color: #6b65631a; border: 1px solid #393432; }
 #ui_inv .ui-dbtn .ui-btnlabel { width: 100%; margin: 0px; font-size: 16px; text-align: center; color: #f1eeeb; }
 .ui-dstate, .ui-dact { visibility: collapse; vertical-align: center; font-size: 16px; }
 /* With a note it is a side's row. */
@@ -1471,8 +1506,8 @@
 .has-note .ui-dstate { visibility: visible; width: fill-parent-flow( 1 ); color: #9d9795; text-overflow: ellipsis; white-space: nowrap; }
 .has-note .ui-dact { visibility: visible; margin-left: 12px; color: #f1eeeb; }
 /* This skin is on that side. */
-#ui_inv .ui-dbtn.has-note.picked { transform: none; background-color: #25201f; border: 1px solid #25201f; }
-#ui_inv .ui-dbtn.has-note.picked:hover { background-color: #25201f; border: 1px solid #9d9795; }
+#ui_inv .ui-dbtn.has-note.picked { transform: none; background-color: #6b65631a; border: 1px solid #25201f; }
+#ui_inv .ui-dbtn.has-note.picked:hover { background-color: #6b65631a; border: 1px solid #9d9795; }
 #ui_inv .ui-dbtn.t-ct.picked .ui-btnlabel { color: #8ab4ea; }
 #ui_inv .ui-dbtn.t-t.picked .ui-btnlabel { color: #e2bf76; }
 .picked .ui-dstate { font-weight: bold; color: #f1eeeb; }

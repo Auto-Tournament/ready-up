@@ -217,9 +217,12 @@ static std::string ReadySpec(const Board& b, uint64_t viewer, const std::string&
   if (ms >= 0) {
     const bool knife = autoStart ? b.autoStartKnife : settings::Bool("knife_enabled_default");
     // Whole seconds all the way (Sivert, 2027-01-01; the last 5 had tenths before).
-    const std::string secs = N(static_cast<int>((ms + 999) / 1000));
+    const int left = static_cast<int>((ms + 999) / 1000);
+    const std::string secs = N(left);
+    const std::string title = T(lang, knife ? "spec.knife_in" : "spec.live_in", {{"seconds", secs}});
+    // The seconds are green; the last 5 flash white with a tick, one each (Sivert, 2027-01-01).
     return L("id", "countdown") + L("color", "live") + L("kind", T(lang, autoStart ? "spec.kind_warmup" : "spec.everyone_ready")) +
-           L("title", T(lang, knife ? "spec.knife_in" : "spec.live_in", {{"seconds", secs}}));
+           L("title", title) + L("secs", SecondsPart(title, secs)) + (left <= 5 ? L("tick", "1") : std::string());
   }
   const Entry* me = nullptr;
   int ready[2] = {0, 0}, total[2] = {0, 0};  // [0] CT, [1] T
