@@ -982,12 +982,15 @@
 /* Everything else steps aside for the buy menu too: only the damage card (at_kit.css) and the hold
    chip stay (Sivert, 2027-01-01). collapse, so nothing unseen takes a click meant for the buy menu. */
 .HUD_BUYMENU_VISIBLE #ui_cardwrap, .HUD_BUYMENU_VISIBLE #ui_midwrap, .HUD_BUYMENU_VISIBLE #ui_leftwrap, .HUD_BUYMENU_VISIBLE #ui_inv, .HUD_BUYMENU_VISIBLE #ui_invd, .HUD_BUYMENU_VISIBLE #ui_help, .HUD_BUYMENU_VISIBLE #ui_ver, .HUD_BUYMENU_VISIBLE #ui_dev, .HUD_BUYMENU_VISIBLE #ui_mhint { visibility: collapse; }
-/* Tab (scoreboard) hides everything but the inventory and the end screen, on the player's machine at
+/* Tab (scoreboard) hides everything but the inventory, the end screen and the halftime note, on the player's machine at
    once: CS2 sets the class on its HUD itself, no round trip. collapse, not opacity: no fade either way.
    CS2's win panel, team intro and end of match hide nothing: our HUD shows regardless (Sivert,
    2026-12-03; the win panel stays up all freeze time, so the knife side pick only showed once the
    round started). The kit's cards follow in at_kit.css. */
-.HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .HUD_SCOREBOARD_VISIBLE #ui_midwrap, .HUD_SCOREBOARD_VISIBLE #ui_leftwrap, .HUD_SCOREBOARD_VISIBLE #ui_hold { visibility: collapse; }
+.HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .HUD_SCOREBOARD_VISIBLE #ui_mid, .HUD_SCOREBOARD_VISIBLE #ui_leftwrap, .HUD_SCOREBOARD_VISIBLE #ui_hold { visibility: collapse; }
+/* But for the note made to sit under it: CS2 opens this same scoreboard itself at halftime, and "All
+   chat on" went the moment it did (play-test, 2027-01-01). */
+.HUD_SCOREBOARD_VISIBLE #ui_mid.low { visibility: visible; }
 .ui-badgeram { width: 48px; height: 48px; horizontal-align: center; vertical-align: center; background-image: url( "s2r://panorama/images/tournaments/teams/atram.vsvg" ); background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
 .ui-vertext { font-size: 15px; font-weight: bold; color: #e6b33c; }
 /* Hold Use (#ui_hold): right under the crosshair, where every player looks (Sivert, 2026-11-24:
