@@ -5,8 +5,8 @@
     #at_end   the leaderboard           a map or series is over (blurs the world)
 
   Panorama CSS: flow-children instead of flexbox, visibility: collapse to hide, sizes in px at
-  1080p. Motion follows the highlights overlay: cubic-bezier(0.2, 0.8, 0.2, 1) in,
-  cubic-bezier(0.55, 0, 1, 0.45) out. Everything is a transition fired by a class; the only
+  1080p. Motion follows the highlights overlay: cubic-bezier(0.4, 0, 0.2, 1) in,
+  cubic-bezier(0.3, 0, 0.7, 1) out. Everything is a transition fired by a class; the only
   @keyframes animate opacity. Width and height can't animate: elements snap to their new size.
   Fonts: CS2 loads fonts with fontconfig from fixed folders on disk, never from addons, so the HUD
   uses fonts every player has: Noto Sans for text, Noto Mono for labels and commands. One selector
@@ -78,12 +78,12 @@
 	background-color: #0c0908f5; border: 1px solid #ff6a3d40; border-radius: 0px;
 	opacity: 0; transform: translateX( 48px );
 	transition-property: opacity, transform; transition-duration: 0.2s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
 .at-card.on
 {
 	opacity: 1; transform: translateX( 0px ); transition-duration: 0.38s;
-	transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
+	transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 );
 }
 .HUD_BUYMENU_VISIBLE .at-card.on { opacity: 0; }
 /* The damage card stays while buying: players check it then (Sivert, 2026-11-26). */
@@ -128,13 +128,13 @@
 {
 	opacity: 0; transform: translateY( 10px );
 	transition-property: opacity, transform, color; transition-duration: 0.26s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
 .at-lyr.old { transform: translateY( -10px ); }
 .at-lyr.cur
 {
 	opacity: 1; transform: translateY( 0px ); transition-duration: 0.36s; transition-delay: 0.09s;
-	transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
+	transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 );
 }
 .at-kind { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; color: #ff6a3d; }
 .c-live .at-kind { color: #3fc168; }
@@ -231,12 +231,12 @@
 	background-color: #0c0908f5; border: 0px solid #00000000; border-radius: 0px;
 	opacity: 0; transform: translateY( 28px );
 	transition-property: opacity, transform; transition-duration: 0.2s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
 .at-mid.on
 {
 	opacity: 1; transform: translateY( 0px ); transition-duration: 0.38s;
-	transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
+	transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 );
 }
 .HUD_BUYMENU_VISIBLE .at-mid.on { opacity: 0; }
 .at-midcontent { flow-children: down; horizontal-align: center; width: 100%; height: fit-children; padding: 16px 36px 22px 36px; }
@@ -302,9 +302,9 @@
 	   faded layer never takes a click. */
 	width: 100%; height: 100%; opacity: 0;
 	transition-property: opacity; transition-duration: 0.3s; transition-delay: 0.1s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
-.at-end.on { opacity: 1; transition-duration: 0.4s; transition-delay: 0s; transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 ); }
+.at-end.on { opacity: 1; transition-duration: 0.4s; transition-delay: 0s; transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 ); }
 .at-eblur { width: 100%; height: 100%; background-color: #00000024; world-blur: gaussian( 1, 1, 1 ); visibility: collapse; }
 /* Only while it is up: at_end no longer collapses (for its fade out), and the blur must not stay. */
 .at-end.on .at-eblur { visibility: visible; }
@@ -320,7 +320,7 @@
 	background-color: #0c0908; border: 0px solid #00000000; border-radius: 0px;
 	/* Out: it sinks and shrinks a little, quickly. In: it rises from further down and settles. */
 	transform: translate3d( 0px, 40px, 0px ) scale3d( 0.94, 0.94, 1 ); transition-property: transform; transition-duration: 0.32s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
 .at-end.on .at-ecard
 {

@@ -4,7 +4,7 @@
   and fills fixed slots; ids and classes are listed in hud/tools/gen_ui.py.
 
   Panorama CSS: flow-children instead of flexbox, visibility: collapse to hide, px at 1080p. Motion:
-  cubic-bezier(0.2, 0.8, 0.2, 1) in, cubic-bezier(0.55, 0, 1, 0.45) out, all class-fired
+  cubic-bezier(0.4, 0, 0.2, 1) in, cubic-bezier(0.3, 0, 0.7, 1) out, all class-fired
   transitions. Fonts every player has: Noto Sans, Noto Mono. Buttons are pills like the website
   (radius = half the height). Buttons only take clicks while the server captures the cursor.
   One selector per rule.
@@ -359,8 +359,10 @@
 .ui-root .ui-panel.on
 {
 	opacity: 1; transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); brightness: 1;
+	/* Not a curve with all its motion in the first frames, which go to laying the panel out: with
+	   ( 0.2, 0.8, 0.2, 1 ) the menus just appeared (play-test, 2027-01-01). */
 	transition-property: opacity, transform, brightness; transition-duration: 0.38s;
-	transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
+	transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 );
 }
 .ui-root .ui-panel.fx-open.on { transition-duration: 0.25s; transition-timing-function: ease-in; }
 .ui-root .ui-panel.fx-flip.on { transition-duration: 0.4s; }
@@ -371,8 +373,9 @@
 .ui-root .ui-panel.leaving
 {
 	opacity: 0;
+	/* Nor one with all of it in the last: ( 0.55, 0, 1, 0.45 ) moved a pixel, then the panel was gone. */
 	transition-property: opacity, transform, brightness; transition-duration: 0.25s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
 .ui-root .ui-panel.leaving.out-fade { transform: translate3d( 0px, 16px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
 .ui-root .ui-panel.leaving.out-close { transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 0, 1, 1 ); }
@@ -1118,6 +1121,10 @@
 	width: 380px; border: 1px solid #ff6a3d40; border-radius: 12px; background-color: #140e0ce6;
 	transform: translate3d( 0px, 28px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
 }
+/* 1% visible before it enters, like .ui-inv: fully clear, it was first laid out as it moved. */
+.ui-root .ui-panel.ui-left.fx-fade { opacity: 0.01; }
+.ui-root .ui-panel.ui-left.on { opacity: 1; }
+.ui-root .ui-panel.ui-left.leaving { opacity: 0; }
 #ui_left .ui-back { background-color: #140e0ce6; }
 #ui_left .ui-wash { visibility: collapse; }
 #ui_left .ui-pixels { visibility: collapse; }

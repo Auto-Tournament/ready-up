@@ -161,27 +161,25 @@ void TestUtilities() {
 // What stays on screen beside an open menu.
 void TestBesideMenu() {
   const auto count = hud::ParseScreen("id=countdown\nkind=Warmup\ntitle=Knife round in 3s\nsecs=3s\ntick=1\n");
-  CHECK(hud::BesideMenu(count, false).title == "Knife round in 3s" && hud::BesideMenu(count, false).tick);
+  CHECK(hud::BesideMenu(count).title == "Knife round in 3s" && hud::BesideMenu(count).tick);
   CHECK(!hud::CountedDown(count));
   CHECK(hud::CountedDown(hud::ParseScreen("id=countdown\ntitle=Knife round in 1s\nsecs=1s\ntick=1\n")));
   CHECK(!hud::CountedDown(hud::ParseScreen("id=x\ntitle=Auto 1s\nsecs=1s\n")));
-  // The side pick: a list while it is alone, a message in the middle beside a menu. Typed commands
-  // beside the W S list, buttons while the inventory has the cursor out.
+  // The side pick: a list while it is alone, a message with its typed commands beside any menu.
   const auto pick = hud::ParseScreen(
       "id=pick\nwhere=left\nkind=You won\ntitle=Which side?\ntimer=39\nbtn=CT|ct||.ct|.ct\nbtn=T|t||.t|.t\nmouse=on\ncloserow=0\n");
-  const auto typed = hud::BesideMenu(pick, false);
+  const auto typed = hud::BesideMenu(pick);
   CHECK(typed.where == "mid" && typed.mouse == hud::Mouse::Off && typed.timer == "39");
   const auto tw = hud::RenderScreen(typed, "ui_mid");
   CHECK(Text(tw, "ui_mid_k0_l") == "CT" && Text(tw, "ui_mid_k0_c") == ".ct" && Text(tw, "ui_mid_k1_c") == ".t");
   CHECK(!On(tw, "ui_mid", "has-buttons"));
-  const auto cw = hud::RenderScreen(hud::BesideMenu(pick, true), "ui_mid");
-  CHECK(On(cw, "ui_mid", "has-buttons") && On(cw, "ui_mid_b1", "show") && !On(cw, "ui_mid", "has-cmds"));
+  CHECK(typed.kind.empty() && hud::BesideMenu(count).kind == "Warmup");
   // A pause gives up its hold chip (E is the menu's); any other list, a card or a chip waits.
-  CHECK(!hud::BesideMenu(hud::ParseScreen("id=pause\ntitle=Paused\nbtn=Unpause|warn||.up\nhold=1\n"), false).hold);
-  CHECK(hud::BesideMenu(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), false).empty());
-  CHECK(hud::BesideMenu(hud::ParseScreen("id=c\ntitle=Card\nwhere=card\n"), false).empty());
-  CHECK(hud::BesideMenu(hud::ParseScreen("id=r\ntitle=Ready\nwhere=chip\n"), false).empty());
-  CHECK(hud::BesideMenu(hud::ParseScreen(""), false).empty());
+  CHECK(!hud::BesideMenu(hud::ParseScreen("id=pause\ntitle=Paused\nbtn=Unpause|warn||.up\nhold=1\n")).hold);
+  CHECK(hud::BesideMenu(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n")).empty());
+  CHECK(hud::BesideMenu(hud::ParseScreen("id=c\ntitle=Card\nwhere=card\n")).empty());
+  CHECK(hud::BesideMenu(hud::ParseScreen("id=r\ntitle=Ready\nwhere=chip\n")).empty());
+  CHECK(hud::BesideMenu(hud::ParseScreen("")).empty());
   // An answer to a typed command, beside Ready up: a card with nothing to press.
   CHECK(hud::IsNoteCard(hud::ParseScreen("id=notice\nwhere=card\nkind=Pause\ntitle=Works once the match is live\n")));
   CHECK(!hud::IsNoteCard(hud::ParseScreen("id=notice\nwhere=card\ntitle=Admin called\nbtn=Go|green||.x\n")));

@@ -1291,14 +1291,13 @@ int IfNote(int slot, const char* specIn) {
 }
 
 bool OpenProviderMenu(int slot, const std::string& owner);
-bool UnderClick(int slot, const std::string& panel, int index, const std::string& button);
 
 // A click on one of our at_ui buttons. True when it was one (handled or ignored).
 bool ScreenClick(int slot, const std::string& button) {
   std::string panel;
   int index = 0;
   if (!ParseButtonId(button, &panel, &index)) return false;
-  if (UnderClick(slot, panel, index, button)) return true;
+  if (panel == "ui_mid" && g_under.count(slot)) return true;  // beside a menu: nothing to press
   auto it = g_screens.find(slot);
   if (it == g_screens.end() || !it->second.shown || PanelOf(it->second.cur) != panel) return true;
   ScreenSlot& ss = it->second;
@@ -2437,9 +2436,8 @@ void UnderRefresh(int slot) {
   const auto d = g_deferred.find(slot);
   const auto menu = g_screens.find(slot);
   const std::string over = menu == g_screens.end() ? std::string() : PanelOf(menu->second.cur);
-  const bool clickable = IsCursorPanel(over);
   Screen next;
-  if (d != g_deferred.end()) next = BesideMenu(ParseScreen(d->second.spec), clickable);
+  if (d != g_deferred.end()) next = BesideMenu(ParseScreen(d->second.spec));
   const auto was = g_under.find(slot);
   const bool countedDown = was != g_under.end() && was->second.shown && next.id != was->second.cur.id && CountedDown(was->second.cur);
   if (countedDown) StartCue(slot, true);
@@ -2448,7 +2446,7 @@ void UnderRefresh(int slot) {
     return;
   }
   ScreenSlot& ss = g_under[slot];
-  const std::string spec = d->second.spec + (clickable ? "\n#clickable" : "");
+  const std::string& spec = d->second.spec;
   if (ss.spec == spec) return;
   ss.spec = spec;
   if (next.id != ss.cur.id) {
@@ -2458,23 +2456,6 @@ void UnderRefresh(int slot) {
   }
   ss.cur = std::move(next);
   DrawScreen(slot, ss, Layer::Under);
-}
-
-// A click on that message's buttons, while the inventory has the cursor out. False: not on it.
-bool UnderClick(int slot, const std::string& panel, int index, const std::string& button) {
-  const auto u = g_under.find(slot);
-  if (panel != "ui_mid" || u == g_under.end() || !u->second.shown) return false;
-  const Screen& s = u->second.cur;
-  const auto d = g_deferred.find(slot);
-  if (s.chips || index < 0 || static_cast<size_t>(index) >= s.buttons.size() || d == g_deferred.end()) return true;
-  const Button b = s.buttons[static_cast<size_t>(index)];
-  if (b.state == "off" || b.cmd.empty()) return true;
-  IfSetClass(IfOpen(kUiLayout), slot, button.c_str(), "picked", 1);
-  Sound(slot, "press");
-  const Deferred to = d->second;
-  if (to.onClick) to.onClick(to.user, slot, b.cmd.c_str());
-  else if (RU_API_HAS(g_api, run_chat_command)) g_api->run_chat_command(g_api->self, slot, b.cmd.c_str());
-  return true;
 }
 
 // A menu opens over the base screen: a message in the middle stays where it is, as g_under's.
@@ -2650,15 +2631,19 @@ std::map<int, HoldSlot> g_hold;
 // for +use. `ru hudkit holdkey <text>` changes it live.
 std::string g_holdKey = "E";
 
-// The held buttons of a slot's pawn and whether it is defusing. False if it has none (dead, spectating).
+// The held buttons of a slot and whether it is defusing. False when it has no pawn. Dead, CS2 gives the
+// keys to the observer pawn and the body's stay as they were: W S and E did nothing in a menu while
+// spectating (play-test, 2027-01-01).
 bool HeldButtons(int slot, uint64_t* held, bool* defusing) {
-  static int ctrlPawn = -2, pawnMove = -2, moveButtons = -2, btnStates = -2, isDefusing = -2;
+  static int ctrlPawn = -2, pawnMove = -2, moveButtons = -2, btnStates = -2, isDefusing = -2, obsPawn = -2, life = -2;
   if (ctrlPawn == -2) {
     ctrlPawn = g_api->schema_offset(g_api->self, "CCSPlayerController", "m_hPlayerPawn");
     pawnMove = g_api->schema_offset(g_api->self, "CBasePlayerPawn", "m_pMovementServices");
     moveButtons = g_api->schema_offset(g_api->self, "CPlayer_MovementServices", "m_nButtons");
     btnStates = g_api->schema_offset(g_api->self, "CInButtonState", "m_pButtonStates");
     isDefusing = g_api->schema_offset(g_api->self, "CCSPlayerPawn", "m_bIsDefusing");
+    obsPawn = g_api->schema_offset(g_api->self, "CCSPlayerController", "m_hObserverPawn");
+    life = g_api->schema_offset(g_api->self, "CBaseEntity", "m_lifeState");
   }
   if (ctrlPawn < 0 || pawnMove < 0 || moveButtons < 0 || btnStates < 0) return false;
   void* ctrl = g_api->entity_by_index(g_api->self, slot + 1);
@@ -2666,12 +2651,20 @@ bool HeldButtons(int slot, uint64_t* held, bool* defusing) {
   uint32_t h = 0;
   std::memcpy(&h, static_cast<uint8_t*>(ctrl) + ctrlPawn, sizeof(h));
   void* pawn = g_api->entity_from_handle(g_api->self, h);
+  bool observer = false;
+  if (obsPawn >= 0 && (!pawn || (life >= 0 && *(static_cast<uint8_t*>(pawn) + life) != 0))) {  // m_lifeState 0: alive
+    std::memcpy(&h, static_cast<uint8_t*>(ctrl) + obsPawn, sizeof(h));
+    if (void* obs = g_api->entity_from_handle(g_api->self, h)) {
+      pawn = obs;
+      observer = true;
+    }
+  }
   if (!pawn) return false;
   void* move = nullptr;
   std::memcpy(&move, static_cast<uint8_t*>(pawn) + pawnMove, sizeof(move));
   if (!move) return false;
   std::memcpy(held, static_cast<uint8_t*>(move) + moveButtons + btnStates, sizeof(*held));
-  *defusing = isDefusing >= 0 && *(static_cast<uint8_t*>(pawn) + isDefusing) != 0;
+  *defusing = !observer && isDefusing >= 0 && *(static_cast<uint8_t*>(pawn) + isDefusing) != 0;
   return true;
 }
 
