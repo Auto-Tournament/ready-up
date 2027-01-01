@@ -841,6 +841,36 @@ int main(int argc, char** argv) {
       rp::Frame(true);
     }
 
+    std::puts("-- a forced start gets the whole live phase, again once CS2 restarted");
+    ClearCmds();
+    Check(loadMatch(++id), "forced start: match loaded");
+    ClearCmds();
+    rp::TryDispatchRu(true, 0, "Console", "ru match start force");
+    rp::Frame(true);
+    Check(Sent("mp_ct_default_secondary weapon_hkp2000") && Sent("mp_free_armor 0") &&
+              SentAt("mp_free_armor 0") < SentAt("mp_restartgame 1"),
+          "forced start: pistols and no free armor, before the restart");
+    std::this_thread::sleep_for(std::chrono::milliseconds(950));
+    ClearCmds();
+    const auto roundStart = [] {
+      int ev = 0;
+      rp::DispatchGameEvent("round_start", &ev);
+      rp::Frame(true);
+    };
+    roundStart();
+    Check(Sent("mp_free_armor 0"), "forced start: the live rules again at its first round start");
+    ClearCmds();
+    roundStart();
+    Check(!Sent("mp_free_armor 0"), "forced start: and only once");
+    ClearCmds();
+    rp::TryDispatchRu(true, 0, "Console", "ru match start knife");
+    rp::Frame(true);
+    Check(!Sent("mp_restartgame 1"), "start knife: nothing happens once the match is live");
+    rp::TryDispatchRu(true, 0, "Console", "ru match end");
+    rp::Frame(true);
+    rp::TryDispatchRu(true, 0, "Console", "ru mode idle");
+    rp::Frame(true);
+
     // A pause belongs to its match (an admin pause, a failover resume's pause): ending the match
     // while paused must not leave the next match on this server starting as paused.
     std::puts("-- a pause does not outlive its match");

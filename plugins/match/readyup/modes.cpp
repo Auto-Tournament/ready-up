@@ -134,6 +134,7 @@ struct State {
   // Best-effort warmup rules + transition into live.
   bool warmupRulesApplied = false;
   bool startTriggered = false;
+  bool liveRulesAgain = false;  // a forced start: the live rules once more at its first round start
   std::chrono::steady_clock::time_point lastGateCmd{};
   // Players who joined a team in match warmup and have not been seen alive yet.
   WarmupSpawns warmupSpawns;
@@ -1352,43 +1353,9 @@ static void ApplyLiveRulesAndRestartLocked(State& st, const WebhookMatchContext&
   bool any = false;
   KeepRoundOpenUntilRestart(1);
   ApplyMatchCvarsLocked(ctx);
-  // The valve ruleset is its cfg: it runs even with ru_cfg_exec_enable 0 (esports.h).
-  if (st.cfgExecEnabled || LiveCfgRequired()) {
-    if (ApplyPhase(LivePhase())) any = true;
-  } else {
-    const char* cmds[] = {
-        // End CS2 built-in warmup if it came back (e.g. after a map change).
-        "mp_warmup_end",
-        "mp_respawn_on_death_ct 0",
-        "mp_respawn_on_death_t 0",
-        "mp_ignore_round_win_conditions 0",
-        "mp_buy_anywhere 0",
-        "mp_respawn_immunitytime 0",
-        "mp_buy_during_immunity 0",
-        "mp_buytime 20",
-        "mp_join_grace_time 0",
-        "sv_infinite_ammo 0",
-        "sv_cheats 0",
-        // Undo the rest of the emulated warmup (ApplyScrimWarmupRulesLocked): without these a
-        // match went live with 60-minute rounds, no freeze time and 16000 start money. Values as
-        // in ReadyUp/live.cfg; match config cvars still win (they go out after, EnqueueAfterCfg).
-        "mp_roundtime 1.92",
-        "mp_roundtime_defuse 1.92",
-        "mp_roundtime_hostage 1.92",
-        "mp_freezetime 18",
-        "mp_startmoney 800",
-        "mp_maxmoney 16000",
-        "mp_autoteambalance 0",
-        "mp_limitteams 0",
-    };
-    for (const char* c : cmds) {
-      if (EnqueueServerCommand(c)) any = true;
-    }
-    // Weapons drop on death again (warmup turned it off; live.cfg does this in cfg mode).
-    for (const char* c : kLiveDropCmds) {
-      if (EnqueueServerCommand(c)) any = true;
-    }
-  }
+  // The whole live phase, whatever ru_cfg_exec_enable says: it undoes the knife round and the warmup.
+  // A shorter list here left a start forced in the knife round without pistols, with free armor.
+  if (ApplyPhase(LivePhase())) any = true;
   round_restore::EnableRoundBackups(ctx.matchid, std::max(1, MatchStateGet().map_number));
   // Start clean (also effectively clears warmup scoreboard noise).
   if (EnqueueServerCommand("mp_restartgame 1")) any = true;
@@ -1831,6 +1798,14 @@ void OnMatchLoaded() {
 void OnMatchRoundStarted() {
   auto& st = St();
   std::lock_guard<std::mutex> lk(st.mu);
+  if (st.mode == ReadyUpMode::MatchLive && st.liveRulesAgain) {
+    // A forced start is live already. CS2 still puts its own values back on Match_Start (below).
+    if (std::chrono::steady_clock::now() - st.lastGateCmd < std::chrono::milliseconds(900)) return;
+    st.liveRulesAgain = false;
+    (void)ApplyPhase(LivePhase());
+    if (const auto ctx = WebhookGetMatchContext()) ApplyMatchCvarsLocked(*ctx);
+    return;
+  }
   if (st.mode != ReadyUpMode::MatchWarmup) return;
 
   // When warmup gating is enabled, a map's initial Round_Start (or other spurious
@@ -1855,6 +1830,7 @@ void OnMatchRoundStarted() {
   st.mode = ReadyUpMode::MatchLive;
   st.warmupRulesApplied = false;
   st.startTriggered = false;
+  st.liveRulesAgain = false;
   // CS2 (1.42) puts mp_maxrounds, mp_friendlyfire, mp_c4timer and mp_roundtime_defuse back to the
   // server's values on Match_Start, after the go-live restart: the live rules and the match's
   // cvars again, now that it has (CS2 dynamic check 2026-11-24: mp_maxrounds 4 -> 30 a second
@@ -1918,6 +1894,8 @@ bool ForceStartMatch(bool force) {
   st.lastUi.clear();
   st.warmupRulesApplied = false;
   st.startTriggered = false;
+  st.liveRulesAgain = true;
+  st.lastGateCmd = std::chrono::steady_clock::now();
   readyup::persisted_match_state::PersistLiveFlag(true);
   match_recovery::NoteProgress();
   WebhookSetHeartbeatStatus("live");
@@ -1956,6 +1934,8 @@ bool StartMatchKnifeFirst(bool force) {
   {
     auto& st = St();
     std::lock_guard<std::mutex> lk(st.mu);
+    // Everyone readied up just before the timer ran out: the knife round or the match is on already.
+    if (st.startTriggered || st.mode == ReadyUpMode::MatchKnife || st.mode == ReadyUpMode::MatchLive) return true;
     const auto ms = MatchStateGet();
     if (IsKnifeForMap(*ctxOpt, ms.map_number <= 0 ? 1 : ms.map_number) && StartKnifeLocked(st, *ctxOpt)) return true;
   }

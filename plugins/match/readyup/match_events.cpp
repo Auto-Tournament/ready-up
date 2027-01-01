@@ -617,8 +617,8 @@ void OnRoundStartLocked(const PendingRound& ev) {
   g_roundNumber += 1;
   MatchStateSetRound(g_roundNumber);
 
-  // Warmup -> live (first real round start).
-  if (GetMode() == ReadyUpMode::MatchWarmup) OnMatchRoundStarted();
+  // Warmup -> live (first real round start), or a forced start's first round.
+  if (const auto mode = GetMode(); mode == ReadyUpMode::MatchWarmup || mode == ReadyUpMode::MatchLive) OnMatchRoundStarted();
   WebhookEmitRoundStarted(mapNumber, g_roundNumber, team1Score, team2Score);
   StatsRegisterRoundPlayersLocked();
 }
