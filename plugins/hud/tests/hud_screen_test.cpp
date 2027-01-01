@@ -180,6 +180,11 @@ void TestBesideMenu() {
   CHECK(hud::BesideMenu(hud::ParseScreen("id=c\ntitle=Card\nwhere=card\n")).empty());
   CHECK(hud::BesideMenu(hud::ParseScreen("id=r\ntitle=Ready\nwhere=chip\n")).empty());
   CHECK(hud::BesideMenu(hud::ParseScreen("")).empty());
+  // An admin's message shows in the middle beside any menu; a card to press waits.
+  const auto say = hud::BesideMenu(hud::ParseScreen("id=asay\nwhere=card\nkind=Admin\ntitle=Hi\n"), "ui_help");
+  CHECK(say.where == "mid" && say.title == "Hi" && say.kind == "Admin");
+  CHECK(hud::BesideMenu(hud::ParseScreen("id=asay\nwhere=card\ntitle=Hi\n"), "ui_card").empty());
+  CHECK(hud::BesideMenu(hud::ParseScreen("id=c\ntitle=Card\nwhere=card\nbtn=Go|||#go\n"), "ui_help").empty());
   // The help book reaches further down: a pause (who is ready) makes room for it, a countdown need not.
   const auto wait = hud::ParseScreen("id=pause\ntitle=Paused\nconfirm=A|1|B|0|READY|NOT READY\n");
   const auto down = [](const hud::Screen& x) {

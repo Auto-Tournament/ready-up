@@ -13,7 +13,7 @@
 .ui-root { width: 100%; height: 100%; font-family: "Noto Sans"; }
 /* HUD scale, a class on both wraps (hud.so `ru hudkit scale`, default 85): each panel kept where it
    sits, the card bottom right, the centre panel bottom centre, the menu below the crosshair. No class: 100 %. */
-.ui-cardwrap { width: 100%; height: 100%; transform-origin: 100% 100%; }
+.ui-cardwrap { width: 100%; height: 100%; transform-origin: 100% 100%; z-index: 2; }  /* over the help book and the skins */
 .ui-midwrap { width: 100%; height: 100%; transform-origin: 50% 100%; }
 .ui-leftwrap { width: 100%; height: 100%; transform-origin: 50% 53.7%; }
 .ui-cardwrap.scale-70, .ui-midwrap.scale-70, .ui-leftwrap.scale-70 { transform: scale3d( 0.7, 0.7, 1 ); }
@@ -1620,14 +1620,16 @@
 .ui-inv VerticalScrollBar:hover .ScrollThumb, .ui-help VerticalScrollBar:hover .ScrollThumb { opacity: 1; background-color: #f1eeeb; }
 
 /* ==== The help book (`.help`): ui_help ============================================================
-   The inventory's look (the same tones and close), topics left, a page right. As tall as fits
-   between CS2's player row (ends at 94 of 1080) and the message in the middle (from 735). On 5:4 and 4:3
-   it lies over the edge of the radar: 810 wide cleared it, but looked tiny (Sivert, 2027-01-01). */
+   The inventory's look (the same tones and close), topics left, a page right. It is read
+   while dead, so it may cover the game and the radar, not what matters (Sivert, 2027-01-01): from under
+   CS2's player row (ends at 94 of 1080) to over the chat (from about 840). `short` while the match has
+   a message in the middle (from 731), which stays clear under it. */
 .ui-root .ui-panel.ui-help
 {
-	visibility: collapse; horizontal-align: center; vertical-align: top; margin-top: 150px; width: 1080px; height: 570px;
+	visibility: collapse; horizontal-align: center; vertical-align: top; margin-top: 120px; width: 1080px; height: 710px;
 	border: 0px solid #00000000; border-radius: 0px; background-color: #0c0908f5;
 }
+.ui-root .ui-panel.ui-help.short { height: 600px; }
 .ui-root .ui-panel.ui-help.fx-fade, .ui-root .ui-panel.ui-help.on { visibility: visible; }
 .ui-root .ui-panel.ui-help.fx-fade { opacity: 0.01; transform: translate3d( 0px, 90px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
 .ui-root .ui-panel.ui-help.on { opacity: 1; transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.3s; }

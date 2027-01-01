@@ -1217,8 +1217,8 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
   if (spec == ss.spec) return 1;
   ss.spec = spec;
   Screen next = ParseScreen(spec);
-  // The note's place, or a panel over it: the screen wins.
-  if (!next.empty() && next.where != "chip" && (PanelOf(next) == "ui_card" || IsCursorPanel(PanelOf(next)))) NoteDrop(slot);
+  // The note's place: the screen wins. Over the help book and the skins it lies on top.
+  if (!next.empty() && next.where != "chip" && PanelOf(next) == "ui_card") NoteDrop(slot);
   if (next.id != ss.cur.id)
     ru_logf(g_api, RU_LOG_DEBUG, "screen: slot %d id=%s where=%s (was %s) at %.2f%s", slot, next.id.c_str(),
             next.where.c_str(), ss.cur.id.c_str(), g_now, Paused() ? " (entity paused)" : "");
@@ -1294,9 +1294,9 @@ int IfNote(int slot, const char* specIn) {
   const auto base = g_screens.find(slot);
   if (base != g_screens.end() && base->second.shown && base->second.cur.where != "chip") {
     const std::string panel = PanelOf(base->second.cur);
-    if (panel == "ui_card" || IsCursorPanel(panel)) {
+    if (panel == "ui_card") {
       NoteDrop(slot);
-      return panel == "ui_card" ? 0 : 1;
+      return 0;
     }
   }
   ScreenSlot& ss = g_note[slot];
@@ -2424,6 +2424,9 @@ void MenuForget(int slot) {
   g_menuUp.erase(slot);
 }
 
+// A card with nothing to press, from an owner that waits for no click: the site's messages (`say`).
+bool IsMessage(const MenuEntry& m) { return !m.onClick && IsNoteCard(ParseScreen(m.spec)); }
+
 bool HasMenu(int slot) {
   auto it = g_menus.find(slot);
   return it != g_menus.end() && !it->second.empty();
@@ -2456,16 +2459,25 @@ void UnderRefresh(int slot) {
   const auto menu = g_screens.find(slot);
   const std::string over = menu == g_screens.end() ? std::string() : PanelOf(menu->second.cur);
   Screen next;
-  if (d != g_deferred.end()) next = BesideMenu(ParseScreen(d->second.spec), over);
+  std::string from;
+  if (d != g_deferred.end()) next = BesideMenu(ParseScreen(from = d->second.spec), over);
+  // A message from the site (IfMenu put it under the menu): over anything but a countdown.
+  if (const auto& v = g_menus[slot]; v.size() > 1 && !next.tick) {
+    if (Screen say = BesideMenu(ParseScreen(v.front().spec), over); IsMessage(v.front()) && !say.empty()) {
+      next = std::move(say);
+      from = v.front().spec;
+    }
+  }
   const auto was = g_under.find(slot);
   const bool countedDown = was != g_under.end() && was->second.shown && next.id != was->second.cur.id && CountedDown(was->second.cur);
   if (countedDown) StartCue(slot, true);
+  if (over == "ui_help") IfSetClass(IfOpen(kUiLayout), slot, "ui_help", "short", next.empty() ? 0 : 1);  // room for it
   if (next.empty() || menu == g_screens.end() || over == "ui_mid") {
     UnderDrop(slot);
     return;
   }
   ScreenSlot& ss = g_under[slot];
-  const std::string spec = d->second.spec + "\n" + over;  // from .menu to .help it changes place
+  const std::string spec = from + "\n" + over;  // from .menu to .help it changes place
   if (ss.spec == spec) return;
   ss.spec = spec;
   if (next.id != ss.cur.id) {
@@ -2566,8 +2578,11 @@ int IfMenu(int slot, const char* ownerIn, const char* specIn, ru_hud_click_fn on
     auto& v = g_menus[s];
     const bool wasTop = !v.empty() && v.back().owner == owner;
     v.erase(std::remove_if(v.begin(), v.end(), [&](const MenuEntry& m) { return m.owner == owner; }), v.end());
-    if (!spec.empty() && slot != RU_HUD_ALL) v.push_back(MenuEntry{owner, spec, onClick, user});
+    const MenuEntry m{owner, spec, onClick, user};
+    // A message doesn't close the menu they are in: it waits under it and is drawn beside it.
+    if (!spec.empty() && slot != RU_HUD_ALL) v.insert(IsMessage(m) ? v.begin() : v.end(), m);
     if (!spec.empty() || wasTop) MenuRefresh(s);
+    else UnderRefresh(s);
   }
   return 1;
 }

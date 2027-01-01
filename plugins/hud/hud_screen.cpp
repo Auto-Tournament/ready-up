@@ -206,7 +206,9 @@ Screen ParseScreen(const std::string& spec) {
 
 Screen BesideMenu(Screen s, const std::string& menu) {
   const bool question = s.where == "left" && s.noCloseRow;
-  const bool middle = s.where == "mid";
+  // A card with nothing to press (an admin's message) is drawn in the middle: nobody saw it while a
+  // menu was open, and the help book lies over the card's place (Sivert, 2027-01-01).
+  const bool middle = s.where == "mid" || (!menu.empty() && menu != "ui_card" && IsNoteCard(s));
   if (s.empty() || (!question && !middle)) return {};
   s.where = "mid";
   s.mouse = Mouse::Off;
