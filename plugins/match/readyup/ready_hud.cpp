@@ -77,6 +77,8 @@ struct Board {
   long long autoStartMs = -1;   // the last 30 s before the auto-start (warmup_clock.h), else -1
   long long readyMs = -1;       // everyone is ready: milliseconds to the start of a loaded match, else -1
   bool startKnife = false;      // the match starts with the knife round
+  bool startSoon = false;       // started by hand or by the platform: readyMs is that countdown
+  bool startByAdmin = false;
 };
 
 Clock::time_point g_lastRun{};
@@ -187,6 +189,12 @@ static Board BuildBoard(ReadyUpMode mode, const std::optional<WebhookMatchContex
   if (ctx && mode == ReadyUpMode::MatchWarmup) {
     b.readyMs = MatchCountdownMsLeft();
     b.startKnife = KnifeForCurrentMap(*ctx);
+    if (const auto soon = StartSoonGet(); soon.msLeft >= 0) {
+      b.readyMs = soon.msLeft;
+      b.startKnife = soon.knife;
+      b.startSoon = true;
+      b.startByAdmin = soon.byAdmin;
+    }
   }
   if (ctx && mode == ReadyUpMode::MatchWarmup && ctx->auto_start_at_ms > 0) {
     const bool full = b.teamView && b.teams[0].st.allHere && b.teams[1].st.allHere;
@@ -225,8 +233,11 @@ static std::string ReadySpec(const Board& b, uint64_t viewer, const std::string&
     const int left = static_cast<int>((ms + 999) / 1000);
     const std::string secs = N(left);
     const std::string title = T(lang, knife ? "spec.knife_in" : "spec.live_in", {{"seconds", secs}});
+    const char* kind = b.startSoon ? (b.startByAdmin ? "notice.admin" : "spec.kind_warmup")
+                       : autoStart ? "spec.kind_warmup"
+                                   : "spec.everyone_ready";
     // The seconds are green; the last 5 flash white with a tick, one each (Sivert, 2027-01-01).
-    return L("id", "countdown") + L("color", "live") + L("kind", T(lang, autoStart ? "spec.kind_warmup" : "spec.everyone_ready")) +
+    return L("id", "countdown") + L("color", "live") + L("kind", T(lang, kind)) +
            L("title", title) + L("secs", SecondsPart(title, secs)) + (left <= 5 ? L("tick", "1") : std::string());
   }
   const Entry* me = nullptr;

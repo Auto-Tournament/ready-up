@@ -89,6 +89,16 @@ int main() {
     c.Cancel();
     CHECK(!c.Step(1000, -300) && c.MsLeft(1000) == 5000);
   }
+  {  // Started by hand: five seconds, unless the auto-start has just counted down.
+    using readyup::StartNoticeMs;
+    CHECK(StartNoticeMs(0, kNow) == 5000);
+    CHECK(StartNoticeMs(kNow + 60'000, kNow) == 5000);
+    CHECK(StartNoticeMs(kNow + 3'000, kNow) == 3000);
+    CHECK(StartNoticeMs(kNow, kNow) == 0 && StartNoticeMs(kNow - 5'000, kNow) == 0);
+    CHECK(StartNoticeMs(kNow - 5'001, kNow) == 5000);  // a short team's timer decided: no notice yet
+    readyup::ReadyCountdown c;
+    CHECK(!c.Step(1000, 5000) && !c.Step(5999, 0) && c.Step(6000, 0));
+  }
   {  // Game time not known.
     WarmupClock c;
     CHECK(!c.Next(true, kNow + 10'000, kNow, NAN, 3600));

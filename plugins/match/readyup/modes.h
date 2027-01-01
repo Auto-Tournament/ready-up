@@ -71,6 +71,14 @@ bool SwapTeamsNow();
 // milliseconds; -1 when none is running. (Scrims have their own, scrim_flow.h.)
 long long MatchCountdownMsLeft();
 
+// The countdown of a start by hand or by the platform (RequestMatchStart).
+struct StartSoonInfo {
+  long long msLeft = -1;  // -1: none is running
+  bool knife = false;     // the knife round comes first
+  bool byAdmin = false;
+};
+StartSoonInfo StartSoonGet();
+
 // Called when a match config is loaded successfully (seeds roster + enters warmup).
 void OnMatchLoaded();
 
@@ -183,6 +191,10 @@ bool ForceStartMatch(bool force = false);
 //   starts with its knife round (the platform's auto-start). Any other map goes live. Nothing
 //   happens when the knife round or the match is on already.
 bool StartMatchKnifeFirst(bool force = false);
+// - RequestMatchStart: what `.start` and the platform's start use. In warmup everybody first sees
+//   "Going live in 5s" (StartNoticeMs, warmup_clock.h); then ForceStartMatch, or with `knife`
+//   StartMatchKnifeFirst. Anywhere else it starts right away. A second start keeps the countdown.
+bool RequestMatchStart(bool force, bool knife, bool byAdmin);
 bool RestartMatch();
 bool EndMatchResetServer();
 // The team lock: true when a roster player of the loaded match may not `jointeam <team>` now

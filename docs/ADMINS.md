@@ -63,7 +63,7 @@ everything else (`.r`, `.pause`, `.stay` / `.switch`, `.settings`, `.coach`, `.a
 | Command | Who | Does |
 |---|---|---|
 | `.ru match load <url>` | admin | loads a match config (http/https; the URL is visible in chat) |
-| `.ru match start [force\|knife]` | admin | force-starts the loaded match (`knife`: with its knife round first, if the map has one; `force`: also under the valve ruleset without GOTV, [ESPORTS-MODE.md](ESPORTS-MODE.md)) |
+| `.ru match start [force\|knife]` | admin | starts the loaded match without waiting for ready, after a 5 second countdown (`knife`: with its knife round first, if the map has one; `force`: also under the valve ruleset without GOTV, [ESPORTS-MODE.md](ESPORTS-MODE.md)) |
 | `.ru match restart` | admin | the loaded match back to its warmup; everyone readies again |
 | `.ru match end` | admin | ends the loaded match (`series_end` winner none) and resets the server |
 | `.ru match recover [round]` | admin | asks the platform to recover the match (`recover_requested`) |

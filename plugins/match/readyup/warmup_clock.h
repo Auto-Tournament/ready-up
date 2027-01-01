@@ -28,6 +28,17 @@ inline long long AutoStartNoticeMs(long long startAtMs, long long nowMs, bool wa
   return left > 0 ? left : 1;
 }
 
+// Somebody starts the match by hand, or the platform does: milliseconds the players get to see it
+// coming. 0 when the auto-start's own notice has just run out; never later than that auto-start.
+inline long long StartNoticeMs(long long autoStartAtMs, long long nowMs) {
+  constexpr long long kMs = 5'000;
+  constexpr long long kLateMs = 5'000;  // the platform's start can arrive a moment after 0:00
+  if (autoStartAtMs <= 0) return kMs;
+  const long long left = autoStartAtMs - nowMs;
+  if (left < -kLateMs || left > kMs) return kMs;
+  return left > 0 ? left : 0;
+}
+
 // The seconds in a countdown title with their unit ("Going live in 5s" -> "5s", "Live in 5 s" -> "5 s",
 // "5 秒后开始" -> "5 秒"): the part the HUD colours and flashes. Empty when `seconds` is not in it.
 inline std::string SecondsPart(const std::string& title, const std::string& seconds) {

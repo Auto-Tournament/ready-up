@@ -1851,7 +1851,7 @@ void OnCmd(const ru_fleet_msg* m) {
       r = queued ? Ok() : Failed("engine", "could not queue mp_warmup_end");
       Print("fleet: start on a live map: CS2 warmup ended (%s)\n", queued ? "queued" : "not queued");
     } else if (!IsWarmupMode()) r = Rejected("bad_phase", "start works in warmup only");
-    else if (Bool(args, "knife") ? StartMatchKnifeFirst(force) : ForceStartMatch(force)) r = Ok();
+    else if (const bool knife = Bool(args, "knife"); RequestMatchStart(force, knife, /*byAdmin=*/!knife)) r = Ok();
     else if (!force && LiveCfgRequired() && EsportsGotvState() == GotvState::Down)
       r = Rejected("gotv_off", "GOTV is off on this map (valve ruleset): reload the map, or start with {\"force\": true}");
     else r = Failed("engine", "force start failed");
