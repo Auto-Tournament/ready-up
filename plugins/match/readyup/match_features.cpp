@@ -86,8 +86,17 @@ std::string TeamName(const WebhookMatchContext& ctx, WebhookTeam t) {
   return t == WebhookTeam::Team1 ? "Team1" : "Team2";
 }
 
+int SlotOf(uint64_t steamid64) {
+  if (steamid64 == 0) return -1;
+  for (const auto& h : ListHumans())
+    if (h.steamid64 == steamid64) return h.slot >= 0 ? h.slot : h.userid;
+  return -1;
+}
+
+// An answer to the player who typed it, nobody else: "no pause time left" is not for the other team.
 void Reply(uint64_t steamid64, const std::string& key, text::Args args = {}) {
-  if (steamid64 != 0) text::ChatAll(key, std::move(args));
+  if (const int slot = SlotOf(steamid64); slot >= 0) text::ChatSlot(slot, key, std::move(args));
+  else if (steamid64 != 0) text::ChatAll(key, std::move(args));
   else PrintLine(text::ForLang("en", key, args).c_str());
 }
 
@@ -103,9 +112,9 @@ int CsSideOf(const WebhookMatchContext& ctx, WebhookTeam team) {
   return ct ? 3 : 2;
 }
 
-// A side card for one team (refusals of .tech / .tac / .p: hud_screens.h placement rule).
-void TeamNotice(const WebhookMatchContext& ctx, WebhookTeam team, HudSpecBuild spec) {
-  if (HudScreensOn() && team != WebhookTeam::Unknown) HudScreensNoticeAll(std::move(spec), 6.0, CsSideOf(ctx, team));
+// A side card with that answer (refusals of .tech / .tac / .p: hud_screens.h placement rule).
+void ReplyCard(uint64_t steamid64, HudSpecBuild spec) {
+  if (const int slot = SlotOf(steamid64); slot >= 0 && HudScreensOn()) HudScreensNotice(slot, std::move(spec), 5.0);
 }
 
 
@@ -427,7 +436,7 @@ void MatchFeaturesTechPause(WebhookTeam team, uint64_t steamid64, const std::str
   const auto ctx = WebhookGetMatchContext();
   if (!ctx) return Reply(steamid64, "reply.no_match");
   if (!LiveMap()) {
-    TeamNotice(*ctx, team, NoticeSpec("id=notice\nwhere=card\ncolor=muted\n", "notice.not_now", "notice.works_when_live"));
+    ReplyCard(steamid64, NoticeSpec("id=notice\nwhere=card\ncolor=muted\n", "notice.not_now", "notice.works_when_live"));
     return Reply(steamid64, "pause.live_only");
   }
   if (PauseStateGet().paused) return Reply(steamid64, "reply.already_paused");
@@ -437,7 +446,7 @@ void MatchFeaturesTechPause(WebhookTeam team, uint64_t steamid64, const std::str
   if (!TechPauseAllowed(used, rules.tech_pauses_per_team)) {
     Print("pause: technical refused for %s (%d/%d used)\n", TeamKey(team), used, rules.tech_pauses_per_team);
     // "(3/3)" read as three left; say it in words (2026-10-15).
-    TeamNotice(*ctx, team, NoticeSpec("id=notice\nwhere=card\ncolor=ban\n", "notice.tech_pause", "notice.no_tech_pauses",
+    ReplyCard(steamid64, NoticeSpec("id=notice\nwhere=card\ncolor=ban\n", "notice.tech_pause", "notice.no_tech_pauses",
                                       "notice.team_used", {{"team", tn}, {"used", std::to_string(used)},
                                                            {"max", std::to_string(rules.tech_pauses_per_team)}}));
     return Reply(steamid64, "pause.tech_none_left", {{"team", tn}, {"count", std::to_string(rules.tech_pauses_per_team)}});
@@ -447,7 +456,7 @@ void MatchFeaturesTechPause(WebhookTeam team, uint64_t steamid64, const std::str
     Print("pause: technical refused for %s (all %ds of tech pause time used)\n", TeamKey(team),
           rules.tech_pause_budget_seconds);
     const std::string budget = std::to_string(rules.tech_pause_budget_seconds) + "s";
-    TeamNotice(*ctx, team, NoticeSpec("id=notice\nwhere=card\ncolor=ban\n", "notice.tech_pause", "notice.no_tech_pauses",
+    ReplyCard(steamid64, NoticeSpec("id=notice\nwhere=card\ncolor=ban\n", "notice.tech_pause", "notice.no_tech_pauses",
                                       "notice.team_used", {{"team", tn}, {"used", budget}, {"max", budget}}));
     return Reply(steamid64, "pause.tech_no_time_left",
                  {{"team", tn}, {"seconds", std::to_string(rules.tech_pause_budget_seconds)}});
@@ -469,7 +478,7 @@ void MatchFeaturesTacticalTimeout(WebhookTeam team, uint64_t steamid64, const st
   const auto ctx = WebhookGetMatchContext();
   if (!ctx) return Reply(steamid64, "reply.no_match");
   if (!LiveMap()) {
-    TeamNotice(*ctx, team, NoticeSpec("id=notice\nwhere=card\ncolor=muted\n", "notice.not_now", "notice.works_when_live"));
+    ReplyCard(steamid64, NoticeSpec("id=notice\nwhere=card\ncolor=muted\n", "notice.not_now", "notice.works_when_live"));
     return Reply(steamid64, "pause.timeout_live_only");
   }
   if (PauseStateGet().paused) return Reply(steamid64, "reply.already_paused");
@@ -486,7 +495,7 @@ void MatchFeaturesTacticalTimeout(WebhookTeam team, uint64_t steamid64, const st
   if (auto it = ctx->cvars.find("mp_team_timeout_max"); it != ctx->cvars.end()) {
     const int max = std::atoi(it->second.c_str());
     if (used >= max) {
-      TeamNotice(*ctx, team, NoticeSpec("id=notice\nwhere=card\ncolor=ban\n", "notice.timeout", "notice.no_timeouts",
+      ReplyCard(steamid64, NoticeSpec("id=notice\nwhere=card\ncolor=ban\n", "notice.timeout", "notice.no_timeouts",
                                         "notice.team_used", {{"team", TeamName(*ctx, team)}, {"used", std::to_string(used)},
                                                              {"max", std::to_string(max)}}));
       return Reply(steamid64, "pause.tac_none_left", {{"team", TeamName(*ctx, team)}});

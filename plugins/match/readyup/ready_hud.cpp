@@ -359,6 +359,11 @@ static std::string KnifeSpec(const KnifeHudInfo& k, int viewerSide, uint64_t vie
          L("title", T(lang, "spec.team_picking", {{"team", HudSpecText(k.winnerName)}})) + L("timer", secs);
 }
 
+// A pause asked for mid-round is on the side card for this long; the round goes on, and a card that
+// stays is in the way (Sivert, 2027-01-01). ReadyHudTick keeps the time.
+constexpr auto kPausingCard = std::chrono::seconds(5);
+static bool g_pausingCard = false;
+
 // Live map: pauses (with the unpause button) and a missing team.
 static std::string LiveSpec(const LiveHudInfo& l, int viewerSide, const std::string& lang) {
   const WebhookTeam mine = VotesTeamForSide(viewerSide);
@@ -380,7 +385,7 @@ static std::string LiveSpec(const LiveHudInfo& l, int viewerSide, const std::str
     // the side card, with no buttons and no cursor (the full card took the mouse mid-round,
     // 2026-10-27); everyone else sees the pause when it happens.
     const std::string myName = mine == WebhookTeam::Team1 ? l.team1 : mine == WebhookTeam::Team2 ? l.team2 : std::string();
-    if (l.byTeam.empty() || myName != l.byTeam) return {};
+    if (l.byTeam.empty() || myName != l.byTeam || !g_pausingCard) return {};
     return L("id", "pausing") + L("where", "card") + L("color", "warn") +
            L("kind", T(lang, l.type == "tactical" ? "spec.timeout" : "spec.tech_pause")) + L("title", T(lang, "spec.starts_at_freeze"));
   }
@@ -482,6 +487,10 @@ void ReadyHudTick() {
   } else if (mode == ReadyUpMode::MatchLive) {
     live = MatchFeaturesHud();
     if (live.paused || live.forfeit) what = What::Live;  // a pause or a missing team
+    static Clock::time_point s_pausingSince{};
+    if (!live.paused || !live.pendingFreeze) s_pausingSince = {};
+    else if (s_pausingSince == Clock::time_point{}) s_pausingSince = Clock::now();
+    g_pausingCard = s_pausingSince != Clock::time_point{} && Clock::now() - s_pausingSince < kPausingCard;
   }
 
   // The clickable HUD draws these screens (and menus and votes on top) when it can; the center
