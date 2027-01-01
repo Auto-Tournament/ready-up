@@ -820,7 +820,7 @@ std::set<int> g_buyOpen;  // slots whose buy menu is open (open_buymenu .. close
 // A panel plays a `sound` when a class that has one lands on it (at_ui.css `.snd-<name>`): ui_s0..ui_s3
 // take turns, and the class goes again, so the same sound can follow itself and a new entity (map
 // change) does not play old ones. Hover sounds are plain CSS.
-//   tick move press pick ready on off deny open close
+//   tick move charge press pick ready on off deny open close
 constexpr int kSoundParts = 4;
 struct SoundSlot {
   int next = 0;
@@ -2331,7 +2331,7 @@ struct HoldSlot {
   std::string label;     // what #ui_hold says now ("" = hidden)
   std::string button;    // the card button that has `holdable` ("" = none)
   bool holdClass = false;
-  int ticks = 0;         // clicks played during this hold
+  bool charged = false;  // this hold has played its sound
   uint64_t prev = 0;     // last tick's buttons: W S move the menu row on the press, not while held
   bool frozen = false;   // we stopped the pawn moving while the menu panel is up (FreezeFor)
   std::string tone;      // the chip's c-* colour class ("" = orange)
@@ -2609,7 +2609,7 @@ void HoldTick() {
     } else if (has && !hs.down && !hs.fired) {
       hs.down = true;
       hs.since = g_now;
-      hs.ticks = 0;
+      hs.charged = false;
     }
     if (!has) hs.down = false;
     if (hs.down && !hs.fired && g_now - hs.since >= kHoldSeconds) {
@@ -2632,11 +2632,11 @@ void HoldTick() {
       continue;
     }
     HoldShow(slot, hs, t, has, hs.down);
-    // Quick clicks while the bar fills. Not on a tap, and not where E would only open .menu: that is
-    // every door and dropped gun.
-    if (hs.down && !hs.fired && !t.action.empty() && hs.ticks < 3 && g_now - hs.since >= 0.15 * (hs.ticks + 1)) {
-      ++hs.ticks;
-      Sound(slot, "move");
+    // The bar fills with a sound. Not on a tap, and not where E would only open .menu: that is every
+    // door and dropped gun.
+    if (hs.down && !hs.fired && !hs.charged && !t.action.empty() && g_now - hs.since >= 0.08) {
+      hs.charged = true;
+      Sound(slot, "charge");
     }
   }
 }

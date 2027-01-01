@@ -1178,6 +1178,7 @@
    typewriter keys, a random one each time. No looping sounds: nothing here could stop one. */
 .ui-snd { width: 1px; height: 1px; opacity: 0; }
 .ui-snd.snd-tick, .ui-snd.snd-move { sound: "UI.ContractType"; }
+.ui-snd.snd-charge { sound: "UI.XP.Star.Filling"; }  /* 0.75 s; a hold is 0.6 */
 .ui-snd.snd-press { sound: "UIPanorama.generic_button_press"; }
 .ui-snd.snd-pick { sound: "UIPanorama.loadout_sector_select"; }
 .ui-snd.snd-ready { sound: "UIPanorama.popup_accept_match_person"; }
