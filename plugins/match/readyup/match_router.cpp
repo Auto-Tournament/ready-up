@@ -792,8 +792,14 @@ void MatchRuCommand(uint64_t steamid64, const std::string& playerName, const std
     // `knife`: a map set to knife for sides plays it first, as the platform's auto-start does.
     const bool force = !args.empty() && Lower(args[0]) == "force";
     const bool knife = !args.empty() && Lower(args[0]) == "knife";
-    if (!(knife ? StartMatchKnifeFirst() : ForceStartMatch(force))) {
+    if (!RequestMatchStart(force, knife, /*byAdmin=*/true)) {
       replyKey("reply.start_needs_gotv");
+      return;
+    }
+    if (const auto soon = StartSoonGet(); soon.msLeft >= 0) {  // the HUD or chat counts down for everyone
+      if (steamid64 == 0) {
+        replyKey(soon.knife ? "spec.knife_in" : "spec.live_in", {{"seconds", std::to_string((soon.msLeft + 999) / 1000)}});
+      }
       return;
     }
     sendAdminKey(force ? "admin.force_started_force" : "admin.force_started");

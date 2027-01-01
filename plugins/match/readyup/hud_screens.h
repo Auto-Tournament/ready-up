@@ -47,6 +47,13 @@ void HudOutdatedHoldTick();
 // Warmup: every 60 s a chat tip that .menu has pause, admin and forfeit (tip.menu).
 void WarmupMenuTipTick();
 
+// Halftime: "All chat on" under the scoreboard while CS2 lets both teams hear each other, "All chat
+// off" for a few seconds once the next half begins (half_talk.h). Players without the HUD get a chat
+// line. Once a tick, game thread, before HudScreensRun.
+void HalfTalkTick();
+// The note is up, or about to say "off": another notice at the half start waits that long.
+double HalfTalkSeconds();
+
 // One tick: shows every connected human their screen (menu, vote, else baseFor(h); "" = none)
 // and hides it for players who left. Game thread.
 void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseFor);

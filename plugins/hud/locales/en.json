@@ -4,6 +4,9 @@
   "hud.now_off": "HUD off: Ready Up uses chat for you. .hud turns it back on.",
   "hud.now_on": "HUD on.",
   "hud.outdated": "HUD out of date. On the platform, click ? and choose HUD.",
+  "hud.outdated_title": "HUD out of date",
+  "hud.outdated_where": "At the top right of the platform",
+  "hud.outdated_click": "Click ? and then HUD",
   "hud.hold_menu": "Menu",
   "hud.hold_close": "Close",
   "hud.menu_hint": "W ↑  S ↓  Hold E to choose"

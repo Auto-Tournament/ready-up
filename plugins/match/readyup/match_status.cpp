@@ -3,6 +3,7 @@
 // health, and merges what this returns.
 #include "readyup/match_status.h"
 
+#include "readyup/half_talk.h"
 #include "readyup/host.h"
 #include "readyup/logging.h"
 #include "readyup/map_names.h"
@@ -161,6 +162,7 @@ int g_offWaitResume = -2;  // CCSGameRules.m_bMatchWaitingForResume (mp_pause_ma
 int g_offGamePaused = -2;  // CCSGameRules.m_bGamePaused
 int g_offRoundTime = -2;   // CCSGameRules.m_iRoundTime (seconds)
 int g_offRoundStart = -2;  // CCSGameRules.m_fRoundStartTime
+int g_offGamePhase = -2;   // CCSGameRules.m_gamePhase
 uint32_t g_rulesProxy = 0xFFFFFFFFu;
 long long g_rulesScanAtMs = 0;
 // When each roster player was first seen connected (unix ms); dropped when they leave.
@@ -201,6 +203,7 @@ unsigned char* GameRules(long long nowMs, void** proxyOut = nullptr) {
     g_offGamePaused = a->schema_offset(a->self, "CCSGameRules", "m_bGamePaused");
     g_offRoundTime = a->schema_offset(a->self, "CCSGameRules", "m_iRoundTime");
     g_offRoundStart = a->schema_offset(a->self, "CCSGameRules", "m_fRoundStartTime");
+    g_offGamePhase = a->schema_offset(a->self, "CCSGameRules", "m_gamePhase");
   }
   if (g_offRulesPtr < 0) return nullptr;
   void* proxy = g_rulesProxy != 0xFFFFFFFFu ? a->entity_from_handle(a->self, g_rulesProxy) : nullptr;
@@ -671,6 +674,22 @@ int EngineMatchPaused() {
   if (!host::OnGameThread()) return -1;
   return ReadGameFlags(UnixMs()).paused;
 }
+
+namespace {
+// CCSGameRules.m_gamePhase, -1 when unknown.
+int32_t GamePhase() {
+  if (!host::OnGameThread()) return -1;
+  const unsigned char* rules = GameRules(UnixMs());
+  if (!rules || g_offGamePhase < 0) return -1;
+  int32_t phase = 0;
+  std::memcpy(&phase, rules + g_offGamePhase, sizeof(phase));
+  return phase;
+}
+}  // namespace
+
+bool EngineHalftime() { return GamePhase() == kGamePhaseHalftime; }
+
+bool EngineMatchOver() { return GamePhase() == kGamePhaseMatchEnded; }
 
 namespace {
 double g_gameTime = std::nan("");  // the last tick's

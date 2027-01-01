@@ -679,6 +679,7 @@ match.assign {
     admins?: u64s[]                // match-scoped admins (in addition to the fleet list)
     password: string               // sv_password for this match (D9)
     rules: rules
+    rulebook?: string[]            // the organizer's own rules (at most 20, 500 characters each), read in `.help`
     cvars?: { [k: string]: string | number }   // engine cvars only (mp_*, sv_*, tv_*, bot_*, ff_damage_*), never ru_*
   }
   resume?: resume                  // failover only, §11.3
@@ -793,7 +794,7 @@ only disables `match` or sends `practice.set {always}` to a server that has it.
 server.config { rev: number, settings: {
   chat_prefix: string, admin_chat_prefix: string, hostname_format?: string, hostname_idle?: string,
   demo: { path: string, name_format: string },                    // → ru_demo_path / ru_demo_name_format
-  series_end_kick_delay: { no_demo: 90, demo_no_upload: 90, demo_upload: 90 },   // match_end.cpp defaults
+  series_end_kick_delay: { no_demo: 35, demo_no_upload: 35, demo_upload: 35 },   // seconds from the last round to the kick (match_end.cpp defaults)
   offline_pause_minutes: 3,
   scrim_when_idle: true, scrim_knife: true,
   warmup: { message_html?: string, respawn: boolean, money: number },
@@ -1498,7 +1499,7 @@ Decision: hand-rolled (implemented).
   plugin mode's name (`deathmatch`) and `ru_mode` `external`; `update_safe` is true. There is no
   `deathmatch.set` command yet: `plugins.set` + root `exec` (`ru dm ffa <map>`) work today.
 - **Extras over §17.2:** `/status` has `rev`; `summary` also has `ru_mode` (the raw Ready Up mode),
-  `slug`, `ready {ready,total}`, `knife`, `countdown_s` (everyone is ready: seconds to the start) and
+  `slug`, `ready {ready,total}`, `knife`, `countdown_s` (everyone is ready, or an admin started it: seconds to the start) and
   `demo_uploads_pending`; `/stream` `status` events can also carry `summary`, `versions`,
   `selftest` and `healthy`; `/` lists the endpoints. `since` and `selftest.ran_at` are unix
   **seconds**; `generated_at` is unix ms.

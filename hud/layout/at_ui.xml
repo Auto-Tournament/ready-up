@@ -1143,6 +1143,32 @@
 <Label id="ui_left_n4_v" class="ui-rowv" text="{s:text}" hittest="false" />
 </Panel>
 </Panel>
+<Panel id="ui_left_cmds" class="ui-cmds" hittest="false">
+<Panel id="ui_left_k0" class="ui-cmd" hittest="false">
+<Label id="ui_left_k0_l" class="ui-cmdlabel" text="{s:text}" hittest="false" />
+<Panel class="ui-kbd" hittest="false">
+<Label id="ui_left_k0_c" class="ui-kbdtext" text="{s:text}" hittest="false" />
+</Panel>
+<Label id="ui_left_k0_a" class="ui-cmdlabel ui-cmdafter" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_left_k1" class="ui-cmd" hittest="false">
+<Label id="ui_left_k1_l" class="ui-cmdlabel" text="{s:text}" hittest="false" />
+<Panel class="ui-kbd" hittest="false">
+<Label id="ui_left_k1_c" class="ui-kbdtext" text="{s:text}" hittest="false" />
+</Panel>
+<Label id="ui_left_k1_a" class="ui-cmdlabel ui-cmdafter" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_left_k2" class="ui-cmd" hittest="false">
+<Label id="ui_left_k2_l" class="ui-cmdlabel" text="{s:text}" hittest="false" />
+<Panel class="ui-kbd" hittest="false">
+<Label id="ui_left_k2_c" class="ui-kbdtext" text="{s:text}" hittest="false" />
+</Panel>
+<Label id="ui_left_k2_a" class="ui-cmdlabel ui-cmdafter" text="{s:text}" hittest="false" />
+</Panel>
+</Panel>
+<Panel id="ui_left_list" class="ui-list" hittest="false">
+<Panel id="ui_left_bar" class="ui-rowbar" hittest="false" />
+<Panel class="ui-listrows" hittest="false">
 <Panel id="ui_left_body" class="ui-body" hittest="false">
 <Panel id="ui_left_tabs" class="ui-tabs" hittest="false">
 <Button id="ui_left_g0" class="ui-tab">
@@ -1597,34 +1623,13 @@
 </Button>
 </Panel>
 </Panel>
-<Panel id="ui_left_cmds" class="ui-cmds" hittest="false">
-<Panel id="ui_left_k0" class="ui-cmd" hittest="false">
-<Label id="ui_left_k0_l" class="ui-cmdlabel" text="{s:text}" hittest="false" />
-<Panel class="ui-kbd" hittest="false">
-<Label id="ui_left_k0_c" class="ui-kbdtext" text="{s:text}" hittest="false" />
-</Panel>
-<Label id="ui_left_k0_a" class="ui-cmdlabel ui-cmdafter" text="{s:text}" hittest="false" />
-</Panel>
-<Panel id="ui_left_k1" class="ui-cmd" hittest="false">
-<Label id="ui_left_k1_l" class="ui-cmdlabel" text="{s:text}" hittest="false" />
-<Panel class="ui-kbd" hittest="false">
-<Label id="ui_left_k1_c" class="ui-kbdtext" text="{s:text}" hittest="false" />
-</Panel>
-<Label id="ui_left_k1_a" class="ui-cmdlabel ui-cmdafter" text="{s:text}" hittest="false" />
-</Panel>
-<Panel id="ui_left_k2" class="ui-cmd" hittest="false">
-<Label id="ui_left_k2_l" class="ui-cmdlabel" text="{s:text}" hittest="false" />
-<Panel class="ui-kbd" hittest="false">
-<Label id="ui_left_k2_c" class="ui-kbdtext" text="{s:text}" hittest="false" />
-</Panel>
-<Label id="ui_left_k2_a" class="ui-cmdlabel ui-cmdafter" text="{s:text}" hittest="false" />
-</Panel>
-</Panel>
 <Button id="ui_left_close" class="ui-close">
 <Panel class="ui-rowmark" hittest="false" />
 <Panel class="ui-btnfill" hittest="false" />
 <Label id="ui_left_close_l" class="ui-closelabel" text="{s:text}" hittest="false" />
 </Button>
+</Panel>
+</Panel>
 <Label id="ui_left_hint" class="ui-hint" text="{s:text}" hittest="false" />
 </Panel>
 <Label id="ui_left_timer" class="ui-timer" text="{s:text}" hittest="false" />
@@ -3601,12 +3606,258 @@
 </Panel>
 </Panel>
 </Panel>
+<Panel id="ui_help" class="ui-panel ui-help" hittest="true">
+<Panel class="ui-back" hittest="false" />
+<Panel class="ui-invrow" hittest="false">
+<Panel class="ui-helpside" hittest="false">
+<Label id="ui_help_kind" class="ui-kind" text="{s:text}" hittest="false" />
+<Panel id="ui_help_tabs" class="ui-tabs" hittest="true">
+<Button id="ui_help_g0" class="ui-tab">
+<Label id="ui_help_g0_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g0_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g1" class="ui-tab">
+<Label id="ui_help_g1_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g1_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g2" class="ui-tab">
+<Label id="ui_help_g2_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g2_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g3" class="ui-tab">
+<Label id="ui_help_g3_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g3_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g4" class="ui-tab">
+<Label id="ui_help_g4_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g4_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g5" class="ui-tab">
+<Label id="ui_help_g5_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g5_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g6" class="ui-tab">
+<Label id="ui_help_g6_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g6_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g7" class="ui-tab">
+<Label id="ui_help_g7_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g7_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g8" class="ui-tab">
+<Label id="ui_help_g8_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g8_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g9" class="ui-tab">
+<Label id="ui_help_g9_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g9_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g10" class="ui-tab">
+<Label id="ui_help_g10_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g10_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g11" class="ui-tab">
+<Label id="ui_help_g11_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g11_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g12" class="ui-tab">
+<Label id="ui_help_g12_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g12_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g13" class="ui-tab">
+<Label id="ui_help_g13_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g13_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g14" class="ui-tab">
+<Label id="ui_help_g14_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g14_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g15" class="ui-tab">
+<Label id="ui_help_g15_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g15_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g16" class="ui-tab">
+<Label id="ui_help_g16_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g16_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g17" class="ui-tab">
+<Label id="ui_help_g17_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g17_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g18" class="ui-tab">
+<Label id="ui_help_g18_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g18_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g19" class="ui-tab">
+<Label id="ui_help_g19_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g19_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g20" class="ui-tab">
+<Label id="ui_help_g20_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g20_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g21" class="ui-tab">
+<Label id="ui_help_g21_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g21_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g22" class="ui-tab">
+<Label id="ui_help_g22_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g22_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+<Button id="ui_help_g23" class="ui-tab">
+<Label id="ui_help_g23_l" class="ui-tablabel" text="{s:text}" hittest="false" />
+<Label id="ui_help_g23_c" class="ui-tabcount" text="{s:text}" hittest="false" />
+</Button>
+</Panel>
+</Panel>
+<Panel class="ui-helppage" hittest="true">
+<Label id="ui_help_title" class="ui-title" text="{s:text}" hittest="false" />
+<Label id="ui_help_p0" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p1" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p2" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p3" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p4" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p5" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p6" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p7" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p8" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p9" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p10" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p11" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p12" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p13" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p14" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p15" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p16" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p17" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p18" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p19" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p20" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p21" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p22" class="ui-helpp" text="{s:text}" hittest="false" />
+<Label id="ui_help_p23" class="ui-helpp" text="{s:text}" hittest="false" />
+<Panel class="ui-helprows" hittest="false">
+<Panel id="ui_help_n0" class="ui-row" hittest="false">
+<Label id="ui_help_n0_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n0_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n1" class="ui-row" hittest="false">
+<Label id="ui_help_n1_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n1_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n2" class="ui-row" hittest="false">
+<Label id="ui_help_n2_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n2_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n3" class="ui-row" hittest="false">
+<Label id="ui_help_n3_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n3_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n4" class="ui-row" hittest="false">
+<Label id="ui_help_n4_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n4_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n5" class="ui-row" hittest="false">
+<Label id="ui_help_n5_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n5_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n6" class="ui-row" hittest="false">
+<Label id="ui_help_n6_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n6_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n7" class="ui-row" hittest="false">
+<Label id="ui_help_n7_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n7_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n8" class="ui-row" hittest="false">
+<Label id="ui_help_n8_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n8_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n9" class="ui-row" hittest="false">
+<Label id="ui_help_n9_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n9_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n10" class="ui-row" hittest="false">
+<Label id="ui_help_n10_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n10_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n11" class="ui-row" hittest="false">
+<Label id="ui_help_n11_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n11_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n12" class="ui-row" hittest="false">
+<Label id="ui_help_n12_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n12_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n13" class="ui-row" hittest="false">
+<Label id="ui_help_n13_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n13_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n14" class="ui-row" hittest="false">
+<Label id="ui_help_n14_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n14_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n15" class="ui-row" hittest="false">
+<Label id="ui_help_n15_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n15_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n16" class="ui-row" hittest="false">
+<Label id="ui_help_n16_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n16_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n17" class="ui-row" hittest="false">
+<Label id="ui_help_n17_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n17_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n18" class="ui-row" hittest="false">
+<Label id="ui_help_n18_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n18_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n19" class="ui-row" hittest="false">
+<Label id="ui_help_n19_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n19_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n20" class="ui-row" hittest="false">
+<Label id="ui_help_n20_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n20_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n21" class="ui-row" hittest="false">
+<Label id="ui_help_n21_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n21_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n22" class="ui-row" hittest="false">
+<Label id="ui_help_n22_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n22_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+<Panel id="ui_help_n23" class="ui-row" hittest="false">
+<Label id="ui_help_n23_k" class="ui-rowk" text="{s:text}" hittest="false" />
+<Label id="ui_help_n23_v" class="ui-rowv" text="{s:text}" hittest="false" />
+</Panel>
+</Panel>
+</Panel>
+</Panel>
+<Button id="ui_help_close" class="ui-close">
+<Panel class="ui-xbar a" hittest="false" />
+<Panel class="ui-xbar b" hittest="false" />
+</Button>
+</Panel>
 <Panel id="ui_s0" class="ui-snd" hittest="false" />
 <Panel id="ui_s1" class="ui-snd" hittest="false" />
 <Panel id="ui_s2" class="ui-snd" hittest="false" />
 <Panel id="ui_s3" class="ui-snd" hittest="false" />
 <Panel id="ui_ver" class="ui-ver" hittest="false">
 <Label id="ui_ver_t" class="ui-vertext" text="{s:text}" hittest="false" />
+<Label id="ui_ver_title" class="ui-vertitle" text="{s:text}" hittest="false" />
+<Label id="ui_ver_where" class="ui-verwhere" text="{s:text}" hittest="false" />
+<Panel class="ui-verbar" hittest="false">
+<Label class="ui-verbrand" text="Auto Tournament" hittest="false" />
+<Panel class="ui-veric search" hittest="false" />
+<Panel class="ui-veric help" hittest="false" />
+<Panel class="ui-veric bell" hittest="false" />
+<Panel class="ui-veric user" hittest="false" />
+</Panel>
+<Panel class="ui-verarrow" hittest="false" />
+<Label id="ui_ver_click" class="ui-verclick" text="{s:text}" hittest="false" />
 </Panel>
 <Panel id="ui_dev" class="ui-dev" hittest="false">
 <Label class="ui-devt" text="HUD __AT_HUD_BUILD__" hittest="false" />

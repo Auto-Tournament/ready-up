@@ -223,8 +223,8 @@ int EntryTable::DropTail(RawVec* v, double now, const std::function<void(uint8_t
 }
 
 bool MayGo(const std::string& panel, const std::string& name) {
-  if (panel == "ui_inv") return name != "on";
-  return panel.compare(0, 7, "ui_inv_") == 0;
+  if (panel == "ui_inv" || panel == "ui_help") return name != "on";
+  return panel.compare(0, 7, "ui_inv_") == 0 || panel.compare(0, 8, "ui_help_") == 0;
 }
 
 std::string HexDump(const void* p, size_t n) {

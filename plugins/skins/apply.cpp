@@ -388,7 +388,7 @@ WeaponResult ProcessWeapon(void* weapon, uint64_t steamid64, int team, bool late
       paint = own ? *own : WeaponSkinEntry{};
       // No platform skin for it: the weapon keeps what the game gave (the player's Steam
       // inventory skin, or stock). Writing paint 0 replaced Steam skins with stock (2026-10-17).
-      write = paint.paint_id > 0;
+      write = own && WritesPaint(isKnife, paint.paint_id);
     }
     if (write) {
       const auto tag = g_overrideNameTag.find(steamid64);
@@ -402,7 +402,7 @@ WeaponResult ProcessWeapon(void* weapon, uint64_t steamid64, int team, bool late
       }
     }
   } else if (const auto skin = FindWeaponSkin(steamid64, team, defindex)) {
-    if (skin->paint_id > 0 && paintOnce(*skin)) {
+    if (WritesPaint(isKnife, skin->paint_id) && paintOnce(*skin)) {
       paintUsed = skin->paint_id;
       wearUsed = skin->wear;
       changed = true;
@@ -646,7 +646,8 @@ bool LookChanged(void* weapon, uint64_t steamid64, int team) {
   void* item = EconItemViewOfWeapon(weapon);
   int defindex = Rd<uint16_t>(item, o.item_defIndex);
   const auto st = handle != 0xFFFFFFFFu ? g_weaponStamps.find(handle) : g_weaponStamps.end();
-  if (IsKnifeDesigner(EntityDesignerName(weapon))) {
+  const bool isKnife = IsKnifeDesigner(EntityDesignerName(weapon));
+  if (isKnife) {
     const auto want = FindKnifeClassname(steamid64, team);
     const std::optional<int> wantDef = want ? KnifeClassnameToDefindex(*want) : std::nullopt;
     // Unequipped: a knife we swapped in goes back to the side's own knife at once (a new one). A
@@ -657,7 +658,7 @@ bool LookChanged(void* weapon, uint64_t steamid64, int team) {
   }
   const auto skin = FindWeaponSkin(steamid64, team, defindex);
   // Unequipped: a weapon we painted goes back to how the game gives it (a new one, unpainted).
-  if (!skin || skin->paint_id <= 0) return st != g_weaponStamps.end();
+  if (!skin || !WritesPaint(isKnife, skin->paint_id)) return st != g_weaponStamps.end();
   if (st == g_weaponStamps.end()) return true;
   return !StampMatches(st->second, st->second.itemId, defindex, skin->paint_id, skin->seed, skin->wear);
 }

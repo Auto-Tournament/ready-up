@@ -4,6 +4,9 @@
   "hud.now_off": "HUD oprit: Ready Up îți scrie în chat. .hud îl pornește din nou.",
   "hud.now_on": "HUD pornit.",
   "hud.outdated": "HUD-ul nu este actualizat. Pe platformă, apasă pe ? și alege HUD.",
+  "hud.outdated_title": "HUD-ul nu este actualizat",
+  "hud.outdated_where": "În dreapta sus pe platformă",
+  "hud.outdated_click": "Apasă pe ? și apoi pe HUD",
   "hud.hold_menu": "Meniu",
   "hud.hold_close": "Închide",
   "hud.menu_hint": "W ↑  S ↓  Ține E: alege"

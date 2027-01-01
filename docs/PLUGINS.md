@@ -126,7 +126,7 @@ On a map with CS2's own retake spawns (`maps/<map>_retake.txt`, read from the se
 
 <br />
 
-Draws the ready-up card, the damage card, the leaderboard and menus (the map vote, `.menu`) in CS2's HUD through the `custom_hud_layout` entity. Clients render it from the Auto Tournament HUD Workshop addon (source in `hud/`), which the addons plugin mounts on every map; a player with an older copy is told it is out of date. Without the addon the same information comes as center-screen HTML and chat. Other plugins draw through `readyup.hud.v1` (`core/include/readyup/hud_iface.h`). No settings of its own.
+Draws the ready-up card, the damage card, the leaderboard, menus (the map vote, `.menu`) and the help book (`.help`) in CS2's HUD through the `custom_hud_layout` entity. Clients render it from the Auto Tournament HUD Workshop addon (source in `hud/`), which the addons plugin mounts on every map; a player with an older copy is told it is out of date. Without the addon the same information comes as center-screen HTML and chat. Other plugins draw through `readyup.hud.v1` (`core/include/readyup/hud_iface.h`). No settings of its own.
 
 </details>
 

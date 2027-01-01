@@ -4,6 +4,9 @@
   "hud.now_off": "HUD kikapcsolva: a Ready Up a chatben ír neked. A .hud visszakapcsolja.",
   "hud.now_on": "HUD bekapcsolva.",
   "hud.outdated": "A HUD elavult. A platformon kattints a ? gombra, és válaszd a HUD-ot.",
+  "hud.outdated_title": "A HUD elavult",
+  "hud.outdated_where": "A platform jobb felső sarkában",
+  "hud.outdated_click": "Kattints a ? gombra, majd a HUD-ra",
   "hud.hold_menu": "Menü",
   "hud.hold_close": "Bezárás",
   "hud.menu_hint": "W ↑  S ↓  E nyomva: választás"

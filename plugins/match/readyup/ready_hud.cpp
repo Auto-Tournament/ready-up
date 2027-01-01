@@ -77,6 +77,8 @@ struct Board {
   long long autoStartMs = -1;   // the last 30 s before the auto-start (warmup_clock.h), else -1
   long long readyMs = -1;       // everyone is ready: milliseconds to the start of a loaded match, else -1
   bool startKnife = false;      // the match starts with the knife round
+  bool startSoon = false;       // started by hand or by the platform: readyMs is that countdown
+  bool startByAdmin = false;
 };
 
 Clock::time_point g_lastRun{};
@@ -187,6 +189,12 @@ static Board BuildBoard(ReadyUpMode mode, const std::optional<WebhookMatchContex
   if (ctx && mode == ReadyUpMode::MatchWarmup) {
     b.readyMs = MatchCountdownMsLeft();
     b.startKnife = KnifeForCurrentMap(*ctx);
+    if (const auto soon = StartSoonGet(); soon.msLeft >= 0) {
+      b.readyMs = soon.msLeft;
+      b.startKnife = soon.knife;
+      b.startSoon = true;
+      b.startByAdmin = soon.byAdmin;
+    }
   }
   if (ctx && mode == ReadyUpMode::MatchWarmup && ctx->auto_start_at_ms > 0) {
     const bool full = b.teamView && b.teams[0].st.allHere && b.teams[1].st.allHere;
@@ -225,8 +233,11 @@ static std::string ReadySpec(const Board& b, uint64_t viewer, const std::string&
     const int left = static_cast<int>((ms + 999) / 1000);
     const std::string secs = N(left);
     const std::string title = T(lang, knife ? "spec.knife_in" : "spec.live_in", {{"seconds", secs}});
+    const char* kind = b.startSoon ? (b.startByAdmin ? "notice.admin" : "spec.kind_warmup")
+                       : autoStart ? "spec.kind_warmup"
+                                   : "spec.everyone_ready";
     // The seconds are green; the last 5 flash white with a tick, one each (Sivert, 2027-01-01).
-    return L("id", "countdown") + L("color", "live") + L("kind", T(lang, autoStart ? "spec.kind_warmup" : "spec.everyone_ready")) +
+    return L("id", "countdown") + L("color", "live") + L("kind", T(lang, kind)) +
            L("title", title) + L("secs", SecondsPart(title, secs)) + (left <= 5 ? L("tick", "1") : std::string());
   }
   const Entry* me = nullptr;
@@ -348,6 +359,11 @@ static std::string KnifeSpec(const KnifeHudInfo& k, int viewerSide, uint64_t vie
          L("title", T(lang, "spec.team_picking", {{"team", HudSpecText(k.winnerName)}})) + L("timer", secs);
 }
 
+// A pause asked for mid-round is on the side card for this long; the round goes on, and a card that
+// stays is in the way (Sivert, 2027-01-01). ReadyHudTick keeps the time.
+constexpr auto kPausingCard = std::chrono::seconds(5);
+static bool g_pausingCard = false;
+
 // Live map: pauses (with the unpause button) and a missing team.
 static std::string LiveSpec(const LiveHudInfo& l, int viewerSide, const std::string& lang) {
   const WebhookTeam mine = VotesTeamForSide(viewerSide);
@@ -355,7 +371,8 @@ static std::string LiveSpec(const LiveHudInfo& l, int viewerSide, const std::str
   const std::string t2 = HudSpecText(l.team2.empty() ? T(lang, "spec.team2") : l.team2);
   const std::string paused = T(lang, "spec.paused");
   auto confirmAndButton = [&](bool onlyPausing) {
-    std::string s = "confirm=" + t1 + "|" + (l.team1Confirmed ? "1" : "0") + "|" + t2 + "|" + (l.team2Confirmed ? "1" : "0") + "\n";
+    std::string s = "confirm=" + t1 + "|" + (l.team1Confirmed ? "1" : "0") + "|" + t2 + "|" + (l.team2Confirmed ? "1" : "0") + "|" +
+                    HudSpecText(T(lang, "hud.side_ready")) + "|" + HudSpecText(T(lang, "hud.side_not_ready")) + "\n";
     if (mine == WebhookTeam::Unknown) return s;
     const std::string myName = mine == WebhookTeam::Team1 ? l.team1 : l.team2;
     if (onlyPausing && !l.byTeam.empty() && myName != l.byTeam) return s;
@@ -369,7 +386,7 @@ static std::string LiveSpec(const LiveHudInfo& l, int viewerSide, const std::str
     // the side card, with no buttons and no cursor (the full card took the mouse mid-round,
     // 2026-10-27); everyone else sees the pause when it happens.
     const std::string myName = mine == WebhookTeam::Team1 ? l.team1 : mine == WebhookTeam::Team2 ? l.team2 : std::string();
-    if (l.byTeam.empty() || myName != l.byTeam) return {};
+    if (l.byTeam.empty() || myName != l.byTeam || !g_pausingCard) return {};
     return L("id", "pausing") + L("where", "card") + L("color", "warn") +
            L("kind", T(lang, l.type == "tactical" ? "spec.timeout" : "spec.tech_pause")) + L("title", T(lang, "spec.starts_at_freeze"));
   }
@@ -377,7 +394,13 @@ static std::string LiveSpec(const LiveHudInfo& l, int viewerSide, const std::str
     if (l.type == "technical") {
       std::string s = L("id", "pause") + L("color", "warn") + L("kind", T(lang, "spec.tech_pause")) +
                       L("title", l.byTeam.empty() ? paused : T(lang, "spec.team_paused", {{"team", HudSpecText(l.byTeam)}}));
-      if (l.secondsLeft >= 0) s += L("sub", T(lang, "spec.auto_unpause_in", {{"seconds", N(l.secondsLeft)}}));
+      // Large and in the card's colour: as a grey line nobody saw it. The team's time for the map says
+      // so: a long pause leaves less for the next ones (Sivert, 2027-01-01).
+      if (l.secondsLeft >= 0) {
+        const int sec = l.secondsLeft % 60;
+        s += L("sub", T(lang, l.sharedLeft ? "spec.tech_left" : "spec.time_left", {{"time", N(l.secondsLeft / 60) + (sec < 10 ? ":0" : ":") + N(sec)}})) +
+             L("cls.sub", "text-l bold tc-warn");
+      }
       return s + confirmAndButton(!l.bothRequired);
     }
     if (l.type == "tactical") {
@@ -425,6 +448,8 @@ void ReadyHudTick() {
   if (g_lastRun.time_since_epoch().count() != 0 && (now - g_lastRun) < std::chrono::milliseconds(Cfg().hud_tick_ms)) return;
   g_lastRun = now;
 
+  HalfTalkTick();  // chat too, so also with the HUD off
+
   const bool enabled = HudEnabled();
   if (!enabled) {
     g_showing.store(false, std::memory_order_relaxed);
@@ -465,6 +490,10 @@ void ReadyHudTick() {
   } else if (mode == ReadyUpMode::MatchLive) {
     live = MatchFeaturesHud();
     if (live.paused || live.forfeit) what = What::Live;  // a pause or a missing team
+    static Clock::time_point s_pausingSince{};
+    if (!live.paused || !live.pendingFreeze) s_pausingSince = {};
+    else if (s_pausingSince == Clock::time_point{}) s_pausingSince = Clock::now();
+    g_pausingCard = s_pausingSince != Clock::time_point{} && Clock::now() - s_pausingSince < kPausingCard;
   }
 
   // The clickable HUD draws these screens (and menus and votes on top) when it can; the center

@@ -49,6 +49,7 @@
 #include "readyup/practice_iface.h"
 #include "readyup/whitelist_iface.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cctype>
@@ -135,6 +136,8 @@ struct State {
   // Best-effort warmup rules + transition into live.
   bool warmupRulesApplied = false;
   bool startTriggered = false;
+  ReadyCountdown startSoon;  // RequestMatchStart: started by hand, ready or not
+  bool startSoonForce = false, startSoonKnife = false, startSoonAdmin = false;
   ReadyCountdown readyCountdown;  // everyone is ready: a few seconds to take it back
   bool liveRulesAgain = false;  // a forced start: the live rules once more at its first round start
   std::chrono::steady_clock::time_point lastGateCmd{};
@@ -1321,6 +1324,10 @@ static void ApplyMatchCvarsLocked(const WebhookMatchContext& ctx) {
   if (!ctx.cvars.count("mp_match_can_clinch")) {
     cmds.push_back(match_settings::PlayoutOn(&ctx) ? "mp_match_can_clinch 0" : "mp_match_can_clinch 1");
   }
+  // And overtime: CS2 plays it by default, so a match without it has to say so.
+  if (!ctx.cvars.count("mp_overtime_enable")) cmds.push_back(ctx.overtime_enabled ? "mp_overtime_enable 1" : "mp_overtime_enable 0");
+  if (!ctx.cvars.count("mp_overtime_maxrounds"))
+    cmds.push_back("mp_overtime_maxrounds " + std::to_string(2 * std::max(1, ctx.overtimeSegments)));
   if (ctx.cvars.empty()) {
     AppendRuleCommands(&cmds);  // ruleset overrides win over the cfg (esports.h)
     if (SimulationActive()) cmds.push_back("sv_matchpause_auto_5v5 0");
@@ -1831,6 +1838,7 @@ void OnMatchLoaded() {
   st.lastUi.clear();
   st.warmupRulesApplied = false;
   st.startTriggered = false;
+  (void)st.startSoon.Cancel();  // another match's start
   g_botFillWasEmpty = false;  // the empty-server grace counts from this match's load
   st.lifecycleMapNumber = 0;
   st.warmupEndedSent = false;
@@ -1997,11 +2005,67 @@ bool StartMatchKnifeFirst(bool force) {
   return ForceStartMatch(force);
 }
 
+bool RequestMatchStart(bool force, bool knife, bool byAdmin) {
+  const auto ctxOpt = WebhookGetMatchContext();
+  if (!ctxOpt) return false;
+  if (!EsportsGoLiveAllowed(force)) return false;
+  const long long unixMs =
+      std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+  const long long notice = StartNoticeMs(ctxOpt->auto_start_at_ms, unixMs);
+  bool counting = false, knifeRound = false;
+  {
+    auto& st = St();
+    std::lock_guard<std::mutex> lk(st.mu);
+    if (st.mode == ReadyUpMode::MatchWarmup && !st.startTriggered && notice > 0) {
+      if (st.startSoon.Active()) {
+        st.startSoonForce = st.startSoonForce || force;
+        return true;
+      }
+      const auto ms = MatchStateGet();
+      knifeRound = knife && FeatureEnabled(Feature::Knife) && IsKnifeForMap(*ctxOpt, ms.map_number <= 0 ? 1 : ms.map_number);
+      st.startSoonForce = force;
+      st.startSoonKnife = knifeRound;
+      st.startSoonAdmin = byAdmin;
+      (void)st.startSoon.Step(SteadyMs(), notice);
+      st.lastUi.clear();
+      counting = true;
+    }
+  }
+  if (!counting) return knife ? StartMatchKnifeFirst(force) : ForceStartMatch(force);
+  const int secs = static_cast<int>((notice + 999) / 1000);
+  Print("match: started %s; %s in %ds\n", byAdmin ? "by an admin" : "by the platform", knifeRound ? "knife round" : "going live", secs);
+  ChatUnlessHud(HudReplacesChat(), knifeRound ? "spec.knife_in" : "spec.live_in", {{"seconds", std::to_string(secs)}});
+  return true;
+}
+
+// The countdown of RequestMatchStart is over: start. Before Tick takes the lock, the starts take it.
+static void StartSoonTick() {
+  bool force = false, knife = false;
+  {
+    auto& st = St();
+    std::lock_guard<std::mutex> lk(st.mu);
+    if (!st.startSoon.Active()) return;
+    // Everyone got ready in the meantime, or the match is gone.
+    if (st.mode != ReadyUpMode::MatchWarmup || st.startTriggered || !WebhookGetMatchContext()) {
+      (void)st.startSoon.Cancel();
+      return;
+    }
+    if (!st.startSoon.Step(SteadyMs(), 0)) return;
+    (void)st.startSoon.Cancel();
+    force = st.startSoonForce;
+    knife = st.startSoonKnife;
+  }
+  if (knife ? StartMatchKnifeFirst(force) : ForceStartMatch(force)) return;
+  PrintLine("match: the start did not go through (GOTV went away under the valve ruleset?)");
+  text::ChatAll("reply.start_needs_gotv");
+}
+
 bool RestartMatch() {
   auto ctxOpt = WebhookGetMatchContext();
   if (!ctxOpt) return false;
   auto& st = St();
   std::lock_guard<std::mutex> lk(st.mu);
+  (void)st.startSoon.Cancel();
 
   // Stop any running demo when restarting back to warmup.
   StopDemoLocked(st);
@@ -2059,6 +2123,7 @@ bool TeamLockRefusesJoin(uint64_t steamid64, int team) {
 bool EndMatchResetServer() {
   auto& st = St();
   std::lock_guard<std::mutex> lk(st.mu);
+  (void)st.startSoon.Cancel();
 
   // Stop any running demo when ending match/resetting server.
   StopDemoLocked(st);
@@ -2136,7 +2201,22 @@ bool RecoveryGateEnabled() {
 long long MatchCountdownMsLeft() {
   auto& st = St();
   std::lock_guard<std::mutex> lk(st.mu);
-  return st.readyCountdown.MsLeft(SteadyMs());
+  const long long now = SteadyMs();
+  const long long ready = st.readyCountdown.MsLeft(now), soon = st.startSoon.MsLeft(now);
+  return ready < 0 ? soon : soon < 0 ? ready : std::min(ready, soon);
+}
+
+StartSoonInfo StartSoonGet() {
+  auto& st = St();
+  std::lock_guard<std::mutex> lk(st.mu);
+  StartSoonInfo out;
+  const long long now = SteadyMs();
+  const long long ready = st.readyCountdown.MsLeft(now);
+  out.msLeft = st.startSoon.MsLeft(now);
+  if (ready >= 0 && ready < out.msLeft) out.msLeft = -1;  // everyone is ready, and that is sooner
+  out.knife = st.startSoonKnife;
+  out.byAdmin = st.startSoonAdmin;
+  return out;
 }
 
 void ApplyTeamNamesNow() {
@@ -2927,6 +3007,7 @@ void Tick() {
     SetRoundTerminationSuppressed(false);
     return;
   }
+  StartSoonTick();
 
   auto& st = St();
   static std::atomic<int> s_lastSuppress{-1};
@@ -2938,6 +3019,7 @@ void Tick() {
     const auto ms = MatchStateGet();
     if (!ms.current_map.empty() && ms.current_map != st.lastSeenMap) {
       st.lastSeenMap = ms.current_map;
+      (void)st.startSoon.Cancel();  // the players are loading: the start was for the map before
       // A surf map (an empty server's home map) sets its own physics, and CS2 keeps them on the next
       // map: the match after it was played with sv_airaccelerate 150 (ready-up #494).
       if (ModeCvars::MapHasPhysics(st.mapBefore) && !ModeCvars::MapHasPhysics(ms.current_map)) {

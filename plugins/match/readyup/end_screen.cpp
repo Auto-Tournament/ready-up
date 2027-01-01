@@ -37,6 +37,9 @@ char HowOf(int reason) {
 
 int Pct(int part, int whole) { return whole > 0 ? (part * 100 + whole / 2) / whole : 0; }
 
+// How long its contents have to be laid out before it comes in.
+constexpr double kSettleSeconds = 0.35;
+
 struct State {
   bool active = false;
   double until = 0;
@@ -49,6 +52,7 @@ struct State {
   bool preview = false;    // .enddemo, not a real end of map
   EndScreenInfo info;      // what is shown, to draw a viewer again in a new language
   int target = RU_HUD_ALL;
+  double onAt = 0;         // when it comes in (kSettleSeconds), 0 = it has
   i18n::LangSeen langs;    // each viewer's language when drawn
 };
 State g;
@@ -125,11 +129,13 @@ EndScreenData BuildEndScreenData(const EndScreenInfo& info) {
   award("end.award_top_fragger", &EndScreenRow::k, " K");
   award("end.award_most_damage", &EndScreenRow::adr, " ADR");
   award("end.award_entry_kills", &EndScreenRow::ek, "");
+  award("end.award_clutches", &EndScreenRow::cl, "");
   award("end.award_utility", &EndScreenRow::ud, "");
   award("end.award_flashes", &EndScreenRow::ef, "");
   award("end.award_grenades", &EndScreenRow::gt, "");
-  award("end.award_clutches", &EndScreenRow::cl, "");
   award("end.award_team_flashes", &EndScreenRow::tf, "");
+  // One row: a second one would reach down over the chat.
+  if (out.awards.size() > 5) out.awards.resize(5);
 
   // Round strip, with a gap at every half: regulation, then each overtime's halves.
   const int regHalf = std::max(1, info.maxRounds / 2);
@@ -299,7 +305,7 @@ void ShowViewer(const Writer& w, const ru_hud_v1* h, int k, const EndScreenInfo&
     w.Only(slot, r + "_d", kFills, has && x.winner == 2 ? fill : "fill-none");
   }
   // Per player too: a preview may have left its own value, and a player may have closed it (.lb).
-  w.Class(slot, "at_end", "on", !g.closed.count(slot));
+  w.Class(slot, "at_end", "on", g.onAt <= 0 && !g.closed.count(slot));
   if (kHoldCursor && !g.closed.count(slot) && HasCapture(h) && h->set_capture(k, slot, 1)) g.captured.insert(slot);
   g.langs.Drew(slot, hu.steamid64, lang);
 }
@@ -425,13 +431,16 @@ bool EndScreenShow(const EndScreenInfo& info, int target) {
   }
   g.info = info;
   g.target = target;
+  // Written first and shown a moment later: with both in one go the client has no frame to animate
+  // from, and it was just there (play-test, 2027-01-01). EndScreenTick shows it.
+  g.onAt = host::NowSeconds() + kSettleSeconds;
+  w.Class(ALL, "at_end", "on", false);
   for (const auto& hu : ListHumans()) {
     const int slot = hu.slot;
     if (hu.steamid64 == 0 || slot < 0 || slot > 63) continue;
     if (target != RU_HUD_ALL && slot != target) continue;
     ShowViewer(w, h, k, info, d, hu, target, info.seconds);
   }
-  w.Class(ALL, "at_end", "on", true);
   if (target != RU_HUD_ALL) {
     g.preview = true;
     g.active = true;  // a preview closes like the real one
@@ -479,6 +488,14 @@ void EndScreenTick() {
       secs = -2;
     } else {
       const int s = static_cast<int>(left + 0.99);
+      if (k > 0 && g.onAt > 0 && host::NowSeconds() >= g.onAt) {
+        g.onAt = 0;
+        h->set_class(k, g.target, "at_end", "on", 1);
+        for (const auto& hu : ListHumans()) {
+          if (hu.slot < 0 || hu.slot > 63 || (g.target != RU_HUD_ALL && hu.slot != g.target)) continue;
+          h->set_class(k, hu.slot, "at_end", "on", g.closed.count(hu.slot) ? 0 : 1);
+        }
+      }
       // A viewer who changed language: their whole view again, in the new one.
       if (k > 0) {
         std::unique_ptr<EndScreenData> d;

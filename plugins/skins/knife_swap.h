@@ -63,4 +63,9 @@ inline bool StampMatches(const PaintStamp& last, uint64_t currentItemId, int def
          last.seed == seed && last.wear == wear;
 }
 
+// Whether a loadout row is written on the weapon. Paint 0 on a gun is no skin: the weapon keeps what
+// the game gave it. On a knife it is a knife without a finish ("Butterfly Knife"), and is written
+// too: else the finish of the player's own Steam knife stays on it.
+inline bool WritesPaint(bool isKnife, int paint) { return paint > 0 || (isKnife && paint == 0); }
+
 }  // namespace skins

@@ -4,6 +4,9 @@
   "hud.now_off": "HUD slået fra: Ready Up skriver til dig i chatten. .hud slår det til igen.",
   "hud.now_on": "HUD slået til.",
   "hud.outdated": "HUD'en er forældet. Klik på ? på platformen, og vælg HUD.",
+  "hud.outdated_title": "HUD'en er forældet",
+  "hud.outdated_where": "Øverst til højre på platformen",
+  "hud.outdated_click": "Klik på ? og derefter HUD",
   "hud.hold_menu": "Menu",
   "hud.hold_close": "Luk",
   "hud.menu_hint": "W ↑  S ↓  Hold E: vælg"

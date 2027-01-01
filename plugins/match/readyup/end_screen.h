@@ -48,7 +48,7 @@ struct EndScreenRound {
 };
 struct EndScreenData {
   std::vector<EndScreenRow> team1, team2;  // best first, at most 5 each
-  std::vector<EndScreenAward> awards;      // up to 8
+  std::vector<EndScreenAward> awards;      // up to 5
   std::vector<EndScreenRound> rounds;      // at most 30
   std::string sides1, sides2;              // "T 8 · CT 5"
 };

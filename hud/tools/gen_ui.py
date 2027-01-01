@@ -104,9 +104,12 @@ def block(p):
         label(f"{p}_t0", "ui-tpart")
         + panel(f"{p}_secs", "ui-secs", label(f"{p}_sec", "ui-tpart ui-sec") + label(f"{p}_secw", "ui-tpart ui-secw"))
         + label(f"{p}_t1", "ui-tpart")))
+    # The list: one highlight behind the rows and the close row, which slides to the chosen one.
+    choices = body + cmds + close if p != "ui_left" else cmds + panel(f"{p}_list", "ui-list", children=(
+        panel(f"{p}_bar", "ui-rowbar") + panel(cls="ui-listrows", children=body + close)))
     flow = panel(f"{p}_flow", "ui-flow", children=(
         brand + panel(f"{p}_hero", "ui-hero") + label(f"{p}_kind", "ui-kind") + label(f"{p}_title", "ui-title") + trow
-        + label(f"{p}_sub", "ui-sub") + vs + teams + confirm + rows + body + cmds + close + label(f"{p}_hint", "ui-hint")))
+        + label(f"{p}_sub", "ui-sub") + vs + teams + confirm + rows + choices + label(f"{p}_hint", "ui-hint")))
     extras = label(f"{p}_timer", "ui-timer") + label(f"{p}_counter", "ui-counter") + panel(cls="ui-line") + panel(cls="ui-flash")
     return panel(p, f"ui-panel ui-{p[3:]}", back + flow + extras, hit=True)
 
@@ -155,6 +158,22 @@ def block_inv():
     return panel(p, "ui-panel ui-inv", panel(cls="ui-back") + panel(cls="ui-invrow", children=side + main + drawer), hit=True)
 
 
+def block_help():
+    """The help book (`.help`, where=help): the topics on the left, the page on the right, the close
+    in its corner (draft "Help Book Draft", Sivert, 2027-01-01). Both sides scroll."""
+    p = "ui_help"
+    tabs = panel(f"{p}_tabs", "ui-tabs", children="".join(
+        button(f"{p}_g{n}", "ui-tab", label(f"{p}_g{n}_l", "ui-tablabel") + label(f"{p}_g{n}_c", "ui-tabcount"))
+        for n in range(24)), hit=True)
+    side = panel(cls="ui-helpside", children=label(f"{p}_kind", "ui-kind") + tabs)
+    paras = "".join(label(f"{p}_p{n}", "ui-helpp") for n in range(24))
+    rows = "".join(panel(f"{p}_n{n}", "ui-row", label(f"{p}_n{n}_k", "ui-rowk") + label(f"{p}_n{n}_v", "ui-rowv"))
+                   for n in range(24))
+    page = panel(cls="ui-helppage", children=label(f"{p}_title", "ui-title") + paras + panel(cls="ui-helprows", children=rows), hit=True)
+    close = button(f"{p}_close", "ui-close", panel(cls="ui-xbar a") + panel(cls="ui-xbar b"))
+    return panel(p, "ui-panel ui-help", panel(cls="ui-back") + panel(cls="ui-invrow", children=side + page) + close, hit=True)
+
+
 def block_invd():
     """One item (where=invd), as drafted: the grid dimmed on the left, on the right the large
     picture, kind / title / sub, lines (where it came from), EQUIP ON (counter), the side buttons,
@@ -184,11 +203,16 @@ def main():
     body += panel("ui_leftwrap", "ui-leftwrap", block("ui_left"))
     # The inventory (`.skins`): its own two panels, centred, not scaled (Sivert, 2026-11-26: 1:1 to
     # the canvas draft).
-    body += block_inv() + block_invd()
+    body += block_inv() + block_invd() + block_help()
     # "Your HUD addon is out of date": shown unless hud.so's v-<n> class is one this addon knows.
     # Nothing to see: hud.so puts a `snd-<name>` class on one of these to play a sound (at_ui.css).
     body += "".join(panel(f"ui_s{n}", "ui-snd") for n in range(4))
-    body += panel("ui_ver", "ui-ver", label("ui_ver_t", "ui-vertext"))
+    # ui_ver_t is the one line an addon before 37 shows; from 37 on the site's top bar with the ? lit.
+    bar = label(cls="ui-verbrand", text="Auto Tournament") + "".join(
+        panel(cls=f"ui-veric {n}") for n in ("search", "help", "bell", "user"))
+    body += panel("ui_ver", "ui-ver", label("ui_ver_t", "ui-vertext") + label("ui_ver_title", "ui-vertitle")
+                  + label("ui_ver_where", "ui-verwhere") + panel(cls="ui-verbar", children=bar)
+                  + panel(cls="ui-verarrow") + label("ui_ver_click", "ui-verclick"))
     # Dev servers (ru config set dev 1): which HUD this client has and which hud.so the server runs.
     # __AT_HUD_BUILD__ is replaced by hud/build.ps1 with the commit and build time.
     body += panel("ui_dev", "ui-dev", label(cls="ui-devt", text="HUD __AT_HUD_BUILD__")

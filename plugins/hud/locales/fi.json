@@ -4,6 +4,9 @@
   "hud.now_off": "HUD pois: Ready Up kirjoittaa sinulle chattiin. .hud laittaa sen takaisin.",
   "hud.now_on": "HUD päällä.",
   "hud.outdated": "HUD on vanhentunut. Napsauta alustalla ? ja valitse HUD.",
+  "hud.outdated_title": "HUD on vanhentunut",
+  "hud.outdated_where": "Alustan oikeassa yläkulmassa",
+  "hud.outdated_click": "Napsauta ? ja sitten HUD",
   "hud.hold_menu": "Valikko",
   "hud.hold_close": "Sulje",
   "hud.menu_hint": "W ↑  S ↓  Pidä E: valitse"

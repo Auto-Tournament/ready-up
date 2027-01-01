@@ -30,9 +30,9 @@ namespace {
 constexpr double kResetAfterKickSeconds = 2.0;
 
 std::mutex g_mu;
-int g_kickNoDemo = 90;
-int g_kickDemoNoUpload = 90;
-int g_kickDemoUpload = 90;
+int g_kickNoDemo = 35;
+int g_kickDemoNoUpload = 35;
+int g_kickDemoUpload = 35;
 std::vector<MatchFlowListener> g_listeners;
 std::atomic<unsigned> g_generation{0};
 std::atomic<int> g_pending{0};
@@ -45,6 +45,7 @@ struct Plan {
   std::string next;        // NextMap
   std::string kickReason;  // KickThenReset
   MatchFlowEvent base;     // Reset / KickThenReset: the ServerReset event
+  double resetAfter = kResetAfterKickSeconds;  // KickThenReset: from the kick to the unload
 };
 Plan g_plan;  // guarded by g_mu
 
@@ -128,14 +129,14 @@ void ScheduleReset(double delay, MatchFlowEvent base, unsigned gen) {
   });
 }
 
-void ScheduleKickThenReset(double delay, std::string kickReason, MatchFlowEvent base, unsigned gen) {
+void ScheduleKickThenReset(double delay, double resetAfter, std::string kickReason, MatchFlowEvent base, unsigned gen) {
   g_pending.fetch_add(1);
-  SetPlan(Plan{Plan::KickThenReset, host::NowSeconds() + delay, {}, kickReason, base});
-  ScheduleOnGameThread(delay, [kickReason, base, gen]() {
+  SetPlan(Plan{Plan::KickThenReset, host::NowSeconds() + delay, {}, kickReason, base, resetAfter});
+  ScheduleOnGameThread(delay, [resetAfter, kickReason, base, gen]() {
     g_pending.fetch_sub(1);
     if (g_generation.load() != gen) return;
     KickAllHumans(kickReason);
-    ScheduleReset(kResetAfterKickSeconds, base, gen);
+    ScheduleReset(resetAfter, base, gen);
   });
 }
 
@@ -206,7 +207,9 @@ MapEndPlan MatchEndOnMapComplete(const MapEndInput& in) {
   Emit(mapEv);
 
   // Keep the engine from restarting / changing level before this flow is done with the map.
-  const std::string restartCmd = "mp_match_restart_delay " + std::to_string(plan.restartDelay + 1);
+  const bool kicks = in.seriesOver && !base.scrim;
+  const std::string restartCmd =
+      "mp_match_restart_delay " + std::to_string((kicks ? plan.resetDelay : plan.restartDelay) + 1);
   (void)EnqueueServerCommand(restartCmd.c_str());
   if (recording) {
     (void)demo::StopAfterDelayAndUpload(std::max(0.0, plan.tvFlushDelay - 0.5), in.team1Score + in.team2Score,
@@ -349,7 +352,7 @@ MapEndPlan MatchEndOnMapComplete(const MapEndInput& in) {
   text::ChatAll("end.disconnect_in", {{"seconds", std::to_string(resetIn)}});
   const std::string kickReason = winnerName.empty() ? std::string("Series over. Thanks for playing!")
                                                     : winnerName + " won the match";
-  ScheduleKickThenReset(resetIn, kickReason, base, gen);
+  ScheduleKickThenReset(resetIn, plan.resetDelay - plan.kickDelay, kickReason, base, gen);
   return plan;
 }
 
@@ -372,6 +375,7 @@ status::Json MatchEndSnapshotJson() {
     p["due"] = g_plan.due;
     p["next"] = g_plan.next;
     p["kick_reason"] = g_plan.kickReason;
+    p["reset_after"] = g_plan.resetAfter;
     status::Json e = status::Json::Object();
     e["matchid"] = static_cast<long long>(g_plan.base.matchid);
     e["slug"] = g_plan.base.slug;
@@ -421,7 +425,10 @@ void MatchEndRestoreJson(const status::Json& j) {
   Print("map-end: rescheduling the %s in %.1fs (plugin reloaded in postgame)\n", what, left);
   if (kind == Plan::NextMap) ScheduleNextMap(left, s(p, "next"), gen);
   else if (kind == Plan::Reset) ScheduleReset(left, base, gen);
-  else if (kind == Plan::KickThenReset) ScheduleKickThenReset(left, s(p, "kick_reason"), base, gen);
+  else if (kind == Plan::KickThenReset) {
+    const auto* after = p->Find("reset_after");
+    ScheduleKickThenReset(left, after ? after->AsDouble() : kResetAfterKickSeconds, s(p, "kick_reason"), base, gen);
+  }
 }
 
 bool MatchEndPending() { return g_pending.load() > 0; }

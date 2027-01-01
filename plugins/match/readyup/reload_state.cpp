@@ -80,6 +80,9 @@ Json ContextToJson(const WebhookMatchContext& c) {
   Json maps = Json::Array();
   for (const auto& m : c.maplist) maps.Push(m);
   j["maplist"] = std::move(maps);
+  Json rulebook = Json::Array();
+  for (const auto& r : c.rulebook) rulebook.Push(r);
+  j["rulebook"] = std::move(rulebook);
   Json specs = Json::Array();
   for (uint64_t s : c.spectators) specs.Push(U64(s));
   j["spectators"] = std::move(specs);
@@ -160,6 +163,7 @@ WebhookMatchContext ContextFromJson(const Json& j) {
   c.roster_names_rule = Int(&j, "roster_names_rule", -1);
   if (const Json* v = j.Find("map_sides")) for (const auto& s : v->Items()) c.map_sides.push_back(s.AsString());
   if (const Json* v = j.Find("maplist")) for (const auto& s : v->Items()) c.maplist.push_back(s.AsString());
+  if (const Json* v = j.Find("rulebook")) for (const auto& s : v->Items()) c.rulebook.push_back(s.AsString());
   if (const Json* v = j.Find("spectators")) for (const auto& s : v->Items()) c.spectators.insert(ToU64(&s));
   if (const Json* v = j.Find("admins")) for (const auto& s : v->Items()) c.admins.insert(ToU64(&s));
   if (const Json* v = j.Find("cvars")) {

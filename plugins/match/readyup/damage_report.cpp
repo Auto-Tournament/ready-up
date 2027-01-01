@@ -60,8 +60,9 @@ struct Outgoing {
 constexpr int kCardRows = 5;
 constexpr const char* kKitLayout = "panorama/layout/custom_game/at_kit.xml";
 // The card stays up for the freeze time and goes when the round goes live (round_freeze_end, Sivert
-// 2026-11-26: "same show time as the freeze time"); this only catches a freeze end that never comes.
-constexpr double kCardSeconds = 120.0;
+// 2026-11-26: "same show time as the freeze time"). No longer than this: in a pause the freeze time
+// does not end, and the card was still there long after everyone had read it (2027-01-01).
+constexpr double kCardSeconds = 15.0;
 
 // The card's words in o.lang, from the numbers: again when the player's language changes.
 void LocalizeRows(Outgoing& o) {

@@ -89,6 +89,7 @@ struct LiveHudInfo {
   std::string byTeam;          // pausing team's name (empty for admins)
   bool pendingFreeze = false;  // technical: waiting for freeze time
   int secondsLeft = -1;        // technical auto-unpause countdown (-1 = none)
+  bool sharedLeft = false;     // that countdown is the team's pause time for the map (tech_pause_budget_seconds)
   bool team1Confirmed = false, team2Confirmed = false;
   bool bothRequired = true;
   std::string team1, team2;  // team names

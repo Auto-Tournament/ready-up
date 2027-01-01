@@ -4,6 +4,9 @@
   "hud.now_off": "HUD mati: Ready Up memakai chat untukmu. .hud menyalakannya lagi.",
   "hud.now_on": "HUD nyala.",
   "hud.outdated": "HUD sudah usang. Di platform, klik ? lalu pilih HUD.",
+  "hud.outdated_title": "HUD sudah usang",
+  "hud.outdated_where": "Di kanan atas platform",
+  "hud.outdated_click": "Klik ? lalu HUD",
   "hud.hold_menu": "Menu",
   "hud.hold_close": "Tutup",
   "hud.menu_hint": "W ↑  S ↓  Tahan E: pilih"

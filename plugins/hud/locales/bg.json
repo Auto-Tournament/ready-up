@@ -4,6 +4,9 @@
   "hud.now_off": "HUD изключен: Ready Up ви пише в чата. .hud го включва отново.",
   "hud.now_on": "HUD включен.",
   "hud.outdated": "HUD-ът е остарял. В платформата натисни ? и избери HUD.",
+  "hud.outdated_title": "HUD-ът е остарял",
+  "hud.outdated_where": "Горе вдясно в платформата",
+  "hud.outdated_click": "Натисни ? и после HUD",
   "hud.hold_menu": "Меню",
   "hud.hold_close": "Затвори",
   "hud.menu_hint": "W ↑  S ↓  Задръж E: избор"

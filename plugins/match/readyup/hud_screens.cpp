@@ -10,19 +10,27 @@
 #include "readyup/config.h"
 #include "readyup/end_screen.h"
 #include "readyup/engine.h"
+#include "readyup/esports.h"
+#include "readyup/half_talk.h"
+#include "readyup/help_book.h"
 #include "readyup/host.h"
 #include "readyup/logging.h"
 #include "readyup/match_features.h"
+#include "readyup/match_settings.h"
 #include "readyup/match_state.h"
 #include "readyup/match_stats.h"
+#include "readyup/match_status.h"
 #include "readyup/modes.h"
 #include "readyup/pause_state.h"
 #include "readyup/players.h"
+#include "readyup/server_settings.h"
 #include "readyup/votes.h"
 #include "readyup/webhook.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstddef>
+#include <iterator>
 #include <map>
 #include <mutex>
 #include <set>
@@ -33,13 +41,17 @@ namespace readyup {
 namespace {
 
 constexpr double kMenuSeconds = 30.0;
+constexpr double kBookSeconds = 600.0;  // the help book is for reading
 
 struct Menu {
-  std::string which;  // help | votes | info | cmds | admin | maps | rounds | endwho | end:<winner>
+  std::string which;  // menu | admin | maps | rounds | endwho | end:<winner> | book:<topic> (help_book.h)
   uint64_t steamid64 = 0;
   double until = 0;
+  std::string book;  // a book page's spec, and until when it is good (BookSpec)
+  double bookUntil = 0;
 };
 std::map<int, Menu> g_menus;              // slot -> open menu (game thread)
+std::map<int, std::string> g_menuSent;    // slot -> what hud.so has of it ("" = none)
 std::map<int, std::string> g_dismissed;   // slot -> vote the player said no to ("gg:<deadline>")
 std::set<int> g_shown;                    // slots that got a screen last tick
 struct Notice {
@@ -52,6 +64,14 @@ std::map<int, Notice> g_notices;          // slot -> card shown over the base sc
 Notice g_noticeAll;                       // shown to everyone (or one side) over the base screen
 int g_noticeAllTeam = 0;                  // 0 everyone, else the CS side it is for
 
+std::atomic<HalfTalk::Say> g_talk{HalfTalk::Say::Nothing};  // the halftime voice note (HalfTalkTick)
+bool g_talkOpens = false;  // CS2's cvar, asked for when halftime begins (game thread)
+
+void OnTalkCvar(void* /*user*/, const char* /*name*/, const char* value) {
+  const std::string v = value ? value : "";
+  g_talkOpens = v == "true" || v == "1";
+}
+
 const ru_hud_v1* Hud() {
   const ru_api* a = host::Api();
   if (!a) return nullptr;
@@ -59,6 +79,8 @@ const ru_hud_v1* Hud() {
   if (!h || h->struct_size < offsetof(ru_hud_v1, screen) + sizeof(h->screen) || !h->screen) return nullptr;
   return h;
 }
+
+const char* const kMenuOwner = "match";
 
 std::string Line(const char* k, const std::string& v) { return std::string(k) + "=" + v + "\n"; }
 std::string Btn(const std::string& label, const char* tone, const char* state, const std::string& cmd) {
@@ -99,61 +121,125 @@ bool SkinsHere() {
   return a && RU_API_HAS(a, get_interface) && a->get_interface(a->self, "readyup.skins.v1", 1) != nullptr;
 }
 
+bool IsBook(const Menu& m) { return m.which.rfind("book:", 0) == 0; }
+
+// What the help book says about this match and server (help_book.h).
+HelpFacts FactsFor(uint64_t steamid64, const std::string& lang) {
+  HelpFacts f;
+  const auto ctx = WebhookGetMatchContext();
+  const auto ms = MatchStateGet();
+  const EffectiveRuleSet set = CurrentEffectiveRules();
+  const MatchRules rules = EffectiveRules();
+  const ReadyUpMode mode = GetMode();
+  const bool scrim = !ctx || ctx->slug == "scrim";
+  const auto pause = PauseStateGet();
+  const int played = ms.team1_score + ms.team2_score;
+  f.match = !scrim;
+  f.admin = IsReadyUpAdmin(steamid64);
+  if (ctx) {
+    f.numMaps = std::max(1, ctx->num_maps);
+    f.maxRounds = ctx->maxRounds;
+    for (size_t i = 0; i < ctx->maplist.size() && i < 5; ++i) f.maps += (i ? " \xE2\x86\x92 " : "") + MapLabel(ctx->maplist[i]);
+    f.mapOf = text::ForLang(lang, "menu.map_of", {{"number", std::to_string(ms.map_number)}, {"maps", std::to_string(f.numMaps)}});
+    f.autoStart = ctx->auto_start_at_ms > 0;
+    f.knifePickSeconds = ctx->knifeDecisionSeconds;
+    f.overtime = ctx->overtime_enabled;
+    f.overtimeRounds = ctx->overtimeSegments * 2;
+    f.maxOvertimes = ctx->maxOvertimes;
+    f.damageTiebreak = ctx->damageTiebreakEnabled;
+    f.pauseOnLeave = !scrim && !ctx->bot_fill && !ctx->simulation;
+    f.rulebook = ctx->rulebook;
+  }
+  if (f.maps.empty() && !ms.current_map.empty()) f.maps = MapLabel(ms.current_map);
+  if (!scrim) f.teams = TeamName(WebhookTeam::Team1, lang) + " vs " + TeamName(WebhookTeam::Team2, lang);
+  if (mode == ReadyUpMode::MatchLive) f.score = std::to_string(ms.team1_score) + " \xE2\x80\x93 " + std::to_string(ms.team2_score);
+  f.knife = scrim ? settings::Bool("knife_enabled_default") : KnifeForCurrentMap(*ctx);
+  f.esports = set.ruleset == Ruleset::Valve;
+  const bool extras = PlayerExtrasAllowed(set);
+  f.skins = SkinsHere() && !InventoryLocked(set);
+  f.damageReport = Cfg().damage_report && extras;
+  f.giveUp = rules.gg_enabled > 0 && extras;
+  f.replay = rules.stop_command_available > 0;
+  f.forceReady = rules.allow_force_ready > 0;
+  f.leavePauseSeconds = rules.disconnect_pause_max_seconds;
+  f.forfeitSeconds = scrim ? 0 : rules.forfeit_after_seconds;
+  f.techCommand = match_settings::PauseCommandIsTactical() ? ".tech" : ".p";
+  f.techPauses = rules.tech_pauses_per_team;
+  f.techPauseSeconds = rules.tech_pause_max_seconds;
+  f.techBudgetSeconds = std::max(0, rules.tech_pause_budget_seconds);
+  f.bothTeamsUnpause = rules.both_teams_unpause > 0;
+  f.timeouts = static_cast<int>(set.Int("tac_timeouts", -1));
+  f.timeoutSeconds = static_cast<int>(set.Int("tac_timeout_seconds", -1));
+  f.adminCallSeconds = Cfg().admin_call_cooldown_s;
+  f.giveUpBehind = rules.gg_min_score_diff;
+  f.giveUpPercent = rules.gg_threshold_pct;
+  f.stopSeconds = rules.stop_vote_seconds;
+  f.stopNoDamage = rules.stop_command_no_damage > 0;
+  using Now = HelpFacts::Now;
+  if (Warmup()) f.now = Now::Warmup;
+  else if (mode == ReadyUpMode::MatchKnife) f.now = Now::Knife;
+  else if (pause.paused && pause.type == "auto_5v5") f.now = Now::Left;
+  else if (pause.paused && pause.type == "technical") f.now = Now::TechPause;
+  else if (pause.paused && pause.type == "tactical") f.now = Now::Timeout;
+  else if (mode == ReadyUpMode::MatchLive && EngineHalftime()) f.now = Now::Halftime;
+  else if (mode == ReadyUpMode::MatchLive && f.overtime && played >= f.maxRounds) f.now = Now::Overtime;
+  return f;
+}
+
+// The open page, made again once a second: the score and "Happening right now" change while it is open.
+const std::string& BookSpec(Menu& m, const std::string& lang) {
+  const double now = host::NowSeconds();
+  if (m.book.empty() || now >= m.bookUntil) {
+    m.book = HelpBookSpec(FactsFor(m.steamid64, lang), m.which.substr(5),
+                          [&lang](const char* key, const text::Args& args) { return text::ForLang(lang, key, args); });
+    m.bookUntil = now + 1.0;
+  }
+  return m.book;
+}
+
 std::string MenuSpec(const Menu& m, int csTeam, const std::string& lang) {
   auto T = [&lang](const char* key, const text::Args& args = {}) { return text::ForLang(lang, key, args); };
   const bool admin = IsReadyUpAdmin(m.steamid64);
   const bool playing = csTeam == 2 || csTeam == 3;
-  const std::string back = Line("close", T("menu.back") + "|#menu help") + Line("mouse", "on");
   const std::string adminBack = Line("close", T("menu.back") + "|#menu admin") + Line("mouse", "on");
   std::string s;
-  if (m.which == "help") {
-    s = Line("id", "help") + Line("kind", T("menu.help")) + Line("title", T("menu.what_need"));
+  if (m.which == "menu") {
+    // Only what works now: no pause in the knife round, no vote the match has off.
+    s = Line("id", "menu") + Line("title", T("menu.menu"));
     if (Warmup()) {
       if (playing) s += IsReady(m.steamid64) ? Btn(T("menu.unready"), "ghost", "", ".ur") : Btn(T("menu.ready"), "green", "", ".r");
-    } else if (playing) {
-      s += PauseStateGet().paused ? Btn(T("menu.unpause"), "warn", "", ".up") : Btn(T("menu.tech_pause"), "ghost", "", ".p");
-      s += Btn(T("menu.votes"), "ghost", "", "#menu votes");
+    } else if (playing && GetMode() == ReadyUpMode::MatchLive) {
+      const auto pause = PauseStateGet();
+      s += pause.paused ? Btn(T("menu.unpause"), "warn", "", ".up") : Btn(T("menu.tech_pause"), "ghost", "", ".tech");
+      if (!pause.paused) s += Btn(T("menu.timeout"), "ghost", "", ".tac");
+      const MatchRules rules = EffectiveRules();
+      if (PlayerExtrasAllowed(CurrentEffectiveRules()) && rules.gg_enabled > 0) s += Btn(T("menu.give_up"), "ghost", "", ".gg");
+      if (rules.stop_command_available > 0) s += Btn(T("menu.replay_round"), "ghost", "", ".stop");
     }
     s += Btn(T("menu.call_admin"), "ghost", "", ".admin");
     if (SkinsHere()) s += Btn(T("menu.skins"), "ghost", "", ".skins");
-    s += Btn(T("menu.match_info"), "ghost", "", "#menu info") + Btn(T("menu.commands"), "ghost", "", "#menu cmds");
-    if (admin) s += Btn(T("menu.admin"), "ghost", "", "#menu admin");
-    s += Line("cols", "3") + Line("bw", "m");
-  } else if (m.which == "votes") {
-    s = Line("id", "votes") + Line("kind", T("menu.votes_lc")) + Line("title", T("menu.start_vote"));
-    s += Btn(T("menu.give_up"), "danger", "", ".gg") + Btn(T("menu.replay_round"), "ghost", "", ".stop") + Btn(T("menu.timeout"), "ghost", "", ".tac");
-    return s + Line("cols", "3") + Line("bw", "m") + back;
-  } else if (m.which == "info") {
-    const auto ctx = WebhookGetMatchContext();
-    const auto ms = MatchStateGet();
-    s = Line("id", "info") + Line("kind", T("menu.match_lc"));
-    if (ctx) {
-      s += Line("title", HudSpecText(TeamName(WebhookTeam::Team1, lang) + " vs " + TeamName(WebhookTeam::Team2, lang)));
-      const int maps = std::max(1, ctx->num_maps);
-      s += Line("line", T("menu.format") + "|" + HudSpecText(T("menu.format_value", {{"maps", std::to_string(maps)}, {"rounds", std::to_string(ctx->maxRounds)}})));
-      std::string list;
-      for (size_t i = 0; i < ctx->maplist.size() && i < 5; ++i) list += (i ? " \xE2\x86\x92 " : "") + MapLabel(ctx->maplist[i]);
-      if (!list.empty()) s += Line("line", T("menu.maps") + "|" + HudSpecText(list));
-      if (maps > 1) s += Line("line", T("menu.map") + "|" + HudSpecText(T("menu.map_of", {{"number", std::to_string(ms.map_number)}, {"maps", std::to_string(maps)}})));
-    } else {
-      s += Line("title", T("menu.scrim"));
-      if (!ms.current_map.empty()) s += Line("line", T("menu.map") + "|" + HudSpecText(MapLabel(ms.current_map)));
-    }
-    if (!Warmup()) s += Line("line", T("menu.score") + "|" + std::to_string(ms.team1_score) + " \xE2\x80\x93 " + std::to_string(ms.team2_score));
-    return s + back;
-  } else if (m.which == "cmds") {
-    s = Line("id", "cmds") + Line("kind", T("menu.commands_lc")) + Line("title", T("menu.prefer_typing"));
-    s += Line("line", T("menu.ready") + "|.r") + Line("line", T("menu.tech_pause") + "|.p") + Line("line", T("menu.timeout") + "|.tac") +
-         Line("line", T("menu.give_up") + "|.gg") + Line("line", T("menu.call_admin") + "|.admin");
-    return s + back;
+    s += Btn(T("menu.help"), "ghost", "", ".help");
   } else if (m.which == "admin" && admin) {
     s = Line("id", "admin") + Line("kind", T("menu.admin")) + Line("title", T("menu.match_controls"));
-    s += Btn(T("menu.pause"), "ghost", "", ".fp") + Btn(T("menu.unpause"), "ghost", "", ".fup");
-    s += Btn(T("menu.replay_a_round"), "ghost", "", "#menu rounds") + Btn(T("menu.change_map"), "ghost", "", "#menu maps");
-    s += Btn(T("menu.swap_teams"), "ghost", "", ".ru match swap") + Btn(T("menu.force_ready"), "ghost", "", ".forceready");
-    s += Btn(T("menu.restart_map"), "ghost", "", ".restart") + Btn(T("menu.end_match"), "danger", "", "#menu endwho");
+    const ReadyUpMode mode = GetMode();
+    if (mode == ReadyUpMode::MatchWarmup) {
+      // `knife`: a map that plays one for sides plays it, as when everyone is ready.
+      s += Btn(T("menu.start_match"), "green", "", ".ru match start knife") + Btn(T("menu.force_ready"), "ghost", "", ".forceready");
+      s += Btn(T("menu.swap_teams"), "ghost", "", ".ru match swap");
+    }
+    if (mode == ReadyUpMode::MatchLive) {
+      s += PauseStateGet().paused ? Btn(T("menu.unpause"), "warn", "", ".fup") : Btn(T("menu.pause"), "ghost", "", ".fp");
+      s += Btn(T("menu.replay_a_round"), "ghost", "", "#menu rounds") + Btn(T("menu.restart_map"), "danger", "", "#menu restart");
+    }
+    s += Btn(T("menu.change_map"), "ghost", "", "#menu maps");
+    if (WebhookGetMatchContext()) s += Btn(T("menu.end_match"), "danger", "", "#menu endwho");
     if (SkinsHere()) s += Btn(T("menu.skins"), "ghost", "", ".skins");
-    s += Line("cols", "4") + Line("bw", "m");
+    s += Btn(T("menu.help"), "ghost", "", ".help");
+  } else if (m.which == "restart" && admin) {
+    s = Line("id", "restart") + Line("color", "ban") + Line("kind", T("menu.match_controls")) + Line("title", T("menu.restart_map")) +
+        Line("sub", T("menu.restart_sub"));
+    s += Btn(T("menu.restart_map"), "danger", "", ".restart") + Btn(T("menu.cancel"), "ghost", "", "#menu admin");
+    return s + Line("bw", "m") + Line("mouse", "on");
   } else if (m.which == "maps" && admin) {
     s = Line("id", "maps") + Line("kind", T("menu.change_map_lc")) + Line("title", T("menu.pick_map"));
     for (const char* map : {"mirage", "inferno", "nuke", "ancient", "anubis", "dust2", "train", "overpass"}) {
@@ -244,8 +330,29 @@ std::string VoteSpec(int slot, uint64_t steamid64, int csTeam, const std::string
 
 // hud.so owns `.menu` and asks each plugin whose menu fits (ru_hud_v1 register_menu). Ours fits
 // whenever this plugin runs the server (not practice, not an external flow); between rounds it opens
-// the admin menu for admins, the help menu for everyone else. While ours is open it closes it.
+// the admin menu for admins, the player menu for everyone else. While ours is open it closes it.
 const ru_hud_v1* g_menuHud = nullptr;
+
+void OnClick(void*, int slot, const char* command);
+
+// Our menu is a menu to hud.so, not the base screen: the match's message (countdown, side pick,
+// pause) stays up beside it, with .menu and with the skins alike. Sent when it changes.
+void SendMenu(const ru_hud_v1* hud, int slot, const std::string& spec) {
+  auto& sent = g_menuSent[slot];
+  if (sent == spec || hud->struct_size < offsetof(ru_hud_v1, menu) + sizeof(hud->menu) || !hud->menu) return;
+  if (hud->menu(slot, kMenuOwner, spec.c_str(), &OnClick, nullptr) || spec.empty()) sent = spec;
+}
+
+// An answer to a typed command (match_features.cpp ReplyCard, admin_call.cpp): nothing to press.
+bool IsReplyCard(const std::string& spec) {
+  return spec.rfind("id=notice\nwhere=card\n", 0) == 0 && spec.find("\nbtn=") == std::string::npos;
+}
+
+// That card beside the match's own screen. False: it has to take the screen's place.
+bool SendNote(const ru_hud_v1* hud, int slot, const std::string& spec) {
+  if (hud->struct_size < offsetof(ru_hud_v1, note) + sizeof(hud->note) || !hud->note) return spec.empty();
+  return hud->note(slot, spec.c_str()) != 0;
+}
 
 int MenuActive(void*, int) {
   const ReadyUpMode m = GetMode();
@@ -254,15 +361,16 @@ int MenuActive(void*, int) {
 
 void MenuOpen(void*, int slot, uint64_t steamid64) {
   if (g_menus.erase(slot)) return;  // `.menu` typed again closes it, whatever page it is on
-  if (HudScreensOpenMenu(slot, steamid64, IsReadyUpAdmin(steamid64) ? "admin" : "help")) return;
+  if (HudScreensOpenMenu(slot, steamid64, IsReadyUpAdmin(steamid64) ? "admin" : "menu")) return;
   if (slot >= 0) text::ChatSlot(slot, "reply.menu_between_rounds");
 }
 
 void EnsureMenuProvider(const ru_hud_v1* hud) {
   if (hud == g_menuHud) return;
   if (hud->struct_size < offsetof(ru_hud_v1, register_menu) + sizeof(hud->register_menu) || !hud->register_menu) return;
-  hud->register_menu("match", 0, &MenuActive, &MenuOpen, nullptr);
+  hud->register_menu(kMenuOwner, 0, &MenuActive, &MenuOpen, nullptr);
   g_menuHud = hud;
+  g_menuSent.clear();
 }
 
 void OnClick(void*, int slot, const char* command) {
@@ -271,11 +379,13 @@ void OnClick(void*, int slot, const char* command) {
     auto it = g_menus.find(slot);
     if (it == g_menus.end()) return;
     it->second.which = c.substr(6);
-    it->second.until = host::NowSeconds() + kMenuSeconds;
+    it->second.book.clear();
+    it->second.until = host::NowSeconds() + (IsBook(it->second) ? kBookSeconds : kMenuSeconds);
     return;  // drawn on the next tick
   }
   if (c == "#close") {
     g_menus.erase(slot);
+    if (const ru_hud_v1* hud = Hud()) SendMenu(hud, slot, "");
     return;
   }
   if (c.rfind("#dismiss ", 0) == 0) {
@@ -337,12 +447,38 @@ bool HudMidRound() {
   return GetMode() == ReadyUpMode::MatchLive && !MatchFeaturesInFreeze() && !PauseStateGet().paused && !EndScreenActive();
 }
 
+void HalfTalkTick() {
+  static HalfTalk talk;
+  static bool was = false;
+  const bool live = GetMode() == ReadyUpMode::MatchLive;
+  const bool halftime = live && EngineHalftime();
+  if (halftime && !was) {
+    g_talkOpens = false;  // until CS2 answers, a moment later
+    const ru_api* a = host::Api();
+    if (a && RU_API_HAS(a, cvar_query) && a->cvar_query)
+      a->cvar_query(a->self, "sv_auto_full_alltalk_during_warmup_half_end", &OnTalkCvar, nullptr);
+  }
+  was = halftime;
+  const HalfTalk::Say say = talk.Tick(live, halftime, g_talkOpens, host::NowSeconds());
+  if (g_talk.exchange(say) == say || say == HalfTalk::Say::Nothing) return;
+  Debug("hud: halftime voice note: %s\n", say == HalfTalk::Say::Open ? "on" : "off");
+  ChatUnlessHud(HudScreensOn(), say == HalfTalk::Say::Open ? "notice.talk_on_who" : "notice.talk_off_who", {});
+}
+
+double HalfTalkSeconds() { return g_talk.load() == HalfTalk::Say::Nothing ? 0.0 : kTalkClosedSeconds; }
+
 void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseFor) {
   const ru_hud_v1* hud = Hud();
   if (!hud) return;
   EnsureMenuProvider(hud);
   const double now = host::NowSeconds();
   const bool mid = HudMidRound();
+  // The knife round or the first round starts: an open help book closes, as the inventory does.
+  static ReadyUpMode lastMode = ReadyUpMode::Idle;
+  const ReadyUpMode mode = GetMode();
+  if (mode != lastMode && (mode == ReadyUpMode::MatchKnife || mode == ReadyUpMode::MatchLive))
+    for (auto it = g_menus.begin(); it != g_menus.end();) it = IsBook(it->second) ? g_menus.erase(it) : std::next(it);
+  lastMode = mode;
   std::set<int> present;
   for (const auto& h : ListHumans()) {
     // The log `<N>` is the slot in CS2: a player who just joined is drawn at once, not after the
@@ -350,7 +486,8 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
     const int slot = h.slot >= 0 ? h.slot : h.userid;
     if (h.steamid64 == 0 || slot < 0 || slot > 63) continue;
     present.insert(slot);
-    std::string spec;
+    std::string spec, note;
+    bool talkNote = false;
     auto m = g_menus.find(slot);
     // A menu stays open through a round start (Sivert, 2026-11-24: a pause or an admin is needed
     // mid-round too); W S and hold E need no cursor.
@@ -359,12 +496,16 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
       m = g_menus.end();
     }
     const std::string lang = i18n::LanguageOf(host::Api(), slot);
-    if (m != g_menus.end()) {
-      spec = MenuSpec(m->second, h.team, lang);
+    std::string menu;
+    if (m != g_menus.end() && IsBook(m->second)) {
+      menu = BookSpec(m->second, lang);
+    } else if (m != g_menus.end()) {
+      menu = MenuSpec(m->second, h.team, lang);
       // Menus are the list on the left (hud.so ui_left, v4 Hold E): W S choose, holding E picks.
-      if (!spec.empty()) spec += Line("where", "left");
+      if (!menu.empty()) menu += Line("where", "left");
     }
-    if (spec.empty()) spec = VoteSpec(slot, h.steamid64, h.team, lang);
+    SendMenu(hud, slot, menu);
+    spec = VoteSpec(slot, h.steamid64, h.team, lang);
     if (spec.empty()) {
       std::lock_guard<std::mutex> lk(g_noticeMu);
       auto n = g_notices.find(slot);
@@ -372,18 +513,33 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
         g_notices.erase(n);
       } else if (n != g_notices.end()) {
         spec = n->second.build ? n->second.build(lang) : n->second.spec;
+        // An answer to what they typed is a card on the right: what the match shows stays (Ready up
+        // went away for "Works once the match is live", 2027-01-01).
+        if (IsReplyCard(spec)) note.swap(spec);
+      }
+      if (const auto say = g_talk.load(); spec.empty() && say != HalfTalk::Say::Nothing && !EndScreenActive()) {
+        // `low`: under CS2's halftime scoreboard (at_ui.css .ui-mid.low).
+        const bool open = say == HalfTalk::Say::Open;
+        spec = NoticeSpec(open ? "id=talk-on\ncolor=live\ncls=low\n" : "id=talk-off\ncolor=muted\ncls=low\n",
+                          open ? "notice.talk_on" : "notice.talk_off",
+                          open ? "notice.talk_on_who" : "notice.talk_off_who")(lang);
+        talkNote = true;
       }
       if (spec.empty() && now <= g_noticeAll.until && (g_noticeAllTeam == 0 || g_noticeAllTeam == h.team)) {
         spec = g_noticeAll.build ? g_noticeAll.build(lang) : g_noticeAll.spec;
       }
     }
+    if (!SendNote(hud, slot, note) && spec.empty()) spec = note;
     if (spec.empty()) spec = baseFor(h);
-    if (!spec.empty() && mid && m == g_menus.end()) spec += "chips=1\n";  // a menu keeps its rows
+    if (!spec.empty() && mid && !talkNote) spec += "chips=1\n";
     hud->screen(slot, spec.c_str(), &OnClick, nullptr);
   }
   for (int slot : g_shown) {
     if (!present.count(slot)) {
       hud->screen(slot, "", nullptr, nullptr);
+      SendMenu(hud, slot, "");
+      SendNote(hud, slot, "");
+      g_menuSent.erase(slot);
       g_menus.erase(slot);
       g_dismissed.erase(slot);
     }
@@ -418,8 +574,9 @@ void HudScreensNoticeAll(HudSpecBuild build, double seconds, int csTeam) {
 }
 
 void HudScreensUninstall() {
-  if (const ru_hud_v1* hud = Hud(); hud && hud == g_menuHud) hud->register_menu("match", 0, nullptr, nullptr, nullptr);
+  if (const ru_hud_v1* hud = Hud(); hud && hud == g_menuHud) hud->register_menu(kMenuOwner, 0, nullptr, nullptr, nullptr);
   g_menuHud = nullptr;
+  g_menuSent.clear();
 }
 
 bool HudScreensOpenMenu(int slot, uint64_t steamid64, const std::string& which) {
@@ -427,7 +584,19 @@ bool HudScreensOpenMenu(int slot, uint64_t steamid64, const std::string& which) 
   const ReadyUpMode mode = GetMode();
   if (mode == ReadyUpMode::Practice || mode == ReadyUpMode::External) return false;
   if (which == "admin" && !IsReadyUpAdmin(steamid64)) return false;
-  g_menus[slot] = Menu{which, steamid64, host::NowSeconds() + kMenuSeconds};
+  const double now = host::NowSeconds();
+  if (which == "help") {
+    const auto open = g_menus.find(slot);
+    if (open != g_menus.end() && IsBook(open->second)) {  // `.help` typed again closes it
+      g_menus.erase(open);
+      return true;
+    }
+    const std::string lang = i18n::LanguageOf(host::Api(), slot);
+    g_menus[slot] = Menu{"book:" + HelpTopicFor(FactsFor(steamid64, lang)), steamid64, now + kBookSeconds, {}, 0};
+  } else {
+    g_menus[slot] = Menu{which, steamid64, now + kMenuSeconds, {}, 0};
+  }
+  g_menuSent[slot] = "again";  // asked for: on top, also of a menu from another plugin
   return true;
 }
 
@@ -436,32 +605,42 @@ void ChatUnlessHud(bool hudShows, const std::string& key, const i18n::Args& args
   else text::ChatAll(key, args);
 }
 
+// What the warmup chat teaches, one message at a time, in this order.
+const char* const kTips[] = {"tip.ready_hold", "tip.help",    "tip.menu",    "tip.skins", "tip.pause",
+                             "tip.admin",      "tip.timeout", "tip.hud_off", "tip.lang"};
+constexpr int kTipCount = static_cast<int>(sizeof(kTips) / sizeof(kTips[0]));
+
 void WarmupMenuTipTick() {
   static double next = 0;
+  static int step = 0;
   const double now = host::NowSeconds();
   if (!Warmup()) {
     next = now + 20;  // the first tip 20 s into the next warmup
+    step = 0;
     return;
   }
   if (now < next) return;
-  next = now + 60;
-  // Star lines (chat only), one per sentence, per player. With the HUD: "Hold E to ready up." (the
-  // HUD's chip; Sivert, 2026-11-24) and the .menu tip. Without it (`.hud off`, the platform's
-  // chat-only setting, or no hud.so): the commands themselves, as before the HUD. Holding E and
-  // .menu are HUD things, and .menu without hud.so is no command at all.
+  const int i = step++;
+  next = now + (step < kTipCount ? 30 : 90);  // once through at a pace to read them, then now and then
+  // Star lines (chat only), per player. Without the HUD (`.hud off`, the platform's chat-only setting,
+  // or no hud.so) there is no E to hold, menu or book: those players get the commands themselves.
   const bool hud = HudScreensOn();
-  const bool holdTip = hud && GetMode() == ReadyUpMode::MatchWarmup;
-  host::RunOnGameThread([hud, holdTip] {
+  const bool match = GetMode() == ReadyUpMode::MatchWarmup;
+  host::RunOnGameThread([hud, match, i] {
     const ru_api* a = host::Api();
     if (!a) return;
+    const std::string tip = kTips[i % kTipCount];
+    if (tip == "tip.skins" && (!SkinsHere() || InventoryLocked(CurrentEffectiveRules()))) return;
     for (const auto& p : ListHumans()) {
       const int slot = p.slot >= 0 ? p.slot : p.userid;
       if (slot < 0) continue;
-      const std::string line = !hud || HudOffFor(p.steamid64)
-                                   ? text::For(slot, "tip.commands")
-                                   : (holdTip ? text::For(slot, "tip.ready_hold") + " " : std::string()) +
-                                         text::For(slot, "tip.menu");
-      a->chat_to_slot_ex(a->self, slot, line.c_str(), RU_CHAT_IMPORTANT);
+      std::string line;
+      if (!hud || HudOffFor(p.steamid64)) {
+        if (i % 4 == 0) line = text::For(slot, "tip.commands");
+      } else if (tip != "tip.ready_hold" || (match && !IsReady(p.steamid64))) {
+        line = text::For(slot, tip, {{"command", match_settings::PauseCommandIsTactical() ? ".tech" : ".p"}});
+      }
+      if (!line.empty()) a->chat_to_slot_ex(a->self, slot, line.c_str(), RU_CHAT_IMPORTANT);
     }
   });
 }
@@ -475,7 +654,11 @@ void HudOutdatedHoldTick() {
   const bool match = mode == ReadyUpMode::MatchKnife || mode == ReadyUpMode::MatchLive;
   static int s_sent = -1;       // what hud.so has: -1 nothing yet
   static int s_sentMatch = -1;
-  if (s_sent == (hold ? 1 : 0) && s_sentMatch == (match ? 1 : 0)) return;
+  // `over`: CS2's end of match fills the top bar and the bottom with player cards. The command row
+  // goes, and the watermark moves to one line under the cards (at_ui.css, 2027-01-01).
+  const int over = EngineMatchOver() ? 1 : 0;
+  static int s_sentOver = -1;
+  if (s_sent == (hold ? 1 : 0) && s_sentMatch == (match ? 1 : 0) && s_sentOver == over) return;
   const ru_api* a = host::Api();
   const auto* h = a ? static_cast<const ru_hud_v1*>(a->get_interface(a->self, RU_HUD_IFACE_NAME, 1)) : nullptr;
   if (!h || !h->open || !h->set_class) return;
@@ -484,6 +667,11 @@ void HudOutdatedHoldTick() {
   if (s_sent != (hold ? 1 : 0) && h->set_class(k, RU_HUD_ALL, "ui_ver", "hold", hold ? 1 : 0)) s_sent = hold ? 1 : 0;
   if (s_sentMatch != (match ? 1 : 0) && h->set_class(k, RU_HUD_ALL, "ui_mhint", "match", match ? 1 : 0))
     s_sentMatch = match ? 1 : 0;
+  if (s_sentOver != over) {
+    bool sent = true;
+    for (const char* id : {"ui_mhint", "ui_wm", "ui_badge"}) sent = h->set_class(k, RU_HUD_ALL, id, "over", over) && sent;
+    if (sent) s_sentOver = over;
+  }
 }
 
 }  // namespace readyup

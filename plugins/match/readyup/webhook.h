@@ -76,7 +76,7 @@ struct WebhookMatchContext {
   int maxRounds = 24;
 
   // Overtime settings (sourced from MAT config metadata, not convars).
-  bool overtime_enabled = false;
+  bool overtime_enabled = true;  // as CS2 when the config says nothing; always sent at go-live
   // Rounds per overtime half (e.g. 3 => MR3 halves, 6 rounds per OT).
   int overtimeSegments = 3;
 
@@ -100,6 +100,9 @@ struct WebhookMatchContext {
   // Map list for the series (map 1 is maplist[0]).
   // This is sourced from MAT match config.
   std::vector<std::string> maplist;
+
+  // The organizer's rules (match config `rulebook`: [text]), for the help book (help_book.h).
+  std::vector<std::string> rulebook;
 
   // SteamID64s allowed to join as spectators (whitelist).
   std::unordered_set<uint64_t> spectators;

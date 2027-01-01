@@ -4,6 +4,9 @@
   "hud.now_off": "ปิด HUD: Ready Up จะแจ้งในแชท .hud เพื่อเปิดอีกครั้ง",
   "hud.now_on": "เปิด HUD",
   "hud.outdated": "HUD ไม่เป็นปัจจุบัน บนแพลตฟอร์ม คลิก ? แล้วเลือก HUD",
+  "hud.outdated_title": "HUD ไม่เป็นปัจจุบัน",
+  "hud.outdated_where": "มุมขวาบนของแพลตฟอร์ม",
+  "hud.outdated_click": "คลิก ? แล้วเลือก HUD",
   "hud.hold_menu": "เมนู",
   "hud.hold_close": "ปิด",
   "hud.menu_hint": "W ↑  S ↓  กด E ค้าง: เลือก"

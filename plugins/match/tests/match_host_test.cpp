@@ -826,6 +826,8 @@ int main(int argc, char** argv) {
       rp::TryDispatchRu(true, 0, "Console", "ru match start force");
       rp::Frame(true);
       Check(CountPrefix("tv_record \"") == 1, (std::string(exitCmd) + ": the map's demo started").c_str());
+      Check(FramesUntil([] { return Sent("mp_overtime_enable 0"); }, 3000),
+            (std::string(exitCmd) + ": no overtime in the config: CS2 is told so").c_str());
       rp::TryDispatchRu(true, 0, "Console", "ru match start force");
       rp::Frame(true);
       Check(CountPrefix("tv_record \"") == 1, (std::string(exitCmd) + ": starting again does not start a second file").c_str());

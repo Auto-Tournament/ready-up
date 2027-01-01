@@ -59,6 +59,10 @@ int main() {
   CHECK(!StampMatches(st, 0x10001, 5030, 10018, 8, 0.15f));
   CHECK(!StampMatches(st, 0x10001, 5030, 10018, 7, 0.2f));
 
+  // Paint 0: a knife without a finish is written (over a Steam finish), a gun keeps what it has.
+  CHECK(WritesPaint(true, 0) && WritesPaint(true, 38) && WritesPaint(false, 38));
+  CHECK(!WritesPaint(false, 0) && !WritesPaint(true, -1));
+
   if (g_failures == 0) std::printf("skins_knife_swap: ok\n");
   return g_failures == 0 ? 0 : 1;
 }

@@ -4,6 +4,9 @@
   "hud.now_off": "HUD vypnut: Ready Up vám píše do chatu. .hud ho zase zapne.",
   "hud.now_on": "HUD zapnut.",
   "hud.outdated": "HUD je zastaralý. Na platformě klikni na ? a vyber HUD.",
+  "hud.outdated_title": "HUD je zastaralý",
+  "hud.outdated_where": "Vpravo nahoře na platformě",
+  "hud.outdated_click": "Klikni na ? a pak na HUD",
   "hud.hold_menu": "Menu",
   "hud.hold_close": "Zavřít",
   "hud.menu_hint": "W ↑  S ↓  Podrž E: vyber"

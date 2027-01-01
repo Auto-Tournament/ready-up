@@ -49,11 +49,13 @@
   ],
   "schema_optional": [
     "CBaseEntity.m_MoveType",
+    "CBaseEntity.m_lifeState",
     "CBaseEntity.m_nActualMoveType",
     "CCSCustomHudLayout.m_bObservable",
     "CCSCustomHudLayoutState.m_bInputCaptureEnabled",
     "CCSGameRules.m_bWarmupPeriod",
     "CCSGameRulesProxy.m_pGameRules",
+    "CCSPlayerController.m_hObserverPawn",
     "CCSPlayerController.m_hPlayerPawn"
   ],
   "events": [

@@ -13,6 +13,8 @@
 #include "readyup/hud_iface.h"
 #include "readyup/i18n_api.h"
 #include "readyup/json_store.h"
+#include "readyup/match_iface.h"
+#include "skins_reload.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -251,8 +253,20 @@ void OpenInventory(int slot, uint64_t steamid64) {
       v.waiting ? ", asking the platform" : "");
 }
 
+// The match plugin's mode, cheap enough for every tick ("" without it).
+std::string MatchMode() {
+  const auto* m = static_cast<const ru_match_v1*>(g_api->get_interface(g_api->self, RU_MATCH_IFACE_NAME, 1));
+  const char* mode = m && RU_API_HAS(m, mode) && m->mode ? m->mode() : nullptr;
+  return mode ? mode : "";
+}
+
 void InventoryTick(double now) {
   g_now = now;
+  static std::string lastMode;
+  const std::string mode = MatchMode();
+  if (InventoryClosesAt(lastMode, mode))
+    while (!g_views.empty()) Close(g_views.begin()->first);
+  lastMode = mode;
   // Once a second: a connected player with no inventory here yet is asked for (again after 30 s
   // without an answer). Only on a platform link, only with the HUD on for them.
   if (now >= g_nextPrefetchScan && Fleet() && Hud()) {

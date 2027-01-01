@@ -178,6 +178,7 @@ static const char* kAssign = R"({
     "spectators": ["76561198000000099"],
     "admins": ["76561198000000077"],
     "password": "s3cret-pw",
+    "rulebook": ["Be on time", "No cheats"],
     "rules": {"max_rounds": 24, "overtime": {"enabled": true, "rounds_per_half": 3, "max_overtimes": 2},
               "tiebreak": {"damage": true, "sudden_death_on_tie": false},
               "ready": {"min_per_team": 4, "allow_force_ready": false, "autoready": false},
@@ -208,6 +209,7 @@ static void TestAssign() {
   }
   CHECK(ctx->matchid == fs::NumericMatchId("ko-r1-m3"));
   CHECK_STR(ctx->slug, "ko-r1-m3");
+  CHECK(ctx->rulebook.size() == 2 && ctx->rulebook[1] == "No cheats");
   CHECK(ctx->num_maps == 3);
   CHECK(ctx->maplist.size() == 3 && ctx->maplist[2] == "workshop/3070284539/de_nuke");  // host_workshop_map
   CHECK(ctx->map_sides.size() == 3 && ctx->map_sides[1] == "team1_ct");

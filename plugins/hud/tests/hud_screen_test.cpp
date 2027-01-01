@@ -51,6 +51,11 @@ void TestParse() {
 }
 
 void TestRender() {
+  // confirm: the two words come with the spec, in the player's language; without them the English ones.
+  const auto c = hud::RenderScreen(hud::ParseScreen("confirm=A|1|B|0|BEREIT|NICHT BEREIT\n"), "ui_mid");
+  CHECK(Text(c, "ui_mid_c0_state") == "BEREIT" && Text(c, "ui_mid_c1_state") == "NICHT BEREIT");
+  const auto e = hud::RenderScreen(hud::ParseScreen("confirm=A|1|B|0\n"), "ui_mid");
+  CHECK(Text(e, "ui_mid_c0_state") == "READY" && Text(e, "ui_mid_c1_state") == "WAITING");
   const auto s = hud::ParseScreen("title=Pick\ncolor=warn\nbtn=Unpause|warn||.up\nbtn=Wait|ghost|off|\ncols=1\nclose=Close|\n");
   const auto w = hud::RenderScreen(s, "ui_mid");
   CHECK(Text(w, "ui_mid_title") == "Pick");
@@ -153,6 +158,48 @@ void TestUtilities() {
   CHECK(hud::ExitOf(hud::ParseScreen("title=x\n"), "ui_card") == "out-slide");
 }
 
+// What stays on screen beside an open menu.
+void TestBesideMenu() {
+  const auto count = hud::ParseScreen("id=countdown\nkind=Warmup\ntitle=Knife round in 3s\nsecs=3s\ntick=1\n");
+  CHECK(hud::BesideMenu(count).title == "Knife round in 3s" && hud::BesideMenu(count).tick);
+  CHECK(!hud::CountedDown(count));
+  CHECK(hud::CountedDown(hud::ParseScreen("id=countdown\ntitle=Knife round in 1s\nsecs=1s\ntick=1\n")));
+  CHECK(!hud::CountedDown(hud::ParseScreen("id=x\ntitle=Auto 1s\nsecs=1s\n")));
+  // The side pick: a list while it is alone, a message with its typed commands beside any menu.
+  const auto pick = hud::ParseScreen(
+      "id=pick\nwhere=left\nkind=You won\ntitle=Which side?\ntimer=39\nbtn=CT|ct||.ct|.ct\nbtn=T|t||.t|.t\nmouse=on\ncloserow=0\n");
+  const auto typed = hud::BesideMenu(pick);
+  CHECK(typed.where == "mid" && typed.mouse == hud::Mouse::Off && typed.timer == "39");
+  const auto tw = hud::RenderScreen(typed, "ui_mid");
+  CHECK(Text(tw, "ui_mid_k0_l") == "CT" && Text(tw, "ui_mid_k0_c") == ".ct" && Text(tw, "ui_mid_k1_c") == ".t");
+  CHECK(!On(tw, "ui_mid", "has-buttons"));
+  CHECK(typed.kind.empty() && hud::BesideMenu(count).kind == "Warmup");
+  // A pause gives up its hold chip (E is the menu's); any other list, a card or a chip waits.
+  CHECK(!hud::BesideMenu(hud::ParseScreen("id=pause\ntitle=Paused\nbtn=Unpause|warn||.up\nhold=1\n")).hold);
+  CHECK(hud::BesideMenu(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n")).empty());
+  CHECK(hud::BesideMenu(hud::ParseScreen("id=c\ntitle=Card\nwhere=card\n")).empty());
+  CHECK(hud::BesideMenu(hud::ParseScreen("id=r\ntitle=Ready\nwhere=chip\n")).empty());
+  CHECK(hud::BesideMenu(hud::ParseScreen("")).empty());
+  // An admin's message shows in the middle beside any menu; a card to press waits.
+  const auto say = hud::BesideMenu(hud::ParseScreen("id=asay\nwhere=card\nkind=Admin\ntitle=Hi\n"), "ui_help");
+  CHECK(say.where == "mid" && say.title == "Hi" && say.kind == "Admin");
+  CHECK(hud::BesideMenu(hud::ParseScreen("id=asay\nwhere=card\ntitle=Hi\n"), "ui_card").empty());
+  CHECK(hud::BesideMenu(hud::ParseScreen("id=c\ntitle=Card\nwhere=card\nbtn=Go|||#go\n"), "ui_help").empty());
+  // The help book reaches further down: a pause (who is ready) makes room for it, a countdown need not.
+  const auto wait = hud::ParseScreen("id=pause\ntitle=Paused\nconfirm=A|1|B|0|READY|NOT READY\n");
+  const auto down = [](const hud::Screen& x) {
+    for (const auto& u : hud::Utilities(x, "ui_mid"))
+      if (u.second == "down") return true;
+    return false;
+  };
+  CHECK(down(hud::BesideMenu(wait, "ui_help")) && !down(hud::BesideMenu(wait, "ui_left")) && !down(hud::BesideMenu(count, "ui_help")));
+  // An answer to a typed command, beside Ready up: a card with nothing to press.
+  CHECK(hud::IsNoteCard(hud::ParseScreen("id=notice\nwhere=card\nkind=Pause\ntitle=Works once the match is live\n")));
+  CHECK(!hud::IsNoteCard(hud::ParseScreen("id=notice\nwhere=card\ntitle=Admin called\nbtn=Go|green||.x\n")));
+  CHECK(!hud::IsNoteCard(hud::ParseScreen("id=pause\ntitle=Paused\n")));
+  CHECK(!hud::IsNoteCard(hud::ParseScreen("")));
+}
+
 void TestButtonIds() {
   std::string p;
   int i = 0;
@@ -171,7 +218,11 @@ void TestButtonIds() {
   CHECK(!hud::ParseScreen("id=h\nhold=1\n").holdLow);
   CHECK(hud::ParseScreen("id=h\nhold=0\n").noHold && !hud::ParseScreen("id=h\nhold=0\n").hold);
   CHECK(!hud::ParseScreen("id=h\n").noHold);
-  CHECK(hud::EnterOf(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), "ui_left") == "fx-fade");
+  CHECK(hud::EnterOf(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), "ui_left") == "fx-slide-left");
+  // The list's highlight: on row n, or on the close row under all of them.
+  const auto list = hud::ParseScreen("id=m\nwhere=left\nbtn=A|||#a\nbtn=B||off|\nbtn=C|||#c\nclose=Close\n");
+  CHECK(hud::RowBarOf(list, "ui_left_b0") == "r0" && hud::RowBarOf(list, "ui_left_b2") == "r2");
+  CHECK(hud::RowBarOf(list, "ui_left_close") == "c3" && hud::RowBarOf(list, "").empty());
   // The inventory fades in and out.
   const auto inv = hud::ParseScreen(
       "where=inv\nkind=x\ndrawer.title=AWP\ndrawer.marks=r-covert\ndrawer.btn=CT|ct|picked|#a|Equipped|||Take off\n"
@@ -188,15 +239,46 @@ void TestButtonIds() {
   CHECK(!hud::ParseButtonId("at_btn_ct", &p, &i));
 }
 
+// The help book: many topics and rows, paragraphs, headings that are no choice.
+void TestHelp() {
+  std::string spec = "id=book\nwhere=help\nkind=Help\ntitle=Knife round\ncls=words\np=One\np=Two\nclose=Close|#close\n";
+  for (int i = 0; i < 20; ++i) {
+    const std::string n = std::to_string(i);
+    spec += i == 4 ? "tab=The match|||\n" : "tab=T" + n + "|" + (i == 6 ? "Now" : "") + "|#t" + n + "|" + (i == 6 ? "1" : "") + "\n";
+    spec += "line=K" + n + "|" + (i == 0 ? ".stay" : i == 1 ? "Off|quiet" : "V" + n) + "\n";
+  }
+  const auto s = hud::ParseScreen(spec);
+  CHECK(s.where == "help" && s.tabs.size() == 20 && s.lines.size() == 20 && s.paras.size() == 2);
+  CHECK(hud::EnterOf(s, "ui_help") == "fx-fade" && hud::ExitOf(s, "ui_help") == "out-fade");
+  const auto w = hud::RenderScreen(s, "ui_help");
+  CHECK(Text(w, "ui_help_title") == "Knife round" && Text(w, "ui_help_p1") == "Two" && On(w, "ui_help_p1", "show"));
+  CHECK(!On(w, "ui_help_p2", "show"));
+  CHECK(On(w, "ui_help_g4", "head") && !On(w, "ui_help_g6", "head") && On(w, "ui_help_g6", "on"));
+  CHECK(On(w, "ui_help_g6", "now") && !On(w, "ui_help_g5", "now"));
+  CHECK(Text(w, "ui_help_g6_c") == "Now" && On(w, "ui_help_g19", "show") && !On(w, "ui_help_g20", "show"));
+  CHECK(On(w, "ui_help_n0_v", "cmd") && !On(w, "ui_help_n1_v", "cmd"));
+  CHECK(Text(w, "ui_help_n1_v") == "Off" && On(w, "ui_help_n1_v", "quiet") && !On(w, "ui_help_n2_v", "quiet"));
+  std::string p;
+  int i = 0;
+  CHECK(hud::ParseButtonId("ui_help_g17", &p, &i) && p == "ui_help" && i == hud::kTabIndex + 17);
+  CHECK(hud::ParseButtonId("ui_help_close", &p, &i) && i == -1);
+  CHECK(!hud::ParseButtonId("ui_help_g24", &p, &i) && !hud::ParseButtonId("ui_inv_g10", &p, &i));
+  // Every other panel keeps its own slots.
+  CHECK(hud::ParseScreen("where=inv\n" + spec.substr(spec.find("kind="))).tabs.size() == 10);
+  CHECK(hud::ParseScreen("where=mid\n" + spec.substr(spec.find("kind="))).lines.size() == 5);
+}
+
 }  // namespace
 
 int main() {
+  TestHelp();
   TestParse();
   TestRender();
   TestChips();
   TestLinesAndMini();
   TestMotionClasses();
   TestUtilities();
+  TestBesideMenu();
   TestButtonIds();
   if (g_fail) std::fprintf(stderr, "hud_screen: %d failure(s)\n", g_fail);
   else std::printf("hud_screen: ok\n");

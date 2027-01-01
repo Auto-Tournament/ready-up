@@ -119,7 +119,7 @@ Three elements, **one shown at a time**, nothing while players fight:
 | `at_end` | full screen, world blurred | the leaderboard when a map or series is over (20 s, then the card) |
 
 Common classes: `on` shows an element; `c-live` / `c-warn` / `c-info` / `c-ban` / `c-muted` set its colour.
-The game adds `HUD_BUYMENU_VISIBLE` while the buy menu is open; card and centre hide then.
+The game adds `HUD_BUYMENU_VISIBLE` while the buy menu is open; everything but the damage card and the hold chip hides then.
 
 **Card** (`at_card`): header `at_kind_a/b`, `at_text_a/b` (two layers that roll: write the new text
 into the `old` one, then swap `cur` / `old`). Bodies by class: `b-rules` (`at_r0..2_k/_v`),
@@ -155,6 +155,9 @@ countdowns as seconds, `(45)`.
 - No inline `style=""`, and quote `@keyframes` names (`@keyframes 'fade'`). Either one makes the
   layout fail to load with no error.
 - `@keyframes` on `transform` don't run. Use a `transition` triggered by a class.
+- A `transition` starts only if the panel already has a duration above 0 before the class changes. With
+  `0s`, or none, in the state it comes from, it jumps, whatever the new class says. Put the duration on
+  both states, and use `0.01s` where you want a snap.
 - Images are CSS backgrounds (`background-image: url("s2r://…vtex")`, `background-size: contain`),
   never `<Image>` with `scaling` or a `.vsvg`. Our own `.vtex` files must be BGRA8888; DXT5 renders pink.
 - Width and height can't animate. Opacity, position (`transform`) and colours can, through

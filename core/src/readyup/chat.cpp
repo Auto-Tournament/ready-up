@@ -102,7 +102,8 @@ static std::string SanitizeForSay(std::string s) {
   // That means we must remove command separators / newlines.
   s = StripNewlines(std::move(s));
   for (char& c : s) {
-    if (c == ';' || c == '\n' || c == '\r') c = ' ';
+    if (c == ';') c = ',';  // "none left" ran into the sentence before it as a blank
+    if (c == '\n' || c == '\r') c = ' ';
     // Quotes can look weird in some builds; also not needed without quoting.
     if (c == '"') c = '\'';
   }

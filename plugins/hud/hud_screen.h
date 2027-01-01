@@ -18,7 +18,7 @@
 //   counter=1 / 3 used           bottom right
 //   hint=Press B to click        small grey line at the bottom
 //   teams=CT|3|5|T|2|5           two teams: name | ready | dots (0-5)
-//   confirm=Team A|1|Team B|0    two chips: name | READY (1) or WAITING (0)
+//   confirm=Team A|1|Team B|0|READY|NOT READY   two chips: name | 1 or 0, then what those two say
 //   vs=Team A|ct|Team B|t        two team names around "vs", each in its side's colour (ct | t | none)
 //   cmd=Timeout|.tac             a typed command chip, up to 3
 //   line=Format|Best of 3        an info row, up to 5: label | value (a value starting with . is boxed)
@@ -48,6 +48,11 @@
 //                                note (8th): a tile's third line (the wear), beside its chips
 //   where=inv / where=invd       the inventory's own panels (at_ui ui_inv: tabs, a grid of tiles,
 //                                a footer; ui_invd: the item beside the dimmed grid). Same keys.
+//   where=help                   the help book (at_ui ui_help): topics left (tab=, up to 24; without a
+//                                command it is a heading), a page right (title, p=, line= up to 24,
+//                                cls=words: the value is a sentence,
+//                                line=k|v|quiet: a grey value). The cursor is out, both sides scroll.
+//   p=Everyone gets a knife.     a paragraph on the page, up to 24 (where=help only)
 //   tab=Rifles|8|.skins tab rifles|1  a tab left of the buttons, up to 10: label | count | command | 1 = on
 //   img=sk-1a2b3c4d              a large picture above the kind (a picture class, as btn img)
 //   drawer.title=AWP | Asiimov   a drawer over the panel's right side (ui_inv): the panel stays, dimmed,
@@ -82,6 +87,9 @@ inline int MaxButtonsOf(const std::string& p) { return p == "ui_inv" ? kMaxTiles
 // Tabs per panel (`tab=`), ids <panel>_g0..g9; clicks come back as index kTabIndex + n.
 constexpr int kMaxTabs = 10;
 constexpr int kTabIndex = 100;
+// The help book (where=help): topics, paragraphs and rows.
+constexpr int kMaxHelp = 24;
+inline int MaxTabsOf(const std::string& p) { return p == "ui_help" ? kMaxHelp : kMaxTabs; }
 // The drawer (drawer.*): its buttons <panel>_d0..d5 click as kDrawerIndex + n, its close as kDrawerClose.
 constexpr int kMaxDrawerButtons = 6;
 constexpr int kDrawerIndex = 200;
@@ -114,6 +122,7 @@ struct Screen {
   int teamReady[2] = {0, 0}, teamDots[2] = {5, 5};
   bool hasConfirm = false;
   std::string confirmName[2];
+  std::string confirmWord[2] = {"WAITING", "READY"};  // not yet, done
   bool hasVs = false;
   std::string vsName[2], vsSide[2];  // vsSide: "ct", "t" or empty
   bool confirmReady[2] = {false, false};
@@ -127,6 +136,8 @@ struct Screen {
   bool wash = true, pixels = true, blur = false;
   std::vector<Button> buttons;
   std::vector<Tab> tabs;
+  std::vector<std::string> paras;  // `p=`
+  std::vector<bool> quiet;         // per line: a grey value (where=help)
   std::string img;  // `img=`: the large picture's class
   Drawer drawer;    // `drawer.*`
   int cols = 0;
@@ -144,6 +155,17 @@ struct Screen {
 };
 
 Screen ParseScreen(const std::string& spec);
+
+// What stays of the match's screen `s` while a menu is open beside it: a message in the middle
+// (countdown, pause, vote), and a question that must be answered (the knife side pick, closerow=0),
+// which moves there. Empty: nothing stays. Its buttons are typed commands: E belongs to the list.
+Screen BesideMenu(Screen s, const std::string& menu = {});  // menu: the panel it is beside
+// A card on the right with nothing to press: it can sit beside another screen (hud_iface.h `note`).
+bool IsNoteCard(const Screen& s);
+
+// `s` was a countdown in its last second: what comes after it starts now (a start that was called
+// off leaves with more on the clock).
+bool CountedDown(const Screen& s);
 
 // One write onto the layout: a dialog variable "text" (isText) or a class on a panel.
 struct Write {
@@ -166,6 +188,8 @@ std::vector<std::pair<std::string, std::string>> Utilities(const Screen& s, cons
 
 // The enter class RenderScreen picks ("fx-open" ...) and the exit class to leave with ("out-close" ...).
 std::string EnterOf(const Screen& s, const std::string& p);
+// The class that puts the list's highlight (ui_left_bar) on `row` (ui_left_b<n> or ui_left_close); "" = no row.
+std::string RowBarOf(const Screen& s, const std::string& row);
 std::string ExitOf(const Screen& s, const std::string& p);
 
 // Every exit class, to clear them when the next screen comes in.

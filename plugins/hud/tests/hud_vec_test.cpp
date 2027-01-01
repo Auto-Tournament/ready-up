@@ -191,7 +191,8 @@ void TestEntryTable() {
 // Only the inventory's parts may be removed: a card, a menu or the inventory itself stays off.
 void TestMayGo() {
   CHECK(hud::MayGo("ui_inv_b17", "on") && hud::MayGo("ui_inv_d0", "sel") && hud::MayGo("ui_inv", "leaving"));
-  CHECK(!hud::MayGo("ui_inv", "on"));
+  CHECK(hud::MayGo("ui_help_g3", "show") && hud::MayGo("ui_help", "words"));
+  CHECK(!hud::MayGo("ui_inv", "on") && !hud::MayGo("ui_help", "on"));
   CHECK(!hud::MayGo("ui_left", "on") && !hud::MayGo("ui_card", "mini") && !hud::MayGo("ui_invd", "on"));
 }
 

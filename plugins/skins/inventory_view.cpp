@@ -119,6 +119,8 @@ bool ParseInventory(const std::string& json, Inventory* out) {
       it.rarity = Str(j, "rarity");
       it.slot = Str(j, "slot");
       it.image = Str(j, "image");
+      // A knife without a finish: the game's picture of the knife itself (hud/tools/gen_skins.py).
+      if (it.image.empty() && it.name.empty() && it.slot == "knife" && !it.weapon.empty()) it.image = it.weapon + "_png";
       it.source = Str(j, "source");
       if (Num(j, "float", &d)) it.wear = d;
       if (Num(j, "pattern", &d)) it.pattern = static_cast<int64_t>(d);
@@ -233,7 +235,7 @@ std::string GridSpec(const Inventory& inv, const std::string& tab, int page, con
     const std::string img = it.image.empty() ? "sk-none" : PictureClass(it.image);
     s += "btn=" + Clean(it.name.empty() ? it.weaponName : it.name) + "|ghost|" + (it.id == picked ? "picked" : "") +
          "|#pick " + std::to_string(it.id) + "|" +
-         Clean(it.weaponName) + "|" + img + "|" + Marks(it) + "\n";
+         (it.name.empty() ? "" : Clean(it.weaponName)) + "|" + img + "|" + Marks(it) + "\n";  // named once
   }
   s += "close=\xC3\x97|#close\n";  // × (drawn by the addon; the label is only the button's name)
   return s;
@@ -247,7 +249,7 @@ std::string DetailSpec(const Inventory& inv, const Item& it, bool saving, const 
   std::string s;
   if (!it.image.empty()) s += "drawer.img=" + PictureClass(it.image) + "\n";
   if (const std::string r = RarityMark(it.rarity); !r.empty()) s += "drawer.marks=" + r + "\n";
-  s += "drawer.kind=" + Clean(it.weaponName) + "\n";
+  if (!it.name.empty()) s += "drawer.kind=" + Clean(it.weaponName) + "\n";
   s += "drawer.title=" + Line(it.name.empty() ? it.weaponName : it.name) + "\n";
   std::string sub;
   const std::string sep = tr("inv.sep", {});

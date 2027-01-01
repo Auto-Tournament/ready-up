@@ -5,8 +5,8 @@
     #at_end   the leaderboard           a map or series is over (blurs the world)
 
   Panorama CSS: flow-children instead of flexbox, visibility: collapse to hide, sizes in px at
-  1080p. Motion follows the highlights overlay: cubic-bezier(0.2, 0.8, 0.2, 1) in,
-  cubic-bezier(0.55, 0, 1, 0.45) out. Everything is a transition fired by a class; the only
+  1080p. Motion follows the highlights overlay: cubic-bezier(0.4, 0, 0.2, 1) in,
+  cubic-bezier(0.3, 0, 0.7, 1) out. Everything is a transition fired by a class; the only
   @keyframes animate opacity. Width and height can't animate: elements snap to their new size.
   Fonts: CS2 loads fonts with fontconfig from fixed folders on disk, never from addons, so the HUD
   uses fonts every player has: Noto Sans for text, Noto Mono for labels and commands. One selector
@@ -24,9 +24,9 @@
 	background-image: url( "s2r://panorama/images/custom_game/at_logo.vtex" );
 	background-size: contain; background-position: 50% 50%; background-repeat: no-repeat;
 }
-.at-brandname { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 2px; color: #8a8a8a; }
+.at-brandname { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 2px; color: #b8b3b0; }
 .at-divider { width: 100%; height: 1px; margin-bottom: 12px; background-color: #262626; }
-.at-chat { visibility: collapse; margin-top: 8px; font-size: 13px; color: #8a8a8a; }
+.at-chat { visibility: collapse; margin-top: 8px; font-size: 13px; color: #b8b3b0; }
 
 .at-line
 {
@@ -78,21 +78,30 @@
 	background-color: #0c0908f5; border: 1px solid #ff6a3d40; border-radius: 0px;
 	opacity: 0; transform: translateX( 48px );
 	transition-property: opacity, transform; transition-duration: 0.2s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
 .at-card.on
 {
 	opacity: 1; transform: translateX( 0px ); transition-duration: 0.38s;
-	transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
+	transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 );
 }
 .HUD_BUYMENU_VISIBLE .at-card.on { opacity: 0; }
 /* The damage card stays while buying: players check it then (Sivert, 2026-11-26). */
 .HUD_BUYMENU_VISIBLE .at-card.on.b-dmg { opacity: 1; }
-/* Tab (scoreboard) hides every card but the damage card, read beside the scoreboard (see at_ui.css).
+/* Tab (scoreboard) hides what would cover it (see at_ui.css): the centre panel, and the cards on a narrow
+   screen. The damage card, read beside the scoreboard, goes only where CS2 says the screen is narrow.
    CS2's win panel, team intro and end of match hide nothing: our HUD shows regardless (Sivert,
    2026-12-03). */
 .HUD_SCOREBOARD_VISIBLE .at-card { visibility: collapse; }
 .HUD_SCOREBOARD_VISIBLE .at-card.b-dmg { visibility: visible; }
+.AspectRatio16x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio16x9.HUD_SCOREBOARD_VISIBLE .at-card,
+.AspectRatio17x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio17x9.HUD_SCOREBOARD_VISIBLE .at-card,
+.AspectRatio18x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio18x9.HUD_SCOREBOARD_VISIBLE .at-card,
+.AspectRatio19x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio19x9.HUD_SCOREBOARD_VISIBLE .at-card,
+.AspectRatio20x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio20x9.HUD_SCOREBOARD_VISIBLE .at-card,
+.AspectRatio21x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio21x9.HUD_SCOREBOARD_VISIBLE .at-card { visibility: visible; }
+.AspectRatio4x3 .HUD_SCOREBOARD_VISIBLE .at-card.b-dmg, .AspectRatio4x3.HUD_SCOREBOARD_VISIBLE .at-card.b-dmg,
+.AspectRatio16x10 .HUD_SCOREBOARD_VISIBLE .at-card.b-dmg, .AspectRatio16x10.HUD_SCOREBOARD_VISIBLE .at-card.b-dmg { visibility: collapse; }
 .HUD_SCOREBOARD_VISIBLE .at-mid { visibility: collapse; }
 .at-cardflow { flow-children: down; width: fit-children; height: fit-children; }
 /* v4: no brand row on the side card (the card is right, above the weapons; the menu list is left). */
@@ -119,20 +128,20 @@
 {
 	opacity: 0; transform: translateY( 10px );
 	transition-property: opacity, transform, color; transition-duration: 0.26s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
 .at-lyr.old { transform: translateY( -10px ); }
 .at-lyr.cur
 {
 	opacity: 1; transform: translateY( 0px ); transition-duration: 0.36s; transition-delay: 0.09s;
-	transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
+	transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 );
 }
 .at-kind { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; text-transform: uppercase; color: #ff6a3d; }
 .c-live .at-kind { color: #3fc168; }
 .c-warn .at-kind { color: #f0b43c; }
 .c-info .at-kind { color: #4f9df2; }
 .c-ban .at-kind { color: #f2645f; }
-.c-muted .at-kind { color: #8a8a8a; }
+.c-muted .at-kind { color: #b8b3b0; }
 .at-text { vertical-align: center; font-size: 15px; color: #ffffff; }
 
 /* Bodies: b-rules, b-line, b-dmg, b-bar on #at_card. */
@@ -144,7 +153,7 @@
 
 .at-rules { flow-children: down; margin-left: 20px; }
 .at-rule { flow-children: right; margin-bottom: 5px; }
-.at-rulek { font-family: "Noto Sans"; width: 86px; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #8a8a8a; }
+.at-rulek { font-family: "Noto Sans"; width: 86px; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #b8b3b0; }
 .at-rulev { vertical-align: center; font-size: 15px; color: #ffffff; }
 
 .at-line-body { margin-left: 20px; }
@@ -162,30 +171,30 @@
 .b-dmg.dstrip .at-dstrip { visibility: visible; }
 .b-dmg.dstrip .at-textbox { visibility: collapse; }
 .at-dstat { flow-children: down; width: fill-parent-flow( 1.0 ); padding: 4px 9px 2px 9px; }
-.at-dsk { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; text-transform: uppercase; color: #8a8a8a; }
+.at-dsk { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; text-transform: uppercase; color: #b8b3b0; }
 .at-dsrow { flow-children: right; height: fit-children; }
 .at-dsv { font-size: 18px; font-weight: bold; color: #ffffff; }
-.at-dss { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #8a8a8a; vertical-align: bottom; margin-left: 5px; margin-bottom: 3px; }
-#at_ds1 .at-dsv { color: #f2645f; }
+.at-dss { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; color: #b8b3b0; vertical-align: bottom; margin-left: 5px; margin-bottom: 3px; }
+#at_ds1 .at-dsv { color: #ff8f8a; }
 #at_ds2 .at-dsv { color: #f4e7b0; }
-.at-dstat.zero .at-dsv { color: #8a8a8a; }
+#at_ds0.zero .at-dsv, #at_ds1.zero .at-dsv, #at_ds2.zero .at-dsv { color: #b8b3b0; }
 .at-drow { flow-children: right; width: 100%; height: 28px; margin-bottom: 5px; padding: 0px 9px; border-radius: 0px; background-color: #6b65630a; }
 .at-drow.gone { visibility: collapse; }
 .at-drow.at-dhead { height: 16px; background-color: #00000000; }
 /* Grey unless you hit them: white names are the players you damaged (2026-11-03). */
-.at-dname { width: fill-parent-flow( 1.0 ); vertical-align: center; font-size: 13px; color: #8a8a8a; }
+.at-dname { width: fill-parent-flow( 1.0 ); vertical-align: center; font-size: 13px; color: #b8b3b0; }
 /* Given / taken are short sentences ("100 in 3 hits"), left-aligned under their header (2026-11-07). */
-.at-dnum { font-family: "Noto Sans"; width: 118px; margin-left: 6px; vertical-align: center; text-align: left; font-size: 13px; font-weight: bold; color: #8a8a8a; }
+.at-dnum { font-family: "Noto Sans"; width: 118px; margin-left: 6px; vertical-align: center; text-align: left; font-size: 13px; font-weight: bold; color: #b8b3b0; }
 .at-dhp { font-family: "Noto Sans"; width: 40px; margin-left: 6px; vertical-align: center; text-align: right; font-size: 13px; font-weight: bold; color: #c4c4c4; }
 .at-dhead .at-dnum { font-size: 13px; font-weight: bold; letter-spacing: 1.2px; }
-.at-dhead .at-dhp { font-size: 13px; letter-spacing: 1.2px; color: #8a8a8a; }
-.at-dhead .at-dname { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #8a8a8a; }
+.at-dhead .at-dhp { font-size: 13px; letter-spacing: 1.2px; color: #b8b3b0; }
+.at-dhead .at-dname { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #b8b3b0; }
 .hit .at-given { color: #ffffff; }
 .big .at-given { color: #ffffff; }
-.took .at-taken { color: #f2645f; }
-.dead .at-dname { color: #8a8a8a; }
+.took .at-taken { color: #ff8f8a; }
+.dead .at-dname { color: #b8b3b0; }
 .hit .at-dname { color: #ffffff; }
-.dead .at-dhp { color: #8a8a8a; }
+.dead .at-dhp { color: #b8b3b0; }
 
 /* Damage card (Sivert, 2026-12-11): canvas option B, no money line: orange square and ROUND, the
    DEALT / TOOK / FLASHED strip under it, rows as separate grey blocks. Rows of players you killed get an
@@ -222,12 +231,12 @@
 	background-color: #0c0908f5; border: 0px solid #00000000; border-radius: 0px;
 	opacity: 0; transform: translateY( 28px );
 	transition-property: opacity, transform; transition-duration: 0.2s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
 .at-mid.on
 {
 	opacity: 1; transform: translateY( 0px ); transition-duration: 0.38s;
-	transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
+	transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 );
 }
 .HUD_BUYMENU_VISIBLE .at-mid.on { opacity: 0; }
 .at-midcontent { flow-children: down; horizontal-align: center; width: 100%; height: fit-children; padding: 16px 36px 22px 36px; }
@@ -241,7 +250,7 @@
 .c-info .at-mkind { color: #4f9df2; }
 .c-ban .at-mkind { color: #f2645f; }
 .c-acc .at-mkind { color: #ff6a3d; }
-.c-muted .at-mkind { color: #8a8a8a; }
+.c-muted .at-mkind { color: #b8b3b0; }
 .at-mtext { horizontal-align: center; font-size: 32px; font-weight: bold; color: #ffffff; }
 .at-msub { visibility: collapse; horizontal-align: center; margin-top: 6px; font-size: 17px; color: #c4c4c4; }
 .at-mid.has-sub .at-msub { visibility: visible; }
@@ -250,7 +259,7 @@
 .at-mid.has-confirm .at-confirm { visibility: visible; }
 .at-confirmrow { flow-children: right; height: 32px; margin-right: 10px; padding: 0px 12px; border-radius: 0px; background-color: #1a1a1a; }
 .at-confirmteam { vertical-align: center; margin-right: 10px; font-size: 14px; color: #ffffff; }
-.at-confirmstate { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #8a8a8a; transition-property: color; transition-duration: 0.3s; }
+.at-confirmstate { font-family: "Noto Sans"; vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #b8b3b0; transition-property: color; transition-duration: 0.3s; }
 .at-confirmrow.ok .at-confirmstate { color: #3fc168; }
 
 .at-midcontent .at-sentence { visibility: collapse; horizontal-align: center; margin-top: 10px; }
@@ -271,7 +280,7 @@
 .at-mid.has-timer .at-mtimer { visibility: visible; }
 .c-warn .at-mtimer { color: #f0b43c; }
 .c-ban .at-mtimer { color: #f2645f; }
-.at-mcounter { font-family: "Noto Sans"; visibility: collapse; horizontal-align: right; vertical-align: bottom; margin: 0px 16px 12px 0px; font-size: 13px; font-weight: bold; color: #8a8a8a; }
+.at-mcounter { font-family: "Noto Sans"; visibility: collapse; horizontal-align: right; vertical-align: bottom; margin: 0px 16px 12px 0px; font-size: 13px; font-weight: bold; color: #b8b3b0; }
 .at-mid.has-counter .at-mcounter { visibility: visible; }
 
 /* The orange wipe from the highlight reels, once (class "go"): everyone is ready. */
@@ -293,9 +302,9 @@
 	   faded layer never takes a click. */
 	width: 100%; height: 100%; opacity: 0;
 	transition-property: opacity; transition-duration: 0.3s; transition-delay: 0.1s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
-.at-end.on { opacity: 1; transition-duration: 0.4s; transition-delay: 0s; transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 ); }
+.at-end.on { opacity: 1; transition-duration: 0.4s; transition-delay: 0s; transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 ); }
 .at-eblur { width: 100%; height: 100%; background-color: #00000024; world-blur: gaussian( 1, 1, 1 ); visibility: collapse; }
 /* Only while it is up: at_end no longer collapses (for its fade out), and the blur must not stay. */
 .at-end.on .at-eblur { visibility: visible; }
@@ -303,13 +312,15 @@
 .at-ecard
 {
 	/* Leaderboard v5 (HUD kit canvas): one card, centred, as wide as the two tables side by side.
-	   The same background as every card (at_ui.css, "One background everywhere"). */
-	horizontal-align: center; vertical-align: center;
+	   Solid, unlike the cards: CS2's own end screen behind it made it hard to read (Sivert, 2027-01-01).
+	   At the top: with five players a side it ends at ~558 of 1080. The chat's first line is at 604, and at
+	   562 once CS2 shows its player cards, so people can read and type while it is up. It covers CS2's VICTORY banner, which it says itself. */
+	horizontal-align: center; vertical-align: top; margin-top: 40px;
 	width: 1330px; height: fit-children; overflow: clip;
-	background-color: #0c0908f5; border: 0px solid #00000000; border-radius: 0px;
+	background-color: #0c0908; border: 0px solid #00000000; border-radius: 0px;
 	/* Out: it sinks and shrinks a little, quickly. In: it rises from further down and settles. */
 	transform: translate3d( 0px, 40px, 0px ) scale3d( 0.94, 0.94, 1 ); transition-property: transform; transition-duration: 0.32s;
-	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
+	transition-timing-function: cubic-bezier( 0.3, 0, 0.7, 1 );
 }
 .at-end.on .at-ecard
 {
@@ -318,7 +329,7 @@
 }
 /* Inside the card: the content (1266 px after padding), then the footer bar. */
 .at-ecol { flow-children: down; width: 100%; height: fit-children; }
-.at-ecardflow { flow-children: down; width: 100%; height: fit-children; padding: 20px 32px 0px 32px; overflow: noclip; }
+.at-ecardflow { flow-children: down; width: 100%; height: fit-children; padding: 14px 32px 0px 32px; overflow: noclip; }
 .at-ehero { flow-children: down; width: 100%; height: fit-children; }
 .at-ehead-text { horizontal-align: center; font-size: 34px; font-weight: bold; color: #ffffff; }
 .at-howbox { horizontal-align: center; margin-bottom: 4px; padding: 5px 12px; border-radius: 0px; background-color: #ffffff14; }
@@ -333,12 +344,12 @@
 .at-esides { visibility: collapse; }
 .at-right { text-align: right; }
 .at-enum { vertical-align: center; font-family: "Noto Mono"; font-size: 52px; font-weight: bold; color: #ffffff; }
-.at-ecolon { vertical-align: center; margin: 0px 14px; font-size: 26px; font-weight: bold; color: #3d3d3d; }
+.at-ecolon { vertical-align: center; margin: 0px 14px; font-size: 26px; font-weight: bold; color: #8f8986; }
 
 /* Round strip: the team names, then an 18 px square per round, Team A's wins on top and Team B's
    below, in the side colour (fill-ct / fill-t) the winner played. `half` on a slot draws the side
    switch before it; `todo` is a round not played yet (an outline). */
-.at-estrip { flow-children: right; horizontal-align: center; height: fit-children; margin: 4px 0px 18px 0px; overflow: noclip; }
+.at-estrip { flow-children: right; horizontal-align: center; height: fit-children; margin: 4px 0px 10px 0px; overflow: noclip; }
 .at-erlbox { flow-children: down; vertical-align: center; margin-right: 12px; }
 .at-erl { height: 18px; margin-bottom: 4px; text-align: right; font-size: 13px; font-weight: bold; color: #c4c4c4; }
 .at-erounds { flow-children: right; vertical-align: center; height: 40px; overflow: noclip; }
@@ -353,12 +364,12 @@
 .at-rtmid { visibility: collapse; }
 .at-rt .at-rtp { vertical-align: top; }
 .at-rt .at-rtd { vertical-align: bottom; }
-.at-rt.todo .at-rtp { background-color: #00000000; border: 1px solid #262626; }
+.at-rt.todo .at-rtp { background-color: #00000000; border: 1px solid #767270; }
 
-/* Awards: two rows of four, hairline above, no boxes. */
-.at-eawards { flow-children: right-wrap; width: 100%; margin-top: 14px; border-top: 1px solid #262626; }
-.at-aw { flow-children: down; width: 25%; padding: 12px 14px 10px 14px; }
-.at-awl { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; color: #8a8a8a; }
+/* Awards: one row of up to five, hairline above, no boxes. */
+.at-eawards { flow-children: right; width: 100%; margin-top: 14px; border-top: 1px solid #262626; }
+.at-aw { flow-children: down; width: fill-parent-flow( 1.0 ); padding: 12px 8px 10px 14px; }
+.at-awl { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 0.6px; color: #b8b3b0; }
 .at-awrow { flow-children: right; width: 100%; margin-top: 3px; }
 .at-awn { width: fill-parent-flow( 1.0 ); font-size: 16px; font-weight: bold; color: #ffffff; }
 .at-awv { font-family: "Noto Mono"; font-size: 16px; font-weight: bold; color: #ff6a3d; }
@@ -377,7 +388,7 @@
 .at-etag { visibility: collapse; vertical-align: center; margin-left: 8px; padding: 2px 6px; border-radius: 0px; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; }
 .at-ec { font-family: "Noto Mono"; width: 40px; margin-left: 6px; vertical-align: center; text-align: right; font-size: 14px; color: #c4c4c4; }
 .at-ehc { width: 40px; height: 16px; margin-left: 6px; overflow: noclip noclip; z-index: 5; }
-.at-ehct { width: 100%; text-align: right; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #8a8a8a; }
+.at-ehct { width: 100%; text-align: right; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; color: #b8b3b0; }
 .at-ehc:hover .at-ehct { color: #ffffff; }
 .at-tip
 {
@@ -394,8 +405,8 @@
 .at-tipv { margin-top: 3px; font-size: 13px; color: #c4c4c4; }
 
 /* What is next: the last line of the card, where people look for it. */
-.at-efoot { flow-children: right; width: 100%; margin-top: 6px; padding: 12px 32px 15px 32px; background-color: #00000000; border-top: 1px solid #262626; }
-.at-ewhere { font-family: "Noto Sans"; width: fill-parent-flow( 1.0 ); vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; color: #8a8a8a; }
+.at-efoot { flow-children: right; width: 100%; margin-top: 6px; padding: 9px 32px 11px 32px; background-color: #00000000; border-top: 1px solid #262626; }
+.at-ewhere { font-family: "Noto Sans"; width: fill-parent-flow( 1.0 ); vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; color: #b8b3b0; }
 .at-enext { vertical-align: center; font-size: 17px; font-weight: bold; color: #ffffff; }
 /* Close: a round X over the card's top right, in last; hover needs the cursor match.so holds
    while the leaderboard is up. Only with can-close (a server that handles the click). */
@@ -409,7 +420,10 @@
 .at-end.can-close .at-eclose { visibility: visible; }
 .at-end.on .at-eclose { opacity: 1; transition-duration: 0.3s, 0.14s, 0.14s; transition-delay: 0.9s, 0s, 0s; }
 .at-eclose:hover { transform: scale3d( 1.1, 1.1, 1 ); background-color: #ff6a3d; border: 1px solid #ff6a3d; }
-.at-eclosex { horizontal-align: center; vertical-align: center; margin-top: -3px; font-size: 28px; font-weight: bold; color: #ffffff; }
+/* Drawn, not a letter: CS2 cut the × to "..." in a box this small. */
+.at-eclosex { horizontal-align: center; vertical-align: center; width: 20px; height: 2px; background-color: #ffffff; }
+.at-eclosex.a { transform: rotateZ( 45deg ); }
+.at-eclosex.b { transform: rotateZ( -45deg ); }
 
 /* ---- end screen utilities ------------------------------------------------------------------
    Scoped to #at_end (".at-end .x") so they beat the base styles above. The server combines them:
@@ -428,7 +442,7 @@
 
 .at-end .tc-ink { color: #ffffff; }
 .at-end .tc-soft { color: #c4c4c4; }
-.at-end .tc-muted { color: #8a8a8a; }
+.at-end .tc-muted { color: #b8b3b0; }
 .at-end .tc-acc { color: #ff6a3d; }
 .at-end .tc-ban { color: #f2645f; }
 .at-end .tc-pos { color: #3fc168; }
@@ -515,7 +529,7 @@
 .at-end.on.scale-85 .at-ecard { transform: translate3d( 0px, 0px, 0px ) scale3d( 0.85, 0.85, 1 ); }
 .at-end.scale-90 .at-ecard { transform: translate3d( 0px, 16px, 0px ) scale3d( 0.9, 0.9, 1 ); }
 .at-end.on.scale-90 .at-ecard { transform: translate3d( 0px, 0px, 0px ) scale3d( 0.9, 0.9, 1 ); }
-.at-end.scale-95 .at-ecard { transform: translate3d( 0px, 16px, 0px ) scale3d( 0.95, 0.95, 1 ); }
+.at-end.scale-95 .at-ecard { transform: translate3d( 0px, 40px, 0px ) scale3d( 0.95, 0.95, 1 ); }
 .at-end.on.scale-95 .at-ecard { transform: translate3d( 0px, 0px, 0px ) scale3d( 0.95, 0.95, 1 ); }
 .at-end.scale-100 .at-ecard { transform: translate3d( 0px, 16px, 0px ) scale3d( 1, 1, 1 ); }
 .at-end.on.scale-100 .at-ecard { transform: translate3d( 0px, 0px, 0px ) scale3d( 1, 1, 1 ); }
@@ -539,7 +553,7 @@
 .at-drow { opacity: 0; transform: translateX( -16px ); transition-property: opacity, transform; transition-duration: 0.15s; }
 .at-card.on .at-drow { opacity: 1; transform: translateX( 0px ); transition-duration: 0.3s; transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 ); }
 /* An opponent with no fight this round (match.so `quiet`): listed for their health left, dimmed. */
-.at-card.on .at-drow.quiet { opacity: 0.5; }
+.at-card.on .at-drow.quiet { opacity: 0.8; }
 #at_d0 { transition-delay: 0.15s; }
 #at_d1 { transition-delay: 0.19s; }
 #at_d2 { transition-delay: 0.23s; }

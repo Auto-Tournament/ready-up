@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <optional>
 #include <string>
 
@@ -336,6 +337,13 @@ std::optional<WebhookMatchContext> ParseWebhookMatchContextFromJson(const std::s
       }
     }
   }
+  // Overtime the same way: a config without a word on it was a draw here while CS2 played on
+  // (play-test, 2027-01-01). Without the cvars, go-live sends what is decided here.
+  if (auto it = ctx.cvars.find("mp_overtime_enable"); it != ctx.cvars.end())
+    ctx.overtime_enabled = it->second != "0" && it->second != "false";
+  if (auto it = ctx.cvars.find("mp_overtime_maxrounds"); it != ctx.cvars.end()) {
+    if (const int n = std::atoi(it->second.c_str()); n >= 2 && n <= 120) ctx.overtimeSegments = n / 2;
+  }
 
   // map_sides (array of strings)
   if (const Value* sides = cfg->get("map_sides"); sides && sides->type == Value::Type::Array) {
@@ -352,6 +360,13 @@ std::optional<WebhookMatchContext> ParseWebhookMatchContextFromJson(const std::s
       if (v.type == Value::Type::String && !v.str.empty()) {
         ctx.maplist.push_back(v.str);
       }
+    }
+  }
+
+  // rulebook (array of strings): the organizer's rules, shown in the help book
+  if (const Value* rb = cfg->get("rulebook"); rb && rb->type == Value::Type::Array) {
+    for (const auto& v : rb->arr) {
+      if (v.type == Value::Type::String && !v.str.empty() && ctx.rulebook.size() < 20) ctx.rulebook.push_back(v.str);
     }
   }
 

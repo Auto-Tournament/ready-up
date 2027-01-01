@@ -1010,7 +1010,8 @@
 </Panel>
 <Panel class="at-line" hittest="false" />
 <Button id="at_e_close" class="at-eclose">
-<Label class="at-eclosex" text="×" hittest="false" />
+<Panel class="at-eclosex a" hittest="false" />
+<Panel class="at-eclosex b" hittest="false" />
 </Button>
 </Panel>
 </Panel>
