@@ -75,7 +75,8 @@ struct Board {
   bool scrim = false;
   std::string noteKey;  // hud.note_* (empty when none)
   long long autoStartMs = -1;   // the last 30 s before the auto-start (warmup_clock.h), else -1
-  bool autoStartKnife = false;  // it starts with the knife round
+  long long readyMs = -1;       // everyone is ready: milliseconds to the start of a loaded match, else -1
+  bool startKnife = false;      // the match starts with the knife round
 };
 
 Clock::time_point g_lastRun{};
@@ -183,10 +184,13 @@ static Board BuildBoard(ReadyUpMode mode, const std::optional<WebhookMatchContex
       }
     }
   }
+  if (ctx && mode == ReadyUpMode::MatchWarmup) {
+    b.readyMs = MatchCountdownMsLeft();
+    b.startKnife = KnifeForCurrentMap(*ctx);
+  }
   if (ctx && mode == ReadyUpMode::MatchWarmup && ctx->auto_start_at_ms > 0) {
     const bool full = b.teamView && b.teams[0].st.allHere && b.teams[1].st.allHere;
     b.autoStartMs = AutoStartNoticeMs(ctx->auto_start_at_ms, UnixMs(), !full && FullTeamSecondsLeft(*ctx) >= 0);
-    b.autoStartKnife = KnifeForCurrentMap(*ctx);
   }
   std::sort(b.entries.begin(), b.entries.end(),
             [](const Entry& x, const Entry& y) { return x.name < y.name; });
@@ -211,11 +215,12 @@ static std::string L(const char* k, const std::string& v) { return std::string(k
 
 // Warmup: the card (left, above the chat) with Ready / Unready; the countdown in the centre.
 static std::string ReadySpec(const Board& b, uint64_t viewer, const std::string& name, bool welcome, const std::string& lang) {
-  const long long scrimMs = b.scrim ? ScrimCountdownMsLeft() : -1;
-  const bool autoStart = scrimMs < 0 && b.autoStartMs >= 0;  // the match starts, ready or not
-  const long long ms = autoStart ? b.autoStartMs : scrimMs;
+  const long long scrimMs = b.scrim && b.readyMs < 0 ? ScrimCountdownMsLeft() : -1;
+  const long long readyMs = scrimMs >= 0 ? scrimMs : b.readyMs;
+  const bool autoStart = readyMs < 0 && b.autoStartMs >= 0;  // the match starts, ready or not
+  const long long ms = autoStart ? b.autoStartMs : readyMs;
   if (ms >= 0) {
-    const bool knife = autoStart ? b.autoStartKnife : settings::Bool("knife_enabled_default");
+    const bool knife = scrimMs >= 0 ? settings::Bool("knife_enabled_default") : b.startKnife;
     // Whole seconds all the way (Sivert, 2027-01-01; the last 5 had tenths before).
     const int left = static_cast<int>((ms + 999) / 1000);
     const std::string secs = N(left);

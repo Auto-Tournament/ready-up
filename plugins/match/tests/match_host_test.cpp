@@ -729,6 +729,16 @@ int main(int argc, char** argv) {
   Check(Logged("playout_enabled_default = off"), "ru settings default");
   Check(Logged("series_end_kick_delay_no_demo = 12"), "ru settings set takes the kick delays too");
 
+  std::puts("-- everyone ready in a match: a countdown, and .ur stops it");
+  ClearLog();
+  ClearCmds();
+  rp::TryDispatchChat(76561198000000001ull, "alice", ".r", 2);
+  Check(FramesUntil([] { return Logged("match: everyone is ready; going live in 5s"); }, 3000), "both ready: 5 seconds to go");
+  Check(Has(Summary(), "\"countdown_s\":5") && !Sent("mp_restartgame 1"), "counting down, not started yet");
+  rp::TryDispatchChat(76561198000000001ull, "alice", ".ur", 2);
+  Check(FramesUntil([] { return Logged("match: countdown stopped"); }, 2000), ".ur stops the countdown");
+  Check(!Has(Summary(), "countdown_s") && !Sent("mp_restartgame 1"), "nothing started");
+
   std::puts("-- unload");
   ClearLog();
   rp::HandlePluginCommand({"unload", "match"}, false);

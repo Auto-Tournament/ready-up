@@ -1498,7 +1498,7 @@ Decision: hand-rolled (implemented).
   plugin mode's name (`deathmatch`) and `ru_mode` `external`; `update_safe` is true. There is no
   `deathmatch.set` command yet: `plugins.set` + root `exec` (`ru dm ffa <map>`) work today.
 - **Extras over §17.2:** `/status` has `rev`; `summary` also has `ru_mode` (the raw Ready Up mode),
-  `slug`, `ready {ready,total}`, `knife`, `countdown_s` (scrim all-ready countdown) and
+  `slug`, `ready {ready,total}`, `knife`, `countdown_s` (everyone is ready: seconds to the start) and
   `demo_uploads_pending`; `/stream` `status` events can also carry `summary`, `versions`,
   `selftest` and `healthy`; `/` lists the endpoints. `since` and `selftest.ran_at` are unix
   **seconds**; `generated_at` is unix ms.

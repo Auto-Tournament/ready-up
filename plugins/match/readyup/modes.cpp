@@ -39,6 +39,7 @@
 #include "readyup/simulation.h"
 #include "readyup/team_lock.h"
 #include "readyup/status_snapshot.h"
+#include "readyup/warmup_clock.h"
 #include "readyup/warmup_spawn.h"
 #include "readyup/weapon_cleanup.h"
 #include "readyup/webhook.h"
@@ -134,6 +135,7 @@ struct State {
   // Best-effort warmup rules + transition into live.
   bool warmupRulesApplied = false;
   bool startTriggered = false;
+  ReadyCountdown readyCountdown;  // everyone is ready: a few seconds to take it back
   bool liveRulesAgain = false;  // a forced start: the live rules once more at its first round start
   std::chrono::steady_clock::time_point lastGateCmd{};
   // Players who joined a team in match warmup and have not been seen alive yet.
@@ -430,6 +432,44 @@ static bool StartKnifeLocked(State& st, const WebhookMatchContext& ctx) {
   return true;
 }
 
+static long long SteadyMs() {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+// The match warmup's own start: true once everyone has been ready for the whole countdown.
+// Somebody un-readies or leaves: it stops, and starts over when everyone is ready again.
+static bool ReadyToStartLocked(State& st, const WebhookMatchContext& ctx, bool knife) {
+  if (!AllRosterReadyAndConnectedLocked(st, ctx)) {
+    if (st.readyCountdown.Cancel()) {
+      Print("match: countdown stopped, not everyone is ready\n");
+      st.lastUi.clear();
+    }
+    return false;
+  }
+  const bool first = !st.readyCountdown.Active();
+  // valve: GOTV must be up before the match starts (esports.h). Asked once, before the countdown.
+  if (first && !EsportsGoLiveAllowed(/*forced=*/false)) {
+    st.lastGateCmd = std::chrono::steady_clock::now();
+    return false;
+  }
+  const long long unixMs =
+      std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+  const long long now = SteadyMs();
+  const bool go = st.readyCountdown.Step(now, ctx.auto_start_at_ms > 0 ? ctx.auto_start_at_ms - unixMs : 0);
+  if (first) {
+    const int secs = static_cast<int>((st.readyCountdown.MsLeft(now) + 999) / 1000);
+    Print("match: everyone is ready; %s in %ds\n", knife ? "knife round" : "going live", secs);
+    st.lastUi.clear();
+    if (!HudReplacesChat()) {
+      int ready = 0;
+      for (const auto& kv : st.ready) ready += kv.second ? 1 : 0;
+      text::ChatAll(knife ? "scrim.all_ready_knife" : "scrim.all_ready_live",
+                    {{"count", std::to_string(ready)}, {"seconds", std::to_string(secs)}});
+    }
+  }
+  return go;
+}
+
 static void MaybeEnterKnifeModeLocked(State& st) {
   if (st.mode != ReadyUpMode::MatchWarmup) return;
   if (!st.warmupEnabled || st.recoveryGate || st.startTriggered) return;
@@ -446,12 +486,7 @@ static void MaybeEnterKnifeModeLocked(State& st) {
 
   const auto now = std::chrono::steady_clock::now();
   if (st.lastGateCmd.time_since_epoch().count() != 0 && (now - st.lastGateCmd) < std::chrono::milliseconds(800)) return;
-  if (!AllRosterReadyAndConnectedLocked(st, ctx)) return;
-  // valve: GOTV must be up before the match starts (esports.h). Asked again on the next gate.
-  if (!EsportsGoLiveAllowed(/*forced=*/false)) {
-    st.lastGateCmd = now;
-    return;
-  }
+  if (!ReadyToStartLocked(st, ctx, /*knife=*/true)) return;
   (void)StartKnifeLocked(st, ctx);
 }
 
@@ -1021,7 +1056,7 @@ static bool AllRosterReadyAndConnectedLocked(State& st, const WebhookMatchContex
   bool anyReady = false;
   for (const auto& kv : st.ready) anyReady = anyReady || kv.second;
   if (go) {
-    if (!lastWhy.empty()) Print("match: everyone is ready; going live\n");
+    if (!lastWhy.empty()) Print("match: everyone is ready\n");
     lastWhy.clear();
   } else if (anyReady && why != lastWhy) {
     Print("match: not going live yet: %s\n", why.empty() ? "waiting" : why.c_str());
@@ -1463,11 +1498,8 @@ static void MaybeGateMatchLocked(State& st) {
       const auto ms = MatchStateGet();
       if (IsKnifeForMap(*ctxOpt, ms.map_number <= 0 ? 1 : ms.map_number)) return;
     }
-    const bool allReady = AllRosterReadyAndConnectedLocked(st, *ctxOpt);
-    if (allReady) {
+    if (ReadyToStartLocked(st, *ctxOpt, /*knife=*/false)) {
       st.lastGateCmd = now;
-      // valve: GOTV must be up (esports.h); refused until it is or an admin forces the start.
-      if (!EsportsGoLiveAllowed(/*forced=*/false)) return;
       ApplyLiveRulesAndRestartLocked(st, *ctxOpt);
     }
   }
@@ -2076,6 +2108,12 @@ bool RecoveryGateEnabled() {
   auto& st = St();
   std::lock_guard<std::mutex> lk(st.mu);
   return st.recoveryGate;
+}
+
+long long MatchCountdownMsLeft() {
+  auto& st = St();
+  std::lock_guard<std::mutex> lk(st.mu);
+  return st.readyCountdown.MsLeft(SteadyMs());
 }
 
 void ApplyTeamNamesNow() {
@@ -2943,6 +2981,10 @@ void Tick() {
     ResetPracticeRulesLocked(st);
   }
   MaybeFillScrimBotsLocked(st);
+  // Started, forced, unloaded or another map: nothing left to count down to.
+  if (st.mode != ReadyUpMode::MatchWarmup || st.startTriggered || st.recoveryGate || !st.warmupRulesApplied) {
+    (void)st.readyCountdown.Cancel();
+  }
   MaybeEnterKnifeModeLocked(st);
   MaybeAutoPickKnifeSideLocked(st);
   MaybeForceRosterTeamsLocked(st);

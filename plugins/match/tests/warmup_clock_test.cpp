@@ -72,6 +72,23 @@ int main() {
     CHECK(SecondsPart("5", "5") == "5");
     CHECK(SecondsPart("Live", "5").empty() && SecondsPart("Live", "").empty());
   }
+  {  // Everyone is ready: 5 seconds, stopped by an un-ready, started over by the next ready.
+    readyup::ReadyCountdown c;
+    CHECK(c.MsLeft(1000) == -1 && !c.Active() && !c.Cancel());
+    CHECK(!c.Step(1000, 0) && c.Active() && c.MsLeft(1000) == 5000);
+    CHECK(!c.Step(5999, 0) && c.MsLeft(5999) == 1);
+    CHECK(c.Cancel() && c.MsLeft(5999) == -1);
+    CHECK(!c.Step(8000, 0) && c.MsLeft(9000) == 4000);
+    CHECK(c.Step(13'000, 0) && c.Step(13'100, 0) && c.MsLeft(13'100) == 1);  // until the start took
+  }
+  {  // The auto-start is closer than that: both at the same moment.
+    readyup::ReadyCountdown c;
+    CHECK(!c.Step(1000, 2000) && c.MsLeft(1000) == 2000 && c.Step(3000, 0));
+    c.Cancel();
+    CHECK(!c.Step(1000, 60'000) && c.MsLeft(1000) == 5000);
+    c.Cancel();
+    CHECK(!c.Step(1000, -300) && c.MsLeft(1000) == 5000);
+  }
   {  // Game time not known.
     WarmupClock c;
     CHECK(!c.Next(true, kNow + 10'000, kNow, NAN, 3600));

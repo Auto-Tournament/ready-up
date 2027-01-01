@@ -64,6 +64,10 @@ bool GoLiveTriggered();
 void SetRecoveryGate(bool enabled);
 bool RecoveryGateEnabled();
 
+// The countdown from everyone ready to the knife round / going live in a loaded match, in
+// milliseconds; -1 when none is running. (Scrims have their own, scrim_flow.h.)
+long long MatchCountdownMsLeft();
+
 // Called when a match config is loaded successfully (seeds roster + enters warmup).
 void OnMatchLoaded();
 

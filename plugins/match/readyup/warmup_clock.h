@@ -41,6 +41,36 @@ inline std::string SecondsPart(const std::string& title, const std::string& seco
   return title.substr(at, end == std::string::npos ? std::string::npos : end - at);
 }
 
+// Everyone is ready: the match starts a few seconds later, and not if somebody takes it back.
+// Times are milliseconds on one steady clock.
+class ReadyCountdown {
+ public:
+  static constexpr long long kMs = 5'000;
+
+  // Call while everyone is ready. autoStartMs: milliseconds to the platform's own start (<= 0: none):
+  // it is never later than that. True once the time is up, until Cancel().
+  bool Step(long long nowMs, long long autoStartMs) {
+    if (!active_) {
+      active_ = true;
+      endMs_ = nowMs + (autoStartMs > 0 && autoStartMs < kMs ? autoStartMs : kMs);
+    }
+    return nowMs >= endMs_;
+  }
+  // True when a countdown was running.
+  bool Cancel() {
+    const bool was = active_;
+    active_ = false;
+    return was;
+  }
+  bool Active() const { return active_; }
+  // -1 when none is running; 1 or more while it is (the card never reads 0s).
+  long long MsLeft(long long nowMs) const { return !active_ ? -1 : endMs_ > nowMs ? endMs_ - nowMs : 1; }
+
+ private:
+  bool active_ = false;
+  long long endMs_ = 0;
+};
+
 class WarmupClock {
  public:
   // Past the start by this much: the platform waits for something (a short team's own timer), so
