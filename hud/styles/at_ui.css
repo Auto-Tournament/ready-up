@@ -1022,20 +1022,19 @@
 {
 	horizontal-align: center; vertical-align: center; margin-top: 240px;
 	width: fit-children; height: 38px; flow-children: none; overflow: clip; border-radius: 19px;
-	opacity: 0; transform: translateY( -6px );
-	transition-property: opacity, transform; transition-duration: 0.2s, 1s; transition-timing-function: ease-out, ease-in-out;  /* the move: 1 s ease-in-out both ways */
+	/* It fades where it is. The place never animates: with a 1 s move on it, every return slid down from
+	   the crosshair (play-test, 2027-01-01). hud.so keeps its place while it is hidden. */
+	opacity: 0; transform: translateY( 0px );
+	transition-property: opacity; transition-duration: 0.25s; transition-timing-function: ease-in-out;
 }
-.ui-hold.on { opacity: 1; transform: translateY( 0px ); }
-/* Ready (green, c-live): the chip slides down to just above the AT logo instead of fading out, so
-   you see it move as it turns green (Sivert, 2026-11-24). From the crosshair spot (centre 660 at
-   1080p) to centre ~935, clear of CS2's card icon above the logo circle. */
-.ui-hold.on.c-live { transform: translateY( 275px ); }  /* moves with .ui-hold's 1 s ease-in-out, down and back up */
-/* `low` (hold=low, addon 20): the chip starts down there. Ready up uses it: under the crosshair it
-   was in the way (Sivert, 2026-12-11), and it now stays put as it turns green. */
-.ui-hold.on.low { transform: translateY( 275px ); }
-.HUD_BUYMENU_VISIBLE .ui-hold.on { transform: translateY( 275px ); }  /* below the buy menu, not over it */
-/* And below the scoreboard, which ends at 858 of 1080 (the chip: 916-954). At once, not sliding across it. */
-.HUD_SCOREBOARD_VISIBLE .ui-hold.on { transform: translateY( 275px ); transition-duration: 0.2s, 0s; }
+.ui-hold.on { opacity: 1; }
+/* Ready (green, c-live) and `low` (hold=low, addon 20): just above the AT logo, centre ~935 of 1080,
+   clear of CS2's card icon. Under the crosshair it was in the way (Sivert, 2026-12-11). */
+.ui-hold.c-live { transform: translateY( 275px ); }
+.ui-hold.low { transform: translateY( 275px ); }
+.HUD_BUYMENU_VISIBLE .ui-hold { transform: translateY( 275px ); }  /* below the buy menu, not over it */
+/* And below the scoreboard, which ends at 858 of 1080 (the chip: 916-954). */
+.HUD_SCOREBOARD_VISIBLE .ui-hold { transform: translateY( 275px ); }
 .ui-holdbg { width: 100%; height: 100%; background-color: #140e0cd9; border: 1px solid #322926; border-radius: 19px; transition-property: background-color, border; transition-duration: 0.35s; }
 .ui-hold.on .ui-holdbg { animation-name: ui-hold-pulse; animation-duration: 1.4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 .ui-hold.hold .ui-holdbg { animation-name: none; border: 1px solid #ff6a3d; }
@@ -1440,6 +1439,7 @@
 .ui-ver.check.v-38 { visibility: collapse; }
 .ui-ver.check.v-39 { visibility: collapse; }
 .ui-ver.check.v-40 { visibility: collapse; }
+.ui-ver.check.v-41 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================

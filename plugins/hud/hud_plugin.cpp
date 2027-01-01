@@ -2775,6 +2775,7 @@ bool HoldAction(int slot, HoldTarget* t) {
 void HoldShow(int slot, HoldSlot& hs, const HoldTarget& t, bool has, bool hold) {
   const int h = IfOpen(kUiLayout);
   const std::string chip = has && t.button.empty() ? t.label : "";
+  const bool fresh = !chip.empty() && chip != hs.label;  // it may have been cleared while it was away
   if (chip != hs.label) {
     if (!chip.empty()) {
       IfSetText(h, slot, "ui_hold_t", "text", chip.c_str());
@@ -2783,18 +2784,19 @@ void HoldShow(int slot, HoldSlot& hs, const HoldTarget& t, bool has, bool hold) 
     IfSetClass(h, slot, "ui_hold", "on", chip.empty() ? 0 : 1);
     hs.label = chip;
   }
-  const std::string tone = has ? t.tone : "";
-  if (tone != hs.tone) {
+  // Its colour, count and place stay as they were while it fades out, and until it is back.
+  const std::string tone = chip.empty() ? hs.tone : t.tone;
+  if (tone != hs.tone || fresh) {
     for (const char* c : {"live", "warn", "ban"}) IfSetClass(h, slot, "ui_hold", (std::string("c-") + c).c_str(), tone == c ? 1 : 0);
     hs.tone = tone;
   }
-  const std::string count = has && t.button.empty() ? t.count : "";
-  if (count != hs.count) {
+  const std::string count = chip.empty() ? hs.count : t.count;
+  if (count != hs.count || fresh) {
     IfSetText(h, slot, "ui_hold_c", "text", count.c_str());
     hs.count = count;
   }
-  const bool low = has && t.low;
-  if (low != hs.low) {
+  const bool low = chip.empty() ? hs.low : t.low;
+  if (low != hs.low || fresh) {
     IfSetClass(h, slot, "ui_hold", "low", low ? 1 : 0);
     hs.low = low;
   }
