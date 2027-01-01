@@ -21,6 +21,11 @@ int main() {
   for (const char* m : {"match_live", "match_knife", "knife", "postgame", "unknown", "MATCH_WARMUP"}) {
     CHECK(!SkinsReloadAllowed(m));
   }
+  CHECK(InventoryClosesAt("match_warmup", "match_knife"));
+  CHECK(InventoryClosesAt("match_knife", "match_live"));
+  CHECK(!InventoryClosesAt("match_live", "match_live"));
+  CHECK(!InventoryClosesAt("match_live", "match_warmup"));
+  CHECK(!InventoryClosesAt("", "scrim_warmup"));
   CHECK(SkinsReloadCooldownOk(5.0, -1));
   CHECK(!SkinsReloadCooldownOk(15.0, 10.0));
   CHECK(SkinsReloadCooldownOk(20.0, 10.0));

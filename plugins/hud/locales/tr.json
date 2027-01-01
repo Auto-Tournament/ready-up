@@ -4,6 +4,9 @@
   "hud.now_off": "HUD kapalı: Ready Up sana sohbetten yazar. .hud tekrar açar.",
   "hud.now_on": "HUD açık.",
   "hud.outdated": "HUD güncel değil. Platformda ? simgesine tıkla ve HUD'u seç.",
+  "hud.outdated_title": "HUD güncel değil",
+  "hud.outdated_where": "Platformun sağ üst köşesinde",
+  "hud.outdated_click": "Önce ? simgesine, sonra HUD'a tıkla",
   "hud.hold_menu": "Menü",
   "hud.hold_close": "Kapat",
   "hud.menu_hint": "W ↑  S ↓  E basılı tut: seç"

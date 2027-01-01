@@ -4,6 +4,9 @@
   "hud.now_off": "Tắt HUD: Ready Up sẽ báo bạn qua chat. .hud để bật lại.",
   "hud.now_on": "Bật HUD.",
   "hud.outdated": "HUD đã cũ. Trên nền tảng, nhấn ? rồi chọn HUD.",
+  "hud.outdated_title": "HUD đã cũ",
+  "hud.outdated_where": "Ở góc trên bên phải của nền tảng",
+  "hud.outdated_click": "Nhấn ? rồi chọn HUD",
   "hud.hold_menu": "Menu",
   "hud.hold_close": "Đóng",
   "hud.menu_hint": "W ↑  S ↓  Giữ E: chọn"

@@ -204,7 +204,12 @@ def main():
     # "Your HUD addon is out of date": shown unless hud.so's v-<n> class is one this addon knows.
     # Nothing to see: hud.so puts a `snd-<name>` class on one of these to play a sound (at_ui.css).
     body += "".join(panel(f"ui_s{n}", "ui-snd") for n in range(4))
-    body += panel("ui_ver", "ui-ver", label("ui_ver_t", "ui-vertext"))
+    # ui_ver_t is the one line an addon before 37 shows; from 37 on the site's top bar with the ? lit.
+    bar = label(cls="ui-verbrand", text="Auto Tournament") + "".join(
+        panel(cls=f"ui-veric {n}") for n in ("search", "help", "bell", "user"))
+    body += panel("ui_ver", "ui-ver", label("ui_ver_t", "ui-vertext") + label("ui_ver_title", "ui-vertitle")
+                  + label("ui_ver_where", "ui-verwhere") + panel(cls="ui-verbar", children=bar)
+                  + panel(cls="ui-verarrow") + label("ui_ver_click", "ui-verclick"))
     # Dev servers (ru config set dev 1): which HUD this client has and which hud.so the server runs.
     # __AT_HUD_BUILD__ is replaced by hud/build.ps1 with the commit and build time.
     body += panel("ui_dev", "ui-dev", label(cls="ui-devt", text="HUD __AT_HUD_BUILD__")

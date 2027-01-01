@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
+#include <iterator>
 #include <map>
 #include <mutex>
 #include <set>
@@ -461,6 +462,12 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
   EnsureMenuProvider(hud);
   const double now = host::NowSeconds();
   const bool mid = HudMidRound();
+  // The knife round or the first round starts: an open help book closes, as the inventory does.
+  static ReadyUpMode lastMode = ReadyUpMode::Idle;
+  const ReadyUpMode mode = GetMode();
+  if (mode != lastMode && (mode == ReadyUpMode::MatchKnife || mode == ReadyUpMode::MatchLive))
+    for (auto it = g_menus.begin(); it != g_menus.end();) it = IsBook(it->second) ? g_menus.erase(it) : std::next(it);
+  lastMode = mode;
   std::set<int> present;
   for (const auto& h : ListHumans()) {
     // The log `<N>` is the slot in CS2: a player who just joined is drawn at once, not after the

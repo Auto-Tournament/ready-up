@@ -1580,13 +1580,18 @@ void AddonVersionTick() {
   IfSetClass(h, RU_HUD_ALL, "ui_ver", "check", hold ? 0 : 1);
   const std::string ver = "v-" + std::to_string(kAddonVersion);
   IfSetClass(h, RU_HUD_ALL, "ui_ver", ver.c_str(), 1);
-  IfSetText(h, RU_HUD_ALL, "ui_ver_t", "text", g_text.Tr("en", "hud.outdated").c_str());
+  // The one line for addons before 37, the rest for 37 and later.
+  constexpr const char* kTexts[][2] = {{"ui_ver_t", "hud.outdated"},
+                                       {"ui_ver_title", "hud.outdated_title"},
+                                       {"ui_ver_where", "hud.outdated_where"},
+                                       {"ui_ver_click", "hud.outdated_click"}};
+  for (const auto& t : kTexts) IfSetText(h, RU_HUD_ALL, t[0], "text", g_text.Tr("en", t[1]).c_str());
   for (int slot = 0; slot <= 63; ++slot) {
     ru_player p{};
     p.struct_size = sizeof(p);
     if (!g_api->get_player(g_api->self, slot, &p) || !p.connected || p.is_bot || !p.steamid64) continue;
-    const std::string text = g_text.Tr(readyup::i18n::LanguageOf(g_api, slot), "hud.outdated");
-    IfSetText(h, slot, "ui_ver_t", "text", text.c_str());
+    const std::string lang = readyup::i18n::LanguageOf(g_api, slot);
+    for (const auto& t : kTexts) IfSetText(h, slot, t[0], "text", g_text.Tr(lang, t[1]).c_str());
   }
 }
 
@@ -2649,6 +2654,22 @@ struct HoldTarget {
   std::string count;  // the screen's counter ("3 / 10"), beside the label
 };
 
+// The chip for a screen's first button. False: it has none to press.
+bool ButtonTarget(const Screen& s, HoldTarget* t) {
+  if (s.buttons.empty()) return false;
+  const Button& b = s.buttons[0];
+  if (b.state == "off" || b.cmd.empty() || b.label.empty()) return false;
+  t->label = b.label;
+  t->count = s.counter;  // its own label (ui_hold_c, addon 21): grey, or the tone's colour
+  t->action = "#cmd " + b.cmd;
+  if (s.color == "live" || s.color == "warn" || s.color == "ban") t->tone = s.color;
+  t->low = s.holdLow;
+  return true;
+}
+
+// A screen that is only the chip (where=chip: Ready up).
+bool ChipTarget(const Screen& s, HoldTarget* t) { return s.where == "chip" && !s.noHold && ButtonTarget(s, t); }
+
 bool HoldAction(int slot, HoldTarget* t) {
   *t = HoldTarget{};
   const std::string lang = readyup::i18n::LanguageOf(g_api, slot);
@@ -2670,16 +2691,7 @@ bool HoldAction(int slot, HoldTarget* t) {
   const bool chipScreen = it != g_screens.end() && (it->second.cur.where == "chip" || it->second.cur.hold) &&
                           it->second.cur.where != "left";
   if (card && chipScreen && !it->second.clicked && !it->second.cur.buttons.empty()) {
-    const Button& b = it->second.cur.buttons[0];
-    if (b.state != "off" && !b.cmd.empty() && !b.label.empty()) {
-      t->label = b.label;
-      t->count = it->second.cur.counter;  // its own label (ui_hold_c, addon 21): grey, or the tone's colour
-      t->action = "#cmd " + b.cmd;
-      const std::string& c = it->second.cur.color;
-      if (c == "live" || c == "warn" || c == "ban") t->tone = c;
-      t->low = it->second.cur.holdLow;
-      return true;
-    }
+    if (ButtonTarget(it->second.cur, t)) return true;
   }
   // The menu panel: holding E picks the chosen row (W S choose it); the row itself fills.
   if (card && PanelOf(it->second.cur) == "ui_left" && !it->second.selId.empty() && !it->second.clicked) {
@@ -2689,8 +2701,14 @@ bool HoldAction(int slot, HoldTarget* t) {
   }
   if (HasMenu(slot)) {
     if (!card) return false;
-    // The inventory is clicked, with its own close (×): no hold chip over it.
-    if (IsCursorPanel(PanelOf(it->second.cur))) return false;
+    // The inventory and the help book are clicked, with their own close (×). The chip is Ready up's,
+    // when that is what the match asks for underneath (Sivert, 2027-01-01): down by the logo, below them.
+    if (IsCursorPanel(PanelOf(it->second.cur))) {
+      const auto d = g_deferred.find(slot);
+      if (d == g_deferred.end() || !ChipTarget(ParseScreen(d->second.spec), t)) return false;
+      t->low = true;
+      return true;
+    }
     t->label = g_text.Tr(lang, "hud.hold_close");
     t->action = PanelOf(it->second.cur) + "_close";
     return true;

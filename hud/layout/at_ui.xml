@@ -3842,6 +3842,17 @@
 <Panel id="ui_s3" class="ui-snd" hittest="false" />
 <Panel id="ui_ver" class="ui-ver" hittest="false">
 <Label id="ui_ver_t" class="ui-vertext" text="{s:text}" hittest="false" />
+<Label id="ui_ver_title" class="ui-vertitle" text="{s:text}" hittest="false" />
+<Label id="ui_ver_where" class="ui-verwhere" text="{s:text}" hittest="false" />
+<Panel class="ui-verbar" hittest="false">
+<Label class="ui-verbrand" text="Auto Tournament" hittest="false" />
+<Panel class="ui-veric search" hittest="false" />
+<Panel class="ui-veric help" hittest="false" />
+<Panel class="ui-veric bell" hittest="false" />
+<Panel class="ui-veric user" hittest="false" />
+</Panel>
+<Panel class="ui-verarrow" hittest="false" />
+<Label id="ui_ver_click" class="ui-verclick" text="{s:text}" hittest="false" />
 </Panel>
 <Panel id="ui_dev" class="ui-dev" hittest="false">
 <Label class="ui-devt" text="HUD __AT_HUD_BUILD__" hittest="false" />

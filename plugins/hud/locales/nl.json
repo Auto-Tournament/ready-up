@@ -4,6 +4,9 @@
   "hud.now_off": "HUD uit: Ready Up gebruikt de chat voor jou. .hud zet hem weer aan.",
   "hud.now_on": "HUD aan.",
   "hud.outdated": "HUD verouderd. Klik op het platform op ? en kies HUD.",
+  "hud.outdated_title": "HUD verouderd",
+  "hud.outdated_where": "Rechtsboven op het platform",
+  "hud.outdated_click": "Klik op ? en dan op HUD",
   "hud.hold_menu": "Menu",
   "hud.hold_close": "Sluiten",
   "hud.menu_hint": "W ↑  S ↓  E ingedrukt: kiezen"

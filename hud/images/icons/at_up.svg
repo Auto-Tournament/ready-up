@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The arrow under the ? in the "HUD out of date" notice. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 256 256">
+<path fill="#ffffff" d="M128,48 L240,208 L16,208 Z"/>
+</svg>

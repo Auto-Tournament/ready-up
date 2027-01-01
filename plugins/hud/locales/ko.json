@@ -4,6 +4,9 @@
   "hud.now_off": "HUD 끔: Ready Up이 채팅으로 알려 드립니다. .hud로 다시 켭니다.",
   "hud.now_on": "HUD 켬.",
   "hud.outdated": "HUD가 오래되었습니다. 플랫폼에서 ? 를 누르고 HUD를 선택하세요.",
+  "hud.outdated_title": "HUD가 오래되었습니다",
+  "hud.outdated_where": "플랫폼 오른쪽 위",
+  "hud.outdated_click": "? 를 누른 다음 HUD 선택",
   "hud.hold_menu": "메뉴",
   "hud.hold_close": "닫기",
   "hud.menu_hint": "W ↑  S ↓  E 길게: 선택"

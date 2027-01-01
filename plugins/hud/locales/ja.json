@@ -4,6 +4,9 @@
   "hud.now_off": "HUDオフ: Ready Upはチャットでお知らせします。.hudで元に戻せます。",
   "hud.now_on": "HUDオン。",
   "hud.outdated": "HUDが古くなっています。プラットフォームで ? をクリックし、HUD を選んでください。",
+  "hud.outdated_title": "HUDが古くなっています",
+  "hud.outdated_where": "プラットフォームの右上",
+  "hud.outdated_click": "? をクリックして HUD を選ぶ",
   "hud.hold_menu": "メニュー",
   "hud.hold_close": "閉じる",
   "hud.menu_hint": "W ↑  S ↓  E 長押し: 決定"

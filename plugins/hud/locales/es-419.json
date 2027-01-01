@@ -4,6 +4,9 @@
   "hud.now_off": "HUD desactivado: Ready Up te escribe en el chat. .hud lo vuelve a activar.",
   "hud.now_on": "HUD activado.",
   "hud.outdated": "HUD desactualizado. En la plataforma, haz clic en ? y elige HUD.",
+  "hud.outdated_title": "HUD desactualizado",
+  "hud.outdated_where": "Arriba a la derecha en la plataforma",
+  "hud.outdated_click": "Haz clic en ? y luego en HUD",
   "hud.hold_menu": "Menú",
   "hud.hold_close": "Cerrar",
   "hud.menu_hint": "W ↑  S ↓  Mantén E: elegir"

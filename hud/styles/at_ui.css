@@ -915,11 +915,25 @@
    from before the notice) it stays hidden. The text is the player's language, from hud.so. */
 .ui-ver
 {
-	horizontal-align: center; vertical-align: top; margin-top: 110px;
-	width: fit-children; height: fit-children; padding: 6px 16px;
-	background-color: #0c0908f5; border: 1px solid #e6b33c; border-radius: 14px;
+	horizontal-align: center; vertical-align: top; margin-top: 110px; flow-children: down;
+	width: 478px; height: fit-children; padding: 14px 24px 16px 24px;
+	background-color: #0c0908f5; border-top: 3px solid #e6b33c;
 	visibility: collapse;
 }
+/* The site's own top bar with its ? lit up, so you know what to look for (Sivert, 2027-01-01). The one
+   line of text (#ui_ver_t) is for addons before 37: hud.so still sends it, this one hides it. */
+#ui_ver_t { visibility: collapse; }
+.ui-vertitle { horizontal-align: center; font-size: 20px; font-weight: bold; color: #e6b33c; }
+.ui-verwhere { horizontal-align: center; margin-top: 4px; text-align: center; font-size: 16px; color: #f1eeeb; white-space: normal; }
+.ui-verbar { flow-children: right; width: 100%; height: 54px; margin-top: 12px; padding: 0px 8px 0px 18px; border: 1px solid #5f5753; border-radius: 27px; background-color: #1b1412; }
+.ui-verbrand { width: fill-parent-flow( 1 ); vertical-align: center; text-align: left; font-size: 14px; font-weight: bold; color: #b8b3b0; }
+.ui-veric { width: 36px; height: 36px; margin-left: 10px; vertical-align: center; border-radius: 18px; background-size: 20px 20px; background-position: 50% 50%; background-repeat: no-repeat; opacity: 0.6; }
+.ui-veric.search { background-image: url( "s2r://panorama/images/icons/ui/at_search.vsvg" ); }
+.ui-veric.bell { background-image: url( "s2r://panorama/images/icons/ui/at_bell.vsvg" ); border: 1px solid #5f5753; }
+.ui-veric.user { background-image: url( "s2r://panorama/images/icons/ui/at_user.vsvg" ); background-color: #5f5753; }
+.ui-veric.help { width: 42px; height: 42px; border-radius: 21px; background-image: url( "s2r://panorama/images/icons/ui/at_help.vsvg" ); background-size: 24px 24px; background-color: #ff6a3d2e; border: 3px solid #ff6a3d; opacity: 1; }
+.ui-verarrow { width: 16px; height: 16px; horizontal-align: right; margin: 2px 114px 0px 0px; background-image: url( "s2r://panorama/images/icons/ui/at_up.vsvg" ); background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; wash-color: #ff6a3d; }
+.ui-verclick { horizontal-align: right; margin: 0px 36px 0px 0px; text-align: right; font-size: 17px; font-weight: bold; color: #ffffff; white-space: normal; }
 .ui-ver.check { visibility: visible; }
 /* The command reminders (#ui_mhint): .menu .skins / .pause .help .admin boxed in a row above the radar, in the
    24 px between the screen top and the radar's circle (x 25-275, y 25-275 at 1080p), 5 px from the top and
@@ -1392,6 +1406,7 @@
 .ui-ver.check.v-34 { visibility: collapse; }
 .ui-ver.check.v-35 { visibility: collapse; }
 .ui-ver.check.v-36 { visibility: collapse; }
+.ui-ver.check.v-37 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================
@@ -1475,6 +1490,17 @@
 .ui-xbar.a { transform: rotateZ( 45deg ); }
 .ui-xbar.b { transform: rotateZ( -45deg ); }
 
+/* The scrollbars of the inventory and the help book. CS2's own are white at 16%, drawn with a screen
+   blend: on these panels you could not see them (Sivert, 2027-01-01). */
+.ui-inv VerticalScrollBar, .ui-help VerticalScrollBar
+{
+	width: 6px; height: 100%; margin: 0px 2px 0px 0px; horizontal-align: right; vertical-align: top; layout-position: fixed; z-index: 2;
+	opacity: 1; -s2-mix-blend-mode: normal; background-color: #6b656340;
+}
+.ui-inv VerticalScrollBar:hover, .ui-help VerticalScrollBar:hover { opacity: 1; }
+.ui-inv VerticalScrollBar .ScrollThumb, .ui-help VerticalScrollBar .ScrollThumb { width: 6px; min-height: 40px; border-radius: 0px; opacity: 1; background-color: #a59f9b; }
+.ui-inv VerticalScrollBar:hover .ScrollThumb, .ui-help VerticalScrollBar:hover .ScrollThumb { opacity: 1; background-color: #f1eeeb; }
+
 /* ==== The help book (`.help`): ui_help ============================================================
    The inventory's look (the same tones, place and close), topics left, a page right. */
 .ui-root .ui-panel.ui-help
@@ -1506,7 +1532,8 @@
 .ui-help .ui-tab.head, .ui-help .ui-tab.head:hover { height: 24px; margin: 10px 0px 2px 0px; background-color: #00000000; }
 .ui-help .ui-tab.head .ui-tablabel, .ui-help .ui-tab.head:hover .ui-tablabel { font-size: 13px; color: #b8b3b0; }
 /* The page. */
-.ui-helppage { flow-children: down; width: 815px; height: 100%; padding: 26px 56px 24px 40px; overflow: squish scroll; }
+/* As wide as the space left of the close (44px), so its scrollbar stands beside that, not under it. */
+.ui-helppage { flow-children: down; width: 771px; height: 100%; padding: 26px 0px 24px 40px; overflow: squish scroll; }
 .ui-help .ui-title { visibility: visible; width: 100%; horizontal-align: left; margin: 0px 0px 10px 0px; text-align: left; font-size: 28px; font-weight: bold; letter-spacing: 0px; text-transform: none; color: #f1eeeb; }
 .ui-helpp { visibility: collapse; width: 700px; horizontal-align: left; margin: 0px 0px 12px 0px; text-align: left; font-size: 18px; line-height: 26px; color: #d9d4d0; white-space: normal; }
 .ui-helpp.show { visibility: visible; }

@@ -4,6 +4,9 @@
   "hud.now_off": "HUD κλειστό: το Ready Up σας γράφει στο chat. Το .hud το ανοίγει ξανά.",
   "hud.now_on": "HUD ανοιχτό.",
   "hud.outdated": "Το HUD δεν είναι ενημερωμένο. Στην πλατφόρμα, πάτησε ? και διάλεξε HUD.",
+  "hud.outdated_title": "Το HUD δεν είναι ενημερωμένο",
+  "hud.outdated_where": "Πάνω δεξιά στην πλατφόρμα",
+  "hud.outdated_click": "Πάτησε ? και μετά HUD",
   "hud.hold_menu": "Μενού",
   "hud.hold_close": "Κλείσιμο",
   "hud.menu_hint": "W ↑  S ↓  Κράτα E: επιλογή"

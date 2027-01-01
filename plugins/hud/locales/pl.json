@@ -4,6 +4,9 @@
   "hud.now_off": "HUD wyłączony: Ready Up pisze do ciebie na czacie. .hud włącza go ponownie.",
   "hud.now_on": "HUD włączony.",
   "hud.outdated": "HUD jest nieaktualny. Na platformie kliknij ? i wybierz HUD.",
+  "hud.outdated_title": "HUD jest nieaktualny",
+  "hud.outdated_where": "W prawym górnym rogu platformy",
+  "hud.outdated_click": "Kliknij ?, a potem HUD",
   "hud.hold_menu": "Menu",
   "hud.hold_close": "Zamknij",
   "hud.menu_hint": "W ↑  S ↓  Przytrzymaj E: wybierz"
