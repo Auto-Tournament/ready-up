@@ -185,7 +185,7 @@
   "spec.tech_pause": "テクニカル一時停止",
   "spec.starts_at_freeze": "フリーズタイムで開始",
   "spec.team_paused": "{team} が一時停止",
-  "spec.auto_unpause_in": "{seconds} 秒後に自動再開",
+  "spec.time_left": "残り {time}",
   "spec.team_called_it": "{team} がタイムアウト",
   "spec.halftime": "ハーフタイム",
   "spec.round_restored": "ラウンドを復元しました",

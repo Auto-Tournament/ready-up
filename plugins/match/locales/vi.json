@@ -185,7 +185,7 @@
   "spec.tech_pause": "Tạm dừng kỹ thuật",
   "spec.starts_at_freeze": "Bắt đầu ở freeze time",
   "spec.team_paused": "{team} đã tạm dừng",
-  "spec.auto_unpause_in": "Tự tiếp tục sau {seconds} giây",
+  "spec.time_left": "Còn {time}",
   "spec.team_called_it": "{team} gọi tạm dừng chiến thuật",
   "spec.halftime": "Nghỉ giữa trận",
   "spec.round_restored": "Đã khôi phục hiệp",

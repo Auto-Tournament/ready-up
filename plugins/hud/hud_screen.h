@@ -145,6 +145,16 @@ struct Screen {
 
 Screen ParseScreen(const std::string& spec);
 
+// What stays of the match's screen `s` while a menu is open beside it: a message in the middle
+// (countdown, pause, vote), and a question that must be answered (the knife side pick, closerow=0),
+// which moves there. Empty: nothing stays. `clickable`: the menu has the cursor out (the inventory),
+// so the buttons stay buttons; beside the W S list they are typed commands, E belongs to the list.
+Screen BesideMenu(Screen s, bool clickable);
+
+// `s` was a countdown in its last second: what comes after it starts now (a start that was called
+// off leaves with more on the clock).
+bool CountedDown(const Screen& s);
+
 // One write onto the layout: a dialog variable "text" (isText) or a class on a panel.
 struct Write {
   std::string panel, name, value;

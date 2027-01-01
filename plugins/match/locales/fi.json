@@ -189,7 +189,7 @@
   "spec.tech_pause": "Tekninen tauko",
   "spec.starts_at_freeze": "Alkaa freeze timessa",
   "spec.team_paused": "{team} pysäytti",
-  "spec.auto_unpause_in": "Jatkuu itsestään {seconds} s päästä",
+  "spec.time_left": "Aikaa {time}",
   "spec.team_called_it": "{team} otti aikalisän",
   "spec.halftime": "Puoliaika",
   "spec.round_restored": "Erä palautettu",

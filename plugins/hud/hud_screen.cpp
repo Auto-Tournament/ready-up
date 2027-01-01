@@ -193,6 +193,25 @@ Screen ParseScreen(const std::string& spec) {
   return s;
 }
 
+Screen BesideMenu(Screen s, bool clickable) {
+  const bool question = s.where == "left" && s.noCloseRow;
+  const bool middle = s.where == "mid";
+  if (s.empty() || (!question && !middle)) return {};
+  s.where = "mid";
+  s.mouse = Mouse::Off;
+  s.hold = s.holdLow = false;
+  s.hasClose = false;
+  s.chips = !clickable;
+  for (Button& b : s.buttons) b.sub.clear();  // the list's typed command
+  return s;
+}
+
+bool CountedDown(const Screen& s) {
+  if (!s.tick) return false;
+  const size_t at = s.secs.find_first_of("0123456789");
+  return at != std::string::npos && std::atoi(s.secs.c_str() + at) <= 1;
+}
+
 std::vector<Write> RenderScreen(const Screen& s, const std::string& p) {
   std::vector<Write> w;
   auto text = [&](const std::string& panel, const std::string& v) { w.push_back(Write{panel, "text", v, true, false}); };

@@ -189,7 +189,7 @@
   "spec.tech_pause": "Teknisk pause",
   "spec.starts_at_freeze": "Starter i freeze time",
   "spec.team_paused": "{team} tok pause",
-  "spec.auto_unpause_in": "Fortsetter av seg selv om {seconds} s",
+  "spec.time_left": "{time} igjen",
   "spec.team_called_it": "{team} tok timeout",
   "spec.halftime": "Halvtid",
   "spec.round_restored": "Runden er gjenopprettet",

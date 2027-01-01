@@ -189,7 +189,7 @@
   "spec.tech_pause": "Teknik duraklatma",
   "spec.starts_at_freeze": "Freeze time'da başlar",
   "spec.team_paused": "{team} duraklattı",
-  "spec.auto_unpause_in": "{seconds} sn sonra kendiliğinden devam eder",
+  "spec.time_left": "Kalan süre {time}",
   "spec.team_called_it": "{team} mola aldı",
   "spec.halftime": "Devre arası",
   "spec.round_restored": "Raunt geri yüklendi",

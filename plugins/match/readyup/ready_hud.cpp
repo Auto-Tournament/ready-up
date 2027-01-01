@@ -388,7 +388,11 @@ static std::string LiveSpec(const LiveHudInfo& l, int viewerSide, const std::str
     if (l.type == "technical") {
       std::string s = L("id", "pause") + L("color", "warn") + L("kind", T(lang, "spec.tech_pause")) +
                       L("title", l.byTeam.empty() ? paused : T(lang, "spec.team_paused", {{"team", HudSpecText(l.byTeam)}}));
-      if (l.secondsLeft >= 0) s += L("sub", T(lang, "spec.auto_unpause_in", {{"seconds", N(l.secondsLeft)}}));
+      // In the corner, in the card's colour: as a grey line under the title nobody saw it.
+      if (l.secondsLeft >= 0) {
+        const int sec = l.secondsLeft % 60;
+        s += L("timer", T(lang, "spec.time_left", {{"time", N(l.secondsLeft / 60) + (sec < 10 ? ":0" : ":") + N(sec)}}));
+      }
       return s + confirmAndButton(!l.bothRequired);
     }
     if (l.type == "tactical") {

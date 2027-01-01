@@ -185,7 +185,7 @@
   "spec.tech_pause": "พักเทคนิค",
   "spec.starts_at_freeze": "เริ่มในช่วง freeze time",
   "spec.team_paused": "{team} ขอพัก",
-  "spec.auto_unpause_in": "เล่นต่ออัตโนมัติใน {seconds} วินาที",
+  "spec.time_left": "เหลือ {time}",
   "spec.team_called_it": "{team} ขอไทม์เอาต์",
   "spec.halftime": "พักครึ่ง",
   "spec.round_restored": "กู้คืนรอบแล้ว",

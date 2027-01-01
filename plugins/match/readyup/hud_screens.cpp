@@ -43,6 +43,7 @@ struct Menu {
   double until = 0;
 };
 std::map<int, Menu> g_menus;              // slot -> open menu (game thread)
+std::map<int, std::string> g_menuSent;    // slot -> what hud.so has of it ("" = none)
 std::map<int, std::string> g_dismissed;   // slot -> vote the player said no to ("gg:<deadline>")
 std::set<int> g_shown;                    // slots that got a screen last tick
 struct Notice {
@@ -70,6 +71,8 @@ const ru_hud_v1* Hud() {
   if (!h || h->struct_size < offsetof(ru_hud_v1, screen) + sizeof(h->screen) || !h->screen) return nullptr;
   return h;
 }
+
+const char* const kMenuOwner = "match";
 
 std::string Line(const char* k, const std::string& v) { return std::string(k) + "=" + v + "\n"; }
 std::string Btn(const std::string& label, const char* tone, const char* state, const std::string& cmd) {
@@ -258,6 +261,16 @@ std::string VoteSpec(int slot, uint64_t steamid64, int csTeam, const std::string
 // the admin menu for admins, the help menu for everyone else. While ours is open it closes it.
 const ru_hud_v1* g_menuHud = nullptr;
 
+void OnClick(void*, int slot, const char* command);
+
+// Our menu is a menu to hud.so, not the base screen: the match's message (countdown, side pick,
+// pause) stays up beside it, with .menu and with the skins alike. Sent when it changes.
+void SendMenu(const ru_hud_v1* hud, int slot, const std::string& spec) {
+  auto& sent = g_menuSent[slot];
+  if (sent == spec || hud->struct_size < offsetof(ru_hud_v1, menu) + sizeof(hud->menu) || !hud->menu) return;
+  if (hud->menu(slot, kMenuOwner, spec.c_str(), &OnClick, nullptr) || spec.empty()) sent = spec;
+}
+
 int MenuActive(void*, int) {
   const ReadyUpMode m = GetMode();
   return m != ReadyUpMode::Practice && m != ReadyUpMode::External;
@@ -272,8 +285,9 @@ void MenuOpen(void*, int slot, uint64_t steamid64) {
 void EnsureMenuProvider(const ru_hud_v1* hud) {
   if (hud == g_menuHud) return;
   if (hud->struct_size < offsetof(ru_hud_v1, register_menu) + sizeof(hud->register_menu) || !hud->register_menu) return;
-  hud->register_menu("match", 0, &MenuActive, &MenuOpen, nullptr);
+  hud->register_menu(kMenuOwner, 0, &MenuActive, &MenuOpen, nullptr);
   g_menuHud = hud;
+  g_menuSent.clear();
 }
 
 void OnClick(void*, int slot, const char* command) {
@@ -287,6 +301,7 @@ void OnClick(void*, int slot, const char* command) {
   }
   if (c == "#close") {
     g_menus.erase(slot);
+    if (const ru_hud_v1* hud = Hud()) SendMenu(hud, slot, "");
     return;
   }
   if (c.rfind("#dismiss ", 0) == 0) {
@@ -391,12 +406,12 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
       m = g_menus.end();
     }
     const std::string lang = i18n::LanguageOf(host::Api(), slot);
-    if (m != g_menus.end()) {
-      spec = MenuSpec(m->second, h.team, lang);
-      // Menus are the list on the left (hud.so ui_left, v4 Hold E): W S choose, holding E picks.
-      if (!spec.empty()) spec += Line("where", "left");
-    }
-    if (spec.empty()) spec = VoteSpec(slot, h.steamid64, h.team, lang);
+    std::string menu;
+    if (m != g_menus.end()) menu = MenuSpec(m->second, h.team, lang);
+    // Menus are the list on the left (hud.so ui_left, v4 Hold E): W S choose, holding E picks.
+    if (!menu.empty()) menu += Line("where", "left");
+    SendMenu(hud, slot, menu);
+    spec = VoteSpec(slot, h.steamid64, h.team, lang);
     if (spec.empty()) {
       std::lock_guard<std::mutex> lk(g_noticeMu);
       auto n = g_notices.find(slot);
@@ -418,12 +433,14 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
       }
     }
     if (spec.empty()) spec = baseFor(h);
-    if (!spec.empty() && mid && !talkNote && m == g_menus.end()) spec += "chips=1\n";  // a menu keeps its rows
+    if (!spec.empty() && mid && !talkNote) spec += "chips=1\n";
     hud->screen(slot, spec.c_str(), &OnClick, nullptr);
   }
   for (int slot : g_shown) {
     if (!present.count(slot)) {
       hud->screen(slot, "", nullptr, nullptr);
+      SendMenu(hud, slot, "");
+      g_menuSent.erase(slot);
       g_menus.erase(slot);
       g_dismissed.erase(slot);
     }
@@ -458,8 +475,9 @@ void HudScreensNoticeAll(HudSpecBuild build, double seconds, int csTeam) {
 }
 
 void HudScreensUninstall() {
-  if (const ru_hud_v1* hud = Hud(); hud && hud == g_menuHud) hud->register_menu("match", 0, nullptr, nullptr, nullptr);
+  if (const ru_hud_v1* hud = Hud(); hud && hud == g_menuHud) hud->register_menu(kMenuOwner, 0, nullptr, nullptr, nullptr);
   g_menuHud = nullptr;
+  g_menuSent.clear();
 }
 
 bool HudScreensOpenMenu(int slot, uint64_t steamid64, const std::string& which) {
@@ -468,6 +486,7 @@ bool HudScreensOpenMenu(int slot, uint64_t steamid64, const std::string& which) 
   if (mode == ReadyUpMode::Practice || mode == ReadyUpMode::External) return false;
   if (which == "admin" && !IsReadyUpAdmin(steamid64)) return false;
   g_menus[slot] = Menu{which, steamid64, host::NowSeconds() + kMenuSeconds};
+  g_menuSent[slot] = "again";  // asked for: on top, also of a menu from another plugin
   return true;
 }
 

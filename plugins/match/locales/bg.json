@@ -189,7 +189,7 @@
   "spec.tech_pause": "Техническа пауза",
   "spec.starts_at_freeze": "Започва във freeze time",
   "spec.team_paused": "{team} поискаха пауза",
-  "spec.auto_unpause_in": "Продължава само след {seconds} s",
+  "spec.time_left": "Остават {time}",
   "spec.team_called_it": "{team} поискаха тайм-аут",
   "spec.halftime": "Полувреме",
   "spec.round_restored": "Рундът е възстановен",

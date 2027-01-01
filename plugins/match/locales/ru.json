@@ -192,7 +192,7 @@
   "spec.tech_pause": "Техническая пауза",
   "spec.starts_at_freeze": "Начнётся в фризтайм",
   "spec.team_paused": "{team} взяли паузу",
-  "spec.auto_unpause_in": "Продолжится само через {seconds} с",
+  "spec.time_left": "Осталось {time}",
   "spec.team_called_it": "{team} взяли тайм-аут",
   "spec.halftime": "Перерыв",
   "spec.round_restored": "Раунд восстановлен",

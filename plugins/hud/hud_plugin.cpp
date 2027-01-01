@@ -795,7 +795,7 @@ int IfSetCapture(int hud, int slot, int on) {
 // One screen per player at a time, in the card or the centre panel. A new id leaves first and
 // enters 0.3 s later so both animations play; the same id is rewritten in place. The cursor rules
 // live here and nowhere else: mouse=on captures at once, mouse=b only while the buy menu is open
-// (B), chips=1 never; a click, a new id, a hide or a disconnect gives the cursor back.
+// (B), chips=1 and hold=1 (its buttons are the hold chip) never; a click, a new id, a hide or a disconnect gives the cursor back.
 
 constexpr double kLeaveSeconds = 0.3;
 
@@ -945,6 +945,17 @@ void StopSound(int slot, int32_t guid) {
   if (BuildSosStop(m, g_sos.stop, guid)) SosPost(slot, g_sos.stopSerializer, m.bytes, sizeof(m.bytes));
 }
 
+// The match starts: when a countdown runs out, else with "Match is live". Sent as a sound event of its
+// own, because the round restart that comes with it holds the panels back.
+std::map<int, double> g_startCue;
+void StartCue(int slot, bool countdown) {
+  const auto last = g_startCue.find(slot);
+  const double ago = last == g_startCue.end() ? -1 : g_now - last->second;
+  if (!countdown && ago >= 0 && ago < 20) return;  // "Match is live" right after its countdown
+  g_startCue[slot] = g_now;
+  if (!StartSound(slot, "UIPanorama.popup_accept_match_confirmed")) Sound(slot, "start");
+}
+
 // The panels a player opens and closes (they slide in and out with a sound); cards come and go quietly.
 bool IsMenuPanel(const std::string& p) { return p == "ui_left" || p == "ui_inv"; }
 
@@ -960,7 +971,7 @@ void UpdateCapture(int slot, bool force = false) {
   if (it != g_screens.end()) {
     const ScreenSlot& ss = it->second;
     const Mouse m = ss.cur.mouse;
-    want = ss.shown && !ss.dismissed && !ss.clicked && !ss.cur.chips &&
+    want = ss.shown && !ss.dismissed && !ss.clicked && !ss.cur.chips && !ss.cur.hold &&
            (m == Mouse::On || (m == Mouse::B && g_buyOpen.count(slot)));
   }
   const bool had = it != g_screens.end() && it->second.captured;
@@ -1195,7 +1206,8 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
   const bool wasMenu = wasShown && IsMenuPanel(PanelOf(ss.cur));
   const bool isMenu = !next.empty() && IsMenuPanel(PanelOf(next));
   if (wasMenu != isMenu) Sound(slot, isMenu ? "open" : "close");
-  if (next.id == "golive") Sound(slot, "start");  // "Match is live"
+  const bool countedDown = wasShown && CountedDown(ss.cur);
+  if (countedDown || next.id == "golive") StartCue(slot, countedDown);
   if (wasShown) LeaveScreen(slot, ss);
   ss.shown = false;
   ss.clicked = false;
@@ -1220,12 +1232,14 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
 }
 
 bool OpenProviderMenu(int slot, const std::string& owner);
+bool UnderClick(int slot, const std::string& panel, int index, const std::string& button);
 
 // A click on one of our at_ui buttons. True when it was one (handled or ignored).
 bool ScreenClick(int slot, const std::string& button) {
   std::string panel;
   int index = 0;
   if (!ParseButtonId(button, &panel, &index)) return false;
+  if (UnderClick(slot, panel, index, button)) return true;
   auto it = g_screens.find(slot);
   if (it == g_screens.end() || !it->second.shown || PanelOf(it->second.cur) != panel) return true;
   ScreenSlot& ss = it->second;
@@ -1286,6 +1300,7 @@ void ScreenForget(int slot) {
   g_screens.erase(slot);
   g_under.erase(slot);
   g_sounds.erase(slot);
+  g_startCue.erase(slot);
   DemoForget(slot);
   MenuForget(slot);
   g_buyOpen.erase(slot);
@@ -1691,6 +1706,12 @@ void OnTick(void*, const ru_tick_info* t) {
   AddonVersionTick();
   DrainClicks();
   CaptureSweep();
+  // Looked up before anyone needs it: the first time takes 40 ms, which a player saw as a stutter.
+  static double nextSos = 0;
+  if (!g_sos.tried && (g_now >= nextSos || nextSos > g_now + 2.0)) {
+    nextSos = g_now + 1.0;
+    SosReady();
+  }
   ProbeTick();
   HoldTick();
   RankTick();
@@ -2343,31 +2364,51 @@ void UnderDrop(int slot) {
   g_under.erase(it);
 }
 
-// The middle message beside an open menu: what the match wants now (g_deferred), if that is a message
-// in the middle and the menu is somewhere else. Its buttons wait until the menu is closed.
+// The middle message beside an open menu: what the match wants now (g_deferred), as far as it stays
+// (BesideMenu) and the menu is somewhere else.
 void UnderRefresh(int slot) {
   if (DemoActive(slot) || !HasMenu(slot) || !g_menuUp.count(slot)) return;
   const auto d = g_deferred.find(slot);
   const auto menu = g_screens.find(slot);
+  const std::string over = menu == g_screens.end() ? std::string() : PanelOf(menu->second.cur);
+  const bool clickable = over == "ui_inv" || over == "ui_invd";
   Screen next;
-  if (d != g_deferred.end()) next = ParseScreen(d->second.spec);
-  if (!IsMidMessage(next) || menu == g_screens.end() || PanelOf(menu->second.cur) == "ui_mid") {
+  if (d != g_deferred.end()) next = BesideMenu(ParseScreen(d->second.spec), clickable);
+  const auto was = g_under.find(slot);
+  const bool countedDown = was != g_under.end() && was->second.shown && next.id != was->second.cur.id && CountedDown(was->second.cur);
+  if (countedDown) StartCue(slot, true);
+  if (next.empty() || menu == g_screens.end() || over == "ui_mid") {
     UnderDrop(slot);
     return;
   }
   ScreenSlot& ss = g_under[slot];
-  if (ss.spec == d->second.spec) return;
-  ss.spec = d->second.spec;
-  next.buttons.clear();
-  next.mouse = Mouse::Off;
-  next.hold = false;
+  const std::string spec = d->second.spec + (clickable ? "\n#clickable" : "");
+  if (ss.spec == spec) return;
+  ss.spec = spec;
   if (next.id != ss.cur.id) {
     ++ss.gen;
     ss.ticked.clear();
-    if (next.id == "golive") Sound(slot, "start");
+    if (next.id == "golive") StartCue(slot, false);
   }
   ss.cur = std::move(next);
   DrawScreen(slot, ss, true);
+}
+
+// A click on that message's buttons, while the inventory has the cursor out. False: not on it.
+bool UnderClick(int slot, const std::string& panel, int index, const std::string& button) {
+  const auto u = g_under.find(slot);
+  if (panel != "ui_mid" || u == g_under.end() || !u->second.shown) return false;
+  const Screen& s = u->second.cur;
+  const auto d = g_deferred.find(slot);
+  if (s.chips || index < 0 || static_cast<size_t>(index) >= s.buttons.size() || d == g_deferred.end()) return true;
+  const Button b = s.buttons[static_cast<size_t>(index)];
+  if (b.state == "off" || b.cmd.empty()) return true;
+  IfSetClass(IfOpen(kUiLayout), slot, button.c_str(), "picked", 1);
+  Sound(slot, "press");
+  const Deferred to = d->second;
+  if (to.onClick) to.onClick(to.user, slot, b.cmd.c_str());
+  else if (RU_API_HAS(g_api, run_chat_command)) g_api->run_chat_command(g_api->self, slot, b.cmd.c_str());
+  return true;
 }
 
 // A menu opens over the base screen: a message in the middle stays where it is, as g_under's.
@@ -2382,7 +2423,7 @@ void UnderTake(int slot) {
   fresh.gen = base.gen + 1;
   fresh.captured = base.captured;
   ScreenSlot under = std::move(base);
-  under.spec.clear();  // drawn again, without its buttons
+  under.spec.clear();  // drawn again, as BesideMenu has it
   IfSetClass(IfOpen(kUiLayout), slot, "ui_mid", "on", 1);  // an entrance still on its way was g_screens'
   g_under[slot] = std::move(under);
   it->second = std::move(fresh);
@@ -3121,6 +3162,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
   g_clickOpen.clear();
   g_screens.clear();
   g_under.clear();
+  g_startCue.clear();
   g_menuUp.clear();
   g_demos.clear();
   g_deferred.clear();

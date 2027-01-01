@@ -189,7 +189,7 @@
   "spec.tech_pause": "Pausa tecnica",
   "spec.starts_at_freeze": "Inizia al freeze time",
   "spec.team_paused": "{team} ha messo in pausa",
-  "spec.auto_unpause_in": "Riprende da sola tra {seconds} s",
+  "spec.time_left": "Restano {time}",
   "spec.team_called_it": "{team} l'ha chiamato",
   "spec.halftime": "Intervallo",
   "spec.round_restored": "Round ripristinato",

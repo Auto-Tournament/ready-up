@@ -185,7 +185,7 @@
   "spec.tech_pause": "Jeda teknis",
   "spec.starts_at_freeze": "Mulai saat freeze time",
   "spec.team_paused": "{team} menjeda",
-  "spec.auto_unpause_in": "Lanjut otomatis dalam {seconds} dtk",
+  "spec.time_left": "Sisa waktu {time}",
   "spec.team_called_it": "{team} memanggil timeout",
   "spec.halftime": "Paruh waktu",
   "spec.round_restored": "Ronde dipulihkan",

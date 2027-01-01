@@ -189,7 +189,7 @@
   "spec.tech_pause": "Τεχνική παύση",
   "spec.starts_at_freeze": "Ξεκινά στο freeze time",
   "spec.team_paused": "Παύση από {team}",
-  "spec.auto_unpause_in": "Συνεχίζει αυτόματα σε {seconds} δ.",
+  "spec.time_left": "Απομένουν {time}",
   "spec.team_called_it": "Time-out από {team}",
   "spec.halftime": "Ημίχρονο",
   "spec.round_restored": "Ο γύρος αποκαταστάθηκε",

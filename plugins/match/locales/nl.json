@@ -189,7 +189,7 @@
   "spec.tech_pause": "Technische pauze",
   "spec.starts_at_freeze": "Begint in de freezetime",
   "spec.team_paused": "{team} pauzeerde",
-  "spec.auto_unpause_in": "Gaat vanzelf verder over {seconds} s",
+  "spec.time_left": "Nog {time}",
   "spec.team_called_it": "{team} nam een time-out",
   "spec.halftime": "Rust",
   "spec.round_restored": "Ronde hersteld",
