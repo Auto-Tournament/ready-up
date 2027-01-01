@@ -63,6 +63,7 @@
     "CCSGameRules.m_bMatchWaitingForResume",
     "CCSGameRules.m_bWarmupPeriod",
     "CCSGameRules.m_fRoundStartTime",
+    "CCSGameRules.m_gamePhase",
     "CCSGameRules.m_iRoundTime",
     "CCSGameRulesProxy.m_pGameRules",
     "CCSPlayerController.m_bPawnIsAlive",

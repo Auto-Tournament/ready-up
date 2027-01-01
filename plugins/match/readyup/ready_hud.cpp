@@ -425,6 +425,8 @@ void ReadyHudTick() {
   if (g_lastRun.time_since_epoch().count() != 0 && (now - g_lastRun) < std::chrono::milliseconds(Cfg().hud_tick_ms)) return;
   g_lastRun = now;
 
+  HalfTalkTick();  // chat too, so also with the HUD off
+
   const bool enabled = HudEnabled();
   if (!enabled) {
     g_showing.store(false, std::memory_order_relaxed);

@@ -10,11 +10,13 @@
 #include "readyup/config.h"
 #include "readyup/end_screen.h"
 #include "readyup/engine.h"
+#include "readyup/half_talk.h"
 #include "readyup/host.h"
 #include "readyup/logging.h"
 #include "readyup/match_features.h"
 #include "readyup/match_state.h"
 #include "readyup/match_stats.h"
+#include "readyup/match_status.h"
 #include "readyup/modes.h"
 #include "readyup/pause_state.h"
 #include "readyup/players.h"
@@ -22,6 +24,7 @@
 #include "readyup/webhook.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstddef>
 #include <map>
 #include <mutex>
@@ -51,6 +54,14 @@ std::mutex g_noticeMu;
 std::map<int, Notice> g_notices;          // slot -> card shown over the base screen
 Notice g_noticeAll;                       // shown to everyone (or one side) over the base screen
 int g_noticeAllTeam = 0;                  // 0 everyone, else the CS side it is for
+
+std::atomic<HalfTalk::Say> g_talk{HalfTalk::Say::Nothing};  // the halftime voice note (HalfTalkTick)
+bool g_talkOpens = false;  // CS2's cvar, asked for when halftime begins (game thread)
+
+void OnTalkCvar(void* /*user*/, const char* /*name*/, const char* value) {
+  const std::string v = value ? value : "";
+  g_talkOpens = v == "true" || v == "1";
+}
 
 const ru_hud_v1* Hud() {
   const ru_api* a = host::Api();
@@ -337,6 +348,26 @@ bool HudMidRound() {
   return GetMode() == ReadyUpMode::MatchLive && !MatchFeaturesInFreeze() && !PauseStateGet().paused && !EndScreenActive();
 }
 
+void HalfTalkTick() {
+  static HalfTalk talk;
+  static bool was = false;
+  const bool live = GetMode() == ReadyUpMode::MatchLive;
+  const bool halftime = live && EngineHalftime();
+  if (halftime && !was) {
+    g_talkOpens = false;  // until CS2 answers, a moment later
+    const ru_api* a = host::Api();
+    if (a && RU_API_HAS(a, cvar_query) && a->cvar_query)
+      a->cvar_query(a->self, "sv_auto_full_alltalk_during_warmup_half_end", &OnTalkCvar, nullptr);
+  }
+  was = halftime;
+  const HalfTalk::Say say = talk.Tick(live, halftime, g_talkOpens, host::NowSeconds());
+  if (g_talk.exchange(say) == say || say == HalfTalk::Say::Nothing) return;
+  Debug("hud: halftime voice note: %s\n", say == HalfTalk::Say::Open ? "on" : "off");
+  ChatUnlessHud(HudScreensOn(), say == HalfTalk::Say::Open ? "notice.talk_on_who" : "notice.talk_off_who", {});
+}
+
+double HalfTalkSeconds() { return g_talk.load() == HalfTalk::Say::Nothing ? 0.0 : kTalkClosedSeconds; }
+
 void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseFor) {
   const ru_hud_v1* hud = Hud();
   if (!hud) return;
@@ -351,6 +382,7 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
     if (h.steamid64 == 0 || slot < 0 || slot > 63) continue;
     present.insert(slot);
     std::string spec;
+    bool talkNote = false;
     auto m = g_menus.find(slot);
     // A menu stays open through a round start (Sivert, 2026-11-24: a pause or an admin is needed
     // mid-round too); W S and hold E need no cursor.
@@ -373,12 +405,20 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
       } else if (n != g_notices.end()) {
         spec = n->second.build ? n->second.build(lang) : n->second.spec;
       }
+      if (const auto say = g_talk.load(); spec.empty() && say != HalfTalk::Say::Nothing && !EndScreenActive()) {
+        // `low`: under CS2's halftime scoreboard (at_ui.css .ui-mid.low).
+        const bool open = say == HalfTalk::Say::Open;
+        spec = NoticeSpec(open ? "id=talk-on\ncolor=live\ncls=low\n" : "id=talk-off\ncolor=muted\ncls=low\n",
+                          open ? "notice.talk_on" : "notice.talk_off",
+                          open ? "notice.talk_on_who" : "notice.talk_off_who")(lang);
+        talkNote = true;
+      }
       if (spec.empty() && now <= g_noticeAll.until && (g_noticeAllTeam == 0 || g_noticeAllTeam == h.team)) {
         spec = g_noticeAll.build ? g_noticeAll.build(lang) : g_noticeAll.spec;
       }
     }
     if (spec.empty()) spec = baseFor(h);
-    if (!spec.empty() && mid && m == g_menus.end()) spec += "chips=1\n";  // a menu keeps its rows
+    if (!spec.empty() && mid && !talkNote && m == g_menus.end()) spec += "chips=1\n";  // a menu keeps its rows
     hud->screen(slot, spec.c_str(), &OnClick, nullptr);
   }
   for (int slot : g_shown) {

@@ -597,7 +597,7 @@ void OnRoundStartLocked(const PendingRound& ev) {
       if (HudScreensOn() && sum == regHalf) {
         HudScreensNoticeAll(NoticeSpec("id=half\n", "notice.halftime", "notice.sides_switch", "notice.score",
                                        {{"score", std::to_string(team1Score) + " - " + std::to_string(team2Score)}}),
-                            8.0);
+                            8.0 + HalfTalkSeconds());  // after "All chat off"
       }
       if (sum == regHalf) EsportsOnHalftime();  // mp_halftime_pausematch (ruleset)
       WebhookEmitSideSwap(mapNumber, team1IsCtNow ? "CT" : "T", team1IsCtNow ? "T" : "CT");

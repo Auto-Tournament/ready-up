@@ -295,6 +295,12 @@ target_include_directories(match_kill_forward_test PRIVATE ${CMAKE_CURRENT_SOURC
 target_compile_options(match_kill_forward_test PRIVATE -Wall -Wextra)
 add_test(NAME match_kill_forward COMMAND match_kill_forward_test)
 
+# The halftime "All chat" note (readyup/half_talk.h) (ctest `match_half_talk`).
+add_executable(match_half_talk_test tests/half_talk_test.cpp)
+target_include_directories(match_half_talk_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_options(match_half_talk_test PRIVATE -Wall -Wextra)
+add_test(NAME match_half_talk COMMAND match_half_talk_test)
+
 # The warmup clock counting down to the auto-start (readyup/warmup_clock.h) (ctest `match_warmup_clock`).
 add_executable(match_warmup_clock_test tests/warmup_clock_test.cpp)
 target_include_directories(match_warmup_clock_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/libs)

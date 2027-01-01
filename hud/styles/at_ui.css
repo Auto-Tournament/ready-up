@@ -44,6 +44,8 @@
 	horizontal-align: center; vertical-align: bottom; margin-bottom: 206px;
 	width: fit-children; min-width: 540px; transform: translate3d( 0px, 28px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
 }
+/* The halftime voice note: under CS2's scoreboard, which ends at 856 of 1080, at every HUD scale. */
+.ui-mid.low { margin-bottom: 118px; }
 .ui-mid .ui-flow { min-width: 0px; }
 .ui-flow { flow-children: down; horizontal-align: center; width: fit-children; min-width: 100%; height: fit-children; padding: 16px 32px 24px 32px; }
 
