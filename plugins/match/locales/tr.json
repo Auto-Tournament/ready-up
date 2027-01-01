@@ -238,7 +238,6 @@
   "card.a_player": "bir oyuncu",
   "card.a_player_cap": "Bir oyuncu",
   "card.needs_admin": "{who} admin istiyor",
-  "notice.not_now": "Şimdi değil",
   "notice.works_when_live": "Maç canlıyken çalışır",
   "notice.tech_pause": "Teknik duraklatma",
   "notice.no_tech_pauses": "Teknik duraklatma hakkı kalmadı",

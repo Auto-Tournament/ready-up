@@ -238,7 +238,6 @@
   "card.a_player": "a player",
   "card.a_player_cap": "A player",
   "card.needs_admin": "{who} needs an admin",
-  "notice.not_now": "Not now",
   "notice.works_when_live": "Works once the match is live",
   "notice.tech_pause": "Tech pause",
   "notice.no_tech_pauses": "No tech pauses left",

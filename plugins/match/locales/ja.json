@@ -234,7 +234,6 @@
   "card.a_player": "プレイヤー",
   "card.a_player_cap": "プレイヤー",
   "card.needs_admin": "{who} が管理者を呼んでいます",
-  "notice.not_now": "今はできません",
   "notice.works_when_live": "試合がライブになると使えます",
   "notice.tech_pause": "テクニカル一時停止",
   "notice.no_tech_pauses": "テクニカル一時停止は残っていません",

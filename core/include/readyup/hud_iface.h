@@ -82,6 +82,11 @@ typedef struct ru_hud_v1 {
    * off. set_player_off: off 1 / on 0, saved by hud.so; 1 = done. */
   int (*player_off)(uint64_t steamid64);
   int (*set_player_off)(uint64_t steamid64, int off);
+  /* v1.5 (check struct_size): a short card on the right (`where=card`, no buttons) beside whatever
+   * `screen` shows, which stays as it is: an answer to a command somebody typed. "" takes it away.
+   * Under the inventory or the help book it is not drawn. 1 = done; 0 = not such a card, or the
+   * screen is a card itself: show it with `screen`. */
+  int (*note)(int slot, const char* spec);
   /* v1.x: members are appended here. */
 } ru_hud_v1;
 

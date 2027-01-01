@@ -182,6 +182,11 @@ void TestBesideMenu() {
   CHECK(hud::BesideMenu(hud::ParseScreen("id=c\ntitle=Card\nwhere=card\n"), false).empty());
   CHECK(hud::BesideMenu(hud::ParseScreen("id=r\ntitle=Ready\nwhere=chip\n"), false).empty());
   CHECK(hud::BesideMenu(hud::ParseScreen(""), false).empty());
+  // An answer to a typed command, beside Ready up: a card with nothing to press.
+  CHECK(hud::IsNoteCard(hud::ParseScreen("id=notice\nwhere=card\nkind=Pause\ntitle=Works once the match is live\n")));
+  CHECK(!hud::IsNoteCard(hud::ParseScreen("id=notice\nwhere=card\ntitle=Admin called\nbtn=Go|green||.x\n")));
+  CHECK(!hud::IsNoteCard(hud::ParseScreen("id=pause\ntitle=Paused\n")));
+  CHECK(!hud::IsNoteCard(hud::ParseScreen("")));
 }
 
 void TestButtonIds() {

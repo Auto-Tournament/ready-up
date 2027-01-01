@@ -343,6 +343,17 @@ void SendMenu(const ru_hud_v1* hud, int slot, const std::string& spec) {
   if (hud->menu(slot, kMenuOwner, spec.c_str(), &OnClick, nullptr) || spec.empty()) sent = spec;
 }
 
+// An answer to a typed command (match_features.cpp ReplyCard, admin_call.cpp): nothing to press.
+bool IsReplyCard(const std::string& spec) {
+  return spec.rfind("id=notice\nwhere=card\n", 0) == 0 && spec.find("\nbtn=") == std::string::npos;
+}
+
+// That card beside the match's own screen. False: it has to take the screen's place.
+bool SendNote(const ru_hud_v1* hud, int slot, const std::string& spec) {
+  if (hud->struct_size < offsetof(ru_hud_v1, note) + sizeof(hud->note) || !hud->note) return spec.empty();
+  return hud->note(slot, spec.c_str()) != 0;
+}
+
 int MenuActive(void*, int) {
   const ReadyUpMode m = GetMode();
   return m != ReadyUpMode::Practice && m != ReadyUpMode::External;
@@ -475,7 +486,7 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
     const int slot = h.slot >= 0 ? h.slot : h.userid;
     if (h.steamid64 == 0 || slot < 0 || slot > 63) continue;
     present.insert(slot);
-    std::string spec;
+    std::string spec, note;
     bool talkNote = false;
     auto m = g_menus.find(slot);
     // A menu stays open through a round start (Sivert, 2026-11-24: a pause or an admin is needed
@@ -502,6 +513,9 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
         g_notices.erase(n);
       } else if (n != g_notices.end()) {
         spec = n->second.build ? n->second.build(lang) : n->second.spec;
+        // An answer to what they typed is a card on the right: what the match shows stays (Ready up
+        // went away for "Works once the match is live", 2027-01-01).
+        if (IsReplyCard(spec)) note.swap(spec);
       }
       if (const auto say = g_talk.load(); spec.empty() && say != HalfTalk::Say::Nothing && !EndScreenActive()) {
         // `low`: under CS2's halftime scoreboard (at_ui.css .ui-mid.low).
@@ -515,6 +529,7 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
         spec = g_noticeAll.build ? g_noticeAll.build(lang) : g_noticeAll.spec;
       }
     }
+    if (!SendNote(hud, slot, note) && spec.empty()) spec = note;
     if (spec.empty()) spec = baseFor(h);
     if (!spec.empty() && mid && !talkNote) spec += "chips=1\n";
     hud->screen(slot, spec.c_str(), &OnClick, nullptr);
@@ -523,6 +538,7 @@ void HudScreensRun(const std::function<std::string(const HumanIdentity&)>& baseF
     if (!present.count(slot)) {
       hud->screen(slot, "", nullptr, nullptr);
       SendMenu(hud, slot, "");
+      SendNote(hud, slot, "");
       g_menuSent.erase(slot);
       g_menus.erase(slot);
       g_dismissed.erase(slot);

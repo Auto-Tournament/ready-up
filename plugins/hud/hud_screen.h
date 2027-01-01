@@ -161,6 +161,8 @@ Screen ParseScreen(const std::string& spec);
 // which moves there. Empty: nothing stays. `clickable`: the menu has the cursor out (the inventory),
 // so the buttons stay buttons; beside the W S list they are typed commands, E belongs to the list.
 Screen BesideMenu(Screen s, bool clickable);
+// A card on the right with nothing to press: it can sit beside another screen (hud_iface.h `note`).
+bool IsNoteCard(const Screen& s);
 
 // `s` was a countdown in its last second: what comes after it starts now (a start that was called
 // off leaves with more on the clock).

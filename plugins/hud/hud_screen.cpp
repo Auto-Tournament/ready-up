@@ -217,6 +217,8 @@ Screen BesideMenu(Screen s, bool clickable) {
   return s;
 }
 
+bool IsNoteCard(const Screen& s) { return !s.empty() && s.where == "card" && s.buttons.empty() && !s.mini; }
+
 bool CountedDown(const Screen& s) {
   if (!s.tick) return false;
   const size_t at = s.secs.find_first_of("0123456789");

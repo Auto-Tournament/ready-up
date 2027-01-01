@@ -241,7 +241,6 @@
   "card.a_player": "игрок",
   "card.a_player_cap": "Игрок",
   "card.needs_admin": "{who} нужен админ",
-  "notice.not_now": "Не сейчас",
   "notice.works_when_live": "Работает, когда матч идёт",
   "notice.tech_pause": "Техническая пауза",
   "notice.no_tech_pauses": "Технических пауз не осталось",

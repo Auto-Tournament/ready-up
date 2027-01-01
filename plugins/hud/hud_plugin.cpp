@@ -819,6 +819,10 @@ std::map<int, ScreenSlot> g_screens;
 // While a menu is open: the match's message in the middle (countdown, pause, ...), drawn beside it so
 // nobody misses it (Sivert, 2027-01-01). g_screens has the menu then. See UnderRefresh.
 std::map<int, ScreenSlot> g_under;
+// A short card on the right beside the screen (`note`): "Works once the match is live" took Ready up
+// off the screen (play-test, 2027-01-01).
+std::map<int, ScreenSlot> g_note;
+enum class Layer { Base, Under, Note };
 std::set<int> g_buyOpen;  // slots whose buy menu is open (open_buymenu .. close_buymenu)
 
 // ---- sounds: CS2's own, for this player only ----------------------------------------------------
@@ -1081,12 +1085,18 @@ void LeaveScreen(int slot, const ScreenSlot& ss) {
   ClearWhenHidden(slot, p);
 }
 
-// `under`: ss is g_under's, the message beside an open menu, and leaves the other panels alone.
-void DrawScreen(int slot, ScreenSlot& ss, bool under = false) {
+// What sits beside g_screens' own panel and keeps its panel: g_under's message, g_note's card.
+bool PanelTaken(int slot, const std::string& panel) {
+  return (panel == "ui_mid" && g_under.count(slot)) || (panel == "ui_card" && g_note.count(slot));
+}
+
+// Not Base: ss is g_under's or g_note's, and leaves the other panels alone.
+void DrawScreen(int slot, ScreenSlot& ss, Layer layer = Layer::Base) {
   const int h = IfOpen(kUiLayout);
   if (ss.cur.where == "chip") {
     // No panel: the hold chip above the logo carries it (HoldAction), so every panel is off.
-    for (const char* panel : kPanels) IfSetClass(h, slot, panel, "on", 0);
+    for (const char* panel : kPanels)
+      if (std::string(panel) != "ui_card" || !g_note.count(slot)) IfSetClass(h, slot, panel, "on", 0);
     ss.shown = !ss.dismissed && !ss.cur.empty();
     UpdateCapture(slot);
     return;
@@ -1114,7 +1124,7 @@ void DrawScreen(int slot, ScreenSlot& ss, bool under = false) {
   ss.utils.swap(want);
   const bool show = !ss.dismissed && !ss.cur.empty();
   for (const char* other : kPanels)
-    if (p != other && !under && !(g_under.count(slot) && std::string(other) == "ui_mid")) IfSetClass(h, slot, other, "on", 0);
+    if (p != other && layer == Layer::Base && !PanelTaken(slot, other)) IfSetClass(h, slot, other, "on", 0);
   ss.shown = show;
   if (show && !wasShown) {
     // `on` a moment later, so the client has the enter pose before it animates out of it.
@@ -1123,8 +1133,8 @@ void DrawScreen(int slot, ScreenSlot& ss, bool under = false) {
     // The menu list gets longer: it is laid out for the first time when it opens, and with 0.06 s
     // the client took the enter pose and `on` in one go, so it appeared without sliding (2026-11-24).
     const double delay = IsMenuPanel(p) ? 0.15 : 0.06;
-    g_later.emplace_back(g_now + delay, [slot, gen, panel, under] {
-      auto& screens = under ? g_under : g_screens;
+    g_later.emplace_back(g_now + delay, [slot, gen, panel, layer] {
+      auto& screens = layer == Layer::Under ? g_under : layer == Layer::Note ? g_note : g_screens;
       auto it = screens.find(slot);
       if (it != screens.end() && it->second.gen == gen && it->second.shown) {
         IfSetClass(IfOpen(kUiLayout), slot, panel.c_str(), "on", 1);
@@ -1158,6 +1168,13 @@ void DemoForget(int slot);
 bool DemoDefer(int slot, const std::string& spec, ru_hud_click_fn onClick, void* user);
 void UnderDrop(int slot);
 
+void NoteDrop(int slot) {
+  const auto it = g_note.find(slot);
+  if (it == g_note.end()) return;
+  if (it->second.shown) LeaveScreen(slot, it->second);
+  g_note.erase(it);
+}
+
 int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) {
   if (slot < 0 || slot > 63) return 0;
   const std::string spec = SlotOff(slot) ? std::string() : std::string(specIn ? specIn : "");  // HUD off: hidden
@@ -1171,13 +1188,18 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
     }
     return 1;
   }
-  if (DemoActive(slot)) UnderDrop(slot);  // a demo has the screen to itself
+  if (DemoActive(slot)) {  // a demo has the screen to itself
+    UnderDrop(slot);
+    NoteDrop(slot);
+  }
   ScreenSlot& ss = g_screens[slot];
   ss.onClick = onClick;
   ss.user = user;
   if (spec == ss.spec) return 1;
   ss.spec = spec;
   Screen next = ParseScreen(spec);
+  // The note's place, or a panel over it: the screen wins.
+  if (!next.empty() && next.where != "chip" && (PanelOf(next) == "ui_card" || IsCursorPanel(PanelOf(next)))) NoteDrop(slot);
   if (next.id != ss.cur.id)
     ru_logf(g_api, RU_LOG_DEBUG, "screen: slot %d id=%s where=%s (was %s) at %.2f%s", slot, next.id.c_str(),
             next.where.c_str(), ss.cur.id.c_str(), g_now, Paused() ? " (entity paused)" : "");
@@ -1232,6 +1254,32 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
     auto it = g_screens.find(slot);
     if (it != g_screens.end() && it->second.gen == gen) DrawScreen(slot, it->second);
   });
+  return 1;
+}
+
+int IfNote(int slot, const char* specIn) {
+  if (slot < 0 || slot > 63) return 0;
+  const std::string spec = specIn ? specIn : "";
+  if (spec.empty() || SlotOff(slot) || DemoActive(slot)) {
+    NoteDrop(slot);
+    return 1;
+  }
+  Screen next = ParseScreen(spec);
+  if (!IsNoteCard(next)) return 0;
+  const auto base = g_screens.find(slot);
+  if (base != g_screens.end() && base->second.shown && base->second.cur.where != "chip") {
+    const std::string panel = PanelOf(base->second.cur);
+    if (panel == "ui_card" || IsCursorPanel(panel)) {
+      NoteDrop(slot);
+      return panel == "ui_card" ? 0 : 1;
+    }
+  }
+  ScreenSlot& ss = g_note[slot];
+  if (ss.spec == spec) return 1;
+  ss.spec = spec;
+  if (next.id != ss.cur.id) ++ss.gen;
+  ss.cur = std::move(next);
+  DrawScreen(slot, ss, Layer::Note);
   return 1;
 }
 
@@ -1303,6 +1351,7 @@ int IfRegisterMenu(const char* owner, int priority, ru_hud_menu_active_fn active
 void ScreenForget(int slot) {
   g_screens.erase(slot);
   g_under.erase(slot);
+  g_note.erase(slot);
   g_sounds.erase(slot);
   g_startCue.erase(slot);
   DemoForget(slot);
@@ -1321,6 +1370,7 @@ bool SetPlayerOff(uint64_t id, bool off) {
   const int slot = SlotOfSteamId(id);
   if (off && slot >= 0) {
     IfScreen(slot, "", nullptr, nullptr);
+    NoteDrop(slot);
     MenuForget(slot);
   }
   if (off)
@@ -1340,7 +1390,7 @@ int IfSetPlayerOff(uint64_t id, int off) {
 }
 
 const ru_hud_v1 g_iface = {sizeof(ru_hud_v1), &IfAvailable, &IfOpen, &IfSetText, &IfSetClass, &IfClearSlot, &IfScreen, &IfMenu, &IfRegisterMenu,
-                            &IfSetCapture, &IfPlayerOff, &IfSetPlayerOff};
+                            &IfSetCapture, &IfPlayerOff, &IfSetPlayerOff, &IfNote};
 
 // `ru hudkit click [slot]`: the CT / T proof of concept for one player, or every human.
 const char* kClickLayout = "panorama/layout/custom_game/at_click.xml";
@@ -2130,7 +2180,7 @@ const std::vector<std::pair<std::string, std::string>>& DemoScreens() {
       {"unpausing", "id=unpause\ncolor=live\nkind=Both teams ready\ntitle=Unpausing in 3s"},
       {"admincalled", "id=notice\nwhere=card\ncolor=warn\nkind=Admin\ntitle=An admin is on the way"},
       {"toosoon", "id=notice\nwhere=card\ncolor=muted\nkind=Admin\ntitle=Already called\nsub=Again in 42s"},
-      {"notnow", "id=notice\nwhere=card\ncolor=muted\nkind=Not now\ntitle=Works once the match is live\ncmd=Timeout|.tac"},
+      {"notnow", "id=notice\nwhere=card\ncolor=muted\nkind=Timeout\ntitle=Works once the match is live\nsub=A short break to talk tactics with your team. It ends by itself."},
       {"asay", "id=asay\nwhere=card\ncolor=ct\nkind=Admin\ntitle=Server restarts after this map"},
       {"tournament", "id=asay\nwhere=card\nkind=Tournament news\ntitle=Semi-finals start at 20:00"},
       {"restored", "id=restored\ncolor=ct\nkind=Round restored\ntitle=Back to round 14\nsub=7 - 6"},
@@ -2400,7 +2450,7 @@ void UnderRefresh(int slot) {
     if (next.id == "golive") StartCue(slot, false);
   }
   ss.cur = std::move(next);
-  DrawScreen(slot, ss, true);
+  DrawScreen(slot, ss, Layer::Under);
 }
 
 // A click on that message's buttons, while the inventory has the cursor out. False: not on it.
@@ -3184,6 +3234,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
   g_clickOpen.clear();
   g_screens.clear();
   g_under.clear();
+  g_note.clear();
   g_startCue.clear();
   g_menuUp.clear();
   g_demos.clear();

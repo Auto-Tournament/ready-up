@@ -238,7 +238,6 @@
   "card.a_player": "en spiller",
   "card.a_player_cap": "En spiller",
   "card.needs_admin": "{who} har brug for en admin",
-  "notice.not_now": "Ikke nu",
   "notice.works_when_live": "Virker, når kampen er live",
   "notice.tech_pause": "Teknisk pause",
   "notice.no_tech_pauses": "Ingen tekniske pauser tilbage",

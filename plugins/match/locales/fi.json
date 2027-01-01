@@ -238,7 +238,6 @@
   "card.a_player": "pelaaja",
   "card.a_player_cap": "Pelaaja",
   "card.needs_admin": "{who} tarvitsee adminin",
-  "notice.not_now": "Ei nyt",
   "notice.works_when_live": "Toimii, kun ottelu on käynnissä",
   "notice.tech_pause": "Tekninen tauko",
   "notice.no_tech_pauses": "Teknisiä taukoja ei ole jäljellä",

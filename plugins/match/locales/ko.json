@@ -234,7 +234,6 @@
   "card.a_player": "플레이어",
   "card.a_player_cap": "플레이어",
   "card.needs_admin": "{who} 님이 관리자를 찾습니다",
-  "notice.not_now": "지금은 안 됩니다",
   "notice.works_when_live": "경기가 라이브일 때 쓸 수 있습니다",
   "notice.tech_pause": "기술적 일시정지",
   "notice.no_tech_pauses": "기술적 일시정지가 남지 않았습니다",

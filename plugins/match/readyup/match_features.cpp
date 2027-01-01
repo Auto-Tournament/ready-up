@@ -113,8 +113,14 @@ int CsSideOf(const WebhookMatchContext& ctx, WebhookTeam team) {
 }
 
 // A side card with that answer (refusals of .tech / .tac / .p: hud_screens.h placement rule).
-void ReplyCard(uint64_t steamid64, HudSpecBuild spec) {
-  if (const int slot = SlotOf(steamid64); slot >= 0 && HudScreensOn()) HudScreensNotice(slot, std::move(spec), 5.0);
+void ReplyCard(uint64_t steamid64, HudSpecBuild spec, double seconds = 5.0) {
+  if (const int slot = SlotOf(steamid64); slot >= 0 && HudScreensOn()) HudScreensNotice(slot, std::move(spec), seconds);
+}
+
+// Typed before the match: what it is, when it works and what it is for. It said "Not now", of nothing
+// (play-test, 2027-01-01). Longer on screen, as it is a sentence to read.
+void ReplyNotLive(uint64_t steamid64, const char* what, const char* whatFor) {
+  ReplyCard(steamid64, NoticeSpec("id=notice\nwhere=card\ncolor=muted\n", what, "notice.works_when_live", whatFor), 8.0);
 }
 
 
@@ -436,7 +442,7 @@ void MatchFeaturesTechPause(WebhookTeam team, uint64_t steamid64, const std::str
   const auto ctx = WebhookGetMatchContext();
   if (!ctx) return Reply(steamid64, "reply.no_match");
   if (!LiveMap()) {
-    ReplyCard(steamid64, NoticeSpec("id=notice\nwhere=card\ncolor=muted\n", "notice.not_now", "notice.works_when_live"));
+    ReplyNotLive(steamid64, "notice.tech_pause", "book.tech_1");
     return Reply(steamid64, "pause.live_only");
   }
   if (PauseStateGet().paused) return Reply(steamid64, "reply.already_paused");
@@ -478,7 +484,7 @@ void MatchFeaturesTacticalTimeout(WebhookTeam team, uint64_t steamid64, const st
   const auto ctx = WebhookGetMatchContext();
   if (!ctx) return Reply(steamid64, "reply.no_match");
   if (!LiveMap()) {
-    ReplyCard(steamid64, NoticeSpec("id=notice\nwhere=card\ncolor=muted\n", "notice.not_now", "notice.works_when_live"));
+    ReplyNotLive(steamid64, "notice.timeout", "book.timeout_1");
     return Reply(steamid64, "pause.timeout_live_only");
   }
   if (PauseStateGet().paused) return Reply(steamid64, "reply.already_paused");
