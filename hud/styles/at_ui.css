@@ -979,8 +979,9 @@
    server (hud.so used to switch `on` off from the open_buymenu / close_buymenu commands: late, and
    never back on for a player with the HUD off, 2026-11-26). */
 .HUD_BUYMENU_VISIBLE .ui-wm.on, .HUD_BUYMENU_VISIBLE .ui-wm.spec, .HUD_BUYMENU_VISIBLE .ui-badge.on { opacity: 0; }
-/* The hold chip ("Hold E: Ready") steps aside for the buy menu too (Sivert, 2026-11-27); Tab hides it below. */
-.HUD_BUYMENU_VISIBLE #ui_hold { visibility: collapse; }
+/* Everything else steps aside for the buy menu too: only the damage card (at_kit.css) and the hold
+   chip stay (Sivert, 2027-01-01). collapse, so nothing unseen takes a click meant for the buy menu. */
+.HUD_BUYMENU_VISIBLE #ui_cardwrap, .HUD_BUYMENU_VISIBLE #ui_midwrap, .HUD_BUYMENU_VISIBLE #ui_leftwrap, .HUD_BUYMENU_VISIBLE #ui_inv, .HUD_BUYMENU_VISIBLE #ui_invd, .HUD_BUYMENU_VISIBLE #ui_help, .HUD_BUYMENU_VISIBLE #ui_ver, .HUD_BUYMENU_VISIBLE #ui_dev, .HUD_BUYMENU_VISIBLE #ui_mhint { visibility: collapse; }
 /* Tab (scoreboard) hides everything but the inventory and the end screen, on the player's machine at
    once: CS2 sets the class on its HUD itself, no round trip. collapse, not opacity: no fade either way.
    CS2's win panel, team intro and end of match hide nothing: our HUD shows regardless (Sivert,
@@ -1010,6 +1011,7 @@
 /* `low` (hold=low, addon 20): the chip starts down there. Ready up uses it: under the crosshair it
    was in the way (Sivert, 2026-12-11), and it now stays put as it turns green. */
 .ui-hold.on.low { transform: translateY( 275px ); }
+.HUD_BUYMENU_VISIBLE .ui-hold.on { transform: translateY( 275px ); }  /* below the buy menu, not over it */
 .ui-holdbg { width: 100%; height: 100%; background-color: #140e0cd9; border: 1px solid #322926; border-radius: 19px; transition-property: background-color, border; transition-duration: 0.35s; }
 .ui-hold.on .ui-holdbg { animation-name: ui-hold-pulse; animation-duration: 1.4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 .ui-hold.hold .ui-holdbg { animation-name: none; border: 1px solid #ff6a3d; }
@@ -1406,7 +1408,7 @@
 .ui-ver.check.v-34 { visibility: collapse; }
 .ui-ver.check.v-35 { visibility: collapse; }
 .ui-ver.check.v-36 { visibility: collapse; }
-.ui-ver.check.v-37 { visibility: collapse; }
+.ui-ver.check.v-38 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================

@@ -1246,7 +1246,8 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
   UpdateCapture(slot);
   if (ss.cur.empty()) return 1;
   const unsigned gen = ++ss.gen;
-  if (!wasShown) {
+  // A chip has no panel to wait for: it stays put as the menu over it closes.
+  if (!wasShown || ss.cur.where == "chip") {
     DrawScreen(slot, ss);
     return 1;
   }
@@ -2521,6 +2522,7 @@ void MenuRefresh(int slot) {
     const bool placed = top.spec.rfind("where=", 0) == 0 || top.spec.find("\nwhere=") != std::string::npos;
     const bool list = !placed && top.spec.find("btn=") != std::string::npos;
     const std::string spec = list ? top.spec + "\nwhere=left" : top.spec;
+    if (!g_menuUp.count(slot)) g_buyOpen.erase(slot);  // typed in chat: the buy menu is closed, whatever we heard of it
     if (PanelOf(ParseScreen(spec)) != "ui_mid") UnderTake(slot);
     else UnderDrop(slot);
     IfScreen(slot, spec.c_str(), top.onClick, top.user);
@@ -2619,6 +2621,7 @@ bool OpenProviderMenu(int slot, const std::string& owner) {
 
 constexpr double kHoldSeconds = 0.6;  // = the 0.6s animations in at_ui.css (.ui-hold.hold)
 constexpr uint64_t kInUse = 1ull << 5;  // CS2's IN_USE in m_pButtonStates[0] (see ButtonName)
+constexpr uint64_t kInScore = 1ull << 33;  // IN_SCORE (InputBitMask_t): Tab, which hides the chip and the cards
 
 struct HoldSlot {
   bool down = false;     // the key is held and counting
@@ -2750,15 +2753,16 @@ bool HoldAction(int slot, HoldTarget* t) {
     return true;
   }
   if (HasMenu(slot)) {
-    if (!card) return false;
     // The inventory and the help book are clicked, with their own close (×). The chip is Ready up's,
     // when that is what the match asks for underneath (Sivert, 2027-01-01): down by the logo, below them.
-    if (IsCursorPanel(PanelOf(it->second.cur))) {
+    // Also while the panel is on its way in, or the chip went out and came back as the menu opened.
+    if (it != g_screens.end() && !DemoActive(slot) && IsCursorPanel(PanelOf(it->second.cur))) {
       const auto d = g_deferred.find(slot);
       if (d == g_deferred.end() || !ChipTarget(ParseScreen(d->second.spec), t)) return false;
       t->low = true;
       return true;
     }
+    if (!card) return false;
     t->label = g_text.Tr(lang, "hud.hold_close");
     t->action = PanelOf(it->second.cur) + "_close";
     return true;
@@ -2878,7 +2882,7 @@ void NavTick(int slot, HoldSlot& hs, bool gotButtons, uint64_t held) {
   auto it = g_screens.find(slot);
   const bool left = it != g_screens.end() && it->second.shown && !it->second.dismissed &&
                     PanelOf(it->second.cur) == "ui_left" && !DemoActive(slot);
-  if (left && gotButtons) {
+  if (left && gotButtons && !(held & kInScore) && !g_buyOpen.count(slot)) {  // not a list they can't see
     const uint64_t pressed = held & ~hs.prev;
     int step = 0;
     if (pressed & kInForward) --step;
@@ -2913,7 +2917,10 @@ void HoldTick() {
     NavTick(slot, hs, got, held);
     HoldTarget t;
     const bool has = HoldAction(slot, &t);
-    const bool use = got && (held & kInUse) && !defusing;
+    // E does only what the player can see (Sivert, 2027-01-01): Tab hides all of it but the end
+    // screen, the buy menu hides the list (its chip stays).
+    const bool unseen = ((held & kInScore) && t.action != "#cmd .lb") || (g_buyOpen.count(slot) && !t.button.empty());
+    const bool use = got && (held & kInUse) && !defusing && !unseen;
     if (!use) {
       hs.down = false;
       hs.fired = false;

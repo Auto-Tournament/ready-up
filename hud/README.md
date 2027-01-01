@@ -119,7 +119,7 @@ Three elements, **one shown at a time**, nothing while players fight:
 | `at_end` | full screen, world blurred | the leaderboard when a map or series is over (20 s, then the card) |
 
 Common classes: `on` shows an element; `c-live` / `c-warn` / `c-info` / `c-ban` / `c-muted` set its colour.
-The game adds `HUD_BUYMENU_VISIBLE` while the buy menu is open; card and centre hide then.
+The game adds `HUD_BUYMENU_VISIBLE` while the buy menu is open; everything but the damage card and the hold chip hides then.
 
 **Card** (`at_card`): header `at_kind_a/b`, `at_text_a/b` (two layers that roll: write the new text
 into the `old` one, then swap `cur` / `old`). Bodies by class: `b-rules` (`at_r0..2_k/_v`),
