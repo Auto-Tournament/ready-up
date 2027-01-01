@@ -206,6 +206,10 @@ void TestButtonIds() {
   CHECK(hud::ParseScreen("id=h\nhold=0\n").noHold && !hud::ParseScreen("id=h\nhold=0\n").hold);
   CHECK(!hud::ParseScreen("id=h\n").noHold);
   CHECK(hud::EnterOf(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), "ui_left") == "fx-slide-left");
+  // The list's highlight: on row n, or on the close row under all of them.
+  const auto list = hud::ParseScreen("id=m\nwhere=left\nbtn=A|||#a\nbtn=B||off|\nbtn=C|||#c\nclose=Close\n");
+  CHECK(hud::RowBarOf(list, "ui_left_b0") == "r0" && hud::RowBarOf(list, "ui_left_b2") == "r2");
+  CHECK(hud::RowBarOf(list, "ui_left_close") == "c3" && hud::RowBarOf(list, "").empty());
   // The inventory fades in and out.
   const auto inv = hud::ParseScreen(
       "where=inv\nkind=x\ndrawer.title=AWP\ndrawer.marks=r-covert\ndrawer.btn=CT|ct|picked|#a|Equipped|||Take off\n"

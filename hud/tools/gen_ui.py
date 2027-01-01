@@ -104,9 +104,12 @@ def block(p):
         label(f"{p}_t0", "ui-tpart")
         + panel(f"{p}_secs", "ui-secs", label(f"{p}_sec", "ui-tpart ui-sec") + label(f"{p}_secw", "ui-tpart ui-secw"))
         + label(f"{p}_t1", "ui-tpart")))
+    # The list: one highlight behind the rows and the close row, which slides to the chosen one.
+    choices = body + cmds + close if p != "ui_left" else cmds + panel(f"{p}_list", "ui-list", children=(
+        panel(f"{p}_bar", "ui-rowbar") + panel(cls="ui-listrows", children=body + close)))
     flow = panel(f"{p}_flow", "ui-flow", children=(
         brand + panel(f"{p}_hero", "ui-hero") + label(f"{p}_kind", "ui-kind") + label(f"{p}_title", "ui-title") + trow
-        + label(f"{p}_sub", "ui-sub") + vs + teams + confirm + rows + body + cmds + close + label(f"{p}_hint", "ui-hint")))
+        + label(f"{p}_sub", "ui-sub") + vs + teams + confirm + rows + choices + label(f"{p}_hint", "ui-hint")))
     extras = label(f"{p}_timer", "ui-timer") + label(f"{p}_counter", "ui-counter") + panel(cls="ui-line") + panel(cls="ui-flash")
     return panel(p, f"ui-panel ui-{p[3:]}", back + flow + extras, hit=True)
 

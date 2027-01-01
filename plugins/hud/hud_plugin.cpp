@@ -1010,6 +1010,18 @@ std::vector<std::string> NavRows(const ScreenSlot& ss) {
   return rows;
 }
 
+// The list's one highlight slides to the chosen row (at_ui.css .ui-rowbar). By slot, not by screen: it is
+// the same bar for every page.
+std::map<int, std::string> g_rowBar;
+void RowBar(int slot, const std::string& at) {
+  const int h = IfOpen(kUiLayout);
+  std::string& was = g_rowBar[slot];
+  if (!was.empty() && was != at) IfSetClass(h, slot, "ui_left_bar", was.c_str(), 0);
+  if (!at.empty()) IfSetClass(h, slot, "ui_left_bar", at.c_str(), 1);
+  IfSetClass(h, slot, "ui_left", "bar", at.empty() ? 0 : 1);
+  was = at;
+}
+
 // `sel` on the chosen row only (clamped: the rows can change under it).
 void NavDraw(int slot, ScreenSlot& ss) {
   const std::vector<std::string> rows = NavRows(ss);
@@ -1019,6 +1031,7 @@ void NavDraw(int slot, ScreenSlot& ss) {
     ss.sel = ((ss.sel % n) + n) % n;
     want = rows[static_cast<size_t>(ss.sel)];
   }
+  RowBar(slot, RowBarOf(ss.cur, want));  // also when the rows above it changed
   if (want == ss.selId) return;
   const int h = IfOpen(kUiLayout);
   if (!ss.selId.empty()) IfSetClass(h, slot, ss.selId.c_str(), "sel", 0);
@@ -1132,10 +1145,9 @@ void DrawScreen(int slot, ScreenSlot& ss, Layer layer = Layer::Base) {
     // `on` a moment later, so the client has the enter pose before it animates out of it.
     const unsigned gen = ss.gen;
     const std::string panel = p;
-    // The menu list gets longer: it is laid out for the first time when it opens, and with 0.06 s
-    // the client took the enter pose and `on` in one go, so it appeared without sliding (2026-11-24).
-    // The big panels have hundreds of parts, so they take longer still.
-    const double delay = IsBigPanel(p) ? 0.25 : IsMenuPanel(p) ? 0.2 : 0.1;
+    // Three ticks. Longer only made the menus late (they popped in for another reason: at_ui.css,
+    // `.fx-alert`).
+    const double delay = 0.05;
     ss.onAt = g_now + delay;
     ss.onGen = gen;
     g_later.emplace_back(g_now + delay, [slot, gen, panel, layer] {
@@ -1240,8 +1252,12 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
   if (wasMenu != isMenu) Sound(slot, isMenu ? "open" : "close");
   const bool countedDown = wasShown && CountedDown(ss.cur);
   if (countedDown || next.id == "golive") StartCue(slot, countedDown);
-  if (wasShown) LeaveScreen(slot, ss);
-  ss.shown = false;
+  const std::string from = wasShown ? PanelOf(ss.cur) : std::string();
+  const std::string to = next.empty() ? std::string() : PanelOf(next);
+  // Another page of the list: it stays, with the new rows.
+  const bool page = from == "ui_left" && to == from;
+  if (wasShown && !page) LeaveScreen(slot, ss);
+  ss.shown = page;
   ss.clicked = false;
   ss.dismissed = false;
   if (!ss.selId.empty()) IfSetClass(h, slot, ss.selId.c_str(), "sel", 0);
@@ -1252,8 +1268,9 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
   UpdateCapture(slot);
   if (ss.cur.empty()) return 1;
   const unsigned gen = ++ss.gen;
-  // A chip has no panel to wait for: it stays put as the menu over it closes.
-  if (!wasShown || ss.cur.where == "chip") {
+  // A chip has no panel to wait for: it stays put as the menu over it closes. Nor has a menu when what
+  // leaves is another panel, or what comes back after one: waiting made them late (Sivert, 2027-01-01).
+  if (!wasShown || page || ss.cur.where == "chip" || ((wasMenu || isMenu) && from != to)) {
     DrawScreen(slot, ss);
     return 1;
   }
@@ -1328,7 +1345,7 @@ bool ScreenClick(int slot, const std::string& button) {
     const size_t t = static_cast<size_t>(index - kTabIndex);
     if (t >= ss.cur.tabs.size() || ss.cur.tabs[t].cmd.empty()) return true;
     cmd = ss.cur.tabs[t].cmd;
-    Sound(slot, "pick");
+    if (panel != "ui_inv") Sound(slot, "pick");  // looking through the skins is quiet (Sivert, 2027-01-01)
   } else {
     if (static_cast<size_t>(index) >= ss.cur.buttons.size()) return true;
     const Button& b = ss.cur.buttons[static_cast<size_t>(index)];
@@ -1360,6 +1377,7 @@ void ScreenForget(int slot) {
   g_note.erase(slot);
   g_sounds.erase(slot);
   g_startCue.erase(slot);
+  g_rowBar.erase(slot);
   DemoForget(slot);
   MenuForget(slot);
   g_buyOpen.erase(slot);

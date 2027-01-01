@@ -188,6 +188,8 @@ std::vector<std::pair<std::string, std::string>> Utilities(const Screen& s, cons
 
 // The enter class RenderScreen picks ("fx-open" ...) and the exit class to leave with ("out-close" ...).
 std::string EnterOf(const Screen& s, const std::string& p);
+// The class that puts the list's highlight (ui_left_bar) on `row` (ui_left_b<n> or ui_left_close); "" = no row.
+std::string RowBarOf(const Screen& s, const std::string& row);
 std::string ExitOf(const Screen& s, const std::string& p);
 
 // Every exit class, to clear them when the next screen comes in.

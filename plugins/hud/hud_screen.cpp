@@ -474,6 +474,12 @@ bool ParseButtonId(const std::string& id, std::string* panel, int* index) {
   return false;
 }
 
+std::string RowBarOf(const Screen& s, const std::string& row) {
+  const std::string pre = "ui_left_b";
+  if (row == "ui_left_close") return "c" + std::to_string(std::min<size_t>(s.buttons.size(), static_cast<size_t>(kMaxButtons)));
+  return row.compare(0, pre.size(), pre) == 0 ? "r" + row.substr(pre.size()) : std::string();
+}
+
 std::string EnterOf(const Screen& s, const std::string& p) {
   const std::string want = "fx-" + s.fx;
   for (const char* f : kFx)

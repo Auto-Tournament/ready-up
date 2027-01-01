@@ -4,7 +4,7 @@
   and fills fixed slots; ids and classes are listed in hud/tools/gen_ui.py.
 
   Panorama CSS: flow-children instead of flexbox, visibility: collapse to hide, px at 1080p. Motion:
-  cubic-bezier(0.4, 0, 0.2, 1) in, cubic-bezier(0.3, 0, 0.7, 1) out, all class-fired
+  cubic-bezier(0.2, 0.8, 0.2, 1) in, cubic-bezier(0.3, 0, 0.7, 1) out, all class-fired
   transitions. Fonts every player has: Noto Sans, Noto Mono. Buttons are pills like the website
   (radius = half the height). Buttons only take clicks while the server captures the cursor.
   One selector per rule.
@@ -29,8 +29,8 @@
 	height: fit-children; overflow: clip;
 	background-color: #140e0cf7; border: 1px solid #322926; border-radius: 16px;
 	opacity: 0;
-	/* Between screens the panel snaps to its next enter pose unseen; leaving and on carry the motion. */
-	transition-property: opacity, transform, brightness; transition-duration: 0s;
+	/* Between screens the panel snaps to its next enter pose unseen; the poses and leaving carry the motion. */
+	transition-property: opacity, transform, brightness; transition-duration: 0.01s;
 }
 .ui-card
 {
@@ -363,7 +363,7 @@
 .ui-root .ui-panel.fx-alert, .ui-root .ui-panel.fx-slide, .ui-root .ui-panel.fx-slide-left, .ui-root .ui-panel.fx-zoom,
 .ui-root .ui-panel.fx-fade, .ui-root .ui-panel.fx-rise, .ui-root .ui-panel.fx-drop
 {
-	transition-duration: 0.38s; transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 );
+	transition-duration: 0.3s; transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
 }
 .ui-root .ui-panel.fx-open { transition-duration: 0.25s; transition-timing-function: ease-in; }
 .ui-root .ui-panel.fx-flip { transition-duration: 0.4s; transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 ); }
@@ -375,8 +375,9 @@
 .ui-root .ui-panel.on
 {
 	opacity: 1; transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); brightness: 1;
-	transition-property: opacity, transform, brightness; transition-duration: 0.38s;
-	transition-timing-function: cubic-bezier( 0.4, 0, 0.2, 1 );
+	/* Most of the way in the first 0.1 s: it answers the key at once (Sivert, 2027-01-01). */
+	transition-property: opacity, transform, brightness; transition-duration: 0.3s;
+	transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
 }
 .ui-root .ui-panel.fx-open.on { transition-duration: 0.25s; transition-timing-function: ease-in; }
 .ui-root .ui-panel.fx-flip.on { transition-duration: 0.4s; }
@@ -1132,7 +1133,7 @@
 	   centre, so it fits a 5:4 screen too (1350 px wide). */
 	horizontal-align: center; vertical-align: top; margin-top: 400px; margin-right: 940px;
 	width: 380px; border: 1px solid #ff6a3d40; border-radius: 12px; background-color: #140e0ce6;
-	transform: translate3d( 0px, 28px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
+	transform: translate3d( -460px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
 }
 /* 1% visible before it enters, like .ui-inv: fully clear, it was first laid out as it moved. */
 .ui-root .ui-panel.ui-left.fx-slide-left { opacity: 0.01; }
@@ -1188,6 +1189,72 @@
 #ui_left .ui-close.sel .ui-rowmark { background-color: #ff6a3d; }
 #ui_left .ui-close.sel .ui-closelabel { font-weight: bold; color: #ffffff; }
 #ui_left .ui-close.hold .ui-btnfill { animation-name: ui-hold-fill; animation-duration: 0.6s; animation-timing-function: linear; animation-fill-mode: forwards; }
+
+/* The highlight is one bar behind the rows that slides to the chosen one (Sivert, 2027-01-01); hud.so puts
+   `bar` on the list, and r<n> (row n) or c<n> (the close row under n rows) on the bar. Every row is 38 px
+   and the close row has 6 px above it. Without `bar` (an older hud.so) the row lights up itself. */
+.ui-list { width: 100%; height: fit-children; }
+.ui-listrows { flow-children: down; width: 100%; height: fit-children; z-index: 1; }  /* over the highlight */
+.ui-rowbar
+{
+	width: 100%; height: 38px; horizontal-align: left; vertical-align: top; background-color: #ff6a3d; opacity: 0;
+	transform: translateY( 0px ); transition-property: transform; transition-duration: 0.01s;
+	transition-timing-function: cubic-bezier( 0.2, 0.8, 0.2, 1 );
+}
+#ui_left.bar .ui-rowbar { opacity: 1; }
+/* Only while the list is on: it opens with the highlight already on its row. */
+#ui_left.on .ui-rowbar { transition-duration: 0.16s; }
+#ui_left.sharp.bar .ui-btn.sel, #ui_left.sharp.bar .ui-close.sel { background-color: #00000000; }
+#ui_left.bar .ui-btnlabel, #ui_left.bar .ui-closelabel { transition-property: color; transition-duration: 0.12s; }
+.ui-rowbar.r0 { transform: translateY( 0px ); }
+.ui-rowbar.r1 { transform: translateY( 38px ); }
+.ui-rowbar.r2 { transform: translateY( 76px ); }
+.ui-rowbar.r3 { transform: translateY( 114px ); }
+.ui-rowbar.r4 { transform: translateY( 152px ); }
+.ui-rowbar.r5 { transform: translateY( 190px ); }
+.ui-rowbar.r6 { transform: translateY( 228px ); }
+.ui-rowbar.r7 { transform: translateY( 266px ); }
+.ui-rowbar.r8 { transform: translateY( 304px ); }
+.ui-rowbar.r9 { transform: translateY( 342px ); }
+.ui-rowbar.r10 { transform: translateY( 380px ); }
+.ui-rowbar.r11 { transform: translateY( 418px ); }
+.ui-rowbar.r12 { transform: translateY( 456px ); }
+.ui-rowbar.r13 { transform: translateY( 494px ); }
+.ui-rowbar.r14 { transform: translateY( 532px ); }
+.ui-rowbar.r15 { transform: translateY( 570px ); }
+.ui-rowbar.r16 { transform: translateY( 608px ); }
+.ui-rowbar.r17 { transform: translateY( 646px ); }
+.ui-rowbar.r18 { transform: translateY( 684px ); }
+.ui-rowbar.r19 { transform: translateY( 722px ); }
+.ui-rowbar.r20 { transform: translateY( 760px ); }
+.ui-rowbar.r21 { transform: translateY( 798px ); }
+.ui-rowbar.r22 { transform: translateY( 836px ); }
+.ui-rowbar.r23 { transform: translateY( 874px ); }
+.ui-rowbar.c0 { transform: translateY( 6px ); }
+.ui-rowbar.c1 { transform: translateY( 44px ); }
+.ui-rowbar.c2 { transform: translateY( 82px ); }
+.ui-rowbar.c3 { transform: translateY( 120px ); }
+.ui-rowbar.c4 { transform: translateY( 158px ); }
+.ui-rowbar.c5 { transform: translateY( 196px ); }
+.ui-rowbar.c6 { transform: translateY( 234px ); }
+.ui-rowbar.c7 { transform: translateY( 272px ); }
+.ui-rowbar.c8 { transform: translateY( 310px ); }
+.ui-rowbar.c9 { transform: translateY( 348px ); }
+.ui-rowbar.c10 { transform: translateY( 386px ); }
+.ui-rowbar.c11 { transform: translateY( 424px ); }
+.ui-rowbar.c12 { transform: translateY( 462px ); }
+.ui-rowbar.c13 { transform: translateY( 500px ); }
+.ui-rowbar.c14 { transform: translateY( 538px ); }
+.ui-rowbar.c15 { transform: translateY( 576px ); }
+.ui-rowbar.c16 { transform: translateY( 614px ); }
+.ui-rowbar.c17 { transform: translateY( 652px ); }
+.ui-rowbar.c18 { transform: translateY( 690px ); }
+.ui-rowbar.c19 { transform: translateY( 728px ); }
+.ui-rowbar.c20 { transform: translateY( 766px ); }
+.ui-rowbar.c21 { transform: translateY( 804px ); }
+.ui-rowbar.c22 { transform: translateY( 842px ); }
+.ui-rowbar.c23 { transform: translateY( 880px ); }
+.ui-rowbar.c24 { transform: translateY( 918px ); }
 
 /* ---- The sharp look (v5, 2026-12-11; canvas page "Every screen (new look)") ---------------------
    Black, AT orange, no corners. hud.so puts `sharp` on every card, moment and menu (the inventory
@@ -1454,6 +1521,7 @@
 .ui-ver.check.v-39 { visibility: collapse; }
 .ui-ver.check.v-40 { visibility: collapse; }
 .ui-ver.check.v-41 { visibility: collapse; }
+.ui-ver.check.v-42 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================
