@@ -387,6 +387,23 @@ static void TestWeaponCleanup() {
     if (!CfgSets(esports, l)) std::fprintf(stderr, "esports_live.cfg lacks `%s`\n", l);
     CHECK(CfgSets(live, l) && CfgSets(esports, l));
   }
+
+  // Going live undoes the knife round: every cvar it sets is set again, pistols and armor included.
+  // The esports phase starts with CS2's own gamemode_competitive, which does that.
+  CHECK(esports.find("exec gamemode_competitive\n") != std::string::npos);
+  for (const char* name : {"live.cfg", "live_wingman.cfg"}) {
+    const std::string cfg = "\n" + ReadCfg(name);
+    std::istringstream knife(ReadCfg("knife.cfg"));
+    std::string line;
+    while (std::getline(knife, line)) {
+      const std::string cvar = line.substr(0, line.find(' '));
+      if (cvar == "mp_restartgame") continue;
+      if (cfg.find("\n" + cvar) == std::string::npos) std::fprintf(stderr, "%s lacks `%s`\n", name, cvar.c_str());
+      CHECK(cfg.find("\n" + cvar) != std::string::npos);
+    }
+    CHECK(CfgSets(cfg, "mp_ct_default_secondary weapon_hkp2000") && CfgSets(cfg, "mp_t_default_secondary weapon_glock"));
+    CHECK(CfgSets(cfg, "mp_free_armor 0"));
+  }
 }
 
 static void TestTeamHudStatus() {

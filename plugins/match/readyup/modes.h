@@ -173,7 +173,8 @@ const char* KnifeWinnerTeamString();
 //   alongside WebhookEmitSeriesEnd + WebhookClearMatchContext by the caller.
 bool ForceStartMatch(bool force = false);
 // - StartMatchKnifeFirst: the same without waiting for ready, but a map whose sides are played for
-//   starts with its knife round (the platform's auto-start). Any other map goes live.
+//   starts with its knife round (the platform's auto-start). Any other map goes live. Nothing
+//   happens when the knife round or the match is on already.
 bool StartMatchKnifeFirst(bool force = false);
 bool RestartMatch();
 bool EndMatchResetServer();

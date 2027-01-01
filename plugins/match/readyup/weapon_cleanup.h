@@ -37,7 +37,7 @@ inline constexpr const char* kWarmupNoDropCmds[] = {
     // is one long round, so the 6th molotov was refused (Sivert, 2026-11-27). Live sets 5 again.
     "mp_weapons_allow_typecount -1",
 };
-// Go-live without a cfg (ru_cfg_exec_enable 0): CS2's defaults, as live.cfg sets them.
+// CS2's defaults, as the live phase sets them (sent on their own when warmup is turned off).
 inline constexpr const char* kLiveDropCmds[] = {
     "mp_death_drop_gun 1",
     "mp_death_drop_grenade 2",
