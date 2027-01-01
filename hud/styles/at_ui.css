@@ -989,12 +989,21 @@
 /* Everything else steps aside for the buy menu too: only the damage card (at_kit.css) and the hold
    chip stay (Sivert, 2027-01-01). collapse, so nothing unseen takes a click meant for the buy menu. */
 .HUD_BUYMENU_VISIBLE #ui_cardwrap, .HUD_BUYMENU_VISIBLE #ui_midwrap, .HUD_BUYMENU_VISIBLE #ui_leftwrap, .HUD_BUYMENU_VISIBLE #ui_inv, .HUD_BUYMENU_VISIBLE #ui_invd, .HUD_BUYMENU_VISIBLE #ui_help, .HUD_BUYMENU_VISIBLE #ui_ver, .HUD_BUYMENU_VISIBLE #ui_dev, .HUD_BUYMENU_VISIBLE #ui_mhint { visibility: collapse; }
-/* Tab (scoreboard) hides everything but the inventory, the end screen and the halftime note, on the player's machine at
+/* Tab (scoreboard) hides only what would cover it: the message in the middle, the list, and the card on a
+   narrow screen (Sivert, 2027-01-01). Not the inventory, which the player opened over it. On the player's machine at
    once: CS2 sets the class on its HUD itself, no round trip. collapse, not opacity: no fade either way.
    CS2's win panel, team intro and end of match hide nothing: our HUD shows regardless (Sivert,
    2026-12-03; the win panel stays up all freeze time, so the knife side pick only showed once the
    round started). The kit's cards follow in at_kit.css. */
-.HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .HUD_SCOREBOARD_VISIBLE #ui_mid, .HUD_SCOREBOARD_VISIBLE #ui_leftwrap, .HUD_SCOREBOARD_VISIBLE #ui_hold { visibility: collapse; }
+.HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .HUD_SCOREBOARD_VISIBLE #ui_mid, .HUD_SCOREBOARD_VISIBLE #ui_leftwrap { visibility: collapse; }
+/* The card on the right is clear of it on a wide screen: 900 wide in the middle, it ends 66 px left of the
+   card on 16:9. On 16:10, 4:3 and 5:4 the two overlap. AspectRatio* is CS2's own class. */
+.AspectRatio16x9 .HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .AspectRatio16x9.HUD_SCOREBOARD_VISIBLE #ui_cardwrap,
+.AspectRatio17x9 .HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .AspectRatio17x9.HUD_SCOREBOARD_VISIBLE #ui_cardwrap,
+.AspectRatio18x9 .HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .AspectRatio18x9.HUD_SCOREBOARD_VISIBLE #ui_cardwrap,
+.AspectRatio19x9 .HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .AspectRatio19x9.HUD_SCOREBOARD_VISIBLE #ui_cardwrap,
+.AspectRatio20x9 .HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .AspectRatio20x9.HUD_SCOREBOARD_VISIBLE #ui_cardwrap,
+.AspectRatio21x9 .HUD_SCOREBOARD_VISIBLE #ui_cardwrap, .AspectRatio21x9.HUD_SCOREBOARD_VISIBLE #ui_cardwrap { visibility: visible; }
 /* But for the note made to sit under it: CS2 opens this same scoreboard itself at halftime, and "All
    chat on" went the moment it did (play-test, 2027-01-01). */
 .HUD_SCOREBOARD_VISIBLE #ui_mid.low { visibility: visible; }
@@ -1022,6 +1031,8 @@
    was in the way (Sivert, 2026-12-11), and it now stays put as it turns green. */
 .ui-hold.on.low { transform: translateY( 275px ); }
 .HUD_BUYMENU_VISIBLE .ui-hold.on { transform: translateY( 275px ); }  /* below the buy menu, not over it */
+/* And below the scoreboard, which ends at 858 of 1080 (the chip: 916-954). At once, not sliding across it. */
+.HUD_SCOREBOARD_VISIBLE .ui-hold.on { transform: translateY( 275px ); transition-duration: 0.2s, 0s; }
 .ui-holdbg { width: 100%; height: 100%; background-color: #140e0cd9; border: 1px solid #322926; border-radius: 19px; transition-property: background-color, border; transition-duration: 0.35s; }
 .ui-hold.on .ui-holdbg { animation-name: ui-hold-pulse; animation-duration: 1.4s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
 .ui-hold.hold .ui-holdbg { animation-name: none; border: 1px solid #ff6a3d; }
@@ -1421,6 +1432,7 @@
 .ui-ver.check.v-37 { visibility: collapse; }
 .ui-ver.check.v-38 { visibility: collapse; }
 .ui-ver.check.v-39 { visibility: collapse; }
+.ui-ver.check.v-40 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================

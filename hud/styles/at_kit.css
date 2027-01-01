@@ -88,11 +88,20 @@
 .HUD_BUYMENU_VISIBLE .at-card.on { opacity: 0; }
 /* The damage card stays while buying: players check it then (Sivert, 2026-11-26). */
 .HUD_BUYMENU_VISIBLE .at-card.on.b-dmg { opacity: 1; }
-/* Tab (scoreboard) hides every card but the damage card, read beside the scoreboard (see at_ui.css).
+/* Tab (scoreboard) hides what would cover it (see at_ui.css): the centre panel, and the cards on a narrow
+   screen. The damage card, read beside the scoreboard, goes only where CS2 says the screen is narrow.
    CS2's win panel, team intro and end of match hide nothing: our HUD shows regardless (Sivert,
    2026-12-03). */
 .HUD_SCOREBOARD_VISIBLE .at-card { visibility: collapse; }
 .HUD_SCOREBOARD_VISIBLE .at-card.b-dmg { visibility: visible; }
+.AspectRatio16x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio16x9.HUD_SCOREBOARD_VISIBLE .at-card,
+.AspectRatio17x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio17x9.HUD_SCOREBOARD_VISIBLE .at-card,
+.AspectRatio18x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio18x9.HUD_SCOREBOARD_VISIBLE .at-card,
+.AspectRatio19x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio19x9.HUD_SCOREBOARD_VISIBLE .at-card,
+.AspectRatio20x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio20x9.HUD_SCOREBOARD_VISIBLE .at-card,
+.AspectRatio21x9 .HUD_SCOREBOARD_VISIBLE .at-card, .AspectRatio21x9.HUD_SCOREBOARD_VISIBLE .at-card { visibility: visible; }
+.AspectRatio4x3 .HUD_SCOREBOARD_VISIBLE .at-card.b-dmg, .AspectRatio4x3.HUD_SCOREBOARD_VISIBLE .at-card.b-dmg,
+.AspectRatio16x10 .HUD_SCOREBOARD_VISIBLE .at-card.b-dmg, .AspectRatio16x10.HUD_SCOREBOARD_VISIBLE .at-card.b-dmg { visibility: collapse; }
 .HUD_SCOREBOARD_VISIBLE .at-mid { visibility: collapse; }
 .at-cardflow { flow-children: down; width: fit-children; height: fit-children; }
 /* v4: no brand row on the side card (the card is right, above the weapons; the menu list is left). */

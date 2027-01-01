@@ -2627,7 +2627,7 @@ bool OpenProviderMenu(int slot, const std::string& owner) {
 
 constexpr double kHoldSeconds = 0.6;  // = the 0.6s animations in at_ui.css (.ui-hold.hold)
 constexpr uint64_t kInUse = 1ull << 5;  // CS2's IN_USE in m_pButtonStates[0] (see ButtonName)
-constexpr uint64_t kInScore = 1ull << 33;  // IN_SCORE (InputBitMask_t): Tab, which hides the chip and the cards
+constexpr uint64_t kInScore = 1ull << 33;  // IN_SCORE (InputBitMask_t): Tab, which hides the list and the message in the middle
 
 struct HoldSlot {
   bool down = false;     // the key is held and counting
@@ -2923,9 +2923,9 @@ void HoldTick() {
     NavTick(slot, hs, got, held);
     HoldTarget t;
     const bool has = HoldAction(slot, &t);
-    // E does only what the player can see (Sivert, 2027-01-01): Tab hides all of it but the end
-    // screen, the buy menu hides the list (its chip stays).
-    const bool unseen = ((held & kInScore) && t.action != "#cmd .lb") || (g_buyOpen.count(slot) && !t.button.empty());
+    // E does only what the player can see (Sivert, 2027-01-01): Tab and the buy menu hide the list
+    // and the cards' buttons. The chip stays, below both.
+    const bool unseen = ((held & kInScore) || g_buyOpen.count(slot)) && !t.button.empty();
     const bool use = got && (held & kInUse) && !defusing && !unseen;
     if (!use) {
       hs.down = false;
