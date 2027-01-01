@@ -48,6 +48,11 @@
 //                                note (8th): a tile's third line (the wear), beside its chips
 //   where=inv / where=invd       the inventory's own panels (at_ui ui_inv: tabs, a grid of tiles,
 //                                a footer; ui_invd: the item beside the dimmed grid). Same keys.
+//   where=help                   the help book (at_ui ui_help): topics left (tab=, up to 24; without a
+//                                command it is a heading), a page right (title, p=, line= up to 24,
+//                                cls=words: the value is a sentence,
+//                                line=k|v|quiet: a grey value). The cursor is out, both sides scroll.
+//   p=Everyone gets a knife.     a paragraph on the page, up to 24 (where=help only)
 //   tab=Rifles|8|.skins tab rifles|1  a tab left of the buttons, up to 10: label | count | command | 1 = on
 //   img=sk-1a2b3c4d              a large picture above the kind (a picture class, as btn img)
 //   drawer.title=AWP | Asiimov   a drawer over the panel's right side (ui_inv): the panel stays, dimmed,
@@ -82,6 +87,9 @@ inline int MaxButtonsOf(const std::string& p) { return p == "ui_inv" ? kMaxTiles
 // Tabs per panel (`tab=`), ids <panel>_g0..g9; clicks come back as index kTabIndex + n.
 constexpr int kMaxTabs = 10;
 constexpr int kTabIndex = 100;
+// The help book (where=help): topics, paragraphs and rows.
+constexpr int kMaxHelp = 24;
+inline int MaxTabsOf(const std::string& p) { return p == "ui_help" ? kMaxHelp : kMaxTabs; }
 // The drawer (drawer.*): its buttons <panel>_d0..d5 click as kDrawerIndex + n, its close as kDrawerClose.
 constexpr int kMaxDrawerButtons = 6;
 constexpr int kDrawerIndex = 200;
@@ -127,6 +135,8 @@ struct Screen {
   bool wash = true, pixels = true, blur = false;
   std::vector<Button> buttons;
   std::vector<Tab> tabs;
+  std::vector<std::string> paras;  // `p=`
+  std::vector<bool> quiet;         // per line: a grey value (where=help)
   std::string img;  // `img=`: the large picture's class
   Drawer drawer;    // `drawer.*`
   int cols = 0;

@@ -328,7 +328,7 @@ uint8_t* EntryFor(Layout& l, void* e, RawVec* v, const Key& k, bool isText, bool
   const Offsets& o = g_eng.o;
   RawVec* panels = VecAtOff(e, o.panelIds);
   RawVec* names = VecAtOff(e, isText ? o.varNames : o.classNames);
-  const bool tile = k.first.compare(0, 8, "ui_inv_b") == 0;
+  const bool tile = k.first.compare(0, 8, "ui_inv_b") == 0 || k.first.compare(0, 8, "ui_help_") == 0;
   const bool room = l.bytes < (tile ? kMaxTileBytes : kMaxLayoutBytes);
   const int hadPanels = panels->size, hadNames = names->size;
   const int panel = room ? l.panels.FindOrAdd(panels, k.first, g_eng.a, why) : l.panels.Find(panels, k.first);
@@ -957,13 +957,17 @@ void StartCue(int slot, bool countdown) {
 }
 
 // The panels a player opens and closes (they slide in and out with a sound); cards come and go quietly.
-bool IsMenuPanel(const std::string& p) { return p == "ui_left" || p == "ui_inv"; }
+bool IsMenuPanel(const std::string& p) { return p == "ui_left" || p == "ui_inv" || p == "ui_help"; }
+// Panels used with the cursor: clicked until they are closed, no hold chip over them.
+bool IsCursorPanel(const std::string& p) { return p == "ui_inv" || p == "ui_invd" || p == "ui_help"; }
+// Panels with many parts: emptied once they are out of sight (ClearWhenHidden).
+bool IsBigPanel(const std::string& p) { return p == "ui_inv" || p == "ui_help"; }
 
 std::string PanelOf(const Screen& s) {
-  if (s.where == "card" || s.where == "left" || s.where == "inv" || s.where == "invd") return "ui_" + s.where;
+  if (s.where == "card" || s.where == "left" || s.where == "inv" || s.where == "invd" || s.where == "help") return "ui_" + s.where;
   return "ui_mid";
 }
-const char* const kPanels[] = {"ui_card", "ui_mid", "ui_left", "ui_inv", "ui_invd"};
+const char* const kPanels[] = {"ui_card", "ui_mid", "ui_left", "ui_inv", "ui_invd", "ui_help"};
 
 void UpdateCapture(int slot, bool force = false) {
   auto it = g_screens.find(slot);
@@ -1030,10 +1034,10 @@ void LeftDefaults(int slot, Screen& s) {
   if (s.mouse == Mouse::On) s.mouse = Mouse::B;
 }
 
-// The inventory left: once it is out of sight its 120 tiles are emptied, so their entries go
+// The inventory or the help book left: once it is out of sight its parts are emptied, so their entries go
 // (DropUnused). The other panels are small and stay as they are.
 void ClearWhenHidden(int slot, const std::string& panel, double in = 1.0) {
-  if (panel != "ui_inv") return;
+  if (!IsBigPanel(panel)) return;
   g_later.emplace_back(g_now + in, [slot, panel] {
     const auto it = g_screens.find(slot);
     if (it != g_screens.end() && it->second.shown && PanelOf(it->second.cur) == panel) return;  // back again
@@ -1094,7 +1098,7 @@ void DrawScreen(int slot, ScreenSlot& ss, bool under = false) {
     IfSetClass(h, slot, p.c_str(), "leaving", 0);
     for (const auto& c : ExitClasses()) IfSetClass(h, slot, p.c_str(), c.c_str(), 0);
   }
-  if (p == "ui_inv") ReserveClass(slot, "ui_inv", "on");
+  if (IsBigPanel(p)) ReserveClass(slot, p.c_str(), "on");
   for (const Write& w : RenderScreen(ss.cur, p)) {
     if (w.isText) IfSetText(h, slot, w.panel.c_str(), w.name.c_str(), w.value.c_str());
     else IfSetClass(h, slot, w.panel.c_str(), w.name.c_str(), w.on ? 1 : 0);
@@ -1118,7 +1122,7 @@ void DrawScreen(int slot, ScreenSlot& ss, bool under = false) {
     const std::string panel = p;
     // The menu list gets longer: it is laid out for the first time when it opens, and with 0.06 s
     // the client took the enter pose and `on` in one go, so it appeared without sliding (2026-11-24).
-    const double delay = p == "ui_left" || p == "ui_inv" ? 0.15 : 0.06;
+    const double delay = IsMenuPanel(p) ? 0.15 : 0.06;
     g_later.emplace_back(g_now + delay, [slot, gen, panel, under] {
       auto& screens = under ? g_under : g_screens;
       auto it = screens.find(slot);
@@ -1282,7 +1286,7 @@ bool ScreenClick(int slot, const std::string& button) {
   }
   // A click gives the cursor back until the buttons change, except in the inventory, which stays
   // open and clickable (tabs, tiles, its drawer) until it is closed.
-  if (panel != "ui_inv" && panel != "ui_invd") ss.clicked = true;
+  if (!IsCursorPanel(panel)) ss.clicked = true;
   UpdateCapture(slot);
   if (cmd.empty()) return true;
   // `#open <owner>`: another plugin's menu (the movement menu's Maps button opens the map vote's).
@@ -2371,7 +2375,7 @@ void UnderRefresh(int slot) {
   const auto d = g_deferred.find(slot);
   const auto menu = g_screens.find(slot);
   const std::string over = menu == g_screens.end() ? std::string() : PanelOf(menu->second.cur);
-  const bool clickable = over == "ui_inv" || over == "ui_invd";
+  const bool clickable = IsCursorPanel(over);
   Screen next;
   if (d != g_deferred.end()) next = BesideMenu(ParseScreen(d->second.spec), clickable);
   const auto was = g_under.find(slot);
@@ -2686,8 +2690,7 @@ bool HoldAction(int slot, HoldTarget* t) {
   if (HasMenu(slot)) {
     if (!card) return false;
     // The inventory is clicked, with its own close (×): no hold chip over it.
-    const std::string pan = PanelOf(it->second.cur);
-    if (pan == "ui_inv" || pan == "ui_invd") return false;
+    if (IsCursorPanel(PanelOf(it->second.cur))) return false;
     t->label = g_text.Tr(lang, "hud.hold_close");
     t->action = PanelOf(it->second.cur) + "_close";
     return true;

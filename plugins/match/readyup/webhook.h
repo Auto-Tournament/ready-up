@@ -101,6 +101,9 @@ struct WebhookMatchContext {
   // This is sourced from MAT match config.
   std::vector<std::string> maplist;
 
+  // The organizer's rules (match config `rulebook`: [text]), for the help book (help_book.h).
+  std::vector<std::string> rulebook;
+
   // SteamID64s allowed to join as spectators (whitelist).
   std::unordered_set<uint64_t> spectators;
 

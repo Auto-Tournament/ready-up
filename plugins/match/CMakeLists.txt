@@ -37,6 +37,7 @@ set(MATCH_SOURCES
   readyup/host.cpp
   readyup/text.cpp
   readyup/text_lang.cpp
+  readyup/help_book.cpp
   readyup/hud_screens.cpp
   readyup/idle_refresh.cpp
   readyup/warmup_money.cpp
@@ -294,6 +295,13 @@ add_executable(match_kill_forward_test tests/kill_forward_test.cpp readyup/kill_
 target_include_directories(match_kill_forward_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/libs)
 target_compile_options(match_kill_forward_test PRIVATE -Wall -Wextra)
 add_test(NAME match_kill_forward COMMAND match_kill_forward_test)
+
+# The help book's pages (readyup/help_book.h), in every language (ctest `match_help_book`).
+add_executable(match_help_book_test tests/help_book_test.cpp readyup/help_book.cpp readyup/text_lang.cpp)
+readyup_embed_locales(match_help_book_test ${CMAKE_CURRENT_SOURCE_DIR}/locales)
+target_include_directories(match_help_book_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/libs)
+target_compile_options(match_help_book_test PRIVATE -Wall -Wextra)
+add_test(NAME match_help_book COMMAND match_help_book_test)
 
 # The halftime "All chat" note (readyup/half_talk.h) (ctest `match_half_talk`).
 add_executable(match_half_talk_test tests/half_talk_test.cpp)

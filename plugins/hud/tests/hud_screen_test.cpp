@@ -214,9 +214,39 @@ void TestButtonIds() {
   CHECK(!hud::ParseButtonId("at_btn_ct", &p, &i));
 }
 
+// The help book: many topics and rows, paragraphs, headings that are no choice.
+void TestHelp() {
+  std::string spec = "id=book\nwhere=help\nkind=Help\ntitle=Knife round\ncls=words\np=One\np=Two\nclose=Close|#close\n";
+  for (int i = 0; i < 20; ++i) {
+    const std::string n = std::to_string(i);
+    spec += i == 4 ? "tab=The match|||\n" : "tab=T" + n + "|" + (i == 6 ? "Now" : "") + "|#t" + n + "|" + (i == 6 ? "1" : "") + "\n";
+    spec += "line=K" + n + "|" + (i == 0 ? ".stay" : i == 1 ? "Off|quiet" : "V" + n) + "\n";
+  }
+  const auto s = hud::ParseScreen(spec);
+  CHECK(s.where == "help" && s.tabs.size() == 20 && s.lines.size() == 20 && s.paras.size() == 2);
+  CHECK(hud::EnterOf(s, "ui_help") == "fx-fade" && hud::ExitOf(s, "ui_help") == "out-fade");
+  const auto w = hud::RenderScreen(s, "ui_help");
+  CHECK(Text(w, "ui_help_title") == "Knife round" && Text(w, "ui_help_p1") == "Two" && On(w, "ui_help_p1", "show"));
+  CHECK(!On(w, "ui_help_p2", "show"));
+  CHECK(On(w, "ui_help_g4", "head") && !On(w, "ui_help_g6", "head") && On(w, "ui_help_g6", "on"));
+  CHECK(On(w, "ui_help_g6", "now") && !On(w, "ui_help_g5", "now"));
+  CHECK(Text(w, "ui_help_g6_c") == "Now" && On(w, "ui_help_g19", "show") && !On(w, "ui_help_g20", "show"));
+  CHECK(On(w, "ui_help_n0_v", "cmd") && !On(w, "ui_help_n1_v", "cmd"));
+  CHECK(Text(w, "ui_help_n1_v") == "Off" && On(w, "ui_help_n1_v", "quiet") && !On(w, "ui_help_n2_v", "quiet"));
+  std::string p;
+  int i = 0;
+  CHECK(hud::ParseButtonId("ui_help_g17", &p, &i) && p == "ui_help" && i == hud::kTabIndex + 17);
+  CHECK(hud::ParseButtonId("ui_help_close", &p, &i) && i == -1);
+  CHECK(!hud::ParseButtonId("ui_help_g24", &p, &i) && !hud::ParseButtonId("ui_inv_g10", &p, &i));
+  // Every other panel keeps its own slots.
+  CHECK(hud::ParseScreen("where=inv\n" + spec.substr(spec.find("kind="))).tabs.size() == 10);
+  CHECK(hud::ParseScreen("where=mid\n" + spec.substr(spec.find("kind="))).lines.size() == 5);
+}
+
 }  // namespace
 
 int main() {
+  TestHelp();
   TestParse();
   TestRender();
   TestChips();

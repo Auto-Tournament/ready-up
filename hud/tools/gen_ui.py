@@ -155,6 +155,22 @@ def block_inv():
     return panel(p, "ui-panel ui-inv", panel(cls="ui-back") + panel(cls="ui-invrow", children=side + main + drawer), hit=True)
 
 
+def block_help():
+    """The help book (`.help`, where=help): the topics on the left, the page on the right, the close
+    in its corner (draft "Help Book Draft", Sivert, 2027-01-01). Both sides scroll."""
+    p = "ui_help"
+    tabs = panel(f"{p}_tabs", "ui-tabs", children="".join(
+        button(f"{p}_g{n}", "ui-tab", label(f"{p}_g{n}_l", "ui-tablabel") + label(f"{p}_g{n}_c", "ui-tabcount"))
+        for n in range(24)), hit=True)
+    side = panel(cls="ui-helpside", children=label(f"{p}_kind", "ui-kind") + tabs)
+    paras = "".join(label(f"{p}_p{n}", "ui-helpp") for n in range(24))
+    rows = "".join(panel(f"{p}_n{n}", "ui-row", label(f"{p}_n{n}_k", "ui-rowk") + label(f"{p}_n{n}_v", "ui-rowv"))
+                   for n in range(24))
+    page = panel(cls="ui-helppage", children=label(f"{p}_title", "ui-title") + paras + panel(cls="ui-helprows", children=rows), hit=True)
+    close = button(f"{p}_close", "ui-close", panel(cls="ui-xbar a") + panel(cls="ui-xbar b"))
+    return panel(p, "ui-panel ui-help", panel(cls="ui-back") + panel(cls="ui-invrow", children=side + page) + close, hit=True)
+
+
 def block_invd():
     """One item (where=invd), as drafted: the grid dimmed on the left, on the right the large
     picture, kind / title / sub, lines (where it came from), EQUIP ON (counter), the side buttons,
@@ -184,7 +200,7 @@ def main():
     body += panel("ui_leftwrap", "ui-leftwrap", block("ui_left"))
     # The inventory (`.skins`): its own two panels, centred, not scaled (Sivert, 2026-11-26: 1:1 to
     # the canvas draft).
-    body += block_inv() + block_invd()
+    body += block_inv() + block_invd() + block_help()
     # "Your HUD addon is out of date": shown unless hud.so's v-<n> class is one this addon knows.
     # Nothing to see: hud.so puts a `snd-<name>` class on one of these to play a sound (at_ui.css).
     body += "".join(panel(f"ui_s{n}", "ui-snd") for n in range(4))

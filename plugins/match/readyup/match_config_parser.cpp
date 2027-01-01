@@ -355,6 +355,13 @@ std::optional<WebhookMatchContext> ParseWebhookMatchContextFromJson(const std::s
     }
   }
 
+  // rulebook (array of strings): the organizer's rules, shown in the help book
+  if (const Value* rb = cfg->get("rulebook"); rb && rb->type == Value::Type::Array) {
+    for (const auto& v : rb->arr) {
+      if (v.type == Value::Type::String && !v.str.empty() && ctx.rulebook.size() < 20) ctx.rulebook.push_back(v.str);
+    }
+  }
+
   // spectators whitelist
   if (const Value* spec = cfg->get("spectators"); IsObject(spec)) {
     const Value* players = spec->get("players");

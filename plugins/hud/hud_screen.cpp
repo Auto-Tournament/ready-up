@@ -68,7 +68,7 @@ Screen ParseScreen(const std::string& spec) {
     if (k == "id") s.id = v;
     else if (k == "closerow") s.noCloseRow = v == "0";
     else if (k == "where")
-      s.where = v == "card" || v == "left" || v == "chip" || v == "inv" || v == "invd" ? v : "mid";
+      s.where = v == "card" || v == "left" || v == "chip" || v == "inv" || v == "invd" || v == "help" ? v : "mid";
     else if (k == "color") s.color = v;
     else if (k == "kind") s.kind = v;
     else if (k == "title") s.title = v;
@@ -119,7 +119,9 @@ Screen ParseScreen(const std::string& spec) {
         s.buttons.push_back(Button{At(p, 0), At(p, 1), At(p, 2), At(p, 3), At(p, 4), img, At(p, 6), At(p, 7)});
     } else if (k == "tab") {
       const auto p = SplitBar(v);
-      if (s.tabs.size() < static_cast<size_t>(kMaxTabs)) s.tabs.push_back(Tab{At(p, 0), At(p, 1), At(p, 2), At(p, 3) == "1"});
+      if (s.tabs.size() < static_cast<size_t>(kMaxHelp)) s.tabs.push_back(Tab{At(p, 0), At(p, 1), At(p, 2), At(p, 3) == "1"});
+    } else if (k == "p") {
+      if (s.paras.size() < static_cast<size_t>(kMaxHelp)) s.paras.push_back(v);
     } else if (k.rfind("drawer.", 0) == 0) {
       const std::string dk = k.substr(7);
       Drawer& d = s.drawer;
@@ -161,7 +163,10 @@ Screen ParseScreen(const std::string& spec) {
       s.mouse = v == "on" ? Mouse::On : v == "b" ? Mouse::B : Mouse::Off;
     } else if (k == "line") {
       const auto p = SplitBar(v);
-      if (s.lines.size() < 5) s.lines.emplace_back(At(p, 0), At(p, 1));
+      if (s.lines.size() < static_cast<size_t>(kMaxHelp)) {
+        s.lines.emplace_back(At(p, 0), At(p, 1));
+        s.quiet.push_back(At(p, 2) == "quiet");
+      }
     } else if (k == "size") {
       s.mini = v == "mini";
     } else if (k == "fx" || k == "enter") {
@@ -190,6 +195,10 @@ Screen ParseScreen(const std::string& spec) {
   }
   // Only the inventory's grid has more than kMaxButtons slots (`where` may come after the buttons).
   if (s.where != "inv" && s.buttons.size() > static_cast<size_t>(kMaxButtons)) s.buttons.resize(kMaxButtons);
+  if (s.where != "help") {  // the book's slots
+    if (s.tabs.size() > static_cast<size_t>(kMaxTabs)) s.tabs.resize(kMaxTabs);
+    if (s.lines.size() > 5) s.lines.resize(5);
+  }
   return s;
 }
 
@@ -212,7 +221,39 @@ bool CountedDown(const Screen& s) {
   return at != std::string::npos && std::atoi(s.secs.c_str() + at) <= 1;
 }
 
+// The help book: a panel of its own, so only its own parts.
+std::vector<Write> RenderHelp(const Screen& s, const std::string& p) {
+  std::vector<Write> w;
+  auto text = [&](const std::string& panel, const std::string& v) { w.push_back(Write{panel, "text", v, true, false}); };
+  auto cls = [&](const std::string& panel, const char* c, bool on) { w.push_back(Write{panel, c, "", false, on}); };
+  cls(p, EnterOf(s, p).c_str(), true);
+  text(p + "_kind", s.kind);
+  text(p + "_title", s.title);
+  for (size_t i = 0; i < static_cast<size_t>(kMaxHelp); ++i) {
+    const std::string n = std::to_string(i);
+    const Tab* tab = i < s.tabs.size() ? &s.tabs[i] : nullptr;
+    const std::string g = p + "_g" + n;
+    text(g + "_l", tab ? tab->label : std::string());
+    text(g + "_c", tab ? tab->count : std::string());
+    cls(g, "show", tab != nullptr);
+    cls(g, "head", tab && tab->cmd.empty());
+    cls(g, "now", tab && !tab->count.empty());  // a line under its name
+    cls(g, "on", tab && tab->on);
+    text(p + "_p" + n, i < s.paras.size() ? s.paras[i] : std::string());
+    cls(p + "_p" + n, "show", i < s.paras.size());
+    const std::string r = p + "_n" + n;
+    const std::string v = i < s.lines.size() ? s.lines[i].second : std::string();
+    text(r + "_k", i < s.lines.size() ? s.lines[i].first : std::string());
+    text(r + "_v", v);
+    cls(r, "show", i < s.lines.size());
+    cls(r + "_v", "cmd", !v.empty() && v[0] == '.');
+    cls(r + "_v", "quiet", i < s.quiet.size() && s.quiet[i]);
+  }
+  return w;
+}
+
 std::vector<Write> RenderScreen(const Screen& s, const std::string& p) {
+  if (p == "ui_help") return RenderHelp(s, p);
   std::vector<Write> w;
   auto text = [&](const std::string& panel, const std::string& v) { w.push_back(Write{panel, "text", v, true, false}); };
   auto cls = [&](const std::string& panel, const std::string& c, bool on) { w.push_back(Write{panel, c, "", false, on}); };
@@ -389,7 +430,7 @@ std::vector<Write> RenderScreen(const Screen& s, const std::string& p) {
 }
 
 bool ParseButtonId(const std::string& id, std::string* panel, int* index) {
-  for (const char* p : {"ui_card", "ui_mid", "ui_left", "ui_invd", "ui_inv"}) {
+  for (const char* p : {"ui_card", "ui_mid", "ui_left", "ui_invd", "ui_inv", "ui_help"}) {
     const std::string pre = std::string(p) + "_";
     if (id.compare(0, pre.size(), pre) != 0) continue;
     const std::string rest = id.substr(pre.size());
@@ -408,9 +449,12 @@ bool ParseButtonId(const std::string& id, std::string* panel, int* index) {
       *index = kDrawerIndex + (rest[1] - '0');
       return true;
     }
-    if (rest.size() == 2 && rest[0] == 'g' && rest[1] >= '0' && rest[1] <= '9' && rest[1] - '0' < kMaxTabs) {
+    if (rest.size() >= 2 && rest.size() <= 3 && rest[0] == 'g' &&
+        rest.find_first_not_of("0123456789", 1) == std::string::npos) {
+      const int i = std::atoi(rest.c_str() + 1);
+      if (i >= MaxTabsOf(p)) return false;
       *panel = p;
-      *index = kTabIndex + (rest[1] - '0');
+      *index = kTabIndex + i;
       return true;
     }
     if (rest.size() >= 2 && rest.size() <= 3 && rest[0] == 'b' &&
@@ -433,6 +477,7 @@ std::string EnterOf(const Screen& s, const std::string& p) {
   if (s.mini) return "fx-pop";
   if (p == "ui_left") return "fx-fade";  // the menu sits under the crosshair: it rises in
   if (p == "ui_inv") return "fx-fade";  // the inventory: fades in and out where it stands (at_ui.css)
+  if (p == "ui_help") return "fx-fade";
   if (p == "ui_invd") return "fx-none";
   if (p == "ui_card") return s.color == "ban" ? "fx-alert" : "fx-slide";
   return decision ? "fx-flip" : s.color == "ban" ? "fx-alert" : "fx-open";

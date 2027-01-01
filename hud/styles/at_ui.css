@@ -1457,6 +1457,59 @@
 .ui-xbar.a { transform: rotateZ( 45deg ); }
 .ui-xbar.b { transform: rotateZ( -45deg ); }
 
+/* ==== The help book (`.help`): ui_help ============================================================
+   The inventory's look (the same tones, place and close), topics left, a page right. */
+.ui-root .ui-panel.ui-help
+{
+	visibility: collapse; horizontal-align: center; vertical-align: top; margin-top: 100px; width: 1080px; height: 500px;
+	border: 0px solid #00000000; border-radius: 0px; background-color: #0c0908f5;
+}
+.ui-root .ui-panel.ui-help.fx-fade, .ui-root .ui-panel.ui-help.on { visibility: visible; }
+.ui-root .ui-panel.ui-help.fx-fade, .ui-root .ui-panel.ui-help.leaving.out-fade { transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
+.ui-root .ui-panel.ui-help.on { transition-duration: 0.18s; }
+.ui-root .ui-panel.ui-help.leaving { transition-duration: 0.18s; transition-timing-function: linear; }
+#ui_help .ui-back { width: 100%; height: 100%; background-color: #00000000; }
+.ui-helpside { flow-children: down; width: 264px; height: 100%; padding: 20px 0px 12px 0px; border-right: 1px solid #393432; }
+.ui-help .ui-kind { visibility: visible; horizontal-align: left; margin: 0px 0px 16px 24px; font-size: 20px; letter-spacing: 0px; text-transform: none; color: #f1eeeb; }
+.ui-help .ui-tabs { visibility: visible; flow-children: down; width: 100%; height: fill-parent-flow( 1 ); margin: 0px; overflow: squish scroll; }
+.ui-help .ui-tab { visibility: collapse; flow-children: right; width: 100%; height: 34px; margin: 0px; padding: 0px 16px 0px 24px; border-radius: 0px; border-left: 0px solid #00000000; background-color: #00000000; }
+.ui-help .ui-tab.show { visibility: visible; }
+.ui-help .ui-tab:hover { background-color: #6b65630a; }
+.ui-help .ui-tab.on { background-color: #6b65631a; border-left: 0px solid #00000000; }
+.ui-help .ui-tablabel { width: fill-parent-flow( 1 ); margin: 0px; vertical-align: center; font-size: 16px; color: #9d9795; white-space: nowrap; text-overflow: ellipsis; }
+.ui-help .ui-tab:hover .ui-tablabel, .ui-help .ui-tab.on .ui-tablabel { color: #f1eeeb; }
+/* What is happening in the match: a line of its own under the topic's name, so long languages fit. */
+.ui-help .ui-tab.now { flow-children: down; height: 58px; padding: 6px 16px 0px 24px; }
+.ui-help .ui-tab.now .ui-tablabel { width: 100%; vertical-align: top; color: #f1eeeb; }
+.ui-help .ui-tabcount { visibility: collapse; width: 100%; horizontal-align: left; margin: 1px 0px 0px 0px; text-align: left; font-size: 13px; color: #ff6a3d; }
+.ui-help .ui-tab.now .ui-tabcount { visibility: visible; }
+/* A heading between the topics: not a choice. */
+.ui-help .ui-tab.head, .ui-help .ui-tab.head:hover { height: 24px; margin: 10px 0px 2px 0px; background-color: #00000000; }
+.ui-help .ui-tab.head .ui-tablabel, .ui-help .ui-tab.head:hover .ui-tablabel { font-size: 13px; color: #9d9795; }
+/* The page. */
+.ui-helppage { flow-children: down; width: 815px; height: 100%; padding: 26px 56px 24px 40px; overflow: squish scroll; }
+.ui-help .ui-title { visibility: visible; width: 100%; horizontal-align: left; margin: 0px 0px 10px 0px; text-align: left; font-size: 28px; font-weight: bold; letter-spacing: 0px; text-transform: none; color: #f1eeeb; }
+.ui-helpp { visibility: collapse; width: 700px; horizontal-align: left; margin: 0px 0px 12px 0px; text-align: left; font-size: 18px; line-height: 26px; color: #d9d4d0; white-space: normal; }
+.ui-helpp.show { visibility: visible; }
+.ui-helprows { flow-children: down; width: 700px; margin: 8px 0px 0px 0px; }
+#ui_help .ui-row { visibility: collapse; flow-children: right; width: 100%; min-height: 42px; margin: 0px; padding: 8px 0px; border-top: 1px solid #393432; }
+#ui_help .ui-row.show { visibility: visible; }
+#ui_help .ui-rowk { width: fill-parent-flow( 1 ); vertical-align: center; margin: 0px 16px 0px 0px; text-align: left; font-size: 17px; color: #9d9795; white-space: normal; }
+#ui_help .ui-rowv { width: fit-children; vertical-align: center; margin: 0px; text-align: right; font-size: 17px; font-weight: normal; color: #f1eeeb; }
+#ui_help .ui-rowv.cmd { padding: 2px 8px; border: 1px solid #9d9795; border-radius: 0px; background-color: #6b65631a; font-family: "Noto Mono"; font-size: 15px; }
+/* A word and what it means. */
+#ui_help.words .ui-rowk { width: 150px; vertical-align: top; color: #f1eeeb; font-weight: bold; }
+#ui_help .ui-rowv.quiet { color: #9d9795; }
+#ui_help.words .ui-rowv { width: 534px; vertical-align: top; text-align: left; color: #d9d4d0; white-space: normal; }
+.ui-help .ui-close
+{
+	visibility: visible; horizontal-align: right; vertical-align: top; width: 44px; height: 44px; margin: 0px; padding: 0px;
+	border-radius: 0px; border: 0px solid #00000000; background-color: #00000000;
+}
+.ui-help .ui-close:hover { background-color: #6b65631a; }
+.ui-help .ui-xbar { visibility: visible; horizontal-align: center; vertical-align: center; width: 20px; height: 2px; background-color: #c3bcba; }
+.ui-help .ui-close:hover .ui-xbar { background-color: #f1eeeb; }
+
 /* The item (draft: the grid dimmed at 35% on the left, the item in a 400px column on the right). */
 .ui-invghost { width: 840px; height: 100%; padding: 70px 31px 0px 31px; opacity: 0.35; }
 .ui-ghostgrid { flow-children: right-wrap; width: 100%; }

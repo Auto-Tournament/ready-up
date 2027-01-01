@@ -429,6 +429,9 @@ Json AssignToMatConfig(const std::string& matchId, const Json& config, std::vect
   }
   cfg["admins"] = std::move(admins);
 
+  // The organizer's rules, for the help book.
+  if (const Json* rb = Arr(config, "rulebook")) cfg["rulebook"] = *rb;
+
   // rules (§7.1) -> the MAT metadata fields.
   const Json empty = Json::Object();
   const Json* rules = Obj(config, "rules");

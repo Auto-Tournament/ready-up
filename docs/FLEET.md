@@ -679,6 +679,7 @@ match.assign {
     admins?: u64s[]                // match-scoped admins (in addition to the fleet list)
     password: string               // sv_password for this match (D9)
     rules: rules
+    rulebook?: string[]            // the organizer's own rules (at most 20, 500 characters each), read in `.help`
     cvars?: { [k: string]: string | number }   // engine cvars only (mp_*, sv_*, tv_*, bot_*, ff_damage_*), never ru_*
   }
   resume?: resume                  // failover only, §11.3
