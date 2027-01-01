@@ -675,14 +675,21 @@ int EngineMatchPaused() {
   return ReadGameFlags(UnixMs()).paused;
 }
 
-bool EngineHalftime() {
-  if (!host::OnGameThread()) return false;
+namespace {
+// CCSGameRules.m_gamePhase, -1 when unknown.
+int32_t GamePhase() {
+  if (!host::OnGameThread()) return -1;
   const unsigned char* rules = GameRules(UnixMs());
-  if (!rules || g_offGamePhase < 0) return false;
+  if (!rules || g_offGamePhase < 0) return -1;
   int32_t phase = 0;
   std::memcpy(&phase, rules + g_offGamePhase, sizeof(phase));
-  return phase == kGamePhaseHalftime;
+  return phase;
 }
+}  // namespace
+
+bool EngineHalftime() { return GamePhase() == kGamePhaseHalftime; }
+
+bool EngineMatchOver() { return GamePhase() == kGamePhaseMatchEnded; }
 
 namespace {
 double g_gameTime = std::nan("");  // the last tick's

@@ -654,7 +654,11 @@ void HudOutdatedHoldTick() {
   const bool match = mode == ReadyUpMode::MatchKnife || mode == ReadyUpMode::MatchLive;
   static int s_sent = -1;       // what hud.so has: -1 nothing yet
   static int s_sentMatch = -1;
-  if (s_sent == (hold ? 1 : 0) && s_sentMatch == (match ? 1 : 0)) return;
+  // `over`: CS2's end of match fills the top bar and the bottom with player cards. The command row
+  // goes, and the watermark moves to one line under the cards (at_ui.css, 2027-01-01).
+  const int over = EngineMatchOver() ? 1 : 0;
+  static int s_sentOver = -1;
+  if (s_sent == (hold ? 1 : 0) && s_sentMatch == (match ? 1 : 0) && s_sentOver == over) return;
   const ru_api* a = host::Api();
   const auto* h = a ? static_cast<const ru_hud_v1*>(a->get_interface(a->self, RU_HUD_IFACE_NAME, 1)) : nullptr;
   if (!h || !h->open || !h->set_class) return;
@@ -663,6 +667,11 @@ void HudOutdatedHoldTick() {
   if (s_sent != (hold ? 1 : 0) && h->set_class(k, RU_HUD_ALL, "ui_ver", "hold", hold ? 1 : 0)) s_sent = hold ? 1 : 0;
   if (s_sentMatch != (match ? 1 : 0) && h->set_class(k, RU_HUD_ALL, "ui_mhint", "match", match ? 1 : 0))
     s_sentMatch = match ? 1 : 0;
+  if (s_sentOver != over) {
+    bool sent = true;
+    for (const char* id : {"ui_mhint", "ui_wm", "ui_badge"}) sent = h->set_class(k, RU_HUD_ALL, id, "over", over) && sent;
+    if (sent) s_sentOver = over;
+  }
 }
 
 }  // namespace readyup

@@ -22,6 +22,9 @@ void MatchStatusInstall();
 int EngineMatchPaused();
 // CS2 shows its halftime scoreboard (the game rules' m_gamePhase): false when unknown. Game thread.
 bool EngineHalftime();
+// The match is over and CS2 shows its end of match (m_gamePhase), until the next map: false when
+// unknown. Game thread.
+bool EngineMatchOver();
 // Match warmup: the round clock counts down to the auto-start, if the match has one
 // (warmup_clock.h). gameTime: ru_tick_info::game_time. Game thread, on_tick.
 void WarmupClockTick(double gameTime);

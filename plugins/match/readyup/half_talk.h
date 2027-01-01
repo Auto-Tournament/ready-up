@@ -8,6 +8,8 @@ namespace readyup {
 
 // CCSGameRules.m_gamePhase while the halftime scoreboard is up.
 inline constexpr int kGamePhaseHalftime = 4;
+// And from the last round of a match until the next map.
+inline constexpr int kGamePhaseMatchEnded = 5;
 // How long "All chat off" stays once the next half begins.
 inline constexpr double kTalkClosedSeconds = 5.0;
 

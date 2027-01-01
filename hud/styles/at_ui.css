@@ -967,6 +967,12 @@
 .ui-wmt { vertical-align: bottom; font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 2.4px; color: #f4edebd9; text-shadow: 0px 1px 2px 1.0 #000000aa; white-space: nowrap; }
 .ui-wml .ui-wmt { horizontal-align: right; margin-right: 52px; margin-bottom: 61px; }
 .ui-wmr .ui-wmt { horizontal-align: left; margin-left: 52px; margin-bottom: 31px; }
+/* `over` (match.so): CS2's end of match, its player cards down to ~27px above the bottom. One line
+   under them, no badge, and no command row on CS2's "Match result" bar (play-test, 2027-01-01). */
+.ui-wm.over { opacity: 1; }
+.ui-wm.over .ui-wml .ui-wmt { margin-right: 6px; margin-bottom: 4px; }
+.ui-wm.over .ui-wmr .ui-wmt { margin-left: 6px; margin-bottom: 4px; }
+.ui-mhint.over { visibility: collapse; }
 /* The badge (#ui_badge): CS2's ring is ~61px across, ~3px thick, its centre ~52.75px above the
    bottom (measured on a 1080p screenshot, 2026-11-25). The 58px disc fills it up to the stroke (56px
    at 23px left a dark hairline). At margin-bottom 24px the ring showed ~3px below the disc and ~2px
@@ -974,6 +980,7 @@
    it covers the CT/T emblem; the cards' dark, as is the ram's (Sivert, 2027-01-01). 57px from 2026-11-26: at 58px the top stood 1px above the ring (screenshot), the bottom was right, so the margin stays; the ram is the team logo file (images/team/atram.svg, built by hud/build.ps1). */
 .ui-badge { width: 57px; height: 57px; horizontal-align: center; vertical-align: bottom; margin-bottom: 23.5px; border-radius: 50%; background-color: #0c0908; opacity: 0; }
 .ui-badge.on { opacity: 1; }
+.ui-badge.over, .ui-badge.on.over { opacity: 0; }
 /* The buy menu covers CS2's bottom bar: both go with it. HUD_BUYMENU_VISIBLE is CS2's own class on
    its HUD, so this follows the menu on the player's machine at once, with no round trip to the
    server (hud.so used to switch `on` off from the open_buymenu / close_buymenu commands: late, and

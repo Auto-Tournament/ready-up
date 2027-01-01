@@ -304,9 +304,9 @@
 {
 	/* Leaderboard v5 (HUD kit canvas): one card, centred, as wide as the two tables side by side.
 	   Solid, unlike the cards: CS2's own end screen behind it made it hard to read (Sivert, 2027-01-01).
-	   At the top: with five players a side it ends at 584 of 1080, and the chat's lines start at 604, so
-	   people can read and type while it is up. It covers CS2's VICTORY banner, which it says itself. */
-	horizontal-align: center; vertical-align: top; margin-top: 46px;
+	   At the top: with five players a side it ends at ~558 of 1080. The chat's first line is at 604, and at
+	   562 once CS2 shows its player cards, so people can read and type while it is up. It covers CS2's VICTORY banner, which it says itself. */
+	horizontal-align: center; vertical-align: top; margin-top: 40px;
 	width: 1330px; height: fit-children; overflow: clip;
 	background-color: #0c0908; border: 0px solid #00000000; border-radius: 0px;
 	/* Out: it sinks and shrinks a little, quickly. In: it rises from further down and settles. */
@@ -320,7 +320,7 @@
 }
 /* Inside the card: the content (1266 px after padding), then the footer bar. */
 .at-ecol { flow-children: down; width: 100%; height: fit-children; }
-.at-ecardflow { flow-children: down; width: 100%; height: fit-children; padding: 20px 32px 0px 32px; overflow: noclip; }
+.at-ecardflow { flow-children: down; width: 100%; height: fit-children; padding: 14px 32px 0px 32px; overflow: noclip; }
 .at-ehero { flow-children: down; width: 100%; height: fit-children; }
 .at-ehead-text { horizontal-align: center; font-size: 34px; font-weight: bold; color: #ffffff; }
 .at-howbox { horizontal-align: center; margin-bottom: 4px; padding: 5px 12px; border-radius: 0px; background-color: #ffffff14; }
@@ -340,7 +340,7 @@
 /* Round strip: the team names, then an 18 px square per round, Team A's wins on top and Team B's
    below, in the side colour (fill-ct / fill-t) the winner played. `half` on a slot draws the side
    switch before it; `todo` is a round not played yet (an outline). */
-.at-estrip { flow-children: right; horizontal-align: center; height: fit-children; margin: 4px 0px 18px 0px; overflow: noclip; }
+.at-estrip { flow-children: right; horizontal-align: center; height: fit-children; margin: 4px 0px 10px 0px; overflow: noclip; }
 .at-erlbox { flow-children: down; vertical-align: center; margin-right: 12px; }
 .at-erl { height: 18px; margin-bottom: 4px; text-align: right; font-size: 13px; font-weight: bold; color: #c4c4c4; }
 .at-erounds { flow-children: right; vertical-align: center; height: 40px; overflow: noclip; }
@@ -396,7 +396,7 @@
 .at-tipv { margin-top: 3px; font-size: 13px; color: #c4c4c4; }
 
 /* What is next: the last line of the card, where people look for it. */
-.at-efoot { flow-children: right; width: 100%; margin-top: 6px; padding: 12px 32px 15px 32px; background-color: #00000000; border-top: 1px solid #262626; }
+.at-efoot { flow-children: right; width: 100%; margin-top: 6px; padding: 9px 32px 11px 32px; background-color: #00000000; border-top: 1px solid #262626; }
 .at-ewhere { font-family: "Noto Sans"; width: fill-parent-flow( 1.0 ); vertical-align: center; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; color: #b8b3b0; }
 .at-enext { vertical-align: center; font-size: 17px; font-weight: bold; color: #ffffff; }
 /* Close: a round X over the card's top right, in last; hover needs the cursor match.so holds
