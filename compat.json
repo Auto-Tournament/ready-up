@@ -5,17 +5,17 @@
   "patch": "1.42.0.2"
  },
  "readyup": {
-  "version": "0.2.71-dev.5e83339",
-  "commit": "5e833396393f67de2259fd590a256df21ed0ea8e"
+  "version": "0.2.71-dev.b7e885e",
+  "commit": "b7e885e260100ba35baee8bd468ee3bfc9a91d50"
  },
  "run": {
-  "id": "53057837645",
-  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/53057837645",
+  "id": "53066540354",
+  "url": "https://github.com/Auto-Tournament/ready-up/actions/runs/53066540354",
   "trigger": "code_change",
   "stage": "live",
   "state": "pass",
-  "started_at": "2027-01-01T00:17:34Z",
-  "finished_at": "2027-01-01T00:45:11Z"
+  "started_at": "2027-01-01T01:04:48Z",
+  "finished_at": "2027-01-01T01:31:59Z"
  },
  "overall": "pass",
  "components": [
@@ -937,5 +937,5 @@
    ]
   }
  ],
- "checked_at": "2027-01-01T00:45:11Z"
+ "checked_at": "2027-01-01T01:31:59Z"
 }
