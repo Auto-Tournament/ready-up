@@ -480,7 +480,7 @@ std::string EnterOf(const Screen& s, const std::string& p) {
     if (want == f) return want;
   const bool decision = s.mouse == Mouse::On && !s.buttons.empty() && !s.hasClose;
   if (s.mini) return "fx-pop";
-  if (p == "ui_left") return "fx-fade";  // the menu sits under the crosshair: it rises in
+  if (p == "ui_left") return "fx-slide-left";  // from its own edge, as the card does from the right: 28 px up went unseen
   if (p == "ui_inv") return "fx-fade";  // the inventory: a shorter way, 1% visible first (at_ui.css)
   if (p == "ui_help") return "fx-fade";
   if (p == "ui_invd") return "fx-none";

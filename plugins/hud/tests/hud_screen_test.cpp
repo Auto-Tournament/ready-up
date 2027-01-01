@@ -205,7 +205,7 @@ void TestButtonIds() {
   CHECK(!hud::ParseScreen("id=h\nhold=1\n").holdLow);
   CHECK(hud::ParseScreen("id=h\nhold=0\n").noHold && !hud::ParseScreen("id=h\nhold=0\n").hold);
   CHECK(!hud::ParseScreen("id=h\n").noHold);
-  CHECK(hud::EnterOf(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), "ui_left") == "fx-fade");
+  CHECK(hud::EnterOf(hud::ParseScreen("id=m\ntitle=Menu\nwhere=left\n"), "ui_left") == "fx-slide-left");
   // The inventory fades in and out.
   const auto inv = hud::ParseScreen(
       "where=inv\nkind=x\ndrawer.title=AWP\ndrawer.marks=r-covert\ndrawer.btn=CT|ct|picked|#a|Equipped|||Take off\n"

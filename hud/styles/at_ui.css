@@ -1122,7 +1122,7 @@
 	transform: translate3d( 0px, 28px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
 }
 /* 1% visible before it enters, like .ui-inv: fully clear, it was first laid out as it moved. */
-.ui-root .ui-panel.ui-left.fx-fade { opacity: 0.01; }
+.ui-root .ui-panel.ui-left.fx-slide-left { opacity: 0.01; }
 .ui-root .ui-panel.ui-left.on { opacity: 1; }
 .ui-root .ui-panel.ui-left.leaving { opacity: 0; }
 #ui_left .ui-back { background-color: #140e0ce6; }
@@ -1458,9 +1458,9 @@
 	border: 0px solid #00000000; border-radius: 0px; background-color: #0c0908f5;
 }
 .ui-root .ui-panel.ui-inv.fx-fade, .ui-root .ui-panel.ui-inv.on, .ui-root .ui-panel.ui-invd.on { visibility: visible; }
-.ui-root .ui-panel.ui-inv.fx-fade { opacity: 0.01; transform: translate3d( 0px, 32px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
+.ui-root .ui-panel.ui-inv.fx-fade { opacity: 0.01; transform: translate3d( 0px, 90px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
 .ui-root .ui-panel.ui-inv.on { opacity: 1; transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.3s; }
-.ui-root .ui-panel.ui-inv.leaving, .ui-root .ui-panel.ui-inv.leaving.out-fade { opacity: 0; transform: translate3d( 0px, 20px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.22s; }
+.ui-root .ui-panel.ui-inv.leaving, .ui-root .ui-panel.ui-inv.leaving.out-fade { opacity: 0; transform: translate3d( 0px, 60px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.22s; }
 #ui_inv .ui-back, .ui-invd .ui-back { width: 100%; height: 100%; background-color: #00000000; }
 .ui-invrow { flow-children: right; width: 100%; height: 100%; }
 
@@ -1543,9 +1543,9 @@
 	border: 0px solid #00000000; border-radius: 0px; background-color: #0c0908f5;
 }
 .ui-root .ui-panel.ui-help.fx-fade, .ui-root .ui-panel.ui-help.on { visibility: visible; }
-.ui-root .ui-panel.ui-help.fx-fade { opacity: 0.01; transform: translate3d( 0px, 32px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
+.ui-root .ui-panel.ui-help.fx-fade { opacity: 0.01; transform: translate3d( 0px, 90px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
 .ui-root .ui-panel.ui-help.on { opacity: 1; transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.3s; }
-.ui-root .ui-panel.ui-help.leaving, .ui-root .ui-panel.ui-help.leaving.out-fade { opacity: 0; transform: translate3d( 0px, 20px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.22s; }
+.ui-root .ui-panel.ui-help.leaving, .ui-root .ui-panel.ui-help.leaving.out-fade { opacity: 0; transform: translate3d( 0px, 60px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.22s; }
 #ui_help .ui-back { width: 100%; height: 100%; background-color: #00000000; }
 .ui-helpside { flow-children: down; width: 264px; height: 100%; padding: 20px 0px 12px 0px; border-right: 1px solid #393432; }
 .ui-help .ui-kind { visibility: visible; horizontal-align: left; margin: 0px 0px 16px 24px; font-size: 20px; letter-spacing: 0px; text-transform: none; color: #f1eeeb; }
