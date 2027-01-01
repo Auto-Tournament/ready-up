@@ -64,6 +64,9 @@ bool GoLiveTriggered();
 void SetRecoveryGate(bool enabled);
 bool RecoveryGateEnabled();
 
+// mp_swapteams; the team lock waits until CS2 has swapped. False: not queued.
+bool SwapTeamsNow();
+
 // The countdown from everyone ready to the knife round / going live in a loaded match, in
 // milliseconds; -1 when none is running. (Scrims have their own, scrim_flow.h.)
 long long MatchCountdownMsLeft();

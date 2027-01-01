@@ -512,7 +512,6 @@ static void SendPickWarmup(bool respawn) {
 static void OpenKnifePickLocked(State& st, const WebhookMatchContext& ctx, const char* why) {
   st.knifePickWaiting = false;
   st.knifeAwaitingPick = true;
-  // Again, now that CS2 has put some values back on Match_Start, and with respawns.
   if (!st.knifePickBotsOnly) SendPickWarmup(/*respawn=*/true);
   st.knifeReminderSent = false;
   st.knifePickDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(st.knifePickSeconds);
@@ -575,6 +574,16 @@ static bool Team1IsCtNow(const WebhookMatchContext& ctx) {
 // Guarded by the state lock MaybeForceRosterTeamsLocked runs under.
 static MoveRetryCap g_moveCap(3);
 
+// mp_swapteams swaps at the restart a second later, not at once. Moved to their new side before
+// that, a player was swapped back with the rest and started in the other team's spawn (2027-01-01).
+static std::atomic<double> g_teamSwapUntil{-100};
+
+bool SwapTeamsNow() {
+  if (!EnqueueServerCommand("mp_swapteams")) return false;
+  g_teamSwapUntil.store(host::NowSeconds() + 3.0);
+  return true;
+}
+
 static void MaybeForceRosterTeamsLocked(State& st) {
   // Live too: a roster player who switched team mid-map (2026-10-12, a BO3's
   // second map) goes back. Switching team already killed them, so moving
@@ -585,6 +594,7 @@ static void MaybeForceRosterTeamsLocked(State& st) {
   if (!ctxOpt) return;
   const auto& ctx = *ctxOpt;
   if (ctx.roster_team.empty() && ctx.spectators.empty()) return;
+  if (host::NowSeconds() < g_teamSwapUntil.load()) return;  // CS2 is about to move everyone
   // Scrims are built from the current teams; never force-swap anyone.
   if (ctx.slug == "scrim") return;
 
@@ -695,7 +705,7 @@ static bool ApplyKnifeSideChoiceLocked(State& st,
 
   // If team1 is not starting CT, swap teams once to reflect the choice immediately.
   if (!team1StartsCt) {
-    (void)EnqueueServerCommand("mp_swapteams");
+    (void)SwapTeamsNow();
   }
 
   // Emit MatchZy-style side pick event.
@@ -2556,15 +2566,12 @@ void KnifeOnRoundEnd(int map_number, int csWinnerTeamNum, bool elimination, cons
   if (botsOnly) sec = 3;  // nobody to ask (bots won): keep sides
   st.knifePickSeconds = sec;
   st.knifePickBotsOnly = botsOnly;
-  // Back to warmup while the winners pick (Sivert, 2027-01-01): a new round with guns and money. It
-  // was the knife round going on, with everybody respawning in it right after "CTs win". Nobody
-  // respawns until that round has started (OpenKnifePickLocked).
-  if (botsOnly) {
-    (void)EnqueueServerCommand("mp_ignore_round_win_conditions 1");
-  } else {
-    SendPickWarmup(/*respawn=*/false);
-    (void)EnqueueServerCommand("mp_restartgame 3");
-  }
+  // Back to warmup while the winners pick (Sivert, 2027-01-01): the next round has guns and money
+  // (warmup_money.h fills it up). It was the knife round going on, with everybody respawning in it
+  // right after "CTs win". Nobody respawns until that round has started (OpenKnifePickLocked). No
+  // mp_restartgame: it cut the "CTs win" off, and CS2's match start banner covered the side menu.
+  if (botsOnly) (void)EnqueueServerCommand("mp_ignore_round_win_conditions 1");
+  else SendPickWarmup(/*respawn=*/false);
   st.knifePickDeadline = {};  // set when the pick opens
 
   const std::string name = KnifeWinnerNameLocked(st, ctx);

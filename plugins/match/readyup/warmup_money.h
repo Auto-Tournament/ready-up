@@ -16,10 +16,11 @@ namespace readyup {
 constexpr int kWarmupMoney = 16000;
 
 // Pure (ctest `match_rules`): top up in this ru mode string with this setting?
-inline bool WarmupMoneyActive(const char* ruMode, bool enabled) {
+// sidePick: the knife winners pick a side, which is played as warmup.
+inline bool WarmupMoneyActive(const char* ruMode, bool enabled, bool sidePick = false) {
   if (!enabled || !ruMode) return false;
   const std::string m = ruMode;
-  return m == "scrim_warmup" || m == "match_warmup";
+  return (sidePick && m == "match_knife") || m == "scrim_warmup" || m == "match_warmup";
 }
 
 // readyup_plugin_load: item_purchase.

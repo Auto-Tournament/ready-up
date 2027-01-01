@@ -669,7 +669,7 @@ bool MatchFeaturesSwapTeams(std::string* why) {
     if (side == "team1_ct") WebhookUpdateMapSide(mapNumber, "team2_ct");
     else if (side == "team2_ct") WebhookUpdateMapSide(mapNumber, "team1_ct");
   }
-  if (!EnqueueServerCommand("mp_swapteams")) {
+  if (!SwapTeamsNow()) {
     if (why) *why = "the command could not be queued";
     return false;
   }

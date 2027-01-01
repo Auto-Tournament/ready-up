@@ -892,9 +892,9 @@ int main(int argc, char** argv) {
     ClearCmds();
     rp::PostLogLine("L 01/01/2027 - 12:00:00: Team \"CT\" triggered \"SFUI_Notice_CTs_Win\" (CT \"1\") (T \"0\")\n");
     rp::Frame(true);
-    Check(Sent("mp_startmoney 16000") && Sent("mp_buy_anywhere 1") && Sent("mp_ignore_round_win_conditions 1") &&
-              SentAt("mp_startmoney 16000") < SentAt("mp_restartgame 3"),
-          "knife round over: a warmup round, with money also when the match sets its own");
+    Check(Sent("mp_maxmoney 16000") && Sent("mp_startmoney 16000") && Sent("mp_buy_anywhere 1") &&
+              Sent("mp_ignore_round_win_conditions 1") && CountPrefix("mp_restartgame") == 0,
+          "knife round over: the next round is a warmup, also when the match sets its own money; no restart");
     Check(Sent("mp_respawn_on_death_t 0") && !Sent("mp_respawn_on_death_t 1") && !Sent("mp_respawn_on_death_ct 1"),
           "knife round over: nobody respawns in it");
     ClearCmds();
