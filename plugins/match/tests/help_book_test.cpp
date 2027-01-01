@@ -56,6 +56,9 @@ int main() {
   // The real numbers of the match.
   s = Page(f, "tech");
   CHECK(Has(s, "line=Pause|.p\n") && Has(s, "line=Pauses per team|No limit\n") && Has(s, "line=Longest pause|5 min\n"));
+  CHECK(!Has(s, "share the same time"));
+  f.techBudgetSeconds = 120;
+  CHECK(Has(Page(f, "tech"), "share the same time") && Has(Page(f, "tech"), "line=Pause time per team|2 min\n"));
   f.techPauses = 2;
   f.techCommand = ".tech";
   s = Page(f, "tech");

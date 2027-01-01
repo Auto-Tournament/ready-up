@@ -140,6 +140,7 @@ void Write(Book& b, const HelpFacts& f) {
   if (b.Topic("tech", b.T("menu.tech_pause"), f.now == Now::TechPause)) {
     b.P("book.tech_1");
     b.P("book.tech_2");
+    if (f.techBudgetSeconds > 0) b.P("book.tech_3");
     b.Row("menu.pause", f.techCommand);
     b.Row("menu.unpause", ".up");
     b.Row("book.who_unpauses", b.T(f.bothTeamsUnpause ? "book.both_teams" : "book.pausing_team"));

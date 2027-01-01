@@ -393,10 +393,12 @@ static std::string LiveSpec(const LiveHudInfo& l, int viewerSide, const std::str
     if (l.type == "technical") {
       std::string s = L("id", "pause") + L("color", "warn") + L("kind", T(lang, "spec.tech_pause")) +
                       L("title", l.byTeam.empty() ? paused : T(lang, "spec.team_paused", {{"team", HudSpecText(l.byTeam)}}));
-      // In the corner, in the card's colour: as a grey line under the title nobody saw it.
+      // Large and in the card's colour: as a grey line nobody saw it. The team's time for the map says
+      // so: a long pause leaves less for the next ones (Sivert, 2027-01-01).
       if (l.secondsLeft >= 0) {
         const int sec = l.secondsLeft % 60;
-        s += L("timer", T(lang, "spec.time_left", {{"time", N(l.secondsLeft / 60) + (sec < 10 ? ":0" : ":") + N(sec)}}));
+        s += L("sub", T(lang, l.sharedLeft ? "spec.tech_left" : "spec.time_left", {{"time", N(l.secondsLeft / 60) + (sec < 10 ? ":0" : ":") + N(sec)}})) +
+             L("cls.sub", "text-l bold tc-warn");
       }
       return s + confirmAndButton(!l.bothRequired);
     }

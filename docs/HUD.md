@@ -64,7 +64,8 @@ While a map is live the panel is only shown when there is something to wait for
 
 - TACTICAL TIMEOUT (`.tac`) with the team, until the timeout ends (`round_freeze_end`).
 - TECHNICAL PAUSE with the team, "pausing at freeze time" until it takes effect, then the
-  auto-unpause countdown (`tech_pause_max_seconds`) and who has typed `.unpause`.
+  auto-unpause countdown (`tech_pause_max_seconds`, or the team's pause time left on the map,
+  `tech_pause_budget_seconds`) and who has typed `.unpause`.
 - PAUSED BY ADMIN (only `.fup` ends it).
 - `<team> LEFT` with the forfeit countdown (`forfeit_after_seconds`) while a team has nobody
   connected. Chat also announces the start, 120/60/30/10 s, a cancel and the forfeit.

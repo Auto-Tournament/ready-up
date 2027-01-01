@@ -831,6 +831,9 @@ void MatchFeaturesTick() {
       if (cur.team != WebhookTeam::Unknown) h.byTeam = TeamName(*ctx, cur.team);
       h.pendingFreeze = g_effectiveAt == 0;
       h.secondsLeft = secondsLeft;
+      // A second of slack: with both limits equal the two round apart.
+      const int budgetLeft = TechPauseBudgetLeft(PauseStateTechSeconds(cur.team), rules.tech_pause_budget_seconds);
+      h.sharedLeft = secondsLeft >= 0 && budgetLeft >= 0 && budgetLeft <= secondsLeft + 1;
       h.team1Confirmed = cur.team1_ready_to_unpause;
       h.team2Confirmed = cur.team2_ready_to_unpause;
     }
