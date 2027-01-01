@@ -317,6 +317,16 @@ static void TestParser() {
   // Default ruleset, no overrides: nothing changes (coach stays a spectator, knife allowed).
   ctx = ParseWebhookMatchContextFromJson(MatConfig(R"(, "map_sides": ["knife"], "maxOvertimes": 2)"), &err);
   CHECK(ctx.has_value() && ctx->ruleset.empty() && ctx->overrides_json.empty() && ctx->maxOvertimes == 2);
+  // Overtime: on (MR3) when the config says nothing, as CS2 plays it; overtimeMode turns it off;
+  // the cvars win, as for mp_maxrounds.
+  CHECK(ctx.has_value() && ctx->overtime_enabled && ctx->overtimeSegments == 3);
+  ctx = ParseWebhookMatchContextFromJson(MatConfig(R"(, "overtimeMode": "disabled")"), &err);
+  CHECK(ctx.has_value() && !ctx->overtime_enabled);
+  ctx = ParseWebhookMatchContextFromJson(MatConfig(R"(, "cvars": {"mp_overtime_enable": "0"})"), &err);
+  CHECK(ctx.has_value() && !ctx->overtime_enabled);
+  ctx = ParseWebhookMatchContextFromJson(
+      MatConfig(R"(, "overtimeMode": "disabled", "cvars": {"mp_overtime_enable": 1, "mp_overtime_maxrounds": 10})"), &err);
+  CHECK(ctx.has_value() && ctx->overtime_enabled && ctx->overtimeSegments == 5);
 }
 
 static void TestGotvGoLive() {

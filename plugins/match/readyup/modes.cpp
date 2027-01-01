@@ -1324,6 +1324,10 @@ static void ApplyMatchCvarsLocked(const WebhookMatchContext& ctx) {
   if (!ctx.cvars.count("mp_match_can_clinch")) {
     cmds.push_back(match_settings::PlayoutOn(&ctx) ? "mp_match_can_clinch 0" : "mp_match_can_clinch 1");
   }
+  // And overtime: CS2 plays it by default, so a match without it has to say so.
+  if (!ctx.cvars.count("mp_overtime_enable")) cmds.push_back(ctx.overtime_enabled ? "mp_overtime_enable 1" : "mp_overtime_enable 0");
+  if (!ctx.cvars.count("mp_overtime_maxrounds"))
+    cmds.push_back("mp_overtime_maxrounds " + std::to_string(2 * std::max(1, ctx.overtimeSegments)));
   if (ctx.cvars.empty()) {
     AppendRuleCommands(&cmds);  // ruleset overrides win over the cfg (esports.h)
     if (SimulationActive()) cmds.push_back("sv_matchpause_auto_5v5 0");

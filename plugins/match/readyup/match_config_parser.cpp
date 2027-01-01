@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <optional>
 #include <string>
 
@@ -335,6 +336,13 @@ std::optional<WebhookMatchContext> ParseWebhookMatchContextFromJson(const std::s
       } catch (...) {
       }
     }
+  }
+  // Overtime the same way: a config without a word on it was a draw here while CS2 played on
+  // (play-test, 2027-01-01). Without the cvars, go-live sends what is decided here.
+  if (auto it = ctx.cvars.find("mp_overtime_enable"); it != ctx.cvars.end())
+    ctx.overtime_enabled = it->second != "0" && it->second != "false";
+  if (auto it = ctx.cvars.find("mp_overtime_maxrounds"); it != ctx.cvars.end()) {
+    if (const int n = std::atoi(it->second.c_str()); n >= 2 && n <= 120) ctx.overtimeSegments = n / 2;
   }
 
   // map_sides (array of strings)

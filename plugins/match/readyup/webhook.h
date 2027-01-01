@@ -76,7 +76,7 @@ struct WebhookMatchContext {
   int maxRounds = 24;
 
   // Overtime settings (sourced from MAT config metadata, not convars).
-  bool overtime_enabled = false;
+  bool overtime_enabled = true;  // as CS2 when the config says nothing; always sent at go-live
   // Rounds per overtime half (e.g. 3 => MR3 halves, 6 rounds per OT).
   int overtimeSegments = 3;
 
