@@ -270,17 +270,24 @@ static void TestMapEndPlan() {
   auto p = ComputeMapEndPlan(/*demo=*/false, /*upload=*/false, 10, 5, 10, 60);
   CHECK_EQ(p.restartDelay, 10);
   CHECK_EQ(p.tvFlushDelay, 0);
-  CHECK_EQ(p.kickDelay, 14);
+  CHECK_EQ(p.kickDelay, 5);
+  CHECK_EQ(p.resetDelay, 9);
   p = ComputeMapEndPlan(true, false, 0, 5, 10, 60);
   CHECK_EQ(p.tvFlushDelay, 15);
   CHECK_EQ(p.restartDelay, 15);
-  CHECK_EQ(p.kickDelay, 24);
+  CHECK_EQ(p.kickDelay, 10);
+  CHECK_EQ(p.resetDelay, 17);  // the demo's last ticks are written first
   p = ComputeMapEndPlan(true, true, 10, 5, 10, 60);
   CHECK_EQ(p.tvFlushDelay, 25);
   CHECK_EQ(p.restartDelay, 35);
-  CHECK_EQ(p.kickDelay, 94);
+  CHECK_EQ(p.kickDelay, 60);
+  CHECK_EQ(p.resetDelay, 62);
   p = ComputeMapEndPlan(true, true, 120, 5, 10, 60);
   CHECK_EQ(p.tvFlushDelay, 135);
+  CHECK_EQ(p.kickDelay, 60);  // a long GOTV delay keeps the server, not the players
+  CHECK_EQ(p.resetDelay, 144);
+  p = ComputeMapEndPlan(false, false, 10, 0, 0, 0);
+  CHECK_EQ(p.kickDelay, 1);
 }
 
 static void TestSeriesOver() {

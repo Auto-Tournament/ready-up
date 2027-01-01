@@ -793,7 +793,7 @@ only disables `match` or sends `practice.set {always}` to a server that has it.
 server.config { rev: number, settings: {
   chat_prefix: string, admin_chat_prefix: string, hostname_format?: string, hostname_idle?: string,
   demo: { path: string, name_format: string },                    // → ru_demo_path / ru_demo_name_format
-  series_end_kick_delay: { no_demo: 90, demo_no_upload: 90, demo_upload: 90 },   // match_end.cpp defaults
+  series_end_kick_delay: { no_demo: 35, demo_no_upload: 35, demo_upload: 35 },   // seconds from the last round to the kick (match_end.cpp defaults)
   offline_pause_minutes: 3,
   scrim_when_idle: true, scrim_knife: true,
   warmup: { message_html?: string, respawn: boolean, money: number },

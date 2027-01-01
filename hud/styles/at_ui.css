@@ -1072,8 +1072,11 @@
    in 0.6 s (= kHoldSeconds), then it is picked. The close row is always last. Mouse clicks work too. */
 .ui-left
 {
-	horizontal-align: center; vertical-align: top; margin-top: 580px;
-	width: 440px; border: 1px solid #ff6a3d40; border-radius: 12px; background-color: #140e0ce6;
+	/* Left of the message in the middle (ui_mid, 540 wide and up), which stays on screen while a menu is
+	   open (Sivert, 2027-01-01). margin-right 940 on a centred panel: its right edge is 280 px left of the
+	   centre, so it fits a 5:4 screen too (1350 px wide). */
+	horizontal-align: center; vertical-align: top; margin-top: 400px; margin-right: 940px;
+	width: 380px; border: 1px solid #ff6a3d40; border-radius: 12px; background-color: #140e0ce6;
 	transform: translate3d( 0px, 28px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 );
 }
 #ui_left .ui-back { background-color: #140e0ce6; }
@@ -1133,7 +1136,7 @@
    in the colour at the bottom. at_kit (leaderboard, damage card) has the same palette baked in. */
 /* No outline: the grey hairline around the black cards is gone (Sivert, 2027-01-01).
    One background everywhere, #0c0908f5 in ONE layer: every sharp card, the menu list, the hold chip,
-   and in at_kit the side card, the centre panel and the leaderboard. CS2 mixes in linear light, so
+   and in at_kit the side card and the centre panel (the leaderboard is solid). CS2 mixes in linear light, so
    96 % lets the game through a little (it looks like about 80 %). Two layers of plain black looked
    solid over dark ground and see-through over bright; the skins menu's near-black evens that out.
    The skins menu has it too. What lies on it (tiles, rows, buttons) is a light tint, #6b65630a, hover
@@ -1373,15 +1376,16 @@
 .ui-ver.check.v-29 { visibility: collapse; }
 .ui-ver.check.v-30 { visibility: collapse; }
 .ui-ver.check.v-31 { visibility: collapse; }
+.ui-ver.check.v-32 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================
    1:1 to the draft "Skins Menu Draft" (Sivert, 2026-12-31: "too many colours, not enough calm
-   areas"). One dark tone; the skins bring the colour. Orange is only the picked tile. CT blue and
-   T gold only show on a side that has the skin. 1400 wide fits a 4:3 screen (1440); 500 high, from
+   areas"). One dark tone; the skins bring the colour. Orange is only the picked tile. A tile is CT blue
+   or T gold all over when that side has the skin on, split when both do (Sivert, 2027-01-01). 1400 wide fits a 4:3 screen (1440); 500 high, from
    just under the scoreboard: it ends near y 600, so your knife shows below it.
-   Tones: #0c0908f5 panel, #6b65630a tile, #6b65631a hover / chosen, #25201f side tags, #393432 line, #9d9795 quiet text,
-   #f1eeeb text, #8ab4ea CT, #e2bf76 T.
+   Tones: #0c0908f5 panel, #6b65630a tile, #6b65631a hover / chosen, #393432 line, #9d9795 quiet text,
+   #f1eeeb text, #243954 CT (hover #2e4665), #4d3d1b T (hover #5c4a24).
    It fades in and out where it stands. fx-fade is on it from just before it shows until hud.so
    empties it after the fade, and it is only laid out in that time. */
 .ui-root .ui-panel.ui-inv, .ui-root .ui-panel.ui-invd
@@ -1412,23 +1416,29 @@
 .ui-inv .ui-sub { visibility: collapse; horizontal-align: left; margin: 0px 0px 14px 0px; font-size: 16px; color: #9d9795; text-align: left; }
 .ui-inv.has-sub .ui-sub { visibility: visible; }
 .ui-inv .ui-buttons { visibility: visible; flow-children: right-wrap; width: 692px; height: fill-parent-flow( 1 ); margin: 0px; horizontal-align: left; overflow: squish scroll; }
-/* A tile: the picture, the weapon over the name, and in the corner a tag per side that wears it. */
+/* A tile: the picture, the weapon over the name. */
 .ui-inv .ui-tile, .ui-inv .ui-tile.has-img
 {
 	width: 156px; height: 142px; margin: 0px 12px 12px 0px; border-radius: 0px; border: 2px solid #00000000; background-color: #6b65630a; transform: none;
 }
 .ui-inv .ui-tile.has-img:hover { transform: none; border: 2px solid #00000000; background-color: #6b65631a; }
+/* Worn: the whole tile in the side's colour. */
+.ui-inv .ui-tile.has-img.mk-ct { background-color: #243954; }
+.ui-inv .ui-tile.has-img.mk-ct:hover { background-color: #2e4665; }
+.ui-inv .ui-tile.has-img.mk-t { background-color: #4d3d1b; }
+.ui-inv .ui-tile.has-img.mk-t:hover { background-color: #5c4a24; }
+.ui-inv .ui-tile.has-img.mk-ct.mk-t { background-color: gradient( linear, 16% 30%, 84% 70%, from( #243954 ), color-stop( 0.495, #243954 ), color-stop( 0.505, #4d3d1b ), to( #4d3d1b ) ); }
+.ui-inv .ui-tile.has-img.mk-ct.mk-t:hover { background-color: gradient( linear, 16% 30%, 84% 70%, from( #2e4665 ), color-stop( 0.495, #2e4665 ), color-stop( 0.505, #5c4a24 ), to( #5c4a24 ) ); }
 .ui-inv .ui-tile.has-img.picked, .ui-inv .ui-tile.has-img.picked:hover { transform: none; border: 2px solid #ff6a3d; }
 .ui-inv .ui-btnimg { visibility: visible; width: 124px; height: 76px; margin: 14px 0px 0px 0px; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
 .ui-tiletext { flow-children: down; width: 100%; margin-top: 96px; padding: 0px 12px; }
 .ui-inv .ui-tile.has-img .ui-btnsub { visibility: visible; width: 100%; horizontal-align: left; vertical-align: top; margin: 0px; font-size: 13px; font-weight: normal; color: #9d9795; text-overflow: ellipsis; white-space: nowrap; }
 .ui-inv .ui-tile.has-img .ui-btnlabel { width: 100%; horizontal-align: left; vertical-align: top; margin: 0px; text-align: left; font-size: 14px; font-weight: bold; color: #f1eeeb; text-overflow: ellipsis; white-space: nowrap; }
-.ui-inv .ui-btnmarks { visibility: visible; horizontal-align: left; vertical-align: top; margin: 0px; }
-.ui-inv .ui-mk { height: 24px; min-width: 30px; padding: 0px 8px; margin: 0px; border-radius: 0px; background-color: #25201f; }
-.ui-inv .ui-tile:hover .ui-mk { background-color: #393432; }
-.ui-inv .ui-mkt { horizontal-align: center; font-size: 15px; }
-.ui-inv .ui-mk-ct .ui-mkt { color: #8ab4ea; }
-.ui-inv .ui-mk-t .ui-mkt { color: #e2bf76; }
+.ui-inv .ui-tile.has-img.mk-ct .ui-btnsub, .ui-inv .ui-tile.has-img.mk-t .ui-btnsub { color: #f1eeeb; }
+/* The marks' box: no tags here, only a dark line inside the orange one on a picked tile with a colour. */
+.ui-inv .ui-btnmarks { visibility: collapse; width: 100%; height: 100%; margin: 0px; border: 2px solid #0c0908; }
+.ui-inv .ui-btnmarks .ui-mk { visibility: collapse; }
+.ui-inv .ui-tile.picked.mk-ct .ui-btnmarks, .ui-inv .ui-tile.picked.mk-t .ui-btnmarks { visibility: visible; }
 
 /* The close, right in the corner: 44px, its x drawn (two bars). */
 .ui-inv .ui-close
@@ -1478,8 +1488,8 @@
 .ui-invd .ui-hint { visibility: visible; horizontal-align: left; margin: 4px 0px 0px 0px; font-size: 17px; color: #c4bcb9; }
 
 /* The item panel (drawer.*): always on the right (Sivert, 2026-11-26), the first item picked on open.
-   Under the facts a row per side: its letters, what it has now, and what a click does. The letters
-   are in the side's colour only while this skin is on it. */
+   Under the facts a row per side: its letters, what it has now, and what a click does. The row is in
+   the side's colour, as the tiles, only while this skin is on it. */
 .ui-drawer { visibility: visible; width: 484px; height: 100%; border-left: 1px solid #393432; }
 .ui-dcol { flow-children: down; width: 100%; height: 100%; padding: 24px 28px 16px 28px; }
 .ui-dimg { width: 348px; height: 128px; horizontal-align: center; background-size: contain; background-position: 50% 50%; background-repeat: no-repeat; }
@@ -1509,13 +1519,14 @@
 .has-note .ui-dstate { visibility: visible; width: fill-parent-flow( 1 ); color: #9d9795; text-overflow: ellipsis; white-space: nowrap; }
 .has-note .ui-dact { visibility: visible; margin-left: 12px; color: #f1eeeb; }
 /* This skin is on that side. */
-#ui_inv .ui-dbtn.has-note.picked { transform: none; background-color: #6b65631a; border: 1px solid #25201f; }
-#ui_inv .ui-dbtn.has-note.picked:hover { background-color: #6b65631a; border: 1px solid #9d9795; }
-#ui_inv .ui-dbtn.t-ct.picked .ui-btnlabel { color: #8ab4ea; }
-#ui_inv .ui-dbtn.t-t.picked .ui-btnlabel { color: #e2bf76; }
+#ui_inv .ui-dbtn.has-note.picked { transform: none; }
+#ui_inv .ui-dbtn.has-note.t-ct.picked { background-color: #243954; border: 1px solid #243954; }
+#ui_inv .ui-dbtn.has-note.t-ct.picked:hover { background-color: #2e4665; border: 1px solid #9d9795; }
+#ui_inv .ui-dbtn.has-note.t-t.picked { background-color: #4d3d1b; border: 1px solid #4d3d1b; }
+#ui_inv .ui-dbtn.has-note.t-t.picked:hover { background-color: #5c4a24; border: 1px solid #9d9795; }
+#ui_inv .ui-dbtn.has-note.picked .ui-btnlabel { color: #f1eeeb; }
 .picked .ui-dstate { font-weight: bold; color: #f1eeeb; }
-.picked .ui-dact { color: #9d9795; }
-.picked:hover .ui-dact { color: #f1eeeb; }
+.picked .ui-dact { color: #f1eeeb; }
 #ui_inv .ui-dclose { visibility: collapse; }
 .ui-dhint { width: 100%; horizontal-align: left; margin-top: 10px; font-size: 15px; color: #9d9795; }
 .ui-dlabel.gone { visibility: collapse; }

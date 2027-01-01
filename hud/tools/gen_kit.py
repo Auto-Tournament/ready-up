@@ -127,7 +127,7 @@ def end():
             label(f"at_aw{n}_n", "at-awn") + label(f"at_aw{n}_v", "at-awv")))) for n in range(END_AWARDS)))
     # Close (at_e_close), an X over the card's top right: hud.so turns a click into `.lb` while
     # match.so holds the cursor. Shown only with `can-close` on at_end, so older servers never show it.
-    close = '<Button id="at_e_close" class="at-eclose">' + label(cls="at-eclosex", text="×") + "</Button>"
+    close = '<Button id="at_e_close" class="at-eclose">' + panel(cls="at-eclosex a") + panel(cls="at-eclosex b") + "</Button>"
     # One card as wide as its content (Leaderboard v5 on the HUD kit canvas): the result, the round
     # strip, the two teams side by side with a fixed name column, the awards, then what is next.
     hero = panel(cls="at-ehero", children=(

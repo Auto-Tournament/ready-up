@@ -816,6 +816,9 @@ struct ScreenSlot {
   void* user = nullptr;
 };
 std::map<int, ScreenSlot> g_screens;
+// While a menu is open: the match's message in the middle (countdown, pause, ...), drawn beside it so
+// nobody misses it (Sivert, 2027-01-01). g_screens has the menu then. See UnderRefresh.
+std::map<int, ScreenSlot> g_under;
 std::set<int> g_buyOpen;  // slots whose buy menu is open (open_buymenu .. close_buymenu)
 
 // ---- sounds: CS2's own, for this player only ----------------------------------------------------
@@ -1063,7 +1066,8 @@ void LeaveScreen(int slot, const ScreenSlot& ss) {
   ClearWhenHidden(slot, p);
 }
 
-void DrawScreen(int slot, ScreenSlot& ss) {
+// `under`: ss is g_under's, the message beside an open menu, and leaves the other panels alone.
+void DrawScreen(int slot, ScreenSlot& ss, bool under = false) {
   const int h = IfOpen(kUiLayout);
   if (ss.cur.where == "chip") {
     // No panel: the hold chip above the logo carries it (HoldAction), so every panel is off.
@@ -1095,7 +1099,7 @@ void DrawScreen(int slot, ScreenSlot& ss) {
   ss.utils.swap(want);
   const bool show = !ss.dismissed && !ss.cur.empty();
   for (const char* other : kPanels)
-    if (p != other) IfSetClass(h, slot, other, "on", 0);
+    if (p != other && !under && !(g_under.count(slot) && std::string(other) == "ui_mid")) IfSetClass(h, slot, other, "on", 0);
   ss.shown = show;
   if (show && !wasShown) {
     // `on` a moment later, so the client has the enter pose before it animates out of it.
@@ -1104,9 +1108,10 @@ void DrawScreen(int slot, ScreenSlot& ss) {
     // The menu list gets longer: it is laid out for the first time when it opens, and with 0.06 s
     // the client took the enter pose and `on` in one go, so it appeared without sliding (2026-11-24).
     const double delay = p == "ui_left" || p == "ui_inv" ? 0.15 : 0.06;
-    g_later.emplace_back(g_now + delay, [slot, gen, panel] {
-      auto it = g_screens.find(slot);
-      if (it != g_screens.end() && it->second.gen == gen && it->second.shown) {
+    g_later.emplace_back(g_now + delay, [slot, gen, panel, under] {
+      auto& screens = under ? g_under : g_screens;
+      auto it = screens.find(slot);
+      if (it != screens.end() && it->second.gen == gen && it->second.shown) {
         IfSetClass(IfOpen(kUiLayout), slot, panel.c_str(), "on", 1);
         ru_logf(g_api, RU_LOG_DEBUG, "screen: slot %d %s on at %.2f%s", slot, panel.c_str(), g_now,
                 Paused() ? " (entity paused)" : "");
@@ -1136,6 +1141,7 @@ bool DemoActive(int slot);
 void TourTick();
 void DemoForget(int slot);
 bool DemoDefer(int slot, const std::string& spec, ru_hud_click_fn onClick, void* user);
+void UnderDrop(int slot);
 
 int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) {
   if (slot < 0 || slot > 63) return 0;
@@ -1150,6 +1156,7 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
     }
     return 1;
   }
+  if (DemoActive(slot)) UnderDrop(slot);  // a demo has the screen to itself
   ScreenSlot& ss = g_screens[slot];
   ss.onClick = onClick;
   ss.user = user;
@@ -1277,6 +1284,7 @@ int IfRegisterMenu(const char* owner, int priority, ru_hud_menu_active_fn active
 
 void ScreenForget(int slot) {
   g_screens.erase(slot);
+  g_under.erase(slot);
   g_sounds.erase(slot);
   DemoForget(slot);
   MenuForget(slot);
@@ -2301,19 +2309,99 @@ struct MenuEntry {
 };
 std::map<int, std::vector<MenuEntry>> g_menus;  // slot -> open menus, the top one last
 bool g_drawingMenu = false;                       // IfScreen is drawing a menu, not a base screen
+std::set<int> g_menuUp;                           // slots whose g_screens has a menu, not the base screen
 
-void MenuForget(int slot) { g_menus.erase(slot); }
+void MenuForget(int slot) {
+  g_menus.erase(slot);
+  g_menuUp.erase(slot);
+}
 
 bool HasMenu(int slot) {
   auto it = g_menus.find(slot);
   return it != g_menus.end() && !it->second.empty();
 }
 
+void UnderRefresh(int slot);
+
 bool DemoDefer(int slot, const std::string& spec, ru_hud_click_fn onClick, void* user) {
   if (g_drawingMenu || onClick == &OnDemoClick) return false;
   if (!DemoActive(slot) && !HasMenu(slot)) return false;
   g_deferred[slot] = Deferred{spec, onClick, user};  // shown again when the demo / menus end
+  UnderRefresh(slot);
   return true;
+}
+
+bool IsMidMessage(const Screen& s) { return !s.empty() && s.where != "chip" && PanelOf(s) == "ui_mid"; }
+
+void UnderDrop(int slot) {
+  auto it = g_under.find(slot);
+  if (it == g_under.end()) return;
+  if (it->second.shown) LeaveScreen(slot, it->second);
+  g_under.erase(it);
+}
+
+// The middle message beside an open menu: what the match wants now (g_deferred), if that is a message
+// in the middle and the menu is somewhere else. Its buttons wait until the menu is closed.
+void UnderRefresh(int slot) {
+  if (DemoActive(slot) || !HasMenu(slot) || !g_menuUp.count(slot)) return;
+  const auto d = g_deferred.find(slot);
+  const auto menu = g_screens.find(slot);
+  Screen next;
+  if (d != g_deferred.end()) next = ParseScreen(d->second.spec);
+  if (!IsMidMessage(next) || menu == g_screens.end() || PanelOf(menu->second.cur) == "ui_mid") {
+    UnderDrop(slot);
+    return;
+  }
+  ScreenSlot& ss = g_under[slot];
+  if (ss.spec == d->second.spec) return;
+  ss.spec = d->second.spec;
+  next.buttons.clear();
+  next.mouse = Mouse::Off;
+  next.hold = false;
+  if (next.id != ss.cur.id) {
+    ++ss.gen;
+    ss.ticked.clear();
+    if (next.id == "golive") Sound(slot, "start");
+  }
+  ss.cur = std::move(next);
+  DrawScreen(slot, ss, true);
+}
+
+// A menu opens over the base screen: a message in the middle stays where it is, as g_under's.
+void UnderTake(int slot) {
+  const auto it = g_screens.find(slot);
+  if (it == g_screens.end() || g_menuUp.count(slot) || it->second.onClick == &OnDemoClick) return;
+  ScreenSlot& base = it->second;
+  if (base.spec.empty()) return;
+  g_deferred[slot] = Deferred{base.spec, base.onClick, base.user};
+  if (!base.shown || !IsMidMessage(base.cur)) return;
+  ScreenSlot fresh;
+  fresh.gen = base.gen + 1;
+  fresh.captured = base.captured;
+  ScreenSlot under = std::move(base);
+  under.spec.clear();  // drawn again, without its buttons
+  IfSetClass(IfOpen(kUiLayout), slot, "ui_mid", "on", 1);  // an entrance still on its way was g_screens'
+  g_under[slot] = std::move(under);
+  it->second = std::move(fresh);
+}
+
+// The last menu closed: the message beside it is the base screen again, without leaving the screen.
+void UnderGive(int slot) {
+  const auto u = g_under.find(slot);
+  if (u == g_under.end()) return;
+  ScreenSlot& menu = g_screens[slot];
+  if (menu.shown) {
+    if (IsMenuPanel(PanelOf(menu.cur))) Sound(slot, "close");
+    LeaveScreen(slot, menu);
+  }
+  if (!menu.selId.empty()) IfSetClass(IfOpen(kUiLayout), slot, menu.selId.c_str(), "sel", 0);
+  ScreenSlot base = std::move(u->second);
+  base.gen = menu.gen + 1;
+  base.captured = menu.captured;
+  base.spec.clear();  // IfScreen draws it again, with its buttons
+  menu = std::move(base);
+  g_under.erase(u);
+  IfSetClass(IfOpen(kUiLayout), slot, "ui_mid", "on", 1);
 }
 
 // Draws what `slot` should see now: nothing while a demo owns it, else the top menu, else the base.
@@ -2330,11 +2418,17 @@ void MenuRefresh(int slot) {
     const bool placed = top.spec.rfind("where=", 0) == 0 || top.spec.find("\nwhere=") != std::string::npos;
     const bool list = !placed && top.spec.find("btn=") != std::string::npos;
     const std::string spec = list ? top.spec + "\nwhere=left" : top.spec;
+    if (PanelOf(ParseScreen(spec)) != "ui_mid") UnderTake(slot);
+    else UnderDrop(slot);
     IfScreen(slot, spec.c_str(), top.onClick, top.user);
     g_drawingMenu = false;
+    g_menuUp.insert(slot);
+    UnderRefresh(slot);
     return;
   }
   g_menus.erase(slot);
+  g_menuUp.erase(slot);
+  UnderGive(slot);
   auto d = g_deferred.find(slot);
   if (d == g_deferred.end()) {
     IfScreen(slot, "", nullptr, nullptr);
@@ -2513,6 +2607,7 @@ bool HoldAction(int slot, HoldTarget* t) {
   if (ClassOn(kKitLayout, slot, "at_end", "on") && ClassOn(kKitLayout, slot, "at_end", "can-close")) {
     t->label = g_text.Tr(lang, "hud.hold_close");
     t->action = "#cmd .lb";
+    t->low = true;  // at the crosshair it was behind the board
     return true;
   }
   auto it = g_screens.find(slot);
@@ -3022,6 +3117,8 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
   g_bMode.clear();
   g_clickOpen.clear();
   g_screens.clear();
+  g_under.clear();
+  g_menuUp.clear();
   g_demos.clear();
   g_deferred.clear();
   g_menus.clear();

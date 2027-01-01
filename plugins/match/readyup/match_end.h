@@ -15,10 +15,12 @@
 //   3a. Series continues: `changelevel <next map>` at restart_delay - 1 and the next
 //       map starts in match warmup.
 //   3b. Series over (no maps left, or a team clinched when clinch_series is on): a
-//       SeriesEnd event. For matches, every human is kicked after
-//       (restart_delay - 1) + ru_series_end_kick_delay_{no_demo|demo_no_upload|demo_upload}
-//       (30 s each by default, so players can read the scoreboard), and 2 s later the match is unloaded (ServerReset event, mode
-//       postgame -> idle). Scrims are not kicked; they stay in postgame until
+//       SeriesEnd event. For matches, every human (admins too) is kicked
+//       ru_series_end_kick_delay_{no_demo|demo_no_upload|demo_upload} seconds after the last
+//       round (35 s each by default: time for the scoreboard). The match is unloaded 2 s later,
+//       or once the demo has its last ticks if that is later (ServerReset event, mode postgame ->
+//       idle). mp_match_restart_delay is above both, so CS2 never puts players on its team choice
+//       in between (it did for 90 s, 2027-01-01). Scrims are not kicked; they stay in postgame until
 //       restart_delay - 1 (9 s without a demo), then unload.
 //
 // Internal events are delivered to listeners (AddMatchFlowListener) on the game thread.
@@ -26,9 +28,9 @@
 // existing webhooks (map_result / series_end) are still sent as before.
 //
 // Console / RCON:
-//   ru_series_end_kick_delay_no_demo <s>        default 30
-//   ru_series_end_kick_delay_demo_no_upload <s> default 30
-//   ru_series_end_kick_delay_demo_upload <s>    default 30
+//   ru_series_end_kick_delay_no_demo <s>        default 35
+//   ru_series_end_kick_delay_demo_no_upload <s> default 35
+//   ru_series_end_kick_delay_demo_upload <s>    default 35
 //   ru_match_stats [matchid]                    current map stats as one JSON line (at_payloads.h)
 // plus the demo settings in demo_recorder.h.
 
@@ -47,10 +49,11 @@ struct MapEndPlan {
   int restartDelay = 10;  // seconds until the next map / the series-end window starts
   int tvFlushDelay = 0;   // seconds until tv_stoprecord (0 = no demo)
   int kickDelay = 0;      // series end: seconds until players are kicked
+  int resetDelay = 0;     // series end: seconds until the match is unloaded (after the kick and the demo)
 };
 
-MapEndPlan ComputeMapEndPlan(bool demoRecording, bool hasUploadUrl, int tvDelay, int kickExtraNoDemo,
-                             int kickExtraDemoNoUpload, int kickExtraDemoUpload);
+MapEndPlan ComputeMapEndPlan(bool demoRecording, bool hasUploadUrl, int tvDelay, int kickNoDemo,
+                             int kickDemoNoUpload, int kickDemoUpload);
 // Maps left after mapNumber (1-based) in a series of numMaps (capped by the map list).
 int RemainingMaps(int numMaps, int maplistCount, int mapNumber);
 // Over when no maps are left, or (canClinch) a team has won more than half of numMaps.

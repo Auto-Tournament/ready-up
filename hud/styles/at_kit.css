@@ -303,10 +303,10 @@
 .at-ecard
 {
 	/* Leaderboard v5 (HUD kit canvas): one card, centred, as wide as the two tables side by side.
-	   The same background as every card (at_ui.css, "One background everywhere"). */
+	   Solid, unlike the cards: CS2's own end screen behind it made it hard to read (Sivert, 2027-01-01). */
 	horizontal-align: center; vertical-align: center;
 	width: 1330px; height: fit-children; overflow: clip;
-	background-color: #0c0908f5; border: 0px solid #00000000; border-radius: 0px;
+	background-color: #0c0908; border: 0px solid #00000000; border-radius: 0px;
 	/* Out: it sinks and shrinks a little, quickly. In: it rises from further down and settles. */
 	transform: translate3d( 0px, 40px, 0px ) scale3d( 0.94, 0.94, 1 ); transition-property: transform; transition-duration: 0.32s;
 	transition-timing-function: cubic-bezier( 0.55, 0, 1, 0.45 );
@@ -409,7 +409,10 @@
 .at-end.can-close .at-eclose { visibility: visible; }
 .at-end.on .at-eclose { opacity: 1; transition-duration: 0.3s, 0.14s, 0.14s; transition-delay: 0.9s, 0s, 0s; }
 .at-eclose:hover { transform: scale3d( 1.1, 1.1, 1 ); background-color: #ff6a3d; border: 1px solid #ff6a3d; }
-.at-eclosex { horizontal-align: center; vertical-align: center; margin-top: -3px; font-size: 28px; font-weight: bold; color: #ffffff; }
+/* Drawn, not a letter: CS2 cut the × to "..." in a box this small. */
+.at-eclosex { horizontal-align: center; vertical-align: center; width: 20px; height: 2px; background-color: #ffffff; }
+.at-eclosex.a { transform: rotateZ( 45deg ); }
+.at-eclosex.b { transform: rotateZ( -45deg ); }
 
 /* ---- end screen utilities ------------------------------------------------------------------
    Scoped to #at_end (".at-end .x") so they beat the base styles above. The server combines them:
