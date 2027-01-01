@@ -180,6 +180,14 @@ void TestBesideMenu() {
   CHECK(hud::BesideMenu(hud::ParseScreen("id=c\ntitle=Card\nwhere=card\n")).empty());
   CHECK(hud::BesideMenu(hud::ParseScreen("id=r\ntitle=Ready\nwhere=chip\n")).empty());
   CHECK(hud::BesideMenu(hud::ParseScreen("")).empty());
+  // The help book reaches further down: a pause (who is ready) makes room for it, a countdown need not.
+  const auto wait = hud::ParseScreen("id=pause\ntitle=Paused\nconfirm=A|1|B|0|READY|NOT READY\n");
+  const auto down = [](const hud::Screen& x) {
+    for (const auto& u : hud::Utilities(x, "ui_mid"))
+      if (u.second == "down") return true;
+    return false;
+  };
+  CHECK(down(hud::BesideMenu(wait, "ui_help")) && !down(hud::BesideMenu(wait, "ui_left")) && !down(hud::BesideMenu(count, "ui_help")));
   // An answer to a typed command, beside Ready up: a card with nothing to press.
   CHECK(hud::IsNoteCard(hud::ParseScreen("id=notice\nwhere=card\nkind=Pause\ntitle=Works once the match is live\n")));
   CHECK(!hud::IsNoteCard(hud::ParseScreen("id=notice\nwhere=card\ntitle=Admin called\nbtn=Go|green||.x\n")));

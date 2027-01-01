@@ -159,7 +159,7 @@ Screen ParseScreen(const std::string& spec);
 // What stays of the match's screen `s` while a menu is open beside it: a message in the middle
 // (countdown, pause, vote), and a question that must be answered (the knife side pick, closerow=0),
 // which moves there. Empty: nothing stays. Its buttons are typed commands: E belongs to the list.
-Screen BesideMenu(Screen s);
+Screen BesideMenu(Screen s, const std::string& menu = {});  // menu: the panel it is beside
 // A card on the right with nothing to press: it can sit beside another screen (hud_iface.h `note`).
 bool IsNoteCard(const Screen& s);
 

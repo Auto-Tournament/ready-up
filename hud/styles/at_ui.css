@@ -1522,6 +1522,7 @@
 .ui-ver.check.v-40 { visibility: collapse; }
 .ui-ver.check.v-41 { visibility: collapse; }
 .ui-ver.check.v-42 { visibility: collapse; }
+.ui-ver.check.v-43 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================
@@ -1618,10 +1619,13 @@
 .ui-inv VerticalScrollBar:hover .ScrollThumb, .ui-help VerticalScrollBar:hover .ScrollThumb { opacity: 1; background-color: #f1eeeb; }
 
 /* ==== The help book (`.help`): ui_help ============================================================
-   The inventory's look (the same tones, place and close), topics left, a page right. */
+   The inventory's look (the same tones and close), topics left, a page right. It covers nothing
+   (Sivert, 2027-01-01): from under CS2's player row (94 of 1080) to over the message in the middle (from
+   735), and on a narrow screen between the radar (ends at 257) and the kill feed. That is the size here:
+   5:4 has no AspectRatio class of its own. The wide screens' size follows at the end. */
 .ui-root .ui-panel.ui-help
 {
-	visibility: collapse; horizontal-align: center; vertical-align: top; margin-top: 100px; width: 1080px; height: 500px;
+	visibility: collapse; horizontal-align: center; vertical-align: top; margin-top: 150px; width: 810px; height: 570px;
 	border: 0px solid #00000000; border-radius: 0px; background-color: #0c0908f5;
 }
 .ui-root .ui-panel.ui-help.fx-fade, .ui-root .ui-panel.ui-help.on { visibility: visible; }
@@ -1629,7 +1633,7 @@
 .ui-root .ui-panel.ui-help.on { opacity: 1; transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.3s; }
 .ui-root .ui-panel.ui-help.leaving, .ui-root .ui-panel.ui-help.leaving.out-fade { opacity: 0; transform: translate3d( 0px, 60px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.22s; }
 #ui_help .ui-back { width: 100%; height: 100%; background-color: #00000000; }
-.ui-helpside { flow-children: down; width: 264px; height: 100%; padding: 20px 0px 12px 0px; border-right: 1px solid #393432; }
+.ui-helpside { flow-children: down; width: 236px; height: 100%; padding: 20px 0px 12px 0px; border-right: 1px solid #393432; }
 .ui-help .ui-kind { visibility: visible; horizontal-align: left; margin: 0px 0px 16px 24px; font-size: 20px; letter-spacing: 0px; text-transform: none; color: #f1eeeb; }
 .ui-help .ui-tabs { visibility: visible; flow-children: down; width: 100%; height: fill-parent-flow( 1 ); margin: 0px; overflow: squish scroll; }
 .ui-help .ui-tab { visibility: collapse; flow-children: right; width: 100%; height: 34px; margin: 0px; padding: 0px 16px 0px 24px; border-radius: 0px; border-left: 0px solid #00000000; background-color: #00000000; }
@@ -1649,20 +1653,20 @@
 .ui-help .ui-tab.head .ui-tablabel, .ui-help .ui-tab.head:hover .ui-tablabel { font-size: 13px; color: #b8b3b0; }
 /* The page. */
 /* As wide as the space left of the close (44px), so its scrollbar stands beside that, not under it. */
-.ui-helppage { flow-children: down; width: 771px; height: 100%; padding: 26px 0px 24px 40px; overflow: squish scroll; }
+.ui-helppage { flow-children: down; width: 529px; height: 100%; padding: 26px 0px 24px 28px; overflow: squish scroll; }
 .ui-help .ui-title { visibility: visible; width: 100%; horizontal-align: left; margin: 0px 0px 10px 0px; text-align: left; font-size: 28px; font-weight: bold; letter-spacing: 0px; text-transform: none; color: #f1eeeb; }
-.ui-helpp { visibility: collapse; width: 700px; horizontal-align: left; margin: 0px 0px 12px 0px; text-align: left; font-size: 18px; line-height: 26px; color: #d9d4d0; white-space: normal; }
+.ui-helpp { visibility: collapse; width: 480px; horizontal-align: left; margin: 0px 0px 12px 0px; text-align: left; font-size: 18px; line-height: 26px; color: #d9d4d0; white-space: normal; }
 .ui-helpp.show { visibility: visible; }
-.ui-helprows { flow-children: down; width: 700px; margin: 8px 0px 0px 0px; }
+.ui-helprows { flow-children: down; width: 480px; margin: 8px 0px 0px 0px; }
 #ui_help .ui-row { visibility: collapse; flow-children: right; width: 100%; min-height: 42px; margin: 0px; padding: 8px 0px; border-top: 1px solid #393432; }
 #ui_help .ui-row.show { visibility: visible; }
 #ui_help .ui-rowk { width: fill-parent-flow( 1 ); vertical-align: center; margin: 0px 16px 0px 0px; text-align: left; font-size: 17px; color: #b8b3b0; white-space: normal; }
 #ui_help .ui-rowv { width: fit-children; vertical-align: center; margin: 0px; text-align: right; font-size: 17px; font-weight: normal; color: #f1eeeb; }
 #ui_help .ui-rowv.cmd { padding: 2px 8px; border: 1px solid #9d9795; border-radius: 0px; background-color: #6b65631a; font-family: "Noto Mono"; font-size: 15px; }
 /* A word and what it means. */
-#ui_help.words .ui-rowk { width: 150px; vertical-align: top; color: #f1eeeb; font-weight: bold; }
+#ui_help.words .ui-rowk { width: 130px; vertical-align: top; color: #f1eeeb; font-weight: bold; }
 #ui_help .ui-rowv.quiet { color: #b8b3b0; }
-#ui_help.words .ui-rowv { width: 534px; vertical-align: top; text-align: left; color: #d9d4d0; white-space: normal; }
+#ui_help.words .ui-rowv { width: 334px; vertical-align: top; text-align: left; color: #d9d4d0; white-space: normal; }
 .ui-help .ui-close
 {
 	visibility: visible; horizontal-align: right; vertical-align: top; width: 44px; height: 44px; margin: 0px; padding: 0px;
@@ -1671,6 +1675,17 @@
 .ui-help .ui-close:hover { background-color: #6b65631a; }
 .ui-help .ui-xbar { visibility: visible; horizontal-align: center; vertical-align: center; width: 20px; height: 2px; background-color: #c3bcba; }
 .ui-help .ui-close:hover .ui-xbar { background-color: #f1eeeb; }
+/* 16:10 and wider. */
+.AspectRatio16x9 #ui_help, .AspectRatio17x9 #ui_help, .AspectRatio18x9 #ui_help, .AspectRatio19x9 #ui_help, .AspectRatio20x9 #ui_help, .AspectRatio21x9 #ui_help, .AspectRatio16x10 #ui_help { width: 1080px; }
+.AspectRatio16x9 #ui_help .ui-helpside, .AspectRatio17x9 #ui_help .ui-helpside, .AspectRatio18x9 #ui_help .ui-helpside, .AspectRatio19x9 #ui_help .ui-helpside, .AspectRatio20x9 #ui_help .ui-helpside, .AspectRatio21x9 #ui_help .ui-helpside, .AspectRatio16x10 #ui_help .ui-helpside { width: 264px; }
+.AspectRatio16x9 #ui_help .ui-helppage, .AspectRatio17x9 #ui_help .ui-helppage, .AspectRatio18x9 #ui_help .ui-helppage, .AspectRatio19x9 #ui_help .ui-helppage, .AspectRatio20x9 #ui_help .ui-helppage, .AspectRatio21x9 #ui_help .ui-helppage, .AspectRatio16x10 #ui_help .ui-helppage { width: 771px; padding-left: 40px; }
+.AspectRatio16x9 #ui_help .ui-helpp, .AspectRatio17x9 #ui_help .ui-helpp, .AspectRatio18x9 #ui_help .ui-helpp, .AspectRatio19x9 #ui_help .ui-helpp, .AspectRatio20x9 #ui_help .ui-helpp, .AspectRatio21x9 #ui_help .ui-helpp, .AspectRatio16x10 #ui_help .ui-helpp { width: 700px; }
+.AspectRatio16x9 #ui_help .ui-helprows, .AspectRatio17x9 #ui_help .ui-helprows, .AspectRatio18x9 #ui_help .ui-helprows, .AspectRatio19x9 #ui_help .ui-helprows, .AspectRatio20x9 #ui_help .ui-helprows, .AspectRatio21x9 #ui_help .ui-helprows, .AspectRatio16x10 #ui_help .ui-helprows { width: 700px; }
+.AspectRatio16x9 #ui_help.words .ui-rowk, .AspectRatio17x9 #ui_help.words .ui-rowk, .AspectRatio18x9 #ui_help.words .ui-rowk, .AspectRatio19x9 #ui_help.words .ui-rowk, .AspectRatio20x9 #ui_help.words .ui-rowk, .AspectRatio21x9 #ui_help.words .ui-rowk, .AspectRatio16x10 #ui_help.words .ui-rowk { width: 150px; }
+.AspectRatio16x9 #ui_help.words .ui-rowv, .AspectRatio17x9 #ui_help.words .ui-rowv, .AspectRatio18x9 #ui_help.words .ui-rowv, .AspectRatio19x9 #ui_help.words .ui-rowv, .AspectRatio20x9 #ui_help.words .ui-rowv, .AspectRatio21x9 #ui_help.words .ui-rowv, .AspectRatio16x10 #ui_help.words .ui-rowv { width: 534px; }
+/* The pause message is tall (who is ready): it moves down from under the book, to just over the logo. */
+.ui-root .ui-panel.ui-mid.down.on { transform: translate3d( 0px, 92px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
+.ui-root .ui-panel.ui-mid.down.leaving { transform: translate3d( 0px, 104px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
 
 /* The item (draft: the grid dimmed at 35% on the left, the item in a 400px column on the right). */
 .ui-invghost { width: 840px; height: 100%; padding: 70px 31px 0px 31px; opacity: 0.35; }

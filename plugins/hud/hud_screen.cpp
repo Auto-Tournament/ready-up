@@ -204,7 +204,7 @@ Screen ParseScreen(const std::string& spec) {
   return s;
 }
 
-Screen BesideMenu(Screen s) {
+Screen BesideMenu(Screen s, const std::string& menu) {
   const bool question = s.where == "left" && s.noCloseRow;
   const bool middle = s.where == "mid";
   if (s.empty() || (!question && !middle)) return {};
@@ -215,6 +215,7 @@ Screen BesideMenu(Screen s) {
   s.chips = true;  // typed commands, never buttons: the old side pick came back beside .help (2027-01-01)
   if (question) s.kind.clear();
   for (Button& b : s.buttons) b.sub.clear();  // the list's typed command
+  if (menu == "ui_help" && s.hasConfirm) s.utils.emplace_back("", "down");  // tall: clear of the book
   return s;
 }
 

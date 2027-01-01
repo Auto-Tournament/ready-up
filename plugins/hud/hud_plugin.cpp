@@ -1136,6 +1136,7 @@ void DrawScreen(int slot, ScreenSlot& ss, Layer layer = Layer::Base) {
   for (const auto& u : ss.utils)
     if (!want.count(u)) IfSetClass(h, slot, u.first.c_str(), u.second.c_str(), 0);
   for (const auto& u : want) IfSetClass(h, slot, u.first.c_str(), u.second.c_str(), 1);
+  if (p == "ui_mid") IfSetClass(h, slot, "ui_mid", "down", want.count({p, "down"}) ? 1 : 0);  // g_under's may have left it
   ss.utils.swap(want);
   const bool show = !ss.dismissed && !ss.cur.empty();
   for (const char* other : kPanels)
@@ -2455,7 +2456,7 @@ void UnderRefresh(int slot) {
   const auto menu = g_screens.find(slot);
   const std::string over = menu == g_screens.end() ? std::string() : PanelOf(menu->second.cur);
   Screen next;
-  if (d != g_deferred.end()) next = BesideMenu(ParseScreen(d->second.spec));
+  if (d != g_deferred.end()) next = BesideMenu(ParseScreen(d->second.spec), over);
   const auto was = g_under.find(slot);
   const bool countedDown = was != g_under.end() && was->second.shown && next.id != was->second.cur.id && CountedDown(was->second.cur);
   if (countedDown) StartCue(slot, true);
@@ -2464,7 +2465,7 @@ void UnderRefresh(int slot) {
     return;
   }
   ScreenSlot& ss = g_under[slot];
-  const std::string& spec = d->second.spec;
+  const std::string spec = d->second.spec + "\n" + over;  // from .menu to .help it changes place
   if (ss.spec == spec) return;
   ss.spec = spec;
   if (next.id != ss.cur.id) {
