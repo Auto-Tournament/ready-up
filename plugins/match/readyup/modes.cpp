@@ -497,10 +497,23 @@ static bool ApplyKnifeSideChoiceLocked(State& st,
                                       uint64_t pickerSteamid64,
                                       const std::string& pickerName);
 
+// The side pick is played as warmup. Every line, also the cvars the match config sets (ApplyPhase
+// leaves those out): the knife round has just put the money and the buy time to 0. The go-live after
+// the pick sends the match's own values.
+static void SendPickWarmup(bool respawn) {
+  for (size_t i = 0; i < phase_cvars::kWarmupPhase.count; ++i) {
+    std::string line = phase_cvars::kWarmupPhase.lines[i];
+    if (!respawn && line.rfind("mp_respawn_on_death_", 0) == 0) line = line.substr(0, line.find(' ')) + " 0";
+    (void)EnqueueServerCommand(line.c_str());
+  }
+}
+
 // Opens the side pick the knife round's end set up: the window starts now. Locked.
 static void OpenKnifePickLocked(State& st, const WebhookMatchContext& ctx, const char* why) {
   st.knifePickWaiting = false;
   st.knifeAwaitingPick = true;
+  // Again, now that CS2 has put some values back on Match_Start, and with respawns.
+  if (!st.knifePickBotsOnly) SendPickWarmup(/*respawn=*/true);
   st.knifeReminderSent = false;
   st.knifePickDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(st.knifePickSeconds);
   const std::string name = KnifeWinnerNameLocked(st, ctx);
@@ -2528,10 +2541,6 @@ void KnifeOnRoundEnd(int map_number, int csWinnerTeamNum, bool elimination, cons
   KnifeTrackerReset(/*active=*/false);
   WebhookEmitKnifeRoundEnded(map_number, st.knifeWinner == WebhookTeam::Team2 ? "team2" : "team1");
 
-  // Keep everyone knifing while the winner decides: no more round ends, respawn on.
-  (void)EnqueueServerCommand("mp_ignore_round_win_conditions 1");
-  (void)EnqueueServerCommand("mp_respawn_on_death_ct 1");
-  (void)EnqueueServerCommand("mp_respawn_on_death_t 1");
   if (st.knifeLogdetailSet) {
     (void)EnqueueServerCommand("mp_logdetail 0");
     st.knifeLogdetailSet = false;
@@ -2547,6 +2556,15 @@ void KnifeOnRoundEnd(int map_number, int csWinnerTeamNum, bool elimination, cons
   if (botsOnly) sec = 3;  // nobody to ask (bots won): keep sides
   st.knifePickSeconds = sec;
   st.knifePickBotsOnly = botsOnly;
+  // Back to warmup while the winners pick (Sivert, 2027-01-01): a new round with guns and money. It
+  // was the knife round going on, with everybody respawning in it right after "CTs win". Nobody
+  // respawns until that round has started (OpenKnifePickLocked).
+  if (botsOnly) {
+    (void)EnqueueServerCommand("mp_ignore_round_win_conditions 1");
+  } else {
+    SendPickWarmup(/*respawn=*/false);
+    (void)EnqueueServerCommand("mp_restartgame 3");
+  }
   st.knifePickDeadline = {};  // set when the pick opens
 
   const std::string name = KnifeWinnerNameLocked(st, ctx);
