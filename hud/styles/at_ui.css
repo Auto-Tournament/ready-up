@@ -1121,7 +1121,8 @@
 #ui_left .t-danger .ui-btnlabel { color: #f2645f; }
 #ui_left .ui-close
 {
-	visibility: visible; horizontal-align: left; width: 100%; height: 38px; margin: 6px 0px 0px 0px; padding: 0px;
+	/* Shown by .has-close: a question without one (the side pick) has no empty row for it. */
+	horizontal-align: left; width: 100%; height: 38px; margin: 6px 0px 0px 0px; padding: 0px;
 	border-radius: 0px; background-color: #00000000; border: 0px solid #00000000; transform: none;
 }
 #ui_left .ui-close:hover { transform: none; background-color: #ff6a3d1f; }
@@ -1379,6 +1380,7 @@
 .ui-ver.check.v-30 { visibility: collapse; }
 .ui-ver.check.v-31 { visibility: collapse; }
 .ui-ver.check.v-32 { visibility: collapse; }
+.ui-ver.check.v-33 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================

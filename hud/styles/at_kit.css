@@ -303,8 +303,10 @@
 .at-ecard
 {
 	/* Leaderboard v5 (HUD kit canvas): one card, centred, as wide as the two tables side by side.
-	   Solid, unlike the cards: CS2's own end screen behind it made it hard to read (Sivert, 2027-01-01). */
-	horizontal-align: center; vertical-align: center;
+	   Solid, unlike the cards: CS2's own end screen behind it made it hard to read (Sivert, 2027-01-01).
+	   At the top: with five players a side it ends at 584 of 1080, and the chat's lines start at 604, so
+	   people can read and type while it is up. It covers CS2's VICTORY banner, which it says itself. */
+	horizontal-align: center; vertical-align: top; margin-top: 46px;
 	width: 1330px; height: fit-children; overflow: clip;
 	background-color: #0c0908; border: 0px solid #00000000; border-radius: 0px;
 	/* Out: it sinks and shrinks a little, quickly. In: it rises from further down and settles. */
@@ -355,10 +357,10 @@
 .at-rt .at-rtd { vertical-align: bottom; }
 .at-rt.todo .at-rtp { background-color: #00000000; border: 1px solid #262626; }
 
-/* Awards: two rows of four, hairline above, no boxes. */
-.at-eawards { flow-children: right-wrap; width: 100%; margin-top: 14px; border-top: 1px solid #262626; }
-.at-aw { flow-children: down; width: 25%; padding: 12px 14px 10px 14px; }
-.at-awl { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 1.4px; color: #8a8a8a; }
+/* Awards: one row of up to five, hairline above, no boxes. */
+.at-eawards { flow-children: right; width: 100%; margin-top: 14px; border-top: 1px solid #262626; }
+.at-aw { flow-children: down; width: fill-parent-flow( 1.0 ); padding: 12px 8px 10px 14px; }
+.at-awl { font-family: "Noto Sans"; font-size: 13px; font-weight: bold; letter-spacing: 0.6px; color: #8a8a8a; }
 .at-awrow { flow-children: right; width: 100%; margin-top: 3px; }
 .at-awn { width: fill-parent-flow( 1.0 ); font-size: 16px; font-weight: bold; color: #ffffff; }
 .at-awv { font-family: "Noto Mono"; font-size: 16px; font-weight: bold; color: #ff6a3d; }

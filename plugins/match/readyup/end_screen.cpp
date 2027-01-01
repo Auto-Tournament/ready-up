@@ -125,11 +125,13 @@ EndScreenData BuildEndScreenData(const EndScreenInfo& info) {
   award("end.award_top_fragger", &EndScreenRow::k, " K");
   award("end.award_most_damage", &EndScreenRow::adr, " ADR");
   award("end.award_entry_kills", &EndScreenRow::ek, "");
+  award("end.award_clutches", &EndScreenRow::cl, "");
   award("end.award_utility", &EndScreenRow::ud, "");
   award("end.award_flashes", &EndScreenRow::ef, "");
   award("end.award_grenades", &EndScreenRow::gt, "");
-  award("end.award_clutches", &EndScreenRow::cl, "");
   award("end.award_team_flashes", &EndScreenRow::tf, "");
+  // One row: a second one would reach down over the chat.
+  if (out.awards.size() > 5) out.awards.resize(5);
 
   // Round strip, with a gap at every half: regulation, then each overtime's halves.
   const int regHalf = std::max(1, info.maxRounds / 2);

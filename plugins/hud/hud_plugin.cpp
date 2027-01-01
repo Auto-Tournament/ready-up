@@ -2651,7 +2651,8 @@ bool HoldAction(int slot, HoldTarget* t) {
   if (ClassOn(kKitLayout, slot, "at_end", "on") && ClassOn(kKitLayout, slot, "at_end", "can-close")) {
     t->label = g_text.Tr(lang, "hud.hold_close");
     t->action = "#cmd .lb";
-    t->low = true;  // at the crosshair it was behind the board
+    // At its usual place under the crosshair: the board ends above it (addon 33), and further down
+    // it was on CS2's player cards.
     return true;
   }
   auto it = g_screens.find(slot);
