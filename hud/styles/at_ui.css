@@ -1420,6 +1420,7 @@
 .ui-ver.check.v-36 { visibility: collapse; }
 .ui-ver.check.v-37 { visibility: collapse; }
 .ui-ver.check.v-38 { visibility: collapse; }
+.ui-ver.check.v-39 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================
@@ -1429,7 +1430,8 @@
    just under the scoreboard: it ends near y 600, so your knife shows below it.
    Tones: #0c0908f5 panel, #6b65630a tile, #6b65631a hover / chosen, #393432 line, #b8b3b0 quiet text (the same on the cards: 4.5:1 even with white ground behind),
    #f1eeeb text, #243954 CT (hover #2e4665), #4d3d1b T (hover #5c4a24).
-   It fades in and out where it stands. fx-fade is on it from just before it shows until hud.so
+   It rises in and sinks out as it fades. The pose it comes from is 1% there, not 0: then the game has drawn
+   it, pictures too, before it moves (it was just there, Sivert, 2027-01-01). fx-fade is on it from just before it shows until hud.so
    empties it after the fade, and it is only laid out in that time. */
 .ui-root .ui-panel.ui-inv, .ui-root .ui-panel.ui-invd
 {
@@ -1437,9 +1439,9 @@
 	border: 0px solid #00000000; border-radius: 0px; background-color: #0c0908f5;
 }
 .ui-root .ui-panel.ui-inv.fx-fade, .ui-root .ui-panel.ui-inv.on, .ui-root .ui-panel.ui-invd.on { visibility: visible; }
-.ui-root .ui-panel.ui-inv.fx-fade, .ui-root .ui-panel.ui-inv.leaving.out-fade { transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
-.ui-root .ui-panel.ui-inv.on { transition-duration: 0.18s; }
-.ui-root .ui-panel.ui-inv.leaving { transition-duration: 0.18s; transition-timing-function: linear; }
+.ui-root .ui-panel.ui-inv.fx-fade { opacity: 0.01; transform: translate3d( 0px, 32px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
+.ui-root .ui-panel.ui-inv.on { opacity: 1; transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.3s; }
+.ui-root .ui-panel.ui-inv.leaving, .ui-root .ui-panel.ui-inv.leaving.out-fade { opacity: 0; transform: translate3d( 0px, 20px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.22s; }
 #ui_inv .ui-back, .ui-invd .ui-back { width: 100%; height: 100%; background-color: #00000000; }
 .ui-invrow { flow-children: right; width: 100%; height: 100%; }
 
@@ -1522,9 +1524,9 @@
 	border: 0px solid #00000000; border-radius: 0px; background-color: #0c0908f5;
 }
 .ui-root .ui-panel.ui-help.fx-fade, .ui-root .ui-panel.ui-help.on { visibility: visible; }
-.ui-root .ui-panel.ui-help.fx-fade, .ui-root .ui-panel.ui-help.leaving.out-fade { transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
-.ui-root .ui-panel.ui-help.on { transition-duration: 0.18s; }
-.ui-root .ui-panel.ui-help.leaving { transition-duration: 0.18s; transition-timing-function: linear; }
+.ui-root .ui-panel.ui-help.fx-fade { opacity: 0.01; transform: translate3d( 0px, 32px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); }
+.ui-root .ui-panel.ui-help.on { opacity: 1; transform: translate3d( 0px, 0px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.3s; }
+.ui-root .ui-panel.ui-help.leaving, .ui-root .ui-panel.ui-help.leaving.out-fade { opacity: 0; transform: translate3d( 0px, 20px, 0px ) rotateX( 0deg ) scale3d( 1, 1, 1 ); transition-duration: 0.22s; }
 #ui_help .ui-back { width: 100%; height: 100%; background-color: #00000000; }
 .ui-helpside { flow-children: down; width: 264px; height: 100%; padding: 20px 0px 12px 0px; border-right: 1px solid #393432; }
 .ui-help .ui-kind { visibility: visible; horizontal-align: left; margin: 0px 0px 16px 24px; font-size: 20px; letter-spacing: 0px; text-transform: none; color: #f1eeeb; }

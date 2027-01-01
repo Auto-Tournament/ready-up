@@ -812,6 +812,8 @@ struct ScreenSlot {
   std::string ticked;        // tick=1: the seconds that flashed last
   bool tickB = false;        // the flash alternates tk-a / tk-b: the same class twice would not run again
   unsigned gen = 0;          // bumps on every new id, so a stale delayed enter does nothing
+  double onAt = 0;           // its delayed enter: when, and for which gen
+  unsigned onGen = 0;
   ru_hud_click_fn onClick = nullptr;
   void* user = nullptr;
 };
@@ -1132,7 +1134,10 @@ void DrawScreen(int slot, ScreenSlot& ss, Layer layer = Layer::Base) {
     const std::string panel = p;
     // The menu list gets longer: it is laid out for the first time when it opens, and with 0.06 s
     // the client took the enter pose and `on` in one go, so it appeared without sliding (2026-11-24).
-    const double delay = IsMenuPanel(p) ? 0.15 : 0.06;
+    // The big panels have hundreds of parts, so they take longer still.
+    const double delay = IsBigPanel(p) ? 0.25 : IsMenuPanel(p) ? 0.2 : 0.1;
+    ss.onAt = g_now + delay;
+    ss.onGen = gen;
     g_later.emplace_back(g_now + delay, [slot, gen, panel, layer] {
       auto& screens = layer == Layer::Under ? g_under : layer == Layer::Note ? g_note : g_screens;
       auto it = screens.find(slot);
@@ -1142,7 +1147,8 @@ void DrawScreen(int slot, ScreenSlot& ss, Layer layer = Layer::Base) {
                 Paused() ? " (entity paused)" : "");
       }
     });
-  } else {
+  } else if (!show || g_now >= ss.onAt || ss.onGen != ss.gen) {
+    // Not while that is on its way: an update in between showed the panel at once, with no entrance.
     IfSetClass(h, slot, p.c_str(), "on", show ? 1 : 0);
   }
   UpdateCapture(slot);
