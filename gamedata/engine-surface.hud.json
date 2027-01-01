@@ -3,13 +3,29 @@
     "game_version": "1.41.9.2",
     "steam_buildid": 26144732,
     "binary": "game/csgo/bin/linuxsteamrt64/libserver.so",
-    "notes": "Owned by readyup-hud (plugins/hud, ships next to the core's engine-surface.json). The custom_hud_layout's dialog-variable elements (HUDPanelDialogVariableString_t) carry a vtable, so the plugin builds them with the class's own primary vtable, found through its RTTI typeinfo name (ru_api surface_rtti_vtable, API 1.17). Nothing is called through it. The plugin patches one vtable slot, ISource2GameClients::ClientSvcUserMessage, to receive clicks on custom_hud_layout Buttons (user message 390); a slot that fails its anchors is never patched and clicks stay off. Everything else the plugin touches is schema (field offsets by name) plus entity_create / entity_spawn / entity_remove."
+    "notes": "Owned by readyup-hud (plugins/hud, ships next to the core's engine-surface.json). The custom_hud_layout's dialog-variable elements (HUDPanelDialogVariableString_t) carry a vtable, so the plugin builds them with the class's own primary vtable, found through its RTTI typeinfo name (ru_api surface_rtti_vtable, API 1.17). Nothing is called through it. The plugin patches one vtable slot, ISource2GameClients::ClientSvcUserMessage, to receive clicks on custom_hud_layout Buttons (user message 390); a slot that fails its anchors is never patched and clicks stay off. Everything else the plugin touches is schema (field offsets by name) plus entity_create / entity_spawn / entity_remove. Since addon 31 it also starts and stops one sound for one player (the hold-E sound): it builds CNetMessagePB<208/209> itself (sound_msg.h) and hands them to CGameEventSystem::PostEventAbstract (libengine2). The ByteSizeLong entries are never called, they pin the fields. If one of these fails, that sound is played by the HUD's CSS instead and cannot be stopped early."
   },
   "functions": {},
   "rtti": {
     "HUDPanelDialogVariableString_t": {
       "typeinfo_name": "30HUDPanelDialogVariableString_t",
       "note": "Element of CCSCustomHudLayoutState::m_vecDialogVariableStrings; the plugin writes this vtable into each element it adds."
+    },
+    "NetMsg_SosStartSoundEvent": {
+      "typeinfo_name": "13CNetMessagePBILi208E22CMsgSosStartSoundEventL13SignonGroup_t4EL19NetChannelBufType_t1ELb1EE"
+    },
+    "NetMsg_SosStopSoundEvent": {
+      "typeinfo_name": "13CNetMessagePBILi209E21CMsgSosStopSoundEventL13SignonGroup_t4EL19NetChannelBufType_t1ELb1EE"
+    },
+    "CMsgSosStartSoundEvent": {
+      "typeinfo_name": "22CMsgSosStartSoundEvent"
+    },
+    "CMsgSosStopSoundEvent": {
+      "typeinfo_name": "21CMsgSosStopSoundEvent"
+    },
+    "CGameEventSystem": {
+      "typeinfo_name": "16CGameEventSystem",
+      "module": "engine2"
     }
   },
   "vtable_indices": {
@@ -27,6 +43,117 @@
           "type": "string_ref",
           "string": "CScriptedSequence",
           "window": 1024
+        }
+      ]
+    },
+    "CNetMessagePB<SosStartSoundEvent>::GetSerializerPB": {
+      "linux": 4,
+      "class": "NetMsg_SosStartSoundEvent",
+      "note": "The message type PostEventAbstract wants. Slot 6 GetMessageId returns 208; slots 2 and 3 return this+0x30 (the protobuf part).",
+      "anchors": [
+        {
+          "type": "code_bytes",
+          "bytes": "48 8B 05 ? ? ? ? 48 85 C0 74 04 C3"
+        },
+        {
+          "type": "slot_code",
+          "slot": 6,
+          "bytes": "B8 D0 00 00 00 C3"
+        },
+        {
+          "type": "slot_code",
+          "slot": 2,
+          "bytes": "48 8D 47 30 C3"
+        },
+        {
+          "type": "slot_code",
+          "slot": 3,
+          "bytes": "48 8D 47 30 C3"
+        }
+      ]
+    },
+    "CNetMessagePB<SosStopSoundEvent>::GetSerializerPB": {
+      "linux": 4,
+      "class": "NetMsg_SosStopSoundEvent",
+      "note": "The message type PostEventAbstract wants. Slot 6 GetMessageId returns 209; slots 2 and 3 return this+0x30 (the protobuf part).",
+      "anchors": [
+        {
+          "type": "code_bytes",
+          "bytes": "48 8B 05 ? ? ? ? 48 85 C0 74 04 C3"
+        },
+        {
+          "type": "slot_code",
+          "slot": 6,
+          "bytes": "B8 D1 00 00 00 C3"
+        },
+        {
+          "type": "slot_code",
+          "slot": 2,
+          "bytes": "48 8D 47 30 C3"
+        },
+        {
+          "type": "slot_code",
+          "slot": 3,
+          "bytes": "48 8D 47 30 C3"
+        }
+      ]
+    },
+    "CMsgSosStartSoundEvent::ByteSizeLong": {
+      "linux": 8,
+      "class": "CMsgSosStartSoundEvent",
+      "note": "Pins the fields: has-bits +0x10; bit 1 packed_params +0x18, bit 2 soundevent_guid +0x20, bit 4 soundevent_hash (fixed32, +0x24 by the parser), bit 8 seed +0x28, bit 0x20 source_entity_index +0x30.",
+      "anchors": [
+        {
+          "type": "code_bytes",
+          "bytes": "8B 47 10 31 F6 A8 3F 0F 84 ? ? ? ? A8 01 74 ? 48 8B 57 18"
+        },
+        {
+          "type": "code_contains",
+          "bytes": "A8 02 74 ? 48 63 57 20",
+          "window": 96
+        },
+        {
+          "type": "code_contains",
+          "bytes": "A8 04 48 0F 45 F2",
+          "window": 128
+        },
+        {
+          "type": "code_contains",
+          "bytes": "A8 08 74 ? 48 63 57 28",
+          "window": 128
+        },
+        {
+          "type": "code_contains",
+          "bytes": "A8 20 74 ? 48 63 47 30",
+          "window": 160
+        }
+      ]
+    },
+    "CMsgSosStopSoundEvent::ByteSizeLong": {
+      "linux": 8,
+      "class": "CMsgSosStopSoundEvent",
+      "note": "Pins the field: has-bits +0x10, bit 1 soundevent_guid +0x18.",
+      "anchors": [
+        {
+          "type": "code_bytes",
+          "bytes": "31 F6 F6 47 10 01 74 ? 48 63 47 18"
+        }
+      ]
+    },
+    "CGameEventSystem::PostEventAbstract": {
+      "linux": 15,
+      "class": "CGameEventSystem",
+      "module": "engine2",
+      "note": "void PostEventAbstract(CSplitScreenSlot, bool localOnly, int clientCount, const uint64* clients, INetworkMessageInternal*, const CNetMessage*, unsigned long size, NetChannelBufType_t): sends to every client whose bit is set. Slot 14 is PostEventAbstract_Local, slot 16 the recipient filter one.",
+      "anchors": [
+        {
+          "type": "code_bytes",
+          "bytes": "55 48 89 E5 41 57 41 56 41 89 D6 41 55 41 54 41 89 F4 4C 89 CE 53 48 89 FB"
+        },
+        {
+          "type": "code_contains",
+          "bytes": "80 7B 24 00",
+          "window": 160
         }
       ]
     }

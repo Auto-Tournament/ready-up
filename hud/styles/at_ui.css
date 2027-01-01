@@ -1174,8 +1174,9 @@
 .ui-secs.tk-b .ui-secw { animation-name: at-tick-b; animation-duration: 0.7s; animation-timing-function: ease-out; animation-iteration-count: 1; }
 
 /* ---- sounds: CS2's own (Sivert, 2027-01-01) ------------------------------------------------------
-   hud.so puts snd-<name> on ui_s0..ui_s3 for a moment; hover is plain CSS. UI.ContractType is ten
-   typewriter keys, a random one each time. No looping sounds: nothing here could stop one. */
+   hud.so puts snd-<name> on ui_s0..ui_s3 for a moment; no hover sounds. UI.ContractType is ten
+   typewriter keys, a random one each time. No looping sounds: nothing here could stop one.
+   The hold-E sound is the server's own (hud.so StartSound); snd-charge is for when that is off. */
 .ui-snd { width: 1px; height: 1px; opacity: 0; }
 .ui-snd.snd-tick, .ui-snd.snd-move { sound: "UI.ContractType"; }
 .ui-snd.snd-charge { sound: "UI.XP.Star.Filling"; }  /* 0.75 s; a hold is 0.6 */
@@ -1187,7 +1188,7 @@
 .ui-snd.snd-deny { sound: "UIPanorama.buymenu_failure"; }
 .ui-snd.snd-open { sound: "UIPanorama.sidemenu_slidein"; }
 .ui-snd.snd-close { sound: "UIPanorama.sidemenu_slideout"; }
-.ui-btn.show:not(.off):hover, .ui-tab.show:hover, .ui-close:hover { sound: "UI.ContractType"; }
+.ui-snd.snd-start { sound: "UIPanorama.popup_accept_match_confirmed"; }  /* the match is live */
 .ui-root .ui-panel.sharp .ui-sub { margin-top: 4px; font-size: 14px; color: #a3a3a3; }
 .ui-root .ui-panel.sharp .ui-line { height: 3px; background-color: #ff6a3d; }
 .ui-root .ui-panel.sharp.c-live .ui-line { background-color: #3fc168; }
@@ -1371,6 +1372,7 @@
 .ui-ver.check.v-28 { visibility: collapse; }
 .ui-ver.check.v-29 { visibility: collapse; }
 .ui-ver.check.v-30 { visibility: collapse; }
+.ui-ver.check.v-31 { visibility: collapse; }
 /* end addon version */
 
 /* ==== The inventory (`.skins`): ui_inv ============================================================
