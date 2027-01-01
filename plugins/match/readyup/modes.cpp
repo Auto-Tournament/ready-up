@@ -578,12 +578,6 @@ static MoveRetryCap g_moveCap(3);
 // that, a player was swapped back with the rest and started in the other team's spawn (2027-01-01).
 static std::atomic<double> g_teamSwapUntil{-100};
 
-bool SwapTeamsNow() {
-  if (!EnqueueServerCommand("mp_swapteams")) return false;
-  g_teamSwapUntil.store(host::NowSeconds() + 3.0);
-  return true;
-}
-
 static void MaybeForceRosterTeamsLocked(State& st) {
   // Live too: a roster player who switched team mid-map (2026-10-12, a BO3's
   // second map) goes back. Switching team already killed them, so moving
@@ -1799,6 +1793,12 @@ bool ScrimGoLive(int restartSeconds) {
     DebugLine("modes: scrim go-live -> live rules + mp_warmup_end + mp_restartgame");
   }
   return any;
+}
+
+bool SwapTeamsNow() {
+  if (!EnqueueServerCommand("mp_swapteams")) return false;
+  g_teamSwapUntil.store(host::NowSeconds() + 3.0);
+  return true;
 }
 
 bool GoLiveTriggered() {
