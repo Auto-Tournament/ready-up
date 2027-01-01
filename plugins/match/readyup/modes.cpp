@@ -39,6 +39,7 @@
 #include "readyup/simulation.h"
 #include "readyup/team_lock.h"
 #include "readyup/status_snapshot.h"
+#include "readyup/warmup_clock.h"
 #include "readyup/warmup_spawn.h"
 #include "readyup/weapon_cleanup.h"
 #include "readyup/webhook.h"
@@ -134,6 +135,7 @@ struct State {
   // Best-effort warmup rules + transition into live.
   bool warmupRulesApplied = false;
   bool startTriggered = false;
+  ReadyCountdown readyCountdown;  // everyone is ready: a few seconds to take it back
   bool liveRulesAgain = false;  // a forced start: the live rules once more at its first round start
   std::chrono::steady_clock::time_point lastGateCmd{};
   // Players who joined a team in match warmup and have not been seen alive yet.
@@ -430,6 +432,44 @@ static bool StartKnifeLocked(State& st, const WebhookMatchContext& ctx) {
   return true;
 }
 
+static long long SteadyMs() {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+// The match warmup's own start: true once everyone has been ready for the whole countdown.
+// Somebody un-readies or leaves: it stops, and starts over when everyone is ready again.
+static bool ReadyToStartLocked(State& st, const WebhookMatchContext& ctx, bool knife) {
+  if (!AllRosterReadyAndConnectedLocked(st, ctx)) {
+    if (st.readyCountdown.Cancel()) {
+      Print("match: countdown stopped, not everyone is ready\n");
+      st.lastUi.clear();
+    }
+    return false;
+  }
+  const bool first = !st.readyCountdown.Active();
+  // valve: GOTV must be up before the match starts (esports.h). Asked once, before the countdown.
+  if (first && !EsportsGoLiveAllowed(/*forced=*/false)) {
+    st.lastGateCmd = std::chrono::steady_clock::now();
+    return false;
+  }
+  const long long unixMs =
+      std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+  const long long now = SteadyMs();
+  const bool go = st.readyCountdown.Step(now, ctx.auto_start_at_ms > 0 ? ctx.auto_start_at_ms - unixMs : 0);
+  if (first) {
+    const int secs = static_cast<int>((st.readyCountdown.MsLeft(now) + 999) / 1000);
+    Print("match: everyone is ready; %s in %ds\n", knife ? "knife round" : "going live", secs);
+    st.lastUi.clear();
+    if (!HudReplacesChat()) {
+      int ready = 0;
+      for (const auto& kv : st.ready) ready += kv.second ? 1 : 0;
+      text::ChatAll(knife ? "scrim.all_ready_knife" : "scrim.all_ready_live",
+                    {{"count", std::to_string(ready)}, {"seconds", std::to_string(secs)}});
+    }
+  }
+  return go;
+}
+
 static void MaybeEnterKnifeModeLocked(State& st) {
   if (st.mode != ReadyUpMode::MatchWarmup) return;
   if (!st.warmupEnabled || st.recoveryGate || st.startTriggered) return;
@@ -446,12 +486,7 @@ static void MaybeEnterKnifeModeLocked(State& st) {
 
   const auto now = std::chrono::steady_clock::now();
   if (st.lastGateCmd.time_since_epoch().count() != 0 && (now - st.lastGateCmd) < std::chrono::milliseconds(800)) return;
-  if (!AllRosterReadyAndConnectedLocked(st, ctx)) return;
-  // valve: GOTV must be up before the match starts (esports.h). Asked again on the next gate.
-  if (!EsportsGoLiveAllowed(/*forced=*/false)) {
-    st.lastGateCmd = now;
-    return;
-  }
+  if (!ReadyToStartLocked(st, ctx, /*knife=*/true)) return;
   (void)StartKnifeLocked(st, ctx);
 }
 
@@ -462,10 +497,22 @@ static bool ApplyKnifeSideChoiceLocked(State& st,
                                       uint64_t pickerSteamid64,
                                       const std::string& pickerName);
 
+// The side pick is played as warmup. Every line, also the cvars the match config sets (ApplyPhase
+// leaves those out): the knife round has just put the money and the buy time to 0. The go-live after
+// the pick sends the match's own values.
+static void SendPickWarmup(bool respawn) {
+  for (size_t i = 0; i < phase_cvars::kWarmupPhase.count; ++i) {
+    std::string line = phase_cvars::kWarmupPhase.lines[i];
+    if (!respawn && line.rfind("mp_respawn_on_death_", 0) == 0) line = line.substr(0, line.find(' ')) + " 0";
+    (void)EnqueueServerCommand(line.c_str());
+  }
+}
+
 // Opens the side pick the knife round's end set up: the window starts now. Locked.
 static void OpenKnifePickLocked(State& st, const WebhookMatchContext& ctx, const char* why) {
   st.knifePickWaiting = false;
   st.knifeAwaitingPick = true;
+  if (!st.knifePickBotsOnly) SendPickWarmup(/*respawn=*/true);
   st.knifeReminderSent = false;
   st.knifePickDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(st.knifePickSeconds);
   const std::string name = KnifeWinnerNameLocked(st, ctx);
@@ -527,6 +574,10 @@ static bool Team1IsCtNow(const WebhookMatchContext& ctx) {
 // Guarded by the state lock MaybeForceRosterTeamsLocked runs under.
 static MoveRetryCap g_moveCap(3);
 
+// mp_swapteams swaps at the restart a second later, not at once. Moved to their new side before
+// that, a player was swapped back with the rest and started in the other team's spawn (2027-01-01).
+static std::atomic<double> g_teamSwapUntil{-100};
+
 static void MaybeForceRosterTeamsLocked(State& st) {
   // Live too: a roster player who switched team mid-map (2026-10-12, a BO3's
   // second map) goes back. Switching team already killed them, so moving
@@ -537,6 +588,7 @@ static void MaybeForceRosterTeamsLocked(State& st) {
   if (!ctxOpt) return;
   const auto& ctx = *ctxOpt;
   if (ctx.roster_team.empty() && ctx.spectators.empty()) return;
+  if (host::NowSeconds() < g_teamSwapUntil.load()) return;  // CS2 is about to move everyone
   // Scrims are built from the current teams; never force-swap anyone.
   if (ctx.slug == "scrim") return;
 
@@ -647,7 +699,7 @@ static bool ApplyKnifeSideChoiceLocked(State& st,
 
   // If team1 is not starting CT, swap teams once to reflect the choice immediately.
   if (!team1StartsCt) {
-    (void)EnqueueServerCommand("mp_swapteams");
+    (void)SwapTeamsNow();
   }
 
   // Emit MatchZy-style side pick event.
@@ -1021,7 +1073,7 @@ static bool AllRosterReadyAndConnectedLocked(State& st, const WebhookMatchContex
   bool anyReady = false;
   for (const auto& kv : st.ready) anyReady = anyReady || kv.second;
   if (go) {
-    if (!lastWhy.empty()) Print("match: everyone is ready; going live\n");
+    if (!lastWhy.empty()) Print("match: everyone is ready\n");
     lastWhy.clear();
   } else if (anyReady && why != lastWhy) {
     Print("match: not going live yet: %s\n", why.empty() ? "waiting" : why.c_str());
@@ -1463,11 +1515,8 @@ static void MaybeGateMatchLocked(State& st) {
       const auto ms = MatchStateGet();
       if (IsKnifeForMap(*ctxOpt, ms.map_number <= 0 ? 1 : ms.map_number)) return;
     }
-    const bool allReady = AllRosterReadyAndConnectedLocked(st, *ctxOpt);
-    if (allReady) {
+    if (ReadyToStartLocked(st, *ctxOpt, /*knife=*/false)) {
       st.lastGateCmd = now;
-      // valve: GOTV must be up (esports.h); refused until it is or an admin forces the start.
-      if (!EsportsGoLiveAllowed(/*forced=*/false)) return;
       ApplyLiveRulesAndRestartLocked(st, *ctxOpt);
     }
   }
@@ -1744,6 +1793,12 @@ bool ScrimGoLive(int restartSeconds) {
     DebugLine("modes: scrim go-live -> live rules + mp_warmup_end + mp_restartgame");
   }
   return any;
+}
+
+bool SwapTeamsNow() {
+  if (!EnqueueServerCommand("mp_swapteams")) return false;
+  g_teamSwapUntil.store(host::NowSeconds() + 3.0);
+  return true;
 }
 
 bool GoLiveTriggered() {
@@ -2076,6 +2131,12 @@ bool RecoveryGateEnabled() {
   auto& st = St();
   std::lock_guard<std::mutex> lk(st.mu);
   return st.recoveryGate;
+}
+
+long long MatchCountdownMsLeft() {
+  auto& st = St();
+  std::lock_guard<std::mutex> lk(st.mu);
+  return st.readyCountdown.MsLeft(SteadyMs());
 }
 
 void ApplyTeamNamesNow() {
@@ -2490,10 +2551,6 @@ void KnifeOnRoundEnd(int map_number, int csWinnerTeamNum, bool elimination, cons
   KnifeTrackerReset(/*active=*/false);
   WebhookEmitKnifeRoundEnded(map_number, st.knifeWinner == WebhookTeam::Team2 ? "team2" : "team1");
 
-  // Keep everyone knifing while the winner decides: no more round ends, respawn on.
-  (void)EnqueueServerCommand("mp_ignore_round_win_conditions 1");
-  (void)EnqueueServerCommand("mp_respawn_on_death_ct 1");
-  (void)EnqueueServerCommand("mp_respawn_on_death_t 1");
   if (st.knifeLogdetailSet) {
     (void)EnqueueServerCommand("mp_logdetail 0");
     st.knifeLogdetailSet = false;
@@ -2509,6 +2566,12 @@ void KnifeOnRoundEnd(int map_number, int csWinnerTeamNum, bool elimination, cons
   if (botsOnly) sec = 3;  // nobody to ask (bots won): keep sides
   st.knifePickSeconds = sec;
   st.knifePickBotsOnly = botsOnly;
+  // Back to warmup while the winners pick (Sivert, 2027-01-01): the next round has guns and money
+  // (warmup_money.h fills it up). It was the knife round going on, with everybody respawning in it
+  // right after "CTs win". Nobody respawns until that round has started (OpenKnifePickLocked). No
+  // mp_restartgame: it cut the "CTs win" off, and CS2's match start banner covered the side menu.
+  if (botsOnly) (void)EnqueueServerCommand("mp_ignore_round_win_conditions 1");
+  else SendPickWarmup(/*respawn=*/false);
   st.knifePickDeadline = {};  // set when the pick opens
 
   const std::string name = KnifeWinnerNameLocked(st, ctx);
@@ -2943,6 +3006,10 @@ void Tick() {
     ResetPracticeRulesLocked(st);
   }
   MaybeFillScrimBotsLocked(st);
+  // Started, forced, unloaded or another map: nothing left to count down to.
+  if (st.mode != ReadyUpMode::MatchWarmup || st.startTriggered || st.recoveryGate || !st.warmupRulesApplied) {
+    (void)st.readyCountdown.Cancel();
+  }
   MaybeEnterKnifeModeLocked(st);
   MaybeAutoPickKnifeSideLocked(st);
   MaybeForceRosterTeamsLocked(st);

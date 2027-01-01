@@ -448,6 +448,8 @@ int main() {
   TestForfeit();
   // Warmup money top-up: scrim and match warmup only, and only when enabled.
   CHECK(WarmupMoneyActive("scrim_warmup", true) && WarmupMoneyActive("match_warmup", true));
+  CHECK(WarmupMoneyActive("match_knife", true, true) && !WarmupMoneyActive("match_knife", true, false));
+  CHECK(!WarmupMoneyActive("match_live", true, true) && !WarmupMoneyActive("match_knife", false, true));
   CHECK(!WarmupMoneyActive("scrim_warmup", false) && !WarmupMoneyActive("match_live", true));
   CHECK(!WarmupMoneyActive("practice", true) && !WarmupMoneyActive("idle", true) && !WarmupMoneyActive(nullptr, true));
   TestWeaponCleanup();

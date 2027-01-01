@@ -72,6 +72,7 @@ for f, s, d in order:
     shapes.append(("#1D1D1F" if f == "#FF8F66" else f, s))
 silhouette = shapes[0]  # the first, biggest black shape: the outline follows it
 
+DARK = "#0C0908"  # what the website's #1D1D1F becomes: the cards' background (at_ui.css)
 R, STEPS, ORANGE = 5.0, 16, "#FF6A3D"  # a thin outline (Sivert: thinner)
 allp = [q for _, s in shapes for _, ps in s for q in ps]
 x0 = min(x for x, _ in allp) - R
@@ -99,7 +100,7 @@ for k in range(STEPS):
     for f, s in shapes:
         outline.append(f'  <path fill="{ORANGE}" fill-rule="evenodd" d="{draw(s, R * math.cos(a), R * math.sin(a))}"/>')
 for f, s in shapes:
-    front.append(f'  <path fill="{f}" fill-rule="evenodd" d="{draw(s)}"/>')
+    front.append(f'  <path fill="{DARK if f == "#1D1D1F" else f}" fill-rule="evenodd" d="{draw(s)}"/>')
 svg = ('<?xml version="1.0" encoding="utf-8"?>\n'
        '<!-- The Auto Tournament ram (website public/at-icon.svg) as a CS2 team logo (mp_teamlogo_1/2 atram,\n'
        '     hud.so): no orange fill (the orange shapes in the ram are holes, cut out of the shape around\n'

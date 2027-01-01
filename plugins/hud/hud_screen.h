@@ -11,6 +11,8 @@
 //   color=live                   acc (default) | live | warn | ban | muted | ct | t
 //   kind=You won the knife       small coloured label above the title
 //   title=Which side do you want?
+//   secs=5s                      centre only: this part of the title in the screen's colour (a countdown)
+//   tick=1                       secs flashes white and ticks (a sound) each time it changes
 //   sub=Match starts (5)         grey line under the title
 //   timer=20                     top right
 //   counter=1 / 3 used           bottom right
@@ -105,6 +107,8 @@ struct Tab {
 
 struct Screen {
   std::string id, where = "mid", color, kind, title, sub, timer, counter, hint;
+  std::string secs;   // `secs=`: the part of the title that counts down
+  bool tick = false;  // `tick=1`
   bool hasTeams = false;
   std::string teamName[2];
   int teamReady[2] = {0, 0}, teamDots[2] = {5, 5};

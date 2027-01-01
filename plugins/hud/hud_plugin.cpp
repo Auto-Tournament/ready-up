@@ -24,6 +24,7 @@
 #include "hud_addon.h"
 #include "hud_screen.h"
 #include "hud_vec.h"
+#include "sound_msg.h"
 
 #include "readyup/hud_iface.h"
 #include "readyup/plugin_api.h"
@@ -34,6 +35,7 @@
 #include <dlfcn.h>
 #include <link.h>
 #include <algorithm>
+#include <array>
 #include <bitset>
 #include <climits>
 
@@ -807,12 +809,141 @@ struct ScreenSlot {
   bool captured = false;
   int sel = 0;               // ui_left: the chosen row (0..buttons-1, then the close row), W S move it
   std::string selId;         // the row that has `sel` now
+  std::string ticked;        // tick=1: the seconds that flashed last
+  bool tickB = false;        // the flash alternates tk-a / tk-b: the same class twice would not run again
   unsigned gen = 0;          // bumps on every new id, so a stale delayed enter does nothing
   ru_hud_click_fn onClick = nullptr;
   void* user = nullptr;
 };
 std::map<int, ScreenSlot> g_screens;
 std::set<int> g_buyOpen;  // slots whose buy menu is open (open_buymenu .. close_buymenu)
+
+// ---- sounds: CS2's own, for this player only ----------------------------------------------------
+// A panel plays a `sound` when a class that has one lands on it (at_ui.css `.snd-<name>`): ui_s0..ui_s3
+// take turns, and the class goes again, so the same sound can follow itself and a new entity (map
+// change) does not play old ones. Nothing in CSS can stop a sound: see StartSound.
+//   tick move charge press pick ready on off deny open close start
+constexpr int kSoundParts = 4;
+struct SoundSlot {
+  int next = 0;
+  std::string on[kSoundParts];
+};
+std::map<int, SoundSlot> g_sounds;
+
+void Sound(int slot, const char* name) {
+  if (slot < 0 || slot > 63 || SlotOff(slot)) return;
+  SoundSlot& s = g_sounds[slot];
+  const int part = s.next;
+  if (!s.on[part].empty()) return;  // all four still playing
+  s.next = (part + 1) % kSoundParts;
+  s.on[part] = std::string("snd-") + name;
+  const std::string panel = "ui_s" + std::to_string(part);
+  IfSetClass(IfOpen(kUiLayout), slot, panel.c_str(), s.on[part].c_str(), 1);
+  g_later.emplace_back(g_now + 0.35, [slot, part, panel] {
+    const auto it = g_sounds.find(slot);
+    if (it == g_sounds.end() || it->second.on[part].empty()) return;
+    IfSetClass(IfOpen(kUiLayout), slot, panel.c_str(), it->second.on[part].c_str(), 0);
+    it->second.on[part].clear();
+  });
+}
+
+// One sound for one player that can be stopped again, sent by the engine itself (sound_msg.h). Every
+// entry is checked first; if one is not what we expect this stays off and the caller plays the CSS sound.
+using PostEventFn = void (*)(void* self, int splitSlot, bool localOnly, int clientCount, const uint64_t* clients,
+                             void* serializer, const void* message, unsigned long size, int bufType);
+using SerializerFn = void* (*)(const void* message);
+constexpr int kBufReliable = 1;
+struct FakeObject {
+  const void* vptr;
+};
+struct SosEngine {
+  bool tried = false, ok = false;
+  const void *start = nullptr, *stop = nullptr;  // vtables
+  SerializerFn startSerializer = nullptr, stopSerializer = nullptr;
+  void* events = nullptr;  // CGameEventSystem
+  PostEventFn post = nullptr;
+  std::string status = "not used yet";
+  int32_t guid = 0x52550000;  // ours: far from the engine's own, which count up from 0
+  // Kept a while after sending, in case the engine reads them late.
+  std::array<SosStartMessage, 64> starts;
+  std::array<SosStopMessage, 64> stops;
+  size_t nStart = 0, nStop = 0;
+};
+SosEngine g_sos;
+
+// The protobuf part has its own vtable inside the class's: same class, 0x30 bytes in.
+bool SosShape(const void* vtable) {
+  const auto* vt = static_cast<const uint8_t*>(vtable);
+  int64_t top = 0;
+  const void *ti = nullptr, *ti2 = nullptr;
+  std::memcpy(&top, vt + kSosProtoVtableAt - 16, sizeof(top));
+  std::memcpy(&ti, vt - 8, sizeof(ti));
+  std::memcpy(&ti2, vt + kSosProtoVtableAt - 8, sizeof(ti2));
+  return top == -static_cast<int64_t>(kSosProtoAt) && ti == ti2;
+}
+
+bool SosReady() {
+  if (g_sos.tried) return g_sos.ok;
+  if (!RU_API_HAS(g_api, engine_interface) || !RU_API_HAS(g_api, surface_vtable_function)) {
+    g_sos.tried = true;
+    g_sos.status = "needs a newer Ready Up core";
+    return false;
+  }
+  void* events = g_api->engine_interface(g_api->self, "GameEventSystemServerV001", "CGameEventSystem");
+  if (!events) return false;  // not there yet: asked again next time
+  g_sos.tried = true;
+  auto off = [](const char* why) {
+    g_sos.status = std::string("off: ") + why;
+    ru_logf(g_api, RU_LOG_WARN, "hud: sounds cannot be stopped early: %s (nothing else is affected)", why);
+    return false;
+  };
+  auto slot = [](const char* key, const void* object) { return g_api->surface_vtable_function(g_api->self, key, object); };
+  g_sos.start = g_api->surface_rtti_vtable(g_api->self, "NetMsg_SosStartSoundEvent");
+  g_sos.stop = g_api->surface_rtti_vtable(g_api->self, "NetMsg_SosStopSoundEvent");
+  const FakeObject start{g_sos.start}, stop{g_sos.stop};
+  const FakeObject startProto{g_api->surface_rtti_vtable(g_api->self, "CMsgSosStartSoundEvent")};
+  const FakeObject stopProto{g_api->surface_rtti_vtable(g_api->self, "CMsgSosStopSoundEvent")};
+  if (!start.vptr || !stop.vptr || !startProto.vptr || !stopProto.vptr) return off("a class was not found");
+  if (!SosShape(start.vptr) || !SosShape(stop.vptr)) return off("the messages have another shape");
+  // Only checked, never called: they pin where the fields are.
+  if (!slot("CMsgSosStartSoundEvent::ByteSizeLong", &startProto) || !slot("CMsgSosStopSoundEvent::ByteSizeLong", &stopProto))
+    return off("the messages' fields did not verify");
+  g_sos.startSerializer = reinterpret_cast<SerializerFn>(slot("CNetMessagePB<SosStartSoundEvent>::GetSerializerPB", &start));
+  g_sos.stopSerializer = reinterpret_cast<SerializerFn>(slot("CNetMessagePB<SosStopSoundEvent>::GetSerializerPB", &stop));
+  g_sos.post = reinterpret_cast<PostEventFn>(slot("CGameEventSystem::PostEventAbstract", events));
+  if (!g_sos.startSerializer || !g_sos.stopSerializer || !g_sos.post) return off("an engine function did not verify");
+  g_sos.events = events;
+  g_sos.ok = true;
+  g_sos.status = "ok";
+  ru_logf(g_api, RU_LOG_INFO, "hud: sounds can be stopped early");
+  return true;
+}
+
+void SosPost(int slot, SerializerFn serializer, const void* message, unsigned long size) {
+  void* type = serializer(message);
+  if (!type) return;
+  const uint64_t clients = uint64_t{1} << slot;
+  g_sos.post(g_sos.events, -1, false, 64, &clients, type, message, size, kBufReliable);
+}
+
+// Plays the sound event for this player. 0: could not (play the CSS one), else the id for StopSound.
+int32_t StartSound(int slot, const char* event) {
+  if (slot < 0 || slot > 63 || SlotOff(slot) || !SosReady()) return 0;
+  SosStartMessage& m = g_sos.starts[g_sos.nStart++ % g_sos.starts.size()];
+  const int32_t guid = ++g_sos.guid;
+  if (!BuildSosStart(m, g_sos.start, guid, SoundEventHash(event))) return 0;
+  SosPost(slot, g_sos.startSerializer, m.bytes, sizeof(m.bytes));
+  return guid;
+}
+
+void StopSound(int slot, int32_t guid) {
+  if (slot < 0 || slot > 63 || !guid || !g_sos.ok) return;
+  SosStopMessage& m = g_sos.stops[g_sos.nStop++ % g_sos.stops.size()];
+  if (BuildSosStop(m, g_sos.stop, guid)) SosPost(slot, g_sos.stopSerializer, m.bytes, sizeof(m.bytes));
+}
+
+// The panels a player opens and closes (they slide in and out with a sound); cards come and go quietly.
+bool IsMenuPanel(const std::string& p) { return p == "ui_left" || p == "ui_inv"; }
 
 std::string PanelOf(const Screen& s) {
   if (s.where == "card" || s.where == "left" || s.where == "inv" || s.where == "invd") return "ui_" + s.where;
@@ -986,6 +1117,13 @@ void DrawScreen(int slot, ScreenSlot& ss) {
   }
   UpdateCapture(slot);
   if (p == "ui_left") NavDraw(slot, ss);
+  if (show && p == "ui_mid" && ss.cur.tick && !ss.cur.secs.empty() && ss.cur.secs != ss.ticked) {
+    ss.ticked = ss.cur.secs;
+    ss.tickB = !ss.tickB;
+    IfSetClass(h, slot, "ui_mid_secs", "tk-a", ss.tickB ? 0 : 1);
+    IfSetClass(h, slot, "ui_mid_secs", "tk-b", ss.tickB ? 1 : 0);
+    Sound(slot, "tick");
+  }
 }
 
 std::string ButtonsKey(const Screen& s) {
@@ -1047,6 +1185,10 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
   }
   // A new screen (or none): the old one leaves and gives the cursor back.
   const bool wasShown = ss.shown;
+  const bool wasMenu = wasShown && IsMenuPanel(PanelOf(ss.cur));
+  const bool isMenu = !next.empty() && IsMenuPanel(PanelOf(next));
+  if (wasMenu != isMenu) Sound(slot, isMenu ? "open" : "close");
+  if (next.id == "golive") Sound(slot, "start");  // "Match is live"
   if (wasShown) LeaveScreen(slot, ss);
   ss.shown = false;
   ss.clicked = false;
@@ -1054,6 +1196,7 @@ int IfScreen(int slot, const char* specIn, ru_hud_click_fn onClick, void* user) 
   if (!ss.selId.empty()) IfSetClass(h, slot, ss.selId.c_str(), "sel", 0);
   ss.sel = 0;
   ss.selId.clear();
+  ss.ticked.clear();
   ss.cur = std::move(next);
   UpdateCapture(slot);
   if (ss.cur.empty()) return 1;
@@ -1082,29 +1225,39 @@ bool ScreenClick(int slot, const std::string& button) {
   std::string cmd;
   if (index < 0) {
     cmd = ss.cur.closeCmd;
+    Sound(slot, "press");
     if (cmd.empty()) {  // a plain close: hide until the caller shows another id
       ss.dismissed = true;
+      if (IsMenuPanel(panel)) Sound(slot, "close");
       LeaveScreen(slot, ss);
       ss.shown = false;
     }
   } else if (index == kDrawerClose) {
     cmd = ss.cur.drawer.closeCmd;
+    Sound(slot, "press");
   } else if (index >= kDrawerIndex) {
     const size_t n = static_cast<size_t>(index - kDrawerIndex);
     if (n >= ss.cur.drawer.buttons.size()) return true;
     const Button& b = ss.cur.drawer.buttons[n];
-    if (b.state == "off" || b.cmd.empty()) return true;
+    if (b.state == "off" || b.cmd.empty()) {
+      Sound(slot, "deny");
+      return true;
+    }
     cmd = b.cmd;
+    Sound(slot, ss.cur.drawer.cd > 0 ? "deny" : b.state == "picked" ? "off" : "on");
   } else if (index >= kTabIndex) {
     const size_t t = static_cast<size_t>(index - kTabIndex);
     if (t >= ss.cur.tabs.size() || ss.cur.tabs[t].cmd.empty()) return true;
     cmd = ss.cur.tabs[t].cmd;
+    Sound(slot, "pick");
   } else {
     if (static_cast<size_t>(index) >= ss.cur.buttons.size()) return true;
     const Button& b = ss.cur.buttons[static_cast<size_t>(index)];
     if (b.state == "off" || b.cmd.empty()) return true;  // a label, not a choice
     cmd = b.cmd;
     IfSetClass(IfOpen(kUiLayout), slot, button.c_str(), "picked", 1);  // feedback until the caller redraws
+    // Choosing a skin is quiet (equipping it is not). Green: Ready, Accept.
+    if (panel != "ui_inv") Sound(slot, b.tone == "green" ? "ready" : "press");
   }
   // A click gives the cursor back until the buttons change, except in the inventory, which stays
   // open and clickable (tabs, tiles, its drawer) until it is closed.
@@ -1124,6 +1277,7 @@ int IfRegisterMenu(const char* owner, int priority, ru_hud_menu_active_fn active
 
 void ScreenForget(int slot) {
   g_screens.erase(slot);
+  g_sounds.erase(slot);
   DemoForget(slot);
   MenuForget(slot);
   g_buyOpen.erase(slot);
@@ -2276,6 +2430,8 @@ struct HoldSlot {
   std::string label;     // what #ui_hold says now ("" = hidden)
   std::string button;    // the card button that has `holdable` ("" = none)
   bool holdClass = false;
+  bool charged = false;  // this hold has played its sound
+  int32_t charge = 0;  // its sound (StartSound), stopped on letting go
   uint64_t prev = 0;     // last tick's buttons: W S move the menu row on the press, not while held
   bool frozen = false;   // we stopped the pawn moving while the menu panel is up (FreezeFor)
   std::string tone;      // the chip's c-* colour class ("" = orange)
@@ -2519,6 +2675,7 @@ void NavTick(int slot, HoldSlot& hs, bool gotButtons, uint64_t held) {
     if (step) {
       it->second.sel += step;
       NavDraw(slot, it->second);
+      Sound(slot, "move");
       hs.down = false;  // a hold on the old row does not carry over
     }
   }
@@ -2552,11 +2709,17 @@ void HoldTick() {
     } else if (has && !hs.down && !hs.fired) {
       hs.down = true;
       hs.since = g_now;
+      hs.charged = false;
     }
     if (!has) hs.down = false;
+    if (hs.charge && !(hs.down && hs.charged)) {  // let go: the sound stops with the bar
+      StopSound(slot, hs.charge);
+      hs.charge = 0;
+    }
     if (hs.down && !hs.fired && g_now - hs.since >= kHoldSeconds) {
       hs.down = false;
       hs.fired = true;
+      hs.charge = 0;  // held all the way: it plays out
       ru_logf(g_api, RU_LOG_INFO, "hold: slot %d %s", slot, t.action.empty() ? "opens .menu" : t.action.c_str());
       HoldShow(slot, hs, t, has, false);
       if (t.action.rfind("#cmd ", 0) == 0) {
@@ -2574,6 +2737,13 @@ void HoldTick() {
       continue;
     }
     HoldShow(slot, hs, t, has, hs.down);
+    // The bar fills with a sound. Not on a tap, and not where E would only open .menu: that is every
+    // door and dropped gun.
+    if (hs.down && !hs.fired && !hs.charged && !t.action.empty() && g_now - hs.since >= 0.08) {
+      hs.charged = true;
+      hs.charge = StartSound(slot, "UI.XP.Star.Filling");
+      if (!hs.charge) Sound(slot, "charge");
+    }
   }
 }
 
@@ -2665,7 +2835,7 @@ void OnRu(void*, const ru_command_ctx* ctx) {
     return Reply(ctx, "ru hudkit: status | info | scale <70..100> | holdkey");
   if (sub == "status") {
     Resolve();
-    Reply(ctx, g_eng.status + "; " + std::to_string(g_layouts.size()) + " layout(s); click hook " + g_clickHookStatus);
+    Reply(ctx, g_eng.status + "; " + std::to_string(g_layouts.size()) + " layout(s); click hook " + g_clickHookStatus + "; stoppable sounds " + g_sos.status);
     for (size_t i = 0; i < g_layouts.size(); ++i) {
       auto& l = g_layouts[i];
       Reply(ctx, Fmt("#%zu ", i + 1) + l.path + (EntityOf(l) ? " (live)" : " (no entity)") +
@@ -2844,6 +3014,7 @@ READYUP_PLUGIN_EXPORT int readyup_plugin_load(const ru_api* api, uint32_t core_a
   if (const std::string err = g_text.Load(kReadyUpLocales, kReadyUpLocaleCount); !err.empty())
     g_api->log(g_api->self, RU_LOG_WARN, ("locales: " + err).c_str());
   g_eng = Engine{};
+  g_sos.tried = g_sos.ok = false;
   g_layouts.clear();
   g_resendAt.clear();
   g_verNextAt = 0;

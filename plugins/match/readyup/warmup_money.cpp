@@ -68,7 +68,7 @@ void WarmupMoneyTick(double now) {
   if (!g_purchaseSeen && now < g_nextTick) return;
   g_purchaseSeen = false;
   g_nextTick = now + 1.0;
-  if (!WarmupMoneyActive(GetModeString(), Cfg().warmup_money)) return;
+  if (!WarmupMoneyActive(GetModeString(), Cfg().warmup_money, GetKnifePhase() == KnifePhase::Picking)) return;
   const ru_api* a = host::Api();
   if (!a || !Resolve(a)) return;
   TopUp t{a, 0};

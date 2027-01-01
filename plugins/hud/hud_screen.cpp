@@ -72,6 +72,8 @@ Screen ParseScreen(const std::string& spec) {
     else if (k == "color") s.color = v;
     else if (k == "kind") s.kind = v;
     else if (k == "title") s.title = v;
+    else if (k == "secs") s.secs = v;
+    else if (k == "tick") s.tick = v == "1";
     else if (k == "sub") s.sub = v;
     else if (k == "timer") s.timer = v;
     else if (k == "counter") s.counter = v;
@@ -201,6 +203,24 @@ std::vector<Write> RenderScreen(const Screen& s, const std::string& p) {
 
   text(p + "_kind", s.kind);
   text(p + "_title", s.title);
+  if (p == "ui_mid") {
+    // secs=: the title in three parts, so only the seconds have a colour and flash. The whole title
+    // is still written: an addon older than version 30 shows that one.
+    const size_t at = s.secs.empty() ? std::string::npos : s.title.find(s.secs);
+    const bool on = at != std::string::npos;
+    std::string before = on ? s.title.substr(0, at) : std::string();
+    std::string after = on ? s.title.substr(at + s.secs.size()) : std::string();
+    const bool gapL = !before.empty() && before.back() == ' ', gapR = !after.empty() && after.front() == ' ';
+    if (gapL) before.pop_back();
+    if (gapR) after.erase(0, 1);
+    text(p + "_t0", before);
+    text(p + "_t1", after);
+    text(p + "_sec", on ? s.secs : std::string());
+    text(p + "_secw", on ? s.secs : std::string());
+    cls(p, "has-secs", on);
+    cls(p + "_secs", "gap-l", gapL);
+    cls(p + "_secs", "gap-r", gapR);
+  }
   text(p + "_sub", s.sub);
   text(p + "_timer", s.timer);
   text(p + "_counter", s.counter);

@@ -729,6 +729,16 @@ int main(int argc, char** argv) {
   Check(Logged("playout_enabled_default = off"), "ru settings default");
   Check(Logged("series_end_kick_delay_no_demo = 12"), "ru settings set takes the kick delays too");
 
+  std::puts("-- everyone ready in a match: a countdown, and .ur stops it");
+  ClearLog();
+  ClearCmds();
+  rp::TryDispatchChat(76561198000000001ull, "alice", ".r", 2);
+  Check(FramesUntil([] { return Logged("match: everyone is ready; going live in 5s"); }, 3000), "both ready: 5 seconds to go");
+  Check(Has(Summary(), "\"countdown_s\":5") && !Sent("mp_restartgame 1"), "counting down, not started yet");
+  rp::TryDispatchChat(76561198000000001ull, "alice", ".ur", 2);
+  Check(FramesUntil([] { return Logged("match: countdown stopped"); }, 2000), ".ur stops the countdown");
+  Check(!Has(Summary(), "countdown_s") && !Sent("mp_restartgame 1"), "nothing started");
+
   std::puts("-- unload");
   ClearLog();
   rp::HandlePluginCommand({"unload", "match"}, false);
@@ -793,11 +803,11 @@ int main(int argc, char** argv) {
 
   std::puts("-- demo: every way out of a match stops the recording, the next match records its own file");
   {
-    const auto loadMatch = [&](int id) {
+    const auto loadMatch = [&](int id, const std::string& side = "team1_ct", const std::string& cvars = "") {
       const std::string b =
           "{\"id\":" + std::to_string(id) + ",\"slug\":\"demotest\",\"config\":{\"matchid\":" + std::to_string(id) +
-          ",\"num_maps\":1,\"maplist\":[\"de_test\"],\"map_sides\":[\"team1_ct\"],\"maxRounds\":24,"
-          "\"overtimeMode\":\"disabled\",\"cvars\":{},"
+          ",\"num_maps\":1,\"maplist\":[\"de_test\"],\"map_sides\":[\"" + side + "\"],\"maxRounds\":24,"
+          "\"overtimeMode\":\"disabled\",\"cvars\":{" + cvars + "},"
           "\"team1\":{\"name\":\"Alpha\",\"players\":{\"76561198000000001\":\"alice\"}},"
           "\"team2\":{\"name\":\"Bravo\",\"players\":{\"76561198000000002\":\"bob\"}}}}";
       std::thread h;
@@ -866,6 +876,37 @@ int main(int argc, char** argv) {
     rp::TryDispatchRu(true, 0, "Console", "ru match start knife");
     rp::Frame(true);
     Check(!Sent("mp_restartgame 1"), "start knife: nothing happens once the match is live");
+    rp::TryDispatchRu(true, 0, "Console", "ru match end");
+    rp::Frame(true);
+    rp::TryDispatchRu(true, 0, "Console", "ru mode idle");
+    rp::Frame(true);
+
+    std::puts("-- the winners pick a side in a warmup, not in the knife round");
+    ClearLog();
+    Check(loadMatch(++id, "knife", "\"mp_startmoney\":800"), "side pick: match loaded");
+    rp::TryDispatchRu(true, 0, "Console", "ru match start knife");
+    rp::Frame(true);
+    Check(Logged("knife: starting knife round"), "side pick: knife round started");
+    std::this_thread::sleep_for(std::chrono::milliseconds(950));
+    roundStart();
+    ClearCmds();
+    rp::PostLogLine("L 01/01/2027 - 12:00:00: Team \"CT\" triggered \"SFUI_Notice_CTs_Win\" (CT \"1\") (T \"0\")\n");
+    rp::Frame(true);
+    Check(Sent("mp_maxmoney 16000") && Sent("mp_startmoney 16000") && Sent("mp_buy_anywhere 1") &&
+              Sent("mp_ignore_round_win_conditions 1") && CountPrefix("mp_restartgame") == 0,
+          "knife round over: the next round is a warmup, also when the match sets its own money; no restart");
+    Check(Sent("mp_respawn_on_death_t 0") && !Sent("mp_respawn_on_death_t 1") && !Sent("mp_respawn_on_death_ct 1"),
+          "knife round over: nobody respawns in it");
+    ClearCmds();
+    roundStart();
+    Check(Logged("knife: side pick open") && Sent("mp_respawn_on_death_t 1") && Sent("mp_friendlyfire 0"),
+          "the warmup round: the pick is open, respawns on");
+    ClearCmds();
+    rp::TryDispatchChat(76561198000000001ull, "alice", ".stay", 2);
+    rp::Frame(true);
+    Check(Sent("mp_respawn_on_death_t 0") && Sent("mp_buy_anywhere 0") && Sent("mp_startmoney 800") &&
+              SentAt("mp_respawn_on_death_t 0") < SentAt("mp_restartgame 1"),
+          "side picked: the live rules and the match's money, then the restart");
     rp::TryDispatchRu(true, 0, "Console", "ru match end");
     rp::Frame(true);
     rp::TryDispatchRu(true, 0, "Console", "ru mode idle");

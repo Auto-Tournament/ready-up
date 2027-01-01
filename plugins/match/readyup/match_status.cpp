@@ -341,7 +341,8 @@ void Collect(Json* sOut, Json* stOut, bool* safeOut) {
     s["ruleset"] = RulesetName(CurrentEffectiveRules().ruleset);
   }
   if (const char* kp = KnifePhaseString()) s["knife"] = kp;
-  const int countdown = ScrimCountdownSecondsLeft();
+  int countdown = ScrimCountdownSecondsLeft();
+  if (const long long ms = MatchCountdownMsLeft(); countdown < 0 && ms >= 0) countdown = static_cast<int>((ms + 999) / 1000);
   if (countdown >= 0) s["countdown_s"] = countdown;
   if (uploadsPending > 0) s["demo_uploads_pending"] = uploadsPending;
 

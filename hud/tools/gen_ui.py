@@ -98,8 +98,14 @@ def block(p):
     # ui-back doubles the panel background: CS2 draws one layer of it see-through (2026-10-27).
     back = panel(cls="ui-back") + panel(cls="ui-wash") + panel(cls="ui-pixels", children="".join(
         panel(cls=f"ui-px p{n} px-{'abcd'[n % 4]}") for n in range(8)))
+    # A countdown's title (`secs=`): what is before the seconds, the seconds (a white copy on top, for
+    # the flash), what is after.
+    trow = "" if p != "ui_mid" else panel(f"{p}_trow", "ui-trow", children=(
+        label(f"{p}_t0", "ui-tpart")
+        + panel(f"{p}_secs", "ui-secs", label(f"{p}_sec", "ui-tpart ui-sec") + label(f"{p}_secw", "ui-tpart ui-secw"))
+        + label(f"{p}_t1", "ui-tpart")))
     flow = panel(f"{p}_flow", "ui-flow", children=(
-        brand + panel(f"{p}_hero", "ui-hero") + label(f"{p}_kind", "ui-kind") + label(f"{p}_title", "ui-title")
+        brand + panel(f"{p}_hero", "ui-hero") + label(f"{p}_kind", "ui-kind") + label(f"{p}_title", "ui-title") + trow
         + label(f"{p}_sub", "ui-sub") + vs + teams + confirm + rows + body + cmds + close + label(f"{p}_hint", "ui-hint")))
     extras = label(f"{p}_timer", "ui-timer") + label(f"{p}_counter", "ui-counter") + panel(cls="ui-line") + panel(cls="ui-flash")
     return panel(p, f"ui-panel ui-{p[3:]}", back + flow + extras, hit=True)
@@ -180,6 +186,8 @@ def main():
     # the canvas draft).
     body += block_inv() + block_invd()
     # "Your HUD addon is out of date": shown unless hud.so's v-<n> class is one this addon knows.
+    # Nothing to see: hud.so puts a `snd-<name>` class on one of these to play a sound (at_ui.css).
+    body += "".join(panel(f"ui_s{n}", "ui-snd") for n in range(4))
     body += panel("ui_ver", "ui-ver", label("ui_ver_t", "ui-vertext"))
     # Dev servers (ru config set dev 1): which HUD this client has and which hud.so the server runs.
     # __AT_HUD_BUILD__ is replaced by hud/build.ps1 with the commit and build time.

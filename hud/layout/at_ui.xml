@@ -555,6 +555,14 @@
 <Panel id="ui_mid_hero" class="ui-hero" hittest="false" />
 <Label id="ui_mid_kind" class="ui-kind" text="{s:text}" hittest="false" />
 <Label id="ui_mid_title" class="ui-title" text="{s:text}" hittest="false" />
+<Panel id="ui_mid_trow" class="ui-trow" hittest="false">
+<Label id="ui_mid_t0" class="ui-tpart" text="{s:text}" hittest="false" />
+<Panel id="ui_mid_secs" class="ui-secs" hittest="false">
+<Label id="ui_mid_sec" class="ui-tpart ui-sec" text="{s:text}" hittest="false" />
+<Label id="ui_mid_secw" class="ui-tpart ui-secw" text="{s:text}" hittest="false" />
+</Panel>
+<Label id="ui_mid_t1" class="ui-tpart" text="{s:text}" hittest="false" />
+</Panel>
 <Label id="ui_mid_sub" class="ui-sub" text="{s:text}" hittest="false" />
 <Panel id="ui_mid_vs" class="ui-vs" hittest="false">
 <Label id="ui_mid_vsA" class="ui-vsname" text="{s:text}" hittest="false" />
@@ -3593,6 +3601,10 @@
 </Panel>
 </Panel>
 </Panel>
+<Panel id="ui_s0" class="ui-snd" hittest="false" />
+<Panel id="ui_s1" class="ui-snd" hittest="false" />
+<Panel id="ui_s2" class="ui-snd" hittest="false" />
+<Panel id="ui_s3" class="ui-snd" hittest="false" />
 <Panel id="ui_ver" class="ui-ver" hittest="false">
 <Label id="ui_ver_t" class="ui-vertext" text="{s:text}" hittest="false" />
 </Panel>

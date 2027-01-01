@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <optional>
+#include <string>
 
 namespace readyup {
 
@@ -26,6 +27,49 @@ inline long long AutoStartNoticeMs(long long startAtMs, long long nowMs, bool wa
   if (left > kNoticeMs || left < -kLateMs) return -1;
   return left > 0 ? left : 1;
 }
+
+// The seconds in a countdown title with their unit ("Going live in 5s" -> "5s", "Live in 5 s" -> "5 s",
+// "5 秒后开始" -> "5 秒"): the part the HUD colours and flashes. Empty when `seconds` is not in it.
+inline std::string SecondsPart(const std::string& title, const std::string& seconds) {
+  const size_t at = seconds.empty() ? std::string::npos : title.find(seconds);
+  if (at == std::string::npos) return {};
+  const size_t digits = at + seconds.size();
+  const size_t unit = digits < title.size() && title[digits] == ' ' ? digits + 1 : digits;
+  static const std::string kCjk = "\xE7\xA7\x92";  // 秒: no space after it
+  if (title.compare(unit, kCjk.size(), kCjk) == 0) return title.substr(at, unit + kCjk.size() - at);
+  const size_t end = title.find(' ', unit);
+  return title.substr(at, end == std::string::npos ? std::string::npos : end - at);
+}
+
+// Everyone is ready: the match starts a few seconds later, and not if somebody takes it back.
+// Times are milliseconds on one steady clock.
+class ReadyCountdown {
+ public:
+  static constexpr long long kMs = 5'000;
+
+  // Call while everyone is ready. autoStartMs: milliseconds to the platform's own start (<= 0: none):
+  // it is never later than that. True once the time is up, until Cancel().
+  bool Step(long long nowMs, long long autoStartMs) {
+    if (!active_) {
+      active_ = true;
+      endMs_ = nowMs + (autoStartMs > 0 && autoStartMs < kMs ? autoStartMs : kMs);
+    }
+    return nowMs >= endMs_;
+  }
+  // True when a countdown was running.
+  bool Cancel() {
+    const bool was = active_;
+    active_ = false;
+    return was;
+  }
+  bool Active() const { return active_; }
+  // -1 when none is running; 1 or more while it is (the card never reads 0s).
+  long long MsLeft(long long nowMs) const { return !active_ ? -1 : endMs_ > nowMs ? endMs_ - nowMs : 1; }
+
+ private:
+  bool active_ = false;
+  long long endMs_ = 0;
+};
 
 class WarmupClock {
  public:
